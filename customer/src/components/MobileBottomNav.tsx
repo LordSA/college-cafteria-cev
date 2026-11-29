@@ -13,7 +13,8 @@ export function MobileBottomNav() {
   const { itemCount } = useCart();
   const { isOpen } = useStoreStatus();
 
-  const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  const rawPath = pathname || '/';
+  const normalizedPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
 
   if (!user || !isOpen || normalizedPath === '/closed' || normalizedPath === '/login' || normalizedPath === '/signup' || normalizedPath === '/forgot-password' || normalizedPath === '/reset-password' || normalizedPath === '/verify-email') {
     return null;
@@ -31,12 +32,12 @@ export function MobileBottomNav() {
 
   return (
     <div className="md:hidden fixed bottom-3 left-3 right-3 z-50 max-w-md mx-auto pointer-events-none safe-area-bottom">
-      <nav className="pointer-events-auto rounded-full bg-white/85 dark:bg-[#161820]/85 backdrop-blur-xl border border-black/[0.06] dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] p-1.5">
+      <nav className="pointer-events-auto rounded-full bg-white/90 dark:bg-[#161820]/90 backdrop-blur-xl border border-black/[0.06] dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] p-1.5">
         <div className="relative grid grid-cols-4 items-center">
           {hasActive && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/4 rounded-full bg-[#ff5e3a]/12 dark:bg-[#ff5e3a]/20 border border-[#ff5e3a]/25 shadow-xs transition-transform duration-300 ease-out"
+              className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/4 rounded-full bg-[#ff5e3a]/15 dark:bg-[#ff5e3a]/20 border border-[#ff5e3a]/25 shadow-sm transition-transform duration-300 ease-out"
               style={{ transform: `translateX(${activeIndex * 100}%)` }}
             />
           )}
@@ -52,7 +53,7 @@ export function MobileBottomNav() {
                 className={`relative z-10 flex flex-col items-center justify-center py-2 px-2 rounded-full transition-all duration-200 active:scale-90 ${
                   isActive
                     ? 'text-[#ff5e3a] font-bold'
-                    : 'text-stone-500 dark:text-stone-400 hover:bg-stone-100/80 dark:hover:bg-white/[0.06] hover:text-stone-900 dark:hover:text-white font-medium'
+                    : 'text-stone-500 dark:text-stone-400 [@media(hover:hover)]:hover:bg-[#ff5e3a]/[0.06] hover:text-stone-900 dark:hover:text-white font-medium'
                 }`}
               >
                 <div className="relative">
@@ -62,7 +63,7 @@ export function MobileBottomNav() {
                     }`}
                   />
                   {item.badge !== undefined && item.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#ff4b4b] px-1 font-mono text-[9px] font-black text-white shadow-xs">
+                    <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#ff4b4b] px-1 font-mono text-[9px] font-black text-white shadow-sm">
                       {item.badge}
                     </span>
                   )}

@@ -58,7 +58,6 @@ export function Navbar() {
   const navLinks = [
     { label: 'Home', href: '/', isActive: normalizedPath === '/' },
     { label: 'Menu', href: '/menu', isActive: normalizedPath === '/menu' || normalizedPath.startsWith('/menu/') },
-    { label: 'Cart', href: '/cart', isActive: isCartActive },
   ];
 
   return (
@@ -99,11 +98,10 @@ export function Navbar() {
         <div className="flex items-center gap-3">
           <Link
             href="/cart"
-            className={`flex items-center gap-2 rounded-full px-3.5 py-2 shadow-md transition active:scale-95 ${
-              isCartActive
-                ? 'bg-[#fff3ec] dark:bg-[#ff5e3a]/20 border-2 border-white dark:border-[#ff5e3a] text-[#ff5e3a] dark:text-white ring-2 ring-white/40'
-                : 'bg-white dark:bg-[#161820] border border-transparent dark:border-white/10 text-stone-900 dark:text-white hover:bg-orange-50 dark:hover:bg-white/[0.06]'
-            }`}
+            className={`flex items-center gap-2 rounded-full px-3.5 py-2 shadow-md transition active:scale-95 ${isCartActive
+              ? 'bg-[#fff3ec] dark:bg-[#ff5e3a]/20 border-2 border-white dark:border-[#ff5e3a] text-[#ff5e3a] dark:text-white ring-2 ring-white/40'
+              : 'bg-white dark:bg-[#161820] border border-transparent dark:border-white/10 text-stone-900 dark:text-white hover:bg-orange-50 dark:hover:bg-white/[0.06]'
+              }`}
           >
             <div className="relative">
               <ShoppingBag className="h-4 w-4 text-[#ff5e3a]" />
