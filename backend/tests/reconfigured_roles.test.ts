@@ -378,4 +378,111 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     expect(body.success).toBe(false);
     expect(body.error.code).toBe('QR_EXPIRED');
   });
+
+  it('Allows printer to collect unpaid pay_later teacher order, but rejects unpaid razorpay order', async () => {
+    const printerUser = createMockUser('kiosk-printer-1', 'printer@campus.edu');
+    const printerProfile = createMockProfile('kiosk-printer-1', 'printer');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: printerUser,
+      profile: printerProfile,
+    });
+
+    const mockPayLaterOrder = {
+      id: 'ord-paylater-1',
+      order_number: 'CAF-261129-PL01',
+      order_status: 'ORDER_PLACED',
+      order_stage: 'ORDER_PLACED',
+      payment_status: 'unpaid',
+      payment_method: 'pay_later',
+      customer_id: 'teacher-1',
+      order_items: [],
+    };
+
+    const mockPayLaterDb = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            maybeSingle: vi.fn().mockResolvedValue({
+              data: mockPayLaterOrder,
+              error: null,
+            }),
+          }),
+        }),
+        update: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            select: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({
+                data: {
+                  ...mockPayLaterOrder,
+                  order_status: 'COLLECTED',
+                  order_stage: 'COLLECTED',
+                },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockPayLaterDb as any);
+
+    const payLaterRes = await app.request('/api/v1/admin/orders/collect-qr', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer printer-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ qr_token: 'CAF-261129-PL01' }),
+    });
+    expect(payLaterRes.status).toBe(200);
+    const payLaterBody = await payLaterRes.json();
+    expect(payLaterBody.success).toBe(true);
+    expect(payLaterBody.data.order_stage).toBe('COLLECTED');
+    expect(payLaterBody.data.payment_status).toBe('unpaid');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: printerUser,
+      profile: printerProfile,
+    });
+
+    const mockUnpaidRazorpayOrder = {
+      id: 'ord-rzp-unpaid-1',
+      order_number: 'CAF-261129-RZ01',
+      order_status: 'pending',
+      order_stage: 'ORDER_PLACED',
+      payment_status: 'unpaid',
+      payment_method: 'razorpay',
+      customer_id: 'student-1',
+      order_items: [],
+    };
+
+    const mockRazorpayDb = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            maybeSingle: vi.fn().mockResolvedValue({
+              data: mockUnpaidRazorpayOrder,
+              error: null,
+            }),
+          }),
+        }),
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockRazorpayDb as any);
+
+    const unpaidRzpRes = await app.request('/api/v1/admin/orders/collect-qr', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer printer-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ qr_token: 'CAF-261129-RZ01' }),
+    });
+    expect(unpaidRzpRes.status).toBe(400);
+    const unpaidRzpBody = await unpaidRzpRes.json();
+    expect(unpaidRzpBody.error.code).toBe('ORDER_UNPAID');
+  });
 });

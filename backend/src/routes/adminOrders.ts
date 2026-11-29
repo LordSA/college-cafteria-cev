@@ -603,7 +603,7 @@ adminOrdersRouter.post(
     const qrConfig = await getQrExpiryConfig(adminClient);
     const isExpired = isOrderQrExpired(order.created_at, new Date(), qrConfig);
 
-    if (order.payment_status !== 'paid') {
+    if (order.payment_status !== 'paid' && order.payment_method !== 'pay_later') {
       isEligible = false;
       ineligibilityReason = 'Order has not been paid yet';
     } else if (stage === 'COLLECTED' || order.qr_consumed_at) {
@@ -712,7 +712,7 @@ adminOrdersRouter.post(
       );
     }
 
-    if (order.payment_status !== 'paid') {
+    if (order.payment_status !== 'paid' && order.payment_method !== 'pay_later') {
       return c.json(
         { success: false, error: { code: 'ORDER_UNPAID', message: 'Cannot collect unpaid order' } },
         400
@@ -914,7 +914,7 @@ adminOrdersRouter.post('/:id/collect', requireRole(['developer', 'admin', 'staff
     );
   }
 
-  if (order.payment_status !== 'paid') {
+  if (order.payment_status !== 'paid' && order.payment_method !== 'pay_later') {
     return c.json(
       { success: false, error: { code: 'ORDER_UNPAID', message: 'Cannot collect unpaid order' } },
       400

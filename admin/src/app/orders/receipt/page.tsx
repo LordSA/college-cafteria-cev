@@ -224,7 +224,7 @@ function AdminReceiptContent() {
             <span className="text-[10px] font-bold text-[#888888] uppercase tracking-wider block">
               Payment
             </span>
-            <p className="font-bold text-[#269B62] uppercase">
+            <p className={`font-bold uppercase ${receipt.payment_status === 'paid' ? 'text-[#269B62]' : 'text-[#F47721]'}`}>
               {receipt.payment_status} • {receipt.payment_method === 'pay_later' ? 'Pay Later (Staff Credit)' : 'UPI'}
             </p>
             {receipt.paid_at && (

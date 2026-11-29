@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useTheme } from '../context/ThemeContext';
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export function Navbar() {
   const pathname = usePathname();
@@ -52,9 +52,13 @@ export function Navbar() {
 
   const displayName = profile?.display_name || user?.email?.split('@')[0] || 'Account';
 
+  const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  const isCartActive = normalizedPath === '/cart' || normalizedPath.startsWith('/cart/');
+
   const navLinks = [
-    { label: 'Home', href: '/', isActive: pathname === '/' },
-    { label: 'Menu', href: '/menu', isActive: pathname.startsWith('/menu') },
+    { label: 'Home', href: '/', isActive: normalizedPath === '/' },
+    { label: 'Menu', href: '/menu', isActive: normalizedPath === '/menu' || normalizedPath.startsWith('/menu/') },
+    { label: 'Cart', href: '/cart', isActive: isCartActive },
   ];
 
   return (
@@ -81,9 +85,9 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-xl px-3.5 py-1.5 transition ${link.isActive
-                  ? 'bg-white/20 dark:bg-white/15 text-white shadow-xs'
-                  : 'text-white/85 hover:bg-white/10 hover:text-white'
+                className={`rounded-full px-3.5 py-1.5 transition ${link.isActive
+                  ? 'bg-white/25 dark:bg-white/15 text-white shadow-xs'
+                  : 'text-white/85 hover:bg-white/15 hover:text-white'
                   }`}
               >
                 {link.label}
@@ -95,7 +99,11 @@ export function Navbar() {
         <div className="flex items-center gap-3">
           <Link
             href="/cart"
-            className="flex items-center gap-2 rounded-2xl bg-white dark:bg-[#161820] border border-transparent dark:border-white/10 px-3.5 py-2 text-stone-900 dark:text-white shadow-md hover:bg-orange-50 dark:hover:bg-white/[0.06] transition active:scale-95"
+            className={`flex items-center gap-2 rounded-full px-3.5 py-2 shadow-md transition active:scale-95 ${
+              isCartActive
+                ? 'bg-[#fff3ec] dark:bg-[#ff5e3a]/20 border-2 border-white dark:border-[#ff5e3a] text-[#ff5e3a] dark:text-white ring-2 ring-white/40'
+                : 'bg-white dark:bg-[#161820] border border-transparent dark:border-white/10 text-stone-900 dark:text-white hover:bg-orange-50 dark:hover:bg-white/[0.06]'
+            }`}
           >
             <div className="relative">
               <ShoppingBag className="h-4 w-4 text-[#ff5e3a]" />

@@ -2,20 +2,16 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { loadPrinterSettings, type PrinterSettingsConfig } from '../../lib/printerSettings';
 import {
   Printer,
-  QrCode,
   CheckCircle2,
   AlertCircle,
   Loader2,
   Receipt,
-  Settings,
   Check,
 } from 'lucide-react';
 
@@ -26,39 +22,52 @@ interface PrintedBill {
   customer_name: string;
   timestamp: string;
   items_count: number;
+  payment_status: string;
+  payment_method: string;
 }
 
 interface ReceiptDetails {
-  receipt_id: string;
-  order_id: string;
+  id?: string;
+  receipt_id?: string;
+  order_id?: string;
   order_number: string;
   order_stage: string;
   created_at: string;
-  collected_at: string;
-  customer: {
-    name: string;
-    account_type: string;
+  paid_at?: string | null;
+  collected_at?: string | null;
+  subtotal?: number;
+  total?: number;
+  payment_method?: string;
+  payment_status?: string;
+  customer?: {
+    id?: string;
+    display_name?: string;
+    name?: string;
+    account_type?: string;
   };
-  canteen: {
-    name: string;
-    campus: string;
+  canteen?: {
+    name?: string;
+    campus?: string;
+    notice?: string;
   };
-  items: Array<{
-    name: string;
+  items?: Array<{
+    id?: string;
+    item_name?: string;
+    name?: string;
     unit_price: number;
     quantity: number;
     line_total: number;
   }>;
-  financials: {
-    subtotal: number;
-    tax: number;
-    total: number;
-    payment_method: string;
-    payment_status: string;
+  financials?: {
+    subtotal?: number;
+    tax?: number;
+    total?: number;
+    payment_method?: string;
+    payment_status?: string;
   };
 }
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function PrinterKioskPage() {
   const router = useRouter();
@@ -140,29 +149,62 @@ export default function PrinterKioskPage() {
       });
 
       const receiptJson = await receiptRes.json();
-      if (receiptRes.ok && receiptJson.success) {
-        const receiptData = receiptJson.data as ReceiptDetails;
-        setActiveReceipt(receiptData);
+      let resolvedReceipt: ReceiptDetails | null = null;
+
+      if (receiptRes.ok && receiptJson.success && receiptJson.data) {
+        resolvedReceipt = receiptJson.data as ReceiptDetails;
+      } else {
+        resolvedReceipt = {
+          id: orderId,
+          order_id: orderId,
+          order_number: orderData.order_number || token,
+          order_stage: orderData.order_stage || 'COLLECTED',
+          created_at: orderData.created_at || new Date().toISOString(),
+          collected_at: orderData.collected_at || new Date().toISOString(),
+          subtotal: orderData.subtotal ?? orderData.total ?? 0,
+          total: orderData.total ?? 0,
+          payment_method: orderData.payment_method || 'razorpay',
+          payment_status: orderData.payment_status || 'unpaid',
+          customer: {
+            display_name: orderData.customer_name || 'Customer',
+            account_type: orderData.customer_account_type || 'student',
+          },
+          canteen: {
+            name: 'Cafteria College Canteen',
+            campus: 'Campus Main Facility',
+          },
+          items: Array.isArray(orderData.items) ? orderData.items : [],
+        };
+      }
+
+      if (resolvedReceipt) {
+        const totalAmount = resolvedReceipt.financials?.total ?? resolvedReceipt.total ?? 0;
+        const paymentMethod = resolvedReceipt.financials?.payment_method ?? resolvedReceipt.payment_method ?? 'razorpay';
+        const paymentStatus = resolvedReceipt.financials?.payment_status ?? resolvedReceipt.payment_status ?? 'paid';
+        const customerName = resolvedReceipt.customer?.display_name || resolvedReceipt.customer?.name || 'Customer';
+        const receiptItems = Array.isArray(resolvedReceipt.items) ? resolvedReceipt.items : [];
+
+        setActiveReceipt(resolvedReceipt);
 
         const newBill: PrintedBill = {
-          id: receiptData.order_id,
-          order_number: receiptData.order_number,
-          total: receiptData.financials.total,
-          customer_name: receiptData.customer.name,
+          id: resolvedReceipt.id || resolvedReceipt.order_id || orderId,
+          order_number: resolvedReceipt.order_number,
+          total: totalAmount,
+          customer_name: customerName,
           timestamp: new Date().toLocaleTimeString(),
-          items_count: receiptData.items.length,
+          items_count: receiptItems.length,
+          payment_status: paymentStatus,
+          payment_method: paymentMethod,
         };
 
         setRecentBills((prev) => [newBill, ...prev.slice(0, 19)]);
-        setStatusMessage(`Order #${receiptData.order_number} verified and collected successfully`);
+        setStatusMessage(`Order #${resolvedReceipt.order_number} verified and collected successfully`);
 
         if (settings.autoPrint) {
           setTimeout(() => {
             window.print();
           }, 300);
         }
-      } else {
-        setStatusMessage(`Order #${orderData.order_number || ''} marked COLLECTED.`);
       }
 
       setScanToken('');
@@ -193,41 +235,14 @@ export default function PrinterKioskPage() {
       `}</style>
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="print:hidden">
-          <Header />
-        </div>
         <main className="flex-1 pt-6 pb-20 md:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full print:p-0 print:max-w-[76.2mm] print:w-[76.2mm]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#EEEEEE] gap-4 print:hidden">
             <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shadow-xs">
-                <Printer className="h-6 w-6" />
-              </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#F47721]">
-                  Hardware Terminal Mode
-                </span>
                 <h1 className="text-xl sm:text-2xl font-black text-[#252525] tracking-tight">
-                  Kiosk Scanner &amp; Thermal Printer
+                  Printer Dashboard
                 </h1>
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#EEEEEE] text-[11px] font-bold text-[#666666] shadow-xs">
-                <span className="h-2 w-2 rounded-full bg-[#269B62] animate-pulse" />
-                <span>{settings.detectedScannerName || 'Scanner Active'}</span>
-              </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#EEEEEE] text-[11px] font-bold text-[#666666] shadow-xs">
-                <span className="h-2 w-2 rounded-full bg-blue-500" />
-                <span>3 in ({settings.paperWidthMm}mm) • {settings.selectedPrinterName}</span>
-              </div>
-              <Link
-                href="/printer/settings"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF7F0] border border-[#F47721]/30 text-[11px] font-bold text-[#F47721] hover:bg-[#F47721] hover:text-white transition shadow-xs"
-              >
-                <Settings className="h-3.5 w-3.5" />
-                <span>Settings</span>
-              </Link>
             </div>
           </div>
 
@@ -236,44 +251,40 @@ export default function PrinterKioskPage() {
               <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs">
                 <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE]">
                   <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                    <QrCode className="h-4 w-4 text-[#F47721]" />
-                    <span>Barcode / QR Token Capture</span>
+                    <span>Manual Printer</span>
                   </h2>
-                  <span className="text-[10px] font-mono text-[#888888] bg-[#FAFAFA] border border-[#EEEEEE] px-2 py-0.5 rounded-full">
-                    {settings.autoFocusScanner ? 'Auto-Focused' : 'Manual Focus'}
-                  </span>
                 </div>
 
                 <form onSubmit={handleScanSubmit} className="mt-6 space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-[#666666] mb-2 uppercase tracking-wider text-[10px]">
-                      Scan Order ID or Input Manually
+                      Order ID
                     </label>
                     <input
                       ref={inputRef}
                       type="text"
                       value={scanToken}
                       onChange={(e) => setScanToken(e.target.value)}
-                      placeholder="Point scanner at diner's QR code (CAF-...)..."
+                      placeholder="Type the order id"
                       disabled={processing}
-                      className="w-full text-base sm:text-lg font-mono px-4 py-3.5 rounded-2xl bg-[#FAFAFA] border-2 border-[#EEEEEE] focus:border-[#F47721] focus:bg-white focus:outline-none transition-all shadow-inner"
+                      className="w-full text-base sm:text-lg font-mono px-4 py-3.5 rounded-full bg-[#FAFAFA] border-2 border-[#EEEEEE] focus:border-[#F47721] focus:bg-white focus:outline-none transition-all shadow-inner"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={processing || !scanToken.trim()}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#F47721] hover:bg-[#E06310] text-white font-bold text-sm shadow-md shadow-[#F47721]/20 transition-all active:scale-[0.99] disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-full bg-[#F47721] hover:bg-[#E06310] text-white font-bold text-sm shadow-md shadow-[#F47721]/20 transition-all active:scale-[0.99] disabled:opacity-50"
                   >
                     {processing ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Processing Order &amp; Printing Bill...</span>
+                        <span>Processing..</span>
                       </>
                     ) : (
                       <>
                         <Check className="h-4 w-4 stroke-[3]" />
-                        <span>Accept Checkout &amp; Print Bill</span>
+                        <span>Verify</span>
                       </>
                     )}
                   </button>
@@ -296,7 +307,7 @@ export default function PrinterKioskPage() {
 
               <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs">
                 <h2 className="text-sm font-bold text-[#252525] pb-4 border-b border-[#EEEEEE] flex items-center justify-between">
-                  <span>Recent Terminal Print Feed</span>
+                  <span>Recent Prints</span>
                   <span className="text-xs font-normal text-[#888888]">{recentBills.length} printed today</span>
                 </h2>
 
@@ -317,7 +328,9 @@ export default function PrinterKioskPage() {
                         </div>
                         <div className="text-right">
                           <span className="font-mono font-bold text-[#252525]">₹{(bill.total / 100).toFixed(2)}</span>
-                          <span className="block text-[10px] text-[#269B62] font-semibold">COLLECTED</span>
+                          <span className={`block text-[10px] font-semibold ${bill.payment_status === 'paid' ? 'text-[#269B62]' : 'text-[#F47721]'}`}>
+                            {bill.payment_status === 'paid' ? 'COLLECTED' : 'COLLECTED • PAY LATER'}
+                          </span>
                         </div>
                       </div>
                     ))
@@ -330,8 +343,7 @@ export default function PrinterKioskPage() {
               <div className="sticky top-20 rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-sm print:static print:border-none print:shadow-none print:p-0">
                 <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE] print:hidden">
                   <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                    <Receipt className="h-4 w-4 text-[#F47721]" />
-                    <span>3-Inch Thermal Bill Preview ({settings.paperWidthMm}mm)</span>
+                    <span>Bill Preview ({settings.paperWidthMm}mm)</span>
                   </h2>
                   {activeReceipt && (
                     <button
@@ -344,70 +356,91 @@ export default function PrinterKioskPage() {
                   )}
                 </div>
 
-                {activeReceipt ? (
-                  <div className="mt-6 w-full max-w-[76.2mm] mx-auto p-4 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] font-mono text-[11px] text-[#252525] print:mt-0 print:w-[76.2mm] print:max-w-[76.2mm] print:p-2 print:border-none print:bg-white print:m-0 space-y-3">
-                    <div className="text-center pb-2.5 border-b border-dashed border-[#CCCCCC]">
-                      <h3 className="font-black text-sm uppercase tracking-wider">{activeReceipt.canteen.name}</h3>
-                      <p className="text-[10px] text-[#666666]">{activeReceipt.canteen.campus}</p>
-                      <p className="text-[9px] text-[#888888] mt-1">Official Collection Receipt</p>
-                    </div>
+                {activeReceipt ? (() => {
+                  const activeTotal = activeReceipt.financials?.total ?? activeReceipt.total ?? 0;
+                  const activePaymentMethod = activeReceipt.financials?.payment_method ?? activeReceipt.payment_method ?? 'razorpay';
+                  const activePaymentStatus = (activeReceipt.financials?.payment_status ?? activeReceipt.payment_status ?? 'paid').toLowerCase();
+                  const isPaid = activePaymentStatus === 'paid';
+                  const activeItems = Array.isArray(activeReceipt.items) ? activeReceipt.items : [];
+                  const customerName = activeReceipt.customer?.display_name || activeReceipt.customer?.name || 'Customer';
+                  const accountType = activeReceipt.customer?.account_type || 'student';
+                  const canteenName = activeReceipt.canteen?.name || 'Cafteria College Canteen';
+                  const canteenCampus = activeReceipt.canteen?.campus || 'Campus Main Facility';
+                  const timeSource = activeReceipt.collected_at || activeReceipt.created_at || new Date().toISOString();
 
-                    <div className="text-[10px] space-y-1 pb-2.5 border-b border-dashed border-[#CCCCCC]">
-                      <div className="flex justify-between">
-                        <span className="text-[#666666]">Order #:</span>
-                        <span className="font-bold">{activeReceipt.order_number}</span>
+                  return (
+                    <div className="mt-6 w-full max-w-[76.2mm] mx-auto p-4 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] font-mono text-[11px] text-[#252525] print:mt-0 print:w-[76.2mm] print:max-w-[76.2mm] print:p-2 print:border-none print:bg-white print:m-0 space-y-3">
+                      <div className="text-center pb-2.5 border-b border-dashed border-[#CCCCCC]">
+                        <h3 className="font-black text-sm uppercase tracking-wider">{canteenName}</h3>
+                        <p className="text-[10px] text-[#666666]">{canteenCampus}</p>
+                        <p className="text-[9px] text-[#888888] mt-1">Official Collection Receipt</p>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-[#666666]">Diner:</span>
-                        <span>{activeReceipt.customer.name}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-[#666666]">Type:</span>
-                        <span className="capitalize">{activeReceipt.customer.account_type}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-[#666666]">Time:</span>
-                        <span>{new Date(activeReceipt.collected_at).toLocaleTimeString()}</span>
-                      </div>
-                    </div>
 
-                    <div className="space-y-1.5 pb-2.5 border-b border-dashed border-[#CCCCCC]">
-                      <div className="flex justify-between text-[9px] text-[#888888] font-bold uppercase">
-                        <span>Item</span>
-                        <span>Qty x Price</span>
-                        <span>Total</span>
-                      </div>
-                      {activeReceipt.items.map((it, idx) => (
-                        <div key={idx} className="flex justify-between text-[10px]">
-                          <span className="max-w-[110px] truncate">{it.name}</span>
-                          <span className="text-[#666666]">
-                            {it.quantity} x ₹{(it.unit_price / 100).toFixed(0)}
-                          </span>
-                          <span className="font-bold">₹{(it.line_total / 100).toFixed(2)}</span>
+                      <div className="text-[10px] space-y-1 pb-2.5 border-b border-dashed border-[#CCCCCC]">
+                        <div className="flex justify-between">
+                          <span className="text-[#666666]">Order #:</span>
+                          <span className="font-bold">{activeReceipt.order_number}</span>
                         </div>
-                      ))}
-                    </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#666666]">Diner:</span>
+                          <span>{customerName}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#666666]">Type:</span>
+                          <span className="capitalize">{accountType}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#666666]">Time:</span>
+                          <span>{new Date(timeSource).toLocaleTimeString()}</span>
+                        </div>
+                      </div>
 
-                    <div className="space-y-1 pt-1 text-xs">
-                      <div className="flex justify-between font-black text-sm">
-                        <span>TOTAL PAID:</span>
-                        <span>₹{(activeReceipt.financials.total / 100).toFixed(2)}</span>
+                      <div className="space-y-1.5 pb-2.5 border-b border-dashed border-[#CCCCCC]">
+                        <div className="flex justify-between text-[9px] text-[#888888] font-bold uppercase">
+                          <span>Item</span>
+                          <span>Qty x Price</span>
+                          <span>Total</span>
+                        </div>
+                        {activeItems.map((it, idx) => (
+                          <div key={it.id || idx} className="flex justify-between text-[10px]">
+                            <span className="max-w-[110px] truncate">{it.item_name || it.name || 'Item'}</span>
+                            <span className="text-[#666666]">
+                              {it.quantity} x ₹{(it.unit_price / 100).toFixed(0)}
+                            </span>
+                            <span className="font-bold">₹{(it.line_total / 100).toFixed(2)}</span>
+                          </div>
+                        ))}
                       </div>
-                      <div className="flex justify-between text-[9px] text-[#666666]">
-                        <span>Payment Method:</span>
-                        <span className="uppercase font-bold">{activeReceipt.financials.payment_method}</span>
-                      </div>
-                      <div className="flex justify-between text-[9px] text-[#666666]">
-                        <span>Status:</span>
-                        <span className="font-bold text-[#269B62]">COLLECTED</span>
-                      </div>
-                    </div>
 
-                    <div className="text-center pt-2 text-[9px] text-[#888888] border-t border-dashed border-[#CCCCCC]">
-                      {settings.footerNotice}
+                      <div className="space-y-1 pt-1 text-xs">
+                        <div className="flex justify-between font-black text-sm">
+                          <span>{isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):'}</span>
+                          <span>₹{(activeTotal / 100).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-[9px] text-[#666666]">
+                          <span>Payment Method:</span>
+                          <span className="uppercase font-bold">
+                            {activePaymentMethod === 'pay_later' ? 'PAY LATER (STAFF)' : activePaymentMethod}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-[9px] text-[#666666]">
+                          <span>Payment Status:</span>
+                          <span className={`font-bold uppercase ${isPaid ? 'text-[#269B62]' : 'text-[#F47721]'}`}>
+                            {activePaymentStatus}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-[9px] text-[#666666]">
+                          <span>Order Status:</span>
+                          <span className="font-bold text-[#269B62]">{activeReceipt.order_stage || 'COLLECTED'}</span>
+                        </div>
+                      </div>
+
+                      <div className="text-center pt-2 text-[9px] text-[#888888] border-t border-dashed border-[#CCCCCC]">
+                        {settings.footerNotice}
+                      </div>
                     </div>
-                  </div>
-                ) : (
+                  );
+                })() : (
                   <div className="mt-8 py-16 text-center space-y-3 print:hidden">
                     <Receipt className="h-10 w-10 text-[#CCCCCC] mx-auto" />
                     <p className="text-xs text-[#888888]">
