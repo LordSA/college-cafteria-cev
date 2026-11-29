@@ -22,7 +22,7 @@ export default function AdminLoginPage() {
         if (adminProfile.app_role === 'developer' || adminProfile.app_role === 'admin') {
           router.push('/');
         } else if (adminProfile.app_role === 'staff') {
-          router.push('/orders');
+          router.push('/staff');
         } else if (adminProfile.app_role === 'retail') {
           router.push('/inventory');
         } else if (adminProfile.app_role === 'printer') {

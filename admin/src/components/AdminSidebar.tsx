@@ -29,9 +29,10 @@ export function AdminSidebar() {
   } = useAdminAuth();
 
   const allLinks = [
+    { label: 'Home', shortLabel: 'Home', href: '/staff', icon: Home, show: role === 'staff' },
     { label: 'Dashboard', shortLabel: 'Dashboard', href: '/', icon: Home, show: role === 'admin' || (role === 'developer' && canAccessDashboard) },
     { label: 'Orders Queue', shortLabel: 'Orders', href: '/orders', icon: Timer, show: role === 'developer' && canManageOrders },
-    { label: 'QR Scanner', shortLabel: 'Scanner', href: '/scan', icon: QrCode, show: role === 'admin' || role === 'staff' || (canScanQr && !isPrinter) },
+    { label: role === 'staff' ? 'Scan' : 'QR Scanner', shortLabel: role === 'staff' ? 'Scan' : 'Scanner', href: '/scan', icon: QrCode, show: role === 'admin' || role === 'staff' || (canScanQr && !isPrinter) },
     { label: 'Inventory', shortLabel: 'Inventory', href: '/inventory', icon: ListTodo, show: role === 'staff' || role === 'retail' || role === 'developer' },
     { label: 'Menu Management', shortLabel: 'Menu', href: '/menu', icon: ListCollapse, show: role === 'admin' || role === 'developer' },
     { label: 'Teacher Management', shortLabel: 'Teachers', href: '/staff-requests', icon: FileCheck, show: role === 'admin' || role === 'developer' },
@@ -46,7 +47,7 @@ export function AdminSidebar() {
     <>
       <aside className="hidden md:flex w-20 bg-white border-r border-[#EEEEEE] flex-col items-center justify-between py-6 px-3 flex-shrink-0 z-30 select-none min-h-screen sticky top-0 h-screen print:hidden">
         <div className="flex flex-col items-center gap-7">
-          <Link href="/" className="flex flex-col items-center gap-1.5 group">
+          <Link href={role === 'staff' ? '/staff' : '/'} className="flex flex-col items-center gap-1.5 group">
             <div className="flex h-10 w-10 items-center justify-center">
               <img src="/logo/logo_clr.svg" alt="Cafeteria Logo" className="h-8 w-8 object-contain" />
             </div>
@@ -55,7 +56,7 @@ export function AdminSidebar() {
           <nav className="flex flex-col items-center gap-3">
             {visibleLinks.map((link) => {
               const Icon = link.icon;
-              const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+              const isActive = link.href === '/' || link.href === '/staff' ? pathname === link.href : pathname.startsWith(link.href);
               return (
                 <Link
                   key={link.href}
@@ -73,22 +74,24 @@ export function AdminSidebar() {
           </nav>
         </div>
 
-        <div className="flex flex-col items-center gap-3">
-          <button
-            onClick={signOut}
-            title="Sign Out"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#666666] hover:text-[#D94A43] hover:bg-red-50 transition"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
-        </div>
+        {role && role !== 'staff' && (
+          <div className="flex flex-col items-center gap-3">
+            <button
+              onClick={signOut}
+              title="Sign Out"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#666666] hover:text-[#D94A43] hover:bg-red-50 transition"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </aside>
 
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#EEEEEE] px-2 py-1.5 shadow-2xl safe-area-bottom print:hidden">
         <div className="flex items-center justify-around gap-1 overflow-x-auto no-scrollbar max-w-lg mx-auto">
           {visibleLinks.map((link) => {
             const Icon = link.icon;
-            const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+            const isActive = link.href === '/' || link.href === '/staff' ? pathname === link.href : pathname.startsWith(link.href);
             return (
               <Link
                 key={link.href}
@@ -114,19 +117,21 @@ export function AdminSidebar() {
             );
           })}
 
-          <button
-            type="button"
-            onClick={signOut}
-            title="Sign Out"
-            className="flex flex-col items-center justify-center flex-1 min-w-[56px] py-1 px-1 rounded-xl text-[#666666] hover:text-[#D94A43] transition active:scale-95"
-          >
-            <div className="flex items-center justify-center h-8 w-8 rounded-xl">
-              <LogOut className="h-5 w-5 stroke-2" />
-            </div>
-            <span className="text-[9px] font-medium tracking-tight mt-0.5 truncate max-w-[62px]">
-              Sign Out
-            </span>
-          </button>
+          {role && role !== 'staff' && (
+            <button
+              type="button"
+              onClick={signOut}
+              title="Sign Out"
+              className="flex flex-col items-center justify-center flex-1 min-w-[56px] py-1 px-1 rounded-xl text-[#666666] hover:text-[#D94A43] transition active:scale-95"
+            >
+              <div className="flex items-center justify-center h-8 w-8 rounded-xl">
+                <LogOut className="h-5 w-5 stroke-2" />
+              </div>
+              <span className="text-[9px] font-medium tracking-tight mt-0.5 truncate max-w-[62px]">
+                Sign Out
+              </span>
+            </button>
+          )}
         </div>
       </nav>
     </>

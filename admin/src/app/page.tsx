@@ -92,7 +92,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (!loading && adminUser) {
       if (role === 'staff') {
-        router.push('/orders');
+        router.push('/staff');
       } else if (role === 'retail') {
         router.push('/inventory');
       } else if (role === 'printer') {
