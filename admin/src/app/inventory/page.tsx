@@ -244,183 +244,98 @@ export default function AdminInventoryPage() {
                 </p>
               </div>
             ) : (
-              <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:hidden gap-3">
-                  {items.map((item) => (
-                    <div
-                      key={item.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => openEditModal(item)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          openEditModal(item);
-                        }
-                      }}
-                      className="rounded-2xl border border-[#EEEEEE] bg-white p-3 shadow-xs flex flex-col justify-between cursor-pointer hover:border-[#F47721] hover:shadow-md active:scale-[0.98] transition text-left"
-                    >
-                      <div>
-                        <div className="relative h-24 w-full rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center mb-2.5">
-                          {item.image_url ? (
-                            <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
-                          ) : (
-                            <Utensils className="h-6 w-6 text-[#888888]" />
-                          )}
-                          <span
-                            className={`absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold shadow-xs border ${
-                              item.is_available
-                                ? 'bg-green-50/95 border-green-200 text-[#269B62]'
-                                : 'bg-red-50/95 border-red-200 text-[#D94A43]'
-                            }`}
-                          >
-                            {item.is_available ? (
-                              <>
-                                <CheckCircle2 className="h-2.5 w-2.5" />
-                                <span>Available</span>
-                              </>
-                            ) : (
-                              <>
-                                <XCircle className="h-2.5 w-2.5" />
-                                <span>Sold Out</span>
-                              </>
-                            )}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-1 mb-1">
-                          <span className="rounded-md bg-[#FAFAFA] border border-[#EEEEEE] px-1.5 py-0.5 text-[9px] font-semibold text-[#666666] truncate max-w-[85px]">
-                            {item.category_name || 'General'}
-                          </span>
-                          <span className="font-mono text-xs font-black text-[#252525] tabular-nums">
-                            ₹{(item.price / 100).toFixed(0)}
-                          </span>
-                        </div>
-
-                        <h3 className="font-bold text-[#252525] text-xs line-clamp-2 leading-tight">
-                          {item.name}
-                        </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                {items.map((item) => (
+                  <div
+                    key={item.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openEditModal(item)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openEditModal(item);
+                      }
+                    }}
+                    className="group relative h-52 sm:h-60 w-full overflow-hidden rounded-2xl border border-[#EEEEEE] bg-[#1a1817] shadow-xs cursor-pointer hover:border-[#F47721] hover:shadow-lg active:scale-[0.98] transition-all text-left flex flex-col justify-between p-3.5"
+                  >
+                    {item.image_url ? (
+                      <img
+                        src={item.image_url}
+                        alt={item.name}
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#35261e] via-[#241d1a] to-[#161413] flex items-center justify-center">
+                        <Utensils className="h-10 w-10 text-white/15" />
                       </div>
+                    )}
 
-                      <div className="mt-2.5 pt-2 border-t border-[#EEEEEE]/80">
-                        {item.track_inventory ? (
-                          <div className="flex items-baseline justify-between">
-                            <span className="text-[10px] text-[#888888]">Stock:</span>
-                            <div className="flex items-center gap-1">
-                              <span
-                                className={`font-mono text-sm font-black tabular-nums ${
-                                  item.stock_quantity === 0
-                                    ? 'text-[#D94A43]'
-                                    : item.is_low_stock
-                                    ? 'text-amber-700'
-                                    : 'text-[#269B62]'
-                                }`}
-                              >
-                                {item.stock_quantity}
-                              </span>
-                              {item.is_low_stock && (
-                                <AlertTriangle className="h-3 w-3 text-amber-500 flex-shrink-0" />
-                              )}
-                            </div>
-                          </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25 pointer-events-none" />
+
+                    <div className="relative z-10 flex items-start justify-between gap-1.5">
+                      <span className="rounded-full bg-black/50 backdrop-blur-md border border-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/95 truncate max-w-[90px]">
+                        {item.category_name || 'General'}
+                      </span>
+
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold backdrop-blur-md border shadow-xs flex-shrink-0 ${
+                          item.is_available
+                            ? 'bg-emerald-500/90 border-emerald-400/50 text-white'
+                            : 'bg-rose-500/90 border-rose-400/50 text-white'
+                        }`}
+                      >
+                        {item.is_available ? (
+                          <>
+                            <CheckCircle2 className="h-2.5 w-2.5" />
+                            <span>Available</span>
+                          </>
                         ) : (
-                          <div className="text-[10px] font-semibold text-[#888888]">
-                            Unlimited
-                          </div>
+                          <>
+                            <XCircle className="h-2.5 w-2.5" />
+                            <span>Sold Out</span>
+                          </>
                         )}
-                      </div>
+                      </span>
                     </div>
-                  ))}
-                </div>
 
-                <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {items.map((item) => (
-                    <div
-                      key={item.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => openEditModal(item)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          openEditModal(item);
-                        }
-                      }}
-                      className="rounded-2xl border border-[#EEEEEE] bg-white p-4 shadow-xs flex flex-col justify-between cursor-pointer hover:border-[#F47721] hover:shadow-md active:scale-[0.98] transition text-left"
-                    >
-                      <div>
-                        <div className="relative h-32 w-full rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center mb-3">
-                          {item.image_url ? (
-                            <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
-                          ) : (
-                            <Utensils className="h-7 w-7 text-[#888888]" />
-                          )}
-                          <span
-                            className={`absolute top-2 right-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold shadow-xs border ${
-                              item.is_available
-                                ? 'bg-green-50/95 border-green-200 text-[#269B62]'
-                                : 'bg-red-50/95 border-red-200 text-[#D94A43]'
-                            }`}
-                          >
-                            {item.is_available ? (
-                              <>
-                                <CheckCircle2 className="h-3 w-3" />
-                                <span>Available</span>
-                              </>
-                            ) : (
-                              <>
-                                <XCircle className="h-3 w-3" />
-                                <span>Sold Out</span>
-                              </>
-                            )}
-                          </span>
-                        </div>
+                    <div className="relative z-10 space-y-2">
+                      <h3 className="font-bold text-white text-sm sm:text-base line-clamp-2 leading-snug drop-shadow-xs">
+                        {item.name}
+                      </h3>
 
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <span className="rounded-md bg-[#FAFAFA] border border-[#EEEEEE] px-2 py-0.5 text-[10px] font-semibold text-[#666666] truncate max-w-[120px]">
-                            {item.category_name || 'General'}
-                          </span>
-                          <span className="font-mono text-sm font-black text-[#252525] tabular-nums">
-                            ₹{(item.price / 100).toFixed(2)}
-                          </span>
-                        </div>
-
-                        <h3 className="font-bold text-[#252525] text-sm line-clamp-1">
-                          {item.name}
-                        </h3>
-                      </div>
-
-                      <div className="mt-3 pt-2.5 border-t border-[#EEEEEE] flex items-center justify-between text-xs">
-                        <span className="text-[11px] font-medium text-[#888888]">
-                          {item.track_inventory ? 'Stock Mode' : 'Mode'}
+                      <div className="pt-2 border-t border-white/15 flex items-center justify-between gap-2">
+                        <span className="font-mono text-sm font-black text-white tabular-nums drop-shadow-xs">
+                          ₹{(item.price / 100).toFixed(0)}
                         </span>
+
                         {item.track_inventory ? (
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1">
+                            {item.is_low_stock && (
+                              <AlertTriangle className="h-3 w-3 text-amber-400 flex-shrink-0" />
+                            )}
                             <span
-                              className={`font-mono text-sm font-black tabular-nums ${
+                              className={`rounded-lg px-2 py-0.5 font-mono text-[11px] font-black tabular-nums border backdrop-blur-md ${
                                 item.stock_quantity === 0
-                                  ? 'text-[#D94A43]'
+                                  ? 'bg-rose-500/85 text-white border-rose-400/50'
                                   : item.is_low_stock
-                                  ? 'text-amber-700'
-                                  : 'text-[#269B62]'
+                                    ? 'bg-amber-500/90 text-white border-amber-300/50'
+                                    : 'bg-white/20 text-white border-white/25'
                               }`}
                             >
                               {item.stock_quantity} left
                             </span>
-                            {item.is_low_stock && (
-                              <AlertTriangle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
-                            )}
                           </div>
                         ) : (
-                          <span className="rounded-full bg-[#FAFAFA] border border-[#EEEEEE] px-2.5 py-0.5 text-[10px] font-bold text-[#666666]">
+                          <span className="rounded-lg bg-white/20 backdrop-blur-md border border-white/25 px-2 py-0.5 text-[10px] font-bold text-white">
                             Unlimited
                           </span>
                         )}
                       </div>
                     </div>
-                  ))}
-                </div>
-              </>
+                  </div>
+                ))}
+              </div>
             )}
 
             {editingItem && (

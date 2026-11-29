@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Upgraded `/scan` across all roles to auto-start the rear camera on mount in a GPay-style viewfinder, removing Stop and Camera Switch buttons.
   - Added modal **Invalid QR Code** popup with immediate scan-again recovery, plus prominent **Order Completed** and **Expired** banners when scanning fulfilled or past-cutoff QR passes.
   - Added `image_key` and `image_url` resolution to `GET /api/v1/admin/inventory` in `backend/src/routes/adminInventory.ts`, and `is_expired` awareness on `POST /api/v1/admin/orders/verify-qr` in `backend/src/routes/adminOrders.ts`.
-  - Refactored `admin/src/app/inventory/page.tsx` so every card displays the dish image (`image_url`) and is fully clickable (removing inner buttons), opening the edit modal with slidable pill toggles for **Stock Mode** (`Unlimited` vs `Stock`) and **Item Availability** (`Available` vs `Not Available (Sold Out)`).
+  - Refactored `admin/src/app/inventory/page.tsx` so every card renders the dish photo (`image_url`) as a full-bleed background image with high-contrast scrim overlay, clickable card trigger (removing inner buttons), and modal slidable pill toggles for **Stock Mode** (`Unlimited` vs `Stock`) and **Item Availability** (`Available` vs `Not Available (Sold Out)`).
 - **Daily Category Stock Reset System (`backend`, `admin`, `supabase`)**:
   - Added `daily_reset boolean NOT NULL DEFAULT false` to `public.categories`.
   - Added `'daily_reset'` valid reason to `inventory_logs_reason_check` constraint.

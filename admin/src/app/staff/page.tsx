@@ -111,7 +111,7 @@ function parseToken(raw: string): string {
       if (parsed.token) return String(parsed.token).trim();
       if (parsed.qr_token) return String(parsed.qr_token).trim();
       if (parsed.qr_verification_token) return String(parsed.qr_verification_token).trim();
-    } catch {}
+    } catch { }
   }
 
   if (trimmed.includes('http://') || trimmed.includes('https://') || trimmed.includes('/scan?') || trimmed.includes('/receipt?')) {
@@ -124,7 +124,7 @@ function parseToken(raw: string): string {
       if (idMatch && idMatch[1]) {
         return decodeURIComponent(idMatch[1]).trim();
       }
-    } catch {}
+    } catch { }
   }
 
   const cafMatch = trimmed.match(/CAF-QR-[A-Za-z0-9_-]+/i);
@@ -151,14 +151,14 @@ function playScanBeep() {
     gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.15);
     osc.start(ctx.currentTime);
     osc.stop(ctx.currentTime + 0.15);
-  } catch {}
+  } catch { }
 }
 
 function triggerHaptic() {
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
     try {
       navigator.vibrate([40, 50, 40]);
-    } catch {}
+    } catch { }
   }
 }
 
@@ -338,8 +338,8 @@ export default function StaffHomePage() {
               if (first?.rawValue) {
                 onCodeDetected(first.rawValue);
               }
-            }).catch(() => {});
-          } catch {}
+            }).catch(() => { });
+          } catch { }
         }
 
         try {
@@ -352,7 +352,7 @@ export default function StaffHomePage() {
             onCodeDetected(code.data);
             return;
           }
-        } catch {}
+        } catch { }
       }
     }
 
@@ -437,8 +437,8 @@ export default function StaffHomePage() {
               if (first?.rawValue) {
                 onCodeDetected(first.rawValue);
               }
-            }).catch(() => {});
-          } catch {}
+            }).catch(() => { });
+          } catch { }
         }
 
         try {
@@ -450,7 +450,7 @@ export default function StaffHomePage() {
             onCodeDetected(code.data);
             return;
           }
-        } catch {}
+        } catch { }
 
         setInvalidPopup('No valid QR code was detected in the selected image.');
       };
@@ -485,13 +485,13 @@ export default function StaffHomePage() {
       setScanResult((prev) =>
         prev
           ? {
-              ...prev,
-              order_stage: 'COLLECTED',
-              order_status: 'COLLECTED',
-              collected_at: new Date().toISOString(),
-              is_eligible_for_collection: false,
-              ineligibility_reason: 'Order already collected',
-            }
+            ...prev,
+            order_stage: 'COLLECTED',
+            order_status: 'COLLECTED',
+            collected_at: new Date().toISOString(),
+            is_eligible_for_collection: false,
+            ineligibility_reason: 'Order already collected',
+          }
           : null
       );
       fetchStaffData();
@@ -587,17 +587,11 @@ export default function StaffHomePage() {
       <div className="flex-1 p-5 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-7 overflow-x-hidden min-w-0">
         <header className="xl:col-span-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-5">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF7F0] border border-[#F47721]/25 shadow-xs">
-              <img src="/logo/logo_clr.svg" alt="Cafeteria Logo" className="h-7 w-7 object-contain" />
-            </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-[#252525]">
-                  Home
+                  DashBoard
                 </h1>
-                <span className="rounded-full bg-green-50 border border-green-200 px-2.5 py-0.5 text-[10px] font-bold text-[#269B62] uppercase tracking-wider">
-                  STAFF
-                </span>
               </div>
               <p className="text-xs text-[#666666] mt-0.5">
                 Welcome back, {adminProfile?.display_name || adminUser.email?.split('@')[0]}
@@ -636,16 +630,10 @@ export default function StaffHomePage() {
           <div className="rounded-2xl bg-gradient-to-br from-[#FFF7F0] via-white to-white border-2 border-[#F47721]/30 p-6 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F47721]/15 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F47721] text-white shadow-sm shadow-[#F47721]/25">
-                  <QrCode className="h-5 w-5" />
-                </div>
                 <div>
                   <h2 className="text-sm font-bold text-[#252525] tracking-wide">
-                    QR Order Scanner
+                    QR Scanner
                   </h2>
-                  <p className="text-[11px] text-[#666666]">
-                    Start camera to scan customer pickup QR passes
-                  </p>
                 </div>
               </div>
 
@@ -653,7 +641,7 @@ export default function StaffHomePage() {
                 href="/scan"
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F47721] hover:underline self-start sm:self-auto"
               >
-                <span>Open Full Scanner</span>
+                <span>Scanner Page</span>
                 <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
@@ -694,14 +682,8 @@ export default function StaffHomePage() {
 
               {!cameraActive && (
                 <div className="text-center p-6 space-y-3">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5 border border-white/10 text-stone-300">
-                    <Camera className="h-7 w-7" />
-                  </div>
                   <div>
                     <p className="text-xs font-bold text-white">QR Camera Ready</p>
-                    <p className="text-[11px] text-stone-400 mt-1 max-w-xs mx-auto">
-                      Tap Start to activate camera scanner
-                    </p>
                   </div>
                   <div className="flex items-center justify-center gap-2.5">
                     <button
@@ -709,8 +691,7 @@ export default function StaffHomePage() {
                       onClick={startCamera}
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/30 transition active:scale-95"
                     >
-                      <Camera className="h-3.5 w-3.5" />
-                      <span>Start Scanner</span>
+                      <span>Scan QR</span>
                     </button>
                     <button
                       type="button"
@@ -772,13 +753,12 @@ export default function StaffHomePage() {
                         #{scanResult.order_number}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
-                          isScanCompleted
-                            ? 'bg-green-50 border-green-200 text-[#269B62]'
-                            : isScanExpired
-                              ? 'bg-rose-50 border-rose-200 text-[#D94A43]'
-                              : 'bg-amber-50 border-amber-200 text-amber-700'
-                        }`}
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${isScanCompleted
+                          ? 'bg-green-50 border-green-200 text-[#269B62]'
+                          : isScanExpired
+                            ? 'bg-rose-50 border-rose-200 text-[#D94A43]'
+                            : 'bg-amber-50 border-amber-200 text-amber-700'
+                          }`}
                       >
                         {isScanCompleted ? 'Order Completed' : isScanExpired ? 'Expired' : 'Order Placed'}
                       </span>
@@ -1035,16 +1015,12 @@ export default function StaffHomePage() {
           <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 border border-amber-200/70">
-                  <Boxes className="h-4 w-4 text-[#F47721]" />
-                </div>
                 <div>
-                  <h3 className="text-xs font-bold text-[#252525] tracking-wide">Inventory Stocks</h3>
-                  <p className="text-[10px] text-[#888888]">Showing top 4 items</p>
+                  <h3 className="text-xs font-bold text-[#252525] tracking-wide">Inventory</h3>
                 </div>
               </div>
               <Link href="/inventory" className="text-[11px] font-bold text-[#F47721] hover:underline flex items-center gap-0.5">
-                <span>View More</span>
+                <span>More</span>
                 <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
@@ -1066,11 +1042,10 @@ export default function StaffHomePage() {
                   return (
                     <div
                       key={item.id}
-                      className={`rounded-xl p-3 border flex items-center justify-between gap-2 text-xs transition ${
-                        isLow
-                          ? 'bg-amber-50/40 border-amber-200/60'
-                          : 'bg-[#FAFAFA] border-[#EEEEEE]'
-                      }`}
+                      className={`rounded-xl p-3 border flex items-center justify-between gap-2 text-xs transition ${isLow
+                        ? 'bg-amber-50/40 border-amber-200/60'
+                        : 'bg-[#FAFAFA] border-[#EEEEEE]'
+                        }`}
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
@@ -1082,9 +1057,8 @@ export default function StaffHomePage() {
                           )}
                           <span>•</span>
                           <span
-                            className={`font-bold ${
-                              item.is_available ? 'text-[#269B62]' : 'text-[#D94A43]'
-                            }`}
+                            className={`font-bold ${item.is_available ? 'text-[#269B62]' : 'text-[#D94A43]'
+                              }`}
                           >
                             {item.is_available ? 'Available' : 'Sold Out'}
                           </span>
@@ -1094,13 +1068,12 @@ export default function StaffHomePage() {
                       <div className="text-right flex-shrink-0">
                         {item.track_inventory ? (
                           <span
-                            className={`inline-block rounded-lg px-2.5 py-1 font-mono text-[11px] font-black tabular-nums border ${
-                              item.stock_quantity === 0
-                                ? 'bg-red-50 text-[#D94A43] border-red-200'
-                                : isLow
-                                  ? 'bg-amber-100 text-amber-900 border-amber-300'
-                                  : 'bg-white text-[#252525] border-[#EEEEEE]'
-                            }`}
+                            className={`inline-block rounded-lg px-2.5 py-1 font-mono text-[11px] font-black tabular-nums border ${item.stock_quantity === 0
+                              ? 'bg-red-50 text-[#D94A43] border-red-200'
+                              : isLow
+                                ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                : 'bg-white text-[#252525] border-[#EEEEEE]'
+                              }`}
                           >
                             {item.stock_quantity} left
                           </span>
@@ -1115,20 +1088,6 @@ export default function StaffHomePage() {
                 })}
               </div>
             )}
-          </div>
-
-          <div className="rounded-2xl bg-gradient-to-br from-[#FFF7F0] to-white border border-[#F47721]/20 p-5 shadow-xs flex items-center gap-4">
-            <img
-              src="/icons/cafe ico 1.png"
-              alt="Cafeteria Icon"
-              className="h-12 w-12 object-contain flex-shrink-0"
-            />
-            <div className="min-w-0">
-              <img src="/lg_title_blk.svg" alt="Cafeteria CEV" className="h-4 w-auto object-contain" />
-              <p className="text-[11px] text-[#666666] mt-1">
-                Counter #1 Pickup &amp; Inventory Dispatch
-              </p>
-            </div>
           </div>
         </aside>
       </div>

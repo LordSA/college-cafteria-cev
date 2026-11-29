@@ -8,7 +8,6 @@ import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import {
-  QrCode,
   Camera,
   CheckCircle2,
   XCircle,
@@ -87,7 +86,7 @@ function parseToken(raw: string): string {
       if (parsed.token) return String(parsed.token).trim();
       if (parsed.qr_token) return String(parsed.qr_token).trim();
       if (parsed.qr_verification_token) return String(parsed.qr_verification_token).trim();
-    } catch {}
+    } catch { }
   }
 
   if (trimmed.includes('http://') || trimmed.includes('https://') || trimmed.includes('/scan?') || trimmed.includes('/receipt?')) {
@@ -100,7 +99,7 @@ function parseToken(raw: string): string {
       if (idMatch && idMatch[1]) {
         return decodeURIComponent(idMatch[1]).trim();
       }
-    } catch {}
+    } catch { }
   }
 
   const cafMatch = trimmed.match(/CAF-QR-[A-Za-z0-9_-]+/i);
@@ -127,14 +126,14 @@ function playScanBeep() {
     gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.15);
     osc.start(ctx.currentTime);
     osc.stop(ctx.currentTime + 0.15);
-  } catch {}
+  } catch { }
 }
 
 function triggerHaptic() {
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
     try {
       navigator.vibrate([40, 50, 40]);
-    } catch {}
+    } catch { }
   }
 }
 
@@ -260,8 +259,8 @@ function AdminScanContent() {
               if (first?.rawValue) {
                 onCodeDetected(first.rawValue);
               }
-            }).catch(() => {});
-          } catch {}
+            }).catch(() => { });
+          } catch { }
         }
 
         try {
@@ -274,7 +273,7 @@ function AdminScanContent() {
             onCodeDetected(code.data);
             return;
           }
-        } catch {}
+        } catch { }
       }
     }
 
@@ -335,7 +334,7 @@ function AdminScanContent() {
         try {
           const capabilities = (track.getCapabilities?.() || {}) as { torch?: boolean };
           setTorchSupported(Boolean(capabilities.torch));
-        } catch {}
+        } catch { }
       }
 
       if (videoRef.current) {
@@ -389,7 +388,7 @@ function AdminScanContent() {
           advanced: [{ torch: nextTorch }],
         });
         setTorchOn(nextTorch);
-      } catch {}
+      } catch { }
     }
   };
 
@@ -420,8 +419,8 @@ function AdminScanContent() {
               if (first?.rawValue) {
                 onCodeDetected(first.rawValue);
               }
-            }).catch(() => {});
-          } catch {}
+            }).catch(() => { });
+          } catch { }
         }
 
         try {
@@ -434,7 +433,7 @@ function AdminScanContent() {
             onCodeDetected(code.data);
             return;
           }
-        } catch {}
+        } catch { }
 
         setInvalidPopupMessage('No valid QR code was detected in the selected image.');
       };
@@ -534,16 +533,10 @@ function AdminScanContent() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-5">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-100 text-[#F47721]">
-                    <QrCode className="h-4 w-4" />
-                  </span>
                   <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#252525]">
-                    Pickup Pass Scanner
+                    QR Scanner
                   </h1>
                 </div>
-                <p className="mt-1 text-xs text-[#666666]">
-                  Point camera at any customer QR pass to scan instantly
-                </p>
               </div>
 
               {result && (
@@ -577,21 +570,16 @@ function AdminScanContent() {
                   />
 
                   <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[11px] font-bold text-white">
-                      <span className={`h-2 w-2 rounded-full ${cameraActive ? 'bg-emerald-400 animate-pulse' : 'bg-stone-400'}`} />
-                      <span>{verifying ? 'Verifying...' : cameraActive ? 'Scanning QR' : 'Initializing Camera'}</span>
-                    </span>
 
                     <div className="flex items-center gap-2">
                       {cameraActive && torchSupported && (
                         <button
                           type="button"
                           onClick={toggleTorch}
-                          className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md border transition ${
-                            torchOn
-                              ? 'bg-amber-400 border-amber-300 text-stone-900'
-                              : 'bg-black/55 border-white/20 text-white hover:bg-black/75'
-                          }`}
+                          className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md border transition ${torchOn
+                            ? 'bg-amber-400 border-amber-300 text-stone-900'
+                            : 'bg-black/55 border-white/20 text-white hover:bg-black/75'
+                            }`}
                           title="Toggle Flashlight"
                         >
                           {torchOn ? <Flashlight className="h-4 w-4" /> : <FlashlightOff className="h-4 w-4" />}
@@ -605,7 +593,6 @@ function AdminScanContent() {
                         title="Upload QR Image"
                       >
                         <ImageIcon className="h-4 w-4" />
-                        <span>Upload QR</span>
                       </button>
                     </div>
                   </div>
@@ -622,19 +609,19 @@ function AdminScanContent() {
                       </div>
 
                       <p className="mt-6 text-xs font-semibold text-white/95 bg-black/60 px-4 py-1.5 rounded-full backdrop-blur-md border border-white/10">
-                        Scan any Cafeteria pickup QR code
+                        Scan QR code
                       </p>
                     </div>
                   )}
 
                   {!cameraActive && (
                     <div className="text-center p-6 space-y-3 z-10">
-                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 border border-white/15 text-stone-300">
+                      <div className="mx-auto flex h-14 w-14 items-center justify-center  text-stone-300">
                         {cameraError ? <AlertCircle className="h-7 w-7 text-rose-400" /> : <Loader2 className="h-7 w-7 animate-spin text-[#F47721]" />}
                       </div>
                       <div>
                         <p className="text-xs font-bold text-white">
-                          {cameraError ? 'Camera Unavailable' : 'Starting Camera Scanner...'}
+                          {cameraError ? 'Camera Unavailable' : 'Loading...'}
                         </p>
                         {cameraError && (
                           <p className="text-[11px] text-stone-400 mt-1 max-w-xs mx-auto">
@@ -706,30 +693,28 @@ function AdminScanContent() {
                         #{result.order_number}
                       </span>
                       <span
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${
-                          isCompleted
-                            ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
-                            : isExpired
-                              ? 'bg-rose-50 text-[#D94A43] border-rose-200'
-                              : 'bg-amber-50 text-amber-700 border-amber-200'
-                        }`}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${isCompleted
+                          ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
+                          : isExpired
+                            ? 'bg-rose-50 text-[#D94A43] border-rose-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                          }`}
                       >
                         {isCompleted ? 'Order Completed' : isExpired ? 'Expired' : 'Ready for Pickup'}
                       </span>
                       <span
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${
-                          result.payment_status === 'paid'
-                            ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
-                            : result.payment_method === 'pay_later'
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${result.payment_status === 'paid'
+                          ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
+                          : result.payment_method === 'pay_later'
                             ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
                             : 'bg-rose-50 text-[#D94A43] border-rose-200'
-                        }`}
+                          }`}
                       >
                         {result.payment_status === 'paid'
                           ? 'Paid'
                           : result.payment_method === 'pay_later'
-                          ? 'Faculty Pay Later'
-                          : result.payment_status}
+                            ? 'Faculty Pay Later'
+                            : result.payment_status}
                       </span>
                     </div>
 
@@ -837,9 +822,8 @@ function AdminScanContent() {
                           key={item.id}
                           type="button"
                           onClick={() => toggleCheckItem(item.id)}
-                          className={`w-full p-3.5 flex items-center justify-between text-left transition ${
-                            isChecked ? 'bg-orange-50/50' : 'hover:bg-white'
-                          }`}
+                          className={`w-full p-3.5 flex items-center justify-between text-left transition ${isChecked ? 'bg-orange-50/50' : 'hover:bg-white'
+                            }`}
                         >
                           <div className="flex items-center gap-3">
                             {isChecked ? (
