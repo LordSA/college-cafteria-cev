@@ -516,9 +516,27 @@ adminOrdersRouter.post(
         });
 
         if (!rpcErr && rpcResult) {
+          const rpcExpired = isOrderQrExpired(rpcResult.created_at);
+          const rpcStage = rpcResult.order_stage || (rpcResult.order_status === 'COLLECTED' || rpcResult.order_status === 'completed' ? 'COLLECTED' : 'ORDER_PLACED');
+          const rpcPaid = rpcResult.payment_status === 'paid' || rpcResult.payment_method === 'pay_later';
+          const rpcCollected = rpcStage === 'COLLECTED' || Boolean(rpcResult.qr_consumed_at);
+          let nextEligible = rpcResult.is_eligible_for_collection;
+          let nextReason = rpcResult.ineligibility_reason;
+          if (!rpcCollected && rpcExpired) {
+            nextEligible = false;
+            nextReason = 'Order pickup pass expired at 10:00 PM IST. Uncollected meal closed.';
+          } else if (!rpcCollected && rpcStage === 'ORDER_PLACED' && rpcPaid) {
+            nextEligible = true;
+            nextReason = null;
+          }
           return c.json({
             success: true,
-            data: rpcResult,
+            data: {
+              ...rpcResult,
+              is_expired: rpcExpired,
+              is_eligible_for_collection: nextEligible,
+              ineligibility_reason: nextReason,
+            },
           });
         }
 
@@ -606,6 +624,7 @@ adminOrdersRouter.post(
           account_type: customerProfile?.account_type || 'student',
         },
         items: order.order_items || [],
+        is_expired: isExpired,
         is_eligible_for_collection: isEligible,
         ineligibility_reason: ineligibilityReason,
       },

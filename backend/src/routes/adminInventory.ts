@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Env, AuthContextVariables } from '../types/env';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
+import { getPublicImageUrl } from '../lib/storage';
 
 const InventoryUpdateSchema = z.object({
   stock_quantity: z.number().int().min(0, 'Stock quantity cannot be negative').optional(),
@@ -65,6 +66,8 @@ adminInventoryRouter.get('/', async (c) => {
       price: item.price,
       category_id: item.category_id,
       category_name: item.categories?.name,
+      image_key: item.image_key,
+      image_url: item.image_key ? getPublicImageUrl(item.image_key, c.env) : null,
       is_available: item.is_available,
       track_inventory: trackInventory,
       stock_quantity: stockQuantity,

@@ -74,7 +74,7 @@ function parseToken(raw: string): string {
       if (parsed.token) return String(parsed.token).trim();
       if (parsed.qr_token) return String(parsed.qr_token).trim();
       if (parsed.qr_verification_token) return String(parsed.qr_verification_token).trim();
-    } catch {}
+    } catch { }
   }
 
   if (trimmed.includes('http://') || trimmed.includes('https://') || trimmed.includes('/scan?') || trimmed.includes('/receipt?')) {
@@ -87,7 +87,7 @@ function parseToken(raw: string): string {
       if (idMatch && idMatch[1]) {
         return decodeURIComponent(idMatch[1]).trim();
       }
-    } catch {}
+    } catch { }
   }
 
   const cafMatch = trimmed.match(/CAF-QR-[A-Za-z0-9_-]+/i);
@@ -114,14 +114,14 @@ function playScanBeep() {
     gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.15);
     osc.start(ctx.currentTime);
     osc.stop(ctx.currentTime + 0.15);
-  } catch {}
+  } catch { }
 }
 
 function triggerHaptic() {
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
     try {
       navigator.vibrate([40, 50, 40]);
-    } catch {}
+    } catch { }
   }
 }
 
@@ -233,8 +233,8 @@ function AdminScanContent() {
               if (first?.rawValue) {
                 onCodeDetected(first.rawValue);
               }
-            }).catch(() => {});
-          } catch {}
+            }).catch(() => { });
+          } catch { }
         }
 
         try {
@@ -248,7 +248,7 @@ function AdminScanContent() {
             onCodeDetected(code.data);
             return;
           }
-        } catch {}
+        } catch { }
 
         if (!detected) {
           setIsScanning(true);
@@ -314,7 +314,7 @@ function AdminScanContent() {
         try {
           const capabilities = (track.getCapabilities?.() || {}) as { torch?: boolean };
           setTorchSupported(Boolean(capabilities.torch));
-        } catch {}
+        } catch { }
       }
 
       if (videoRef.current) {
@@ -352,7 +352,7 @@ function AdminScanContent() {
           advanced: [{ torch: nextTorch }],
         });
         setTorchOn(nextTorch);
-      } catch {}
+      } catch { }
     }
   };
 
@@ -389,8 +389,8 @@ function AdminScanContent() {
               if (first?.rawValue) {
                 onCodeDetected(first.rawValue);
               }
-            }).catch(() => {});
-          } catch {}
+            }).catch(() => { });
+          } catch { }
         }
 
         try {
@@ -403,7 +403,7 @@ function AdminScanContent() {
             onCodeDetected(code.data);
             return;
           }
-        } catch {}
+        } catch { }
 
         setError('No QR code detected in the selected image. Please try another image or enter token manually.');
       };
@@ -507,16 +507,10 @@ function AdminScanContent() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-5">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-100 text-[#F47721]">
-                    <QrCode className="h-4 w-4" />
-                  </span>
                   <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#252525]">
-                    Pickup Pass Scanner
+                    QR Scanner
                   </h1>
                 </div>
-                <p className="mt-1 text-xs text-[#666666]">
-                  Scan student and faculty counter pickup QR pass or enter code manually
-                </p>
               </div>
 
               {result && (
@@ -550,11 +544,10 @@ function AdminScanContent() {
                       <button
                         type="button"
                         onClick={toggleTorch}
-                        className={`flex h-8 w-8 items-center justify-center rounded-xl border transition ${
-                          torchOn
-                            ? 'bg-amber-100 border-amber-300 text-amber-800'
-                            : 'bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100'
-                        }`}
+                        className={`flex h-8 w-8 items-center justify-center rounded-xl border transition ${torchOn
+                          ? 'bg-amber-100 border-amber-300 text-amber-800'
+                          : 'bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100'
+                          }`}
                         title="Toggle Flashlight"
                       >
                         {torchOn ? <Flashlight className="h-4 w-4" /> : <FlashlightOff className="h-4 w-4" />}
@@ -747,28 +740,26 @@ function AdminScanContent() {
                         #{result.order_number}
                       </span>
                       <span
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${
-                          stage === 'COLLECTED'
-                            ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
-                            : 'bg-amber-50 text-amber-700 border-amber-200'
-                        }`}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${stage === 'COLLECTED'
+                          ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
+                          : 'bg-amber-50 text-amber-700 border-amber-200'
+                          }`}
                       >
                         {stage === 'COLLECTED' ? 'Collected' : 'Ready for Pickup'}
                       </span>
                       <span
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${
-                          result.payment_status === 'paid'
-                            ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
-                            : result.payment_method === 'pay_later'
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${result.payment_status === 'paid'
+                          ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
+                          : result.payment_method === 'pay_later'
                             ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
                             : 'bg-rose-50 text-[#D94A43] border-rose-200'
-                        }`}
+                          }`}
                       >
                         {result.payment_status === 'paid'
                           ? 'Paid'
                           : result.payment_method === 'pay_later'
-                          ? 'Faculty Pay Later'
-                          : result.payment_status}
+                            ? 'Faculty Pay Later'
+                            : result.payment_status}
                       </span>
                     </div>
 
@@ -864,9 +855,8 @@ function AdminScanContent() {
                           key={item.id}
                           type="button"
                           onClick={() => toggleCheckItem(item.id)}
-                          className={`w-full p-3.5 flex items-center justify-between text-left transition ${
-                            isChecked ? 'bg-orange-50/50' : 'hover:bg-white'
-                          }`}
+                          className={`w-full p-3.5 flex items-center justify-between text-left transition ${isChecked ? 'bg-orange-50/50' : 'hover:bg-white'
+                            }`}
                         >
                           <div className="flex items-center gap-3">
                             {isChecked ? (

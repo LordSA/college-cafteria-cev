@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added
+- **Staff-Only Home Page & Scoped Navigation (`admin/src/app/staff/page.tsx`, `admin/src/components/AdminSidebar.tsx`, `admin/src/app/page.tsx`, `admin/src/app/login/page.tsx`)**:
+  - Created dedicated Staff Home Page at `/staff` (`admin/src/app/staff/page.tsx`) restricted exclusively to authenticated `staff` accounts, matching the pure-white & warm-orange Dashboard UI and assets (`/logo/logo_clr.svg`, `/lg_title_blk.svg`, `/icons/cafe ico 1.png`).
+  - Integrated embedded **QR Order Scanner** card (live camera `BarcodeDetector`/`jsQR` scan with laser sweep, manual QR token verification, QR screenshot upload, and 1-click meal dispatch), **Today's Order List** (filtered to today's IST date, capped at 5 orders with `View More` link to `/orders`), and **Inventory Stocks** panel (capped at 4 items with `View More` link to `/inventory`).
+  - Added prominent **Sign Out** button in the top header of `/staff`.
+  - Updated `AdminSidebar.tsx` so `staff` users see strictly **Home** (`/staff`), **Scan** (`/scan`), and **Inventory** (`/inventory`) in the navigation bar, with the sidebar/mobile-nav Sign Out button removed exclusively for `staff` users.
+  - Updated role redirects in `admin/src/app/page.tsx` and `admin/src/app/login/page.tsx` to route `staff` logins directly to `/staff`.
 - **Daily Category Stock Reset System (`backend`, `admin`, `supabase`)**:
   - Added `daily_reset boolean NOT NULL DEFAULT false` to `public.categories`.
   - Added `'daily_reset'` valid reason to `inventory_logs_reason_check` constraint.
