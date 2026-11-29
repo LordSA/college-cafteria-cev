@@ -21,12 +21,14 @@ college-canteen-cev/
 ├── docs/                     # Technical specifications, design systems & rules
 ├── supabase/migrations/      # Supabase CLI-compatible SQL migration files
 ├── AGENTS.md                 # Strict operating rules for automated agents & developers
+├── CODE_OF_CONDUCT.md        # Collaborator and repository conduct standards
 ├── CONTRIBUTING.md           # Contribution guidelines, developer attribution & proprietary notice
 ├── LICENSE                   # Proprietary License — All Rights Reserved (Copyright © 2026 Shibili Aman TK)
+├── SECURITY.md               # Security architecture & responsible vulnerability disclosure policy
 ├── design.md                 # Unified design system index & cross-app guidelines
 ├── changelogs.md             # Chronological record of codebase modifications
 ├── project_memory.md         # Persistent system memory & file/function register
-└── README.md                 # Primary repo guide & local development instructions
+└── README.md                 # Standard project overview, features, roles & contributors
 ```
 
 ---

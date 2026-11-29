@@ -25,6 +25,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Unified `qr_verification_token` with `order_number` (`CAF-YYMMDD-XXXX`) across `orders.ts` (`POST /api/v1/orders` Pay Later, `POST /api/v1/orders/verify-payment`) and `webhooks.ts`.
   - Created database migrations `backend/migrations/0017_unify_qr_token_with_order_number.sql` and `supabase/migrations/20261129000000_unify_qr_token_with_order_number.sql` (and appended to `supabase/complete_setup.sql`) to backfill existing `orders.qr_verification_token = order_number` and update `public.verify_qr_token()` and `public.generate_qr_token()`.
   - Updated `adminOrders.ts` (`findOrderByQrOrOrderNumber`) and frontend QR displays/scanners (`track`, `receipt`, `ReceiptPrinterAnimation`, `admin/orders`, `admin/scan`, `admin/staff`) so QR codes encode and accept `order_number` seamlessly.
+- **Standard README, Security Policy & Code of Conduct (`README.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`)**:
+  - Refactored `README.md` into a standard project overview removing development phase timelines, local run commands, and port details, and added a **Contributors** section highlighting GitHub contributors (`@LordSA` / Shibili Aman TK and `@hemanthctrlv`).
+  - Added [SECURITY.md](SECURITY.md) detailing zero-trust authentication/RBAC, Razorpay signature/webhook protection, single-use Order ID QR security, log sanitization, and private vulnerability disclosure rules.
+  - Added [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and synced file references in `project_memory.md`.
+
 - **Contribution Guide & Licensing (`CONTRIBUTING.md`, `LICENSE`, `README.md`, `project_memory.md`)**:
   - Added [CONTRIBUTING.md](CONTRIBUTING.md) with repository architecture/PR rules, developer attribution (**Shibili Aman TK**, `www.shibili.xyz`, `github.com/LordSA`), and Proprietary All Rights Reserved copyright notice.
   - Added root [LICENSE](LICENSE) (Proprietary — All Rights Reserved, Copyright © 2026 Shibili Aman TK; prohibiting copying, modifying, editing, publishing, or distribution without written permission) and linked both files in `README.md` and `project_memory.md`.

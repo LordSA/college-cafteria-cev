@@ -1,275 +1,154 @@
+<div align="center">
+
+<img src="customer/public/banner.png" alt="Cafteria — Cafeteria CEV Banner" width="720" />
+
 # Cafteria — College Canteen Ordering & Management Platform
 
-[![Phase](https://img.shields.io/badge/Phase-5.1%20Production%20Hardened%20(Payments%2C%20Roles%2C%20Support%20%26%20Mailer)-emerald.svg)](docs/order-lifecycle.md)
-[![Customer](https://img.shields.io/badge/Customer-Next.js%20(Port%203000)-blue.svg)](customer)
-[![Admin](https://img.shields.io/badge/Admin-Next.js%20(Port%203001)-indigo.svg)](admin)
-[![Backend](https://img.shields.io/badge/Backend-Hono%20%2B%20Cloudflare%20(Port%208787)-orange.svg)](backend)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary%20(All%20Rights%20Reserved)-red.svg)](LICENSE)
+[![Customer App](https://img.shields.io/badge/Customer-Next.js%2016-ff5e3a.svg)](customer)
+[![Admin Portal](https://img.shields.io/badge/Admin-Next.js%2016-F47721.svg)](admin)
+[![Edge API](https://img.shields.io/badge/Backend-Hono%20%2B%20Cloudflare%20Workers-orange.svg)](backend)
+[![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E.svg)](supabase)
 
-Cafteria is a modern, full-stack digital canteen platform for college campuses. It enables students and faculty to browse daily food menus, pre-order meals between classes, skip physical queues, and pay securely via Razorpay or Faculty Pay Later, while providing canteen staff and management with real-time kitchen displays, inventory tracking with automated 12:00 AM IST daily category resets, store open/closed controls, teacher administration, unified Order ID QR collection passes with developer-configurable expiration rules, 3-inch (`76.2mm`) thermal bill printing, hardware printer/scanner auto-detection, financial ledgers, and campus support desks.
+**Cafteria CEV** is a full-stack digital college canteen ordering, kitchen dispatch, inventory control, and thermal receipt platform built for **College of Engineering Vadakara (CEV)** under **IEDC CEV**. It eliminates counter queues for students and faculty while giving canteen staff and administrators real-time control over menus, stock, settlements, QR pickup verification, and 3-inch thermal printing.
 
-For deep architectural details, see [docs/architecture.md](docs/architecture.md).  
-For authentication and RLS policies, see [docs/authentication.md](docs/authentication.md).  
-For teacher management and privileges, see [docs/staff-approval.md](docs/staff-approval.md).  
-For menu management and pricing, see [docs/menu-management.md](docs/menu-management.md).  
-For storage provider architecture and Cloudflare R2 migration, see [docs/storage.md](docs/storage.md).  
-For strict order lifecycle, 10:00 PM IST QR expiration, and verification, see [docs/order-lifecycle.md](docs/order-lifecycle.md).  
-For order schemas and concurrency control, see [docs/orders.md](docs/orders.md).  
-For inventory depletion, non-deducting stock locks, and threshold alerts, see [docs/inventory.md](docs/inventory.md).  
-For shopping cart persistence and checkout boundaries, see [docs/cart-and-checkout.md](docs/cart-and-checkout.md).  
-For historical testing wallet specifications, see [docs/testing-wallet.md](docs/testing-wallet.md) *(Purged in Phase 5)*.  
-For QR order verification, counter collection, and receipts, see [docs/qr-verification.md](docs/qr-verification.md).  
-For backend REST API endpoints, see [docs/api.md](docs/api.md).  
+[Technical Architecture](docs/architecture.md) · [API Reference](docs/api.md) · [Security Policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+
+</div>
 
 ---
 
-## 1. Project Structure
+## Overview
 
-The repository contains three independent applications with zero monorepo workspace baggage:
+Cafteria cleanly separates client interfaces, backend edge business logic, and database security across three decoupled applications:
 
-```
+- **Customer Ordering Portal (`customer/`)** — Mobile-first web app with light/dark glassmorphic theming, live search & category filtering, 5-minute atomic stock-locked cart, Razorpay checkout & Faculty Pay Later credit, live order tracking, 3-inch printable receipts, and automatic Canteen Closed portal handling.
+- **Operations & Kitchen Dashboard (`admin/`)** — Pure-white and warm-orange management suite supporting 5 operational roles (`developer`, `admin`, `staff`, `retail`, `printer`), tactile Open/Closed store toggle, revenue velocity charts & Razorpay settlement logs, Excel reporting, full-bleed photo inventory cards with Unlimited/Stock and Available/Sold Out sliders, GPay-style optical QR camera scanners, 3-inch (`76.2mm`) hardware thermal printer dashboard & device auto-detection settings, and developer QR expiration policy controls.
+- **Cloudflare Workers Edge API (`backend/`)** — Strict Zod-validated REST API powering authentication, server-authoritative pricing, cart stock locks, Razorpay checkout & HMAC-SHA256 webhook deduplication, role-based access control, automated 12:00 AM IST category stock resets, raw socket SMTP support emails, and S3/R2/Supabase Storage presigned uploads.
+
+---
+
+## Key Features
+
+### Customer Experience
+- **Live Menu & Search:** Instant dish search, category filters, vegetarian/stock indicators, and `no-store` catalog revalidation.
+- **5-Minute Cart Reservation Locks:** Prevents overselling high-demand items during rush hours with automatic expiration timers (`cart_item_locks`).
+- **Dual Payment Channels:** Supports **Razorpay Standard Checkout** (UPI, cards, netbanking in integer INR paise) and **Faculty Pay Later** credit with flexible self-service dues settlement.
+- **Unified Order ID QR Passes & Receipts:** Generates single-use QR pickup passes unified with the order identifier (`CAF-YYMMDD-XXXX`), live 2-stage progress (`ORDER_PLACED` → `COLLECTED`), dynamic QR expiration checks, and 3-inch printable receipts.
+- **Store Closed Guard & Support Desk:** Automatically switches to `CanteenClosedView` with operating hours when closed, and provides a campus support ticket portal with email notifications.
+
+### Admin, Staff & Hardware Operations
+- **5-Tier Role-Based Access Control:** Scoped navigation and API authorization across `developer`, `admin`, `staff`, `retail`, and `printer` roles.
+- **Dedicated Staff Home Portal (`/staff`):** Embedded camera QR scanner, live Today's Order queue, and pantry stock summary designed for counter staff.
+- **GPay-Style QR Scanner (`/scan`):** Auto-starting rear camera viewfinder (`BarcodeDetector` + `jsQR`), invalid QR popups, `Order Completed` / `Expired` alerts, and interactive item packing checklists.
+- **3-Inch (`76.2mm`) Printer Terminal (`/printer` & `/printer/settings`):** Hardware printer (WebUSB, Web Serial, System Print) and barcode/camera scanner auto-detection, 3-inch calibration test slip printing, and silent collection & receipt printing for both paid and unpaid faculty `pay_later` orders.
+- **Smart Inventory & Midnight Category Reset:** Full-bleed image cards with modal sliders for stock tracking mode and availability, plus automated 12:00 AM IST cron & lazy catch-up resets for daily cooked categories.
+- **Developer Console (`/developer`):** Live system diagnostics, SMTP test email dispatcher, user role authority controls, and configurable QR expiration policy (`daily_cutoff` IST time, `duration_hours`, or disabled).
+- **Financial Ledger & Excel Export:** Streams live Razorpay transactions, bank settlements, and Faculty Pay Later logs with 1-click `.xlsx` workbook export.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies | Target |
+|---|---|---|
+| **Customer App** | Next.js 16.4.6 (App Router, Static Export), React 19, TypeScript 5.7, Tailwind CSS 3.4, Lucide React, `qrcode` | Cloudflare Pages |
+| **Admin Portal** | Next.js 16.4.6 (App Router, Static Export), React 19, TypeScript 5.7, Tailwind CSS 3.4, Lucide React, `jsqr`, `qrcode` | Cloudflare Pages |
+| **Backend API** | Hono 4.6, TypeScript 5.7, Zod 3.24, `@hono/zod-validator`, Vitest 2.1, `xlsx` | Cloudflare Workers |
+| **Database & Auth** | Supabase PostgreSQL (RLS, Stored Procedures & Triggers), Supabase Auth (Email/OTP + Google OAuth) | Supabase |
+| **Storage & Media** | Provider-agnostic presigned adapter (Active: Supabase Storage; R2-ready via `@aws-sdk/client-s3`) | Supabase Storage / R2 |
+| **Payments & Mail** | Razorpay Orders & Webhooks (Web Crypto HMAC SHA-256), Raw Socket SMTP (`node:tls`, STARTTLS/TLS) | Razorpay / SMTP |
+
+---
+
+## Repository Structure
+
+```text
 college-canteen-cev/
-├── customer/                 # Customer-facing Next.js App Router application
-│   ├── src/                  # App components and layout
-│   ├── next.config.mjs       # Static export configuration (output: 'export')
-│   ├── .env.example          # Environment variable template
-│   └── package.json          # Port 3000 dev scripts
-│
-├── admin/                    # Management & Kitchen Operations Next.js dashboard
-│   ├── src/                  # App components and layout
-│   ├── next.config.mjs       # Static export configuration (output: 'export')
-│   ├── .env.example          # Environment variable template
-│   └── package.json          # Port 3001 dev scripts
-│
-├── backend/                  # Dedicated REST API on Cloudflare Workers
-│   ├── src/                  # Hono routing, logging, storage, error handling
-│   ├── wrangler.toml         # Cloudflare Worker & Port 8787 dev config
-│   ├── .dev.vars.example     # Environment variable template
-│   └── package.json          # Worker scripts
-│
-├── supabase/migrations/      # Versioned PostgreSQL migrations for Supabase CLI
-├── docs/                     # Specifications and design systems
-├── AGENTS.md                 # Strict rules for AI agents and human developers
-├── CONTRIBUTING.md           # Contribution guide, copyright & proprietary license terms
+├── customer/                 # Customer ordering Next.js application (static export)
+├── admin/                    # Operations, kitchen, inventory, scanner & printer portal
+├── backend/                  # Hono REST API, Cloudflare Workers cron & SQL migrations
+├── supabase/                 # Supabase CLI migrations & consolidated schema setup
+├── docs/                     # System architecture, API & subsystem specifications
+├── AGENTS.md                 # Engineering rules & zero-comment source standards
+├── SECURITY.md               # Security architecture & vulnerability disclosure policy
+├── CONTRIBUTING.md           # Contribution workflow & proprietary license rules
+├── CODE_OF_CONDUCT.md        # Community & collaborator conduct guidelines
 ├── LICENSE                   # Proprietary License — All Rights Reserved
-├── project_memory.md         # Persistent memory & file/schema registry
-├── design.md                 # Unified design manifesto and theme index
-├── changelogs.md             # Chronological platform change history
-├── .gitignore                # Root gitignore for all applications
-└── README.md                 # Primary project documentation
+├── design.md                 # Unified visual design system & theme tokens
+├── project_memory.md         # File, schema & route reference registry
+├── changelogs.md             # Chronological platform changelog
+└── README.md                 # Project overview
 ```
 
 ---
 
-## 2. Storage Provider Architecture
+## Roles & Access Matrix
 
-Due to a temporary account configuration issue with Cloudflare R2, Cafteria utilizes **Supabase Storage** as the active temporary storage provider:
-- **Active Temporary Provider:** Supabase Storage (`STORAGE_PROVIDER=supabase`)
-- **Preserved Future Provider:** Cloudflare R2 (`STORAGE_PROVIDER=r2`)
-- **Buckets:**
-  - `food-images`: Public read access, restricted to authorized administrators for uploads.
-  - `profile-images`: Private by default with short-lived signed URLs, scoped to the authenticated user.
-
-Frontends communicate exclusively with backend REST endpoints (`/api/v1/uploads/*`) and remain 100% provider-agnostic. When R2 is activated later, zero frontend changes are required. See [docs/storage.md](docs/storage.md) for step-by-step instructions.
-
----
-
-## 3. Technology Stack & Detailed Dependency Register
-
-### 3.1 Architecture Overview
-
-| Application | Framework / Runtime | Language | Styling / Validation | Target Platform | Local Port |
-|---|---|---|---|---|---|
-| **Customer** | Next.js 16.4.6 (App Router) | TypeScript 5.7 (Strict) | Tailwind CSS 3.4 | Cloudflare Pages (Static Export) | `3000` |
-| **Admin** | Next.js 16.4.6 (App Router) | TypeScript 5.7 (Strict) | Tailwind CSS 3.4 | Cloudflare Pages (Static Export) | `3001` |
-| **Backend** | Hono 4.6 (Cloudflare Workers) | TypeScript 5.7 (Strict) | Zod 3.24 | Cloudflare Workers Edge | `8787` |
-
-### 3.2 Dependency Details by Application
-
-#### 1. Backend REST API (`backend/package.json`)
-* **Core Runtime & Web Framework:**
-  - `hono` (`^4.6.17`): Ultra-fast edge router with middleware binding.
-  - `@hono/zod-validator` (`^0.4.2`): Request body and query schema validation.
-  - `zod` (`^3.24.1`): Declarative runtime data validation and inference.
-* **Database & Authentication:**
-  - `@supabase/supabase-js` (`^2.48.1`): PostgreSQL database client and Supabase Auth admin SDK.
-* **Storage & Presigned URLs:**
-  - `@aws-sdk/client-s3` (`^3.717.0`): AWS S3 and Cloudflare R2 client.
-  - `@aws-sdk/s3-request-presigner` (`^3.717.0`): Direct upload URL presigning.
-* **Financial & Data Reporting:**
-  - `xlsx` (`^0.18.5`): Pure JavaScript multi-sheet spreadsheet workbook generator for auditable Excel exports.
-* **Developer Tooling & Cloudflare Worker CLI:**
-  - `wrangler` (`^4.158.0`): **Latest** Cloudflare developer platform CLI for Worker local emulation and global deployment.
-  - `@cloudflare/workers-types` (`^5.20261107.1`): **Latest** TypeScript definitions for Cloudflare Workers runtime APIs.
-  - `vitest` (`^2.1.8`): Fast unit and integration test runner (92 passing tests across 8 suites).
-  - `typescript` (`^5.7.2`): Strict static type checking.
-  - `@types/node` (`^22.10.5`): Node.js environment type declarations.
-
-#### 2. Customer Application (`customer/package.json`)
-* **Core Application & UI Framework:**
-  - `next` (`^16.4.6`): Next.js 16 App Router configured for static export (`output: 'export'`).
-  - `react` (`^19.3.1`): React 19 component library.
-  - `react-dom` (`^19.3.1`): React DOM renderer.
-* **State, Authentication & Helpers:**
-  - `@supabase/supabase-js` (`^2.118.0`): Supabase Auth client, OAuth session sync, and profile state.
-  - `lucide-react` (`^1.62.0`): Scalable UI icon library.
-  - `clsx` (`^2.1.1`) & `tailwind-merge` (`^3.7.0`): Conditional class composition.
-  - `qrcode` (`^1.5.4`) & `@types/qrcode` (`^1.5.6`): Zero-dependency SVG QR token generation.
-* **Styling & Build Tooling:**
-  - `tailwindcss` (`^3.4.17`), `postcss` (`^8.4.49`), `autoprefixer` (`^10.4.20`).
-  - `typescript` (`^5.7.2`), `@types/react` (`^19.3.0`), `@types/react-dom` (`^19.3.0`), `@types/node` (`^22.10.5`).
-
-#### 3. Admin Dashboard (`admin/package.json`)
-* **Core Application & UI Framework:**
-  - `next` (`^16.4.6`): Next.js 16 App Router for back-office dashboard (`output: 'export'`).
-  - `react` (`^19.3.1`): React 19 component library.
-  - `react-dom` (`^19.3.1`): React DOM renderer.
-* **State, Authentication & Security:**
-  - `@supabase/supabase-js` (`^2.118.0`): Supabase Auth admin verification and session evaluation.
-  - `lucide-react` (`^1.62.0`): Icon library for kitchen displays and operations metrics.
-  - `clsx` (`^2.1.1`) & `tailwind-merge` (`^3.7.0`): Class composing utilities.
-  - `jsqr` (`^1.4.0`): Real-time optical QR code decoding alongside native `BarcodeDetector`.
-  - `qrcode` (`^1.5.4`) & `@types/qrcode` (`^1.5.6`): SVG QR generation for verification passes.
-* **Styling & Build Tooling:**
-  - `tailwindcss` (`^3.4.17`), `postcss` (`^8.4.49`), `autoprefixer` (`^10.4.20`).
-  - `typescript` (`^5.7.2`), `@types/react` (`^19.3.0`), `@types/react-dom` (`^19.3.0`), `@types/node` (`^22.10.5`).
+| Role / Account Type | Surface | Capabilities |
+|---|---|---|
+| **Customer (`student` / `guest`)** | Customer App | Browse menu, lock cart items, pay via Razorpay, track orders, print receipts, raise support tickets |
+| **Faculty (`staff_t`)** | Customer App | All customer capabilities plus **Faculty Pay Later** orders and flexible dues settlement |
+| **Developer (`developer`)** | Admin Portal | Full platform authority, system diagnostics, SMTP mail tester, role assignment, QR expiry policy |
+| **Admin (`admin`)** | Admin Portal | Open/Closed store switcher, orders, menu & categories, inventory, teacher accounts, support, financials & Excel export |
+| **Staff (`staff`)** | Admin Portal | Dedicated Staff dashboard (`/staff`), QR camera verification & collection (`/scan`), pantry inventory (`/inventory`) |
+| **Retail (`retail`)** | Admin Portal | Scoped pantry stock and availability management (`/inventory`) |
+| **Printer (`printer`)** | Admin Portal | Scoped hardware printer terminal (`/printer`) and device detection settings (`/printer/settings`) |
 
 ---
 
-## 4. Getting Started & Local Development
+## Documentation
 
-### Prerequisites
-* Node.js v18.0.0+ (Tested on v22.x)
-* npm v9.0.0+
-
-### Setup Environment Files
-
-Copy the provided environment templates:
-
-```bash
-# Customer Frontend
-cp customer/.env.example customer/.env.local
-
-# Admin Frontend
-cp admin/.env.example admin/.env.local
-
-# Backend API
-cp backend/.dev.vars.example backend/.dev.vars
-# Configure Supabase, Razorpay (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET), and SMTP credentials in backend/.dev.vars
-
-```
-
-### Install Dependencies
-
-Install dependencies inside each isolated application:
-
-```bash
-# Backend
-cd backend && npm install && cd ..
-
-# Customer
-cd customer && npm install && cd ..
-
-# Admin
-cd admin && npm install && cd ..
-```
-
-### Running Applications Locally
-
-Run each service in a separate terminal:
-
-#### 1. Backend REST API (Port 8787)
-```bash
-cd backend
-npm run dev
-```
-* Health Endpoint: [http://localhost:8787/health](http://localhost:8787/health)
-* API v1 Root: [http://localhost:8787/api/v1](http://localhost:8787/api/v1)
-
-#### 2. Customer Application (Port 3000)
-```bash
-cd customer
-npm run dev
-```
-* Local URL: [http://localhost:3000](http://localhost:3000)
-* Menu: [http://localhost:3000/menu](http://localhost:3000/menu)
-* Cart: [http://localhost:3000/cart](http://localhost:3000/cart)
-* Checkout: [http://localhost:3000/checkout](http://localhost:3000/checkout)
-* Orders Record: [http://localhost:3000/orders](http://localhost:3000/orders)
-* Order Tracking & Receipt: [http://localhost:3000/orders/track](http://localhost:3000/orders/track), [http://localhost:3000/orders/receipt](http://localhost:3000/orders/receipt)
-* Profile & Settings: [http://localhost:3000/profile](http://localhost:3000/profile), [http://localhost:3000/settings](http://localhost:3000/settings)
-* Campus Support Desk: [http://localhost:3000/support](http://localhost:3000/support)
-* Canteen Closed Portal: [http://localhost:3000/closed](http://localhost:3000/closed)
-
-#### 3. Admin Dashboard (Port 3001)
-```bash
-cd admin
-npm run dev
-```
-* Local URL: [http://localhost:3001](http://localhost:3001)
-* Operations Dashboard: [http://localhost:3001](http://localhost:3001)
-* Staff Home Portal: [http://localhost:3001/staff](http://localhost:3001/staff)
-* Orders Queue & Receipt: [http://localhost:3001/orders](http://localhost:3001/orders), [http://localhost:3001/orders/receipt](http://localhost:3001/orders/receipt)
-* QR Scanner & Dispatch: [http://localhost:3001/scan](http://localhost:3001/scan)
-* Thermal Kiosk & Settings: [http://localhost:3001/printer](http://localhost:3001/printer), [http://localhost:3001/printer/settings](http://localhost:3001/printer/settings)
-* Pantry Inventory: [http://localhost:3001/inventory](http://localhost:3001/inventory)
-* Unified Menu Management: [http://localhost:3001/menu](http://localhost:3001/menu)
-* Teachers Administration: [http://localhost:3001/staff-requests](http://localhost:3001/staff-requests)
-* Campus Support Desk: [http://localhost:3001/support](http://localhost:3001/support)
-* Financial & Bank Settlements: [http://localhost:3001/financial](http://localhost:3001/financial)
-* Developer Console: [http://localhost:3001/developer](http://localhost:3001/developer)
+| Document | Description |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | Decoupled system topology and data flow |
+| [docs/api.md](docs/api.md) | Complete REST API endpoint directory |
+| [docs/authentication.md](docs/authentication.md) | Supabase JWT verification, RLS policies & RBAC |
+| [docs/order-lifecycle.md](docs/order-lifecycle.md) | Canonical order stages, QR expiry & atomic collection |
+| [docs/orders.md](docs/orders.md) | Order schema, concurrency locks & idempotency |
+| [docs/qr-verification.md](docs/qr-verification.md) | Unified Order ID QR passes, scanners & 3-inch thermal printing |
+| [docs/inventory.md](docs/inventory.md) | Stock tracking, 5-minute cart locks & 12:00 AM IST reset |
+| [docs/menu-management.md](docs/menu-management.md) | Categories, integer paise pricing & availability toggles |
+| [docs/staff-approval.md](docs/staff-approval.md) | Faculty (`staff_t`) provisioning and dues management |
+| [docs/storage.md](docs/storage.md) | Presigned media adapter (Supabase Storage / Cloudflare R2) |
+| [design.md](design.md) | Cross-application UI/UX standards and theme tokens |
+| [SECURITY.md](SECURITY.md) | Security architecture and vulnerability reporting policy |
 
 ---
 
-## 5. Verification Commands
+## Contributors
 
-Run type-checking, automated unit tests, and production builds for each project:
+Thanks to the people who built and contributed to **Cafteria CEV**:
 
-```bash
-# Backend Typecheck & Tests (92 Passing Tests Across 8 Suites)
-cd backend
-npm run typecheck
-npm run test
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/LordSA">
+        <img src="https://github.com/LordSA.png?size=96" width="84" alt="Shibili Aman TK" /><br />
+        <sub><b>Shibili Aman TK</b></sub><br />
+        <sub><code>@LordSA</code> · Lead Developer</sub>
+      </a>
+    </td>
+    <td align="center">
+      <a href="https://github.com/hemanthctrlv">
+        <img src="https://github.com/hemanthctrlv.png?size=96" width="84 " alt="hemanthctrlv" /><br />
+        <sub><b>Hemanth Sudhan</b></sub><br />
+        <sub><code>@hemanthctrlv</code> · UI Designer</sub>
+      </a>
+    </td>
+  </tr>
+</table>
 
-# Customer (Static Export)
-cd ../customer
-npm run typecheck
-npm run build
-
-# Admin (Static Export)
-cd ../admin
-npm run typecheck
-npm run build
-```
-
-> **Database Migrations:** Apply migrations sequentially from `backend/migrations/` (0001–0019) or `supabase/migrations/`, or execute `supabase/complete_setup.sql` on a fresh Supabase project.
-
----
-
-## 6. Phased Implementation Roadmap
-
-* **Phase 1: Project Foundation** *(Completed)*
-  - Independent app scaffolding, ports (`3000`, `3001`, `8787`), static export setup, Hono backend with logging, CORS, `/health`, `/api/v1`.
-* **Phase 2: Authentication & Database Security** *(Completed)*
-  - Supabase Auth integration, PostgreSQL `public.profiles` schema with triggers, RLS policies, Hono Bearer token verification middleware (`requireAuth`), admin middleware (`requireAdmin`), customer `/login`, `/signup`, `/profile` pages, admin `/login`, `/unauthorized`, and operations dashboard.
-* **Phase 3: Menu Engine, Staff Approval & Storage** *(Completed)*
-  - Categories, menu items, integer paise pricing, availability toggles (86), staff approval review board, OTP email verification, password recovery, temporary Supabase Storage provider with preserved Cloudflare R2 support.
-* **Phase 4: Cart, Order Management & Inventory Control** *(Completed)*
-  - Client-side persistent cart (`localStorage`), server-authoritative order placement, human-readable order numbers, atomic PostgreSQL inventory deduction & cancellation restoration, live status progression (`pending` -> `confirmed` -> `preparing` -> `ready_for_pickup` -> `completed`), kitchen order dispatch dashboard, inventory management with low-stock alerts and 86 toggles.
-* **Phase 4.1: Testing Wallet, QR Order Verification & Bill Printing** *(Completed - Wallet Subsystem Purged in Phase 5)*
-  - Non-monetary testing wallet with auditable ledger for demo credits (strictly labeled: "Testing Wallet — Demo Credits Only. No Real Money."). Admin-controlled demo credit/debit adjustments with mandatory audit reason and negative balance prevention. Cryptographically secure QR verification tokens (`CAF-QR-XXXXXX`) generated upon payment. Counter pickup SVG QR pass on customer success and tracking screens. Admin camera scanner and manual fallback (`/scan`) with 1-click atomic order collection. High-contrast, thermal/inkjet print-ready receipts (`@media print`) on customer and admin apps.
-* **Phase 4.2: Strict Order Stages, QR Lifecycle & Collection Flow** *(Completed)*
-  - Strict order progression (`ORDER_PLACED` -> `COLLECTED`). Non-mutating pre-flight verification on QR scan returning stage eligibility and ineligibility reasons (`"Order is not ready for pickup yet"` or `"Order already collected"`). Explicit admin confirmation required before collection. Atomic collection updating `qr_consumed_at = now()`, permanently expiring QR tokens and preventing duplicate collections. Customer tracking and receipt UI with stage-based QR invalidation.
-* **Phase 5: Production Payment Integration, 5-Tier Roles & Excel Reports** *(Completed)*
-  - Razorpay Standard Checkout in integer paise (INR) with backend verification and HMAC SHA-256 webhook deduplication (`payment_webhook_events`). 5-tier admin role authority (`developer`, `admin`, `staff`, `retail`, `printer`), Developer Console (`/developer`), Google OAuth on customer login/signup, direct Teacher management without Teacher ID, customer Settings page (`/settings`), circular profile photo with live preview upload, and 3-column automated Excel report exports (`/api/v1/admin/reports/export`).
-* **Phase 5.1: Production Hardening, Support Desk & Infrastructure Maturation** *(Completed)*
-  - Campus support ticket system (`/support`) with auto-generated ticket numbers, user inquiry forms, and admin response email alerts. Raw socket SMTP mailer (ports 587/465, STARTTLS/TLS, Cloudflare Workers `node:tls` compatibility, RFC 5321 envelope sanitization) and developer console test email dispatcher. Atomic stock reservation locks (`cart_item_locks`) with session claim upon sign-in and non-deducting concurrency logic. 10:00 PM IST daily QR service cutoff. Permanent purge of legacy wallet and cancellation schemas from database and codebases.
-* **Phase 6: Advanced Analytics & Predictive Inventory** *(Upcoming)*
-  - End-of-day financial reconciliation, peak rush traffic heatmaps, demand forecasting, and automated re-ordering triggers.
+<p align="left">
+  <a href="https://github.com/LordSA/college-canteen-cev/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=LordSA/college-canteen-cev" alt="GitHub Contributors Graph" />
+  </a>
+</p>
 
 ---
 
-## 7. Contributing, License & Author
+## Author & License
 
 * **Developer:** Shibili Aman TK ([www.shibili.xyz](https://www.shibili.xyz) · [github.com/LordSA](https://github.com/LordSA))
-* **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture rules, verification commands, and PR guidelines.
-* **License:** Copyright © 2026 Shibili Aman TK — **All Rights Reserved** ([LICENSE](LICENSE)). Copying, modifying, editing, or distributing this software without prior written permission is strictly prohibited.
+* **Institution:** Designed and Developed for CEV Campus under **IEDC CEV**
+* **Copyright & License:** Copyright © 2026 **Shibili Aman TK** — **Proprietary License (All Rights Reserved)**. See [LICENSE](LICENSE) and [CONTRIBUTING.md](CONTRIBUTING.md). Copying, modifying, editing, reproducing, or distributing this software without prior express written permission is strictly prohibited.
