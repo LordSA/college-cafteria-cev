@@ -363,17 +363,16 @@ export default function PrinterKioskPage() {
                   const isPaid = activePaymentStatus === 'paid';
                   const activeItems = Array.isArray(activeReceipt.items) ? activeReceipt.items : [];
                   const customerName = activeReceipt.customer?.display_name || activeReceipt.customer?.name || 'Customer';
-                  const accountType = activeReceipt.customer?.account_type || 'student';
-                  const canteenName = activeReceipt.canteen?.name || 'Cafteria College Canteen';
-                  const canteenCampus = activeReceipt.canteen?.campus || 'Campus Main Facility';
                   const timeSource = activeReceipt.collected_at || activeReceipt.created_at || new Date().toISOString();
 
                   return (
                     <div className="mt-6 w-full max-w-[76.2mm] mx-auto p-4 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] font-mono text-[11px] text-[#252525] print:mt-0 print:w-[76.2mm] print:max-w-[76.2mm] print:p-2 print:border-none print:bg-white print:m-0 space-y-3">
-                      <div className="text-center pb-2.5 border-b border-dashed border-[#CCCCCC]">
-                        <h3 className="font-black text-sm uppercase tracking-wider">{canteenName}</h3>
-                        <p className="text-[10px] text-[#666666]">{canteenCampus}</p>
-                        <p className="text-[9px] text-[#888888] mt-1">Official Collection Receipt</p>
+                      <div className="border-b border-dashed border-[#CCCCCC] pb-6 print:pb-3 text-center space-y-2 print:space-y-1">
+                        <img src="/logo/logo_bl.svg" alt="icon" className="h-10 print:h-6 w-full object-contain" />
+                        <h1 className="text-l print:text-sm font-extrabold tracking-tight text-[#252525] uppercase">
+                          Cafeteria CEV
+                        </h1>
+                        <p className="text-[10px] font-bold">Reciept</p>
                       </div>
 
                       <div className="text-[10px] space-y-1 pb-2.5 border-b border-dashed border-[#CCCCCC]">
@@ -382,12 +381,8 @@ export default function PrinterKioskPage() {
                           <span className="font-bold">{activeReceipt.order_number}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#666666]">Diner:</span>
+                          <span className="text-[#666666]">Customer:</span>
                           <span>{customerName}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-[#666666]">Type:</span>
-                          <span className="capitalize">{accountType}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-[#666666]">Time:</span>
@@ -421,12 +416,6 @@ export default function PrinterKioskPage() {
                           <span>Payment Method:</span>
                           <span className="uppercase font-bold">
                             {activePaymentMethod === 'pay_later' ? 'PAY LATER (STAFF)' : activePaymentMethod}
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-[9px] text-[#666666]">
-                          <span>Payment Status:</span>
-                          <span className={`font-bold uppercase ${isPaid ? 'text-[#269B62]' : 'text-[#F47721]'}`}>
-                            {activePaymentStatus}
                           </span>
                         </div>
                         <div className="flex justify-between text-[9px] text-[#666666]">

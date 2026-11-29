@@ -109,7 +109,7 @@ export default function PrinterSettingsPage() {
             });
           }
         }
-      } catch {}
+      } catch { }
     }
 
     if (nav.serial && typeof nav.serial.getPorts === 'function') {
@@ -125,7 +125,7 @@ export default function PrinterSettingsPage() {
             detail: 'Serial/COM thermal link',
           });
         });
-      } catch {}
+      } catch { }
     }
 
     if (nav.hid && typeof nav.hid.getDevices === 'function') {
@@ -140,7 +140,7 @@ export default function PrinterSettingsPage() {
             detail: 'USB HID Hardware Scanner',
           });
         }
-      } catch {}
+      } catch { }
     }
 
     if (navigator?.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === 'function') {
@@ -155,7 +155,7 @@ export default function PrinterSettingsPage() {
             detail: 'Video optical QR device',
           });
         });
-      } catch {}
+      } catch { }
     }
 
     const saved = loadPrinterSettings();
@@ -250,7 +250,7 @@ export default function PrinterSettingsPage() {
           selectedPrinterName: name,
         }));
       }
-    } catch {}
+    } catch { }
   };
 
   const handlePairSerialPrinter = async () => {
@@ -262,7 +262,7 @@ export default function PrinterSettingsPage() {
     try {
       await nav.serial.requestPort();
       await detectDevices();
-    } catch {}
+    } catch { }
   };
 
   const handlePairHidScanner = async () => {
@@ -276,7 +276,7 @@ export default function PrinterSettingsPage() {
           await detectDevices();
           return;
         }
-      } catch {}
+      } catch { }
     }
     if (nav.usb?.requestDevice) {
       try {
@@ -286,7 +286,7 @@ export default function PrinterSettingsPage() {
           setConfig((prev) => ({ ...prev, detectedScannerName: scannerName }));
           await detectDevices();
         }
-      } catch {}
+      } catch { }
     }
   };
 
@@ -326,35 +326,17 @@ export default function PrinterSettingsPage() {
       `}</style>
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="print:hidden">
-          <Header />
-        </div>
-
         <main className="flex-1 pt-6 pb-24 md:py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full space-y-6 print:hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-5">
             <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-2xl bg-[#FFF7F0] border border-[#F47721]/25 flex items-center justify-center text-[#F47721] shadow-xs">
-                <Settings className="h-5 w-5" />
-              </div>
               <div>
                 <h1 className="text-xl sm:text-2xl font-black text-[#252525] tracking-tight">
-                  Printer &amp; Scanner Settings
+                  Printer Settings
                 </h1>
-                <p className="text-xs text-[#666666]">
-                  Auto-detect hardware printers &amp; scanners • Configured for 3-inch (76.2mm) thermal paper
-                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5 self-start sm:self-auto">
-              <Link
-                href="/printer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-xs"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Printer Kiosk</span>
-              </Link>
-
               <button
                 type="button"
                 onClick={detectDevices}
@@ -379,23 +361,22 @@ export default function PrinterSettingsPage() {
               <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEEEEE] pb-4">
                   <div className="flex items-center gap-2">
-                    <Printer className="h-4 w-4 text-[#F47721]" />
-                    <h2 className="text-sm font-bold text-[#252525]">Auto-Detected Printers</h2>
+                    <h2 className="text-sm font-bold text-[#252525]">Detected Printers</h2>
                   </div>
 
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handlePairUsbPrinter}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
                     >
                       <Usb className="h-3 w-3" />
-                      <span>Pair USB</span>
+                      <span>USB</span>
                     </button>
                     <button
                       type="button"
                       onClick={handlePairSerialPrinter}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
                     >
                       <span>Serial/COM</span>
                     </button>
@@ -416,11 +397,10 @@ export default function PrinterSettingsPage() {
                             selectedPrinterName: printer.name,
                           }))
                         }
-                        className={`w-full rounded-2xl border p-3.5 text-left flex items-center justify-between transition ${
-                          selected
-                            ? 'bg-[#FFF7F0] border-[#F47721] shadow-xs'
-                            : 'bg-[#FAFAFA] border-[#EEEEEE] hover:border-gray-300'
-                        }`}
+                        className={`w-full rounded-2xl border p-3.5 text-left flex items-center justify-between transition ${selected
+                          ? 'bg-[#FFF7F0] border-[#F47721] shadow-xs'
+                          : 'bg-[#FAFAFA] border-[#EEEEEE] hover:border-gray-300'
+                          }`}
                       >
                         <div>
                           <div className="flex items-center gap-2">
@@ -446,17 +426,16 @@ export default function PrinterSettingsPage() {
               <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEEEEE] pb-4">
                   <div className="flex items-center gap-2">
-                    <QrCode className="h-4 w-4 text-[#F47721]" />
-                    <h2 className="text-sm font-bold text-[#252525]">Hardware Scanner Detection</h2>
+                    <h2 className="text-sm font-bold text-[#252525]">Scanner Devices</h2>
                   </div>
 
                   <button
                     type="button"
                     onClick={handlePairHidScanner}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
                   >
                     <Usb className="h-3 w-3" />
-                    <span>Pair USB / HID Scanner</span>
+                    <span>USB</span>
                   </button>
                 </div>
 
@@ -464,7 +443,7 @@ export default function PrinterSettingsPage() {
                   <div className="rounded-2xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-4 text-center space-y-1.5">
                     <Keyboard className="h-6 w-6 text-[#888888] mx-auto" />
                     <p className="text-xs font-semibold text-[#666666]">
-                      No USB/HID scanner enumerated yet.
+                      No USB/HID scanner yet.
                     </p>
                     <p className="text-[11px] text-[#888888]">
                       Scan any barcode/QR code into the test box below to auto-detect your keyboard-wedge scanner.
@@ -498,7 +477,7 @@ export default function PrinterSettingsPage() {
 
                 <div className="pt-2">
                   <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-wider mb-1.5">
-                    Live Scanner Auto-Detection Input
+                    Scanner Check
                   </label>
                   <input
                     type="text"
@@ -517,7 +496,7 @@ export default function PrinterSettingsPage() {
             <div className="lg:col-span-5 space-y-6">
               <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-5">
                 <h2 className="text-sm font-bold text-[#252525] border-b border-[#EEEEEE] pb-3">
-                  Thermal Roll &amp; Terminal Options
+                  Print Settings
                 </h2>
 
                 <div className="rounded-2xl bg-[#FFF7F0] border border-[#F47721]/30 p-3.5 flex items-center justify-between text-xs">
@@ -540,11 +519,10 @@ export default function PrinterSettingsPage() {
                     className="relative grid grid-cols-2 items-center w-full h-10 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
                   >
                     <span
-                      className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
-                        config.autoPrint
-                          ? 'translate-x-0 bg-[#269B62]'
-                          : 'translate-x-full bg-stone-500'
-                      }`}
+                      className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${config.autoPrint
+                        ? 'translate-x-0 bg-[#269B62]'
+                        : 'translate-x-full bg-stone-500'
+                        }`}
                     />
                     <span className={`relative z-10 text-center text-xs font-bold ${config.autoPrint ? 'text-white' : 'text-[#666666]'}`}>
                       Enabled
@@ -565,11 +543,10 @@ export default function PrinterSettingsPage() {
                     className="relative grid grid-cols-2 items-center w-full h-10 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
                   >
                     <span
-                      className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
-                        config.autoFocusScanner
-                          ? 'translate-x-0 bg-[#F47721]'
-                          : 'translate-x-full bg-stone-500'
-                      }`}
+                      className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${config.autoFocusScanner
+                        ? 'translate-x-0 bg-[#F47721]'
+                        : 'translate-x-full bg-stone-500'
+                        }`}
                     />
                     <span className={`relative z-10 text-center text-xs font-bold ${config.autoFocusScanner ? 'text-white' : 'text-[#666666]'}`}>
                       Locked
@@ -591,11 +568,10 @@ export default function PrinterSettingsPage() {
                           key={cnt}
                           type="button"
                           onClick={() => setConfig((prev) => ({ ...prev, copies: cnt }))}
-                          className={`rounded-xl py-2 text-xs font-bold border transition ${
-                            config.copies === cnt
-                              ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
-                              : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
-                          }`}
+                          className={`rounded-full py-2 text-xs font-bold border transition ${config.copies === cnt
+                            ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                            : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                            }`}
                         >
                           {cnt}x
                         </button>
@@ -613,11 +589,10 @@ export default function PrinterSettingsPage() {
                           key={margin}
                           type="button"
                           onClick={() => setConfig((prev) => ({ ...prev, printMarginMm: margin }))}
-                          className={`rounded-xl py-2 text-xs font-bold border transition ${
-                            config.printMarginMm === margin
-                              ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
-                              : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
-                          }`}
+                          className={`rounded-full py-2 text-xs font-bold border transition ${config.printMarginMm === margin
+                            ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                            : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                            }`}
                         >
                           {margin}mm
                         </button>
@@ -664,8 +639,15 @@ export default function PrinterSettingsPage() {
         </main>
 
         <div className="hidden print:block w-[76.2mm] max-w-[76.2mm] mx-auto p-2 font-mono text-[11px] text-black bg-white">
-          <div className="text-center border-b border-dashed border-black pb-2 mb-2">
-            <h3 className="font-black text-sm uppercase">CAFETERIA CEV</h3>
+          <div className="border-b border-dashed border-[#CCCCCC] pb-6 print:pb-3 text-center space-y-2 print:space-y-1">
+            <img
+              src="/logo/logo_bl.svg"
+              alt="icon"
+              className="h-10 print:h-6 w-full object-contain"
+            />
+            <h1 className="text-l print:text-sm font-extrabold tracking-tight text-[#252525] uppercase">
+              Cafeteria CEV
+            </h1>
             <p className="text-[10px]">3-Inch Thermal Calibration Test</p>
           </div>
           <div className="space-y-1 text-[10px] border-b border-dashed border-black pb-2 mb-2">
