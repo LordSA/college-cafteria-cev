@@ -1,10 +1,12 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { DEFAULT_QR_EXPIRY_CONFIG, type QrExpiryConfig } from '../lib/orderExpiry';
 
 interface StoreStatusContextType {
   isOpen: boolean;
   closedMessage: string;
+  qrExpiryConfig: QrExpiryConfig;
   loading: boolean;
   refreshStatus: () => Promise<void>;
 }
@@ -12,6 +14,7 @@ interface StoreStatusContextType {
 const StoreStatusContext = createContext<StoreStatusContextType>({
   isOpen: true,
   closedMessage: 'We are currently closed.',
+  qrExpiryConfig: DEFAULT_QR_EXPIRY_CONFIG,
   loading: true,
   refreshStatus: async () => {},
 });
@@ -21,6 +24,7 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787'
 export function StoreStatusProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [closedMessage, setClosedMessage] = useState<string>('We are currently closed.');
+  const [qrExpiryConfig, setQrExpiryConfig] = useState<QrExpiryConfig>(DEFAULT_QR_EXPIRY_CONFIG);
   const [loading, setLoading] = useState<boolean>(true);
 
   const fetchStatus = useCallback(async () => {
@@ -34,6 +38,9 @@ export function StoreStatusProvider({ children }: { children: ReactNode }) {
           setIsOpen(Boolean(json.data.is_open));
           if (json.data.message) {
             setClosedMessage(json.data.message);
+          }
+          if (json.data.qr_expiry_config) {
+            setQrExpiryConfig(json.data.qr_expiry_config);
           }
         }
       }
@@ -67,6 +74,7 @@ export function StoreStatusProvider({ children }: { children: ReactNode }) {
       value={{
         isOpen,
         closedMessage,
+        qrExpiryConfig,
         loading,
         refreshStatus: fetchStatus,
       }}

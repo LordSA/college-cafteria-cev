@@ -13,6 +13,7 @@ import {
   QrCode,
   FileCheck,
   LifeBuoy,
+  Settings,
 } from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 
@@ -37,17 +38,26 @@ export function AdminSidebar() {
     { label: 'Menu Management', shortLabel: 'Menu', href: '/menu', icon: ListCollapse, show: role === 'admin' || role === 'developer' },
     { label: 'Teacher Management', shortLabel: 'Teachers', href: '/staff-requests', icon: FileCheck, show: role === 'admin' || role === 'developer' },
     { label: 'Printer Kiosk', shortLabel: 'Printer', href: '/printer', icon: Printer, show: role === 'printer' || (isPrinter && role !== 'admin' && role !== 'staff') },
+    { label: 'Printer Settings', shortLabel: 'Settings', href: '/printer/settings', icon: Settings, show: role === 'printer' },
     { label: 'Developer', shortLabel: 'Developer', href: '/developer', icon: Terminal, show: role === 'developer' && canAccessDeveloper },
     { label: 'Support Desk', shortLabel: 'Support', href: '/support', icon: LifeBuoy, show: role === 'developer' },
   ];
 
   const visibleLinks = allLinks.filter((l) => l.show);
 
+  const isLinkActive = (href: string) => {
+    const clean = pathname.replace(/\/+$/, '') || '/';
+    if (href === '/' || href === '/staff' || href === '/printer') {
+      return clean === href;
+    }
+    return clean.startsWith(href);
+  };
+
   return (
     <>
       <aside className="hidden md:flex w-20 bg-white border-r border-[#EEEEEE] flex-col items-center justify-between py-6 px-3 flex-shrink-0 z-30 select-none min-h-screen sticky top-0 h-screen print:hidden">
         <div className="flex flex-col items-center gap-7">
-          <Link href={role === 'staff' ? '/staff' : '/'} className="flex flex-col items-center gap-1.5 group">
+          <Link href={role === 'staff' ? '/staff' : role === 'printer' ? '/printer' : '/'} className="flex flex-col items-center gap-1.5 group">
             <div className="flex h-10 w-10 items-center justify-center">
               <img src="/logo/logo_clr.svg" alt="Cafeteria Logo" className="h-8 w-8 object-contain" />
             </div>
@@ -56,7 +66,7 @@ export function AdminSidebar() {
           <nav className="flex flex-col items-center gap-3">
             {visibleLinks.map((link) => {
               const Icon = link.icon;
-              const isActive = link.href === '/' || link.href === '/staff' ? pathname === link.href : pathname.startsWith(link.href);
+              const isActive = isLinkActive(link.href);
               return (
                 <Link
                   key={link.href}
@@ -91,7 +101,7 @@ export function AdminSidebar() {
         <div className="flex items-center justify-around gap-1 overflow-x-auto no-scrollbar max-w-lg mx-auto">
           {visibleLinks.map((link) => {
             const Icon = link.icon;
-            const isActive = link.href === '/' || link.href === '/staff' ? pathname === link.href : pathname.startsWith(link.href);
+            const isActive = isLinkActive(link.href);
             return (
               <Link
                 key={link.href}

@@ -79,6 +79,8 @@ All API endpoints return JSON conforming to standard response envelopes:
 - `PATCH /api/v1/admin/users/:id/role`: Assigns user role (`developer`, `admin`, `staff`, `retail`, `printer`, `customer`).
 - `GET /api/v1/admin/diagnostics`: System health, payment gateway status, and webhook logs.
 - `POST /api/v1/admin/system/test-email`: Dispatches an end-to-end verification email via the raw socket SMTP mailer.
+- `GET /api/v1/admin/system/qr-expiry`: Retrieves active QR code expiration configuration (Developer only).
+- `PATCH /api/v1/admin/system/qr-expiry`: Updates QR code expiration mode (`daily_cutoff` vs `duration_hours`), time/hours, and enable flag (Developer only).
 
 ### 3.4 Menu & Categories (`/api/v1/categories`, `/api/v1/menu`)
 - `GET /api/v1/categories`: Public list of active categories (`Cache-Control: no-store`).

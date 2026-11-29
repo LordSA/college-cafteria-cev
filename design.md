@@ -107,11 +107,11 @@ For full color scales, component anatomy, layout grids, and interactive states:
 - **Token Format:** Unified with order identifier (`CAF-YYMMDD-XXXX`), displayed in bold monospace font (`font-mono text-lg font-bold`).
 - **QR SVG Rendering:** Pure SVG client rendering (`qrcode` library) with dark module contrast (`#0f172a` or `#000000`) on high-contrast white card container with rounded corners and `p-4` padding, optimized for handheld optical camera recognition.
 - **Scanner Viewfinder:** Responsive video viewport with optical scan guide overlay and instant manual token input fallback.
-- **Service Day Cutoff:** Enforces a 10:00 PM IST (UTC+05:30) daily service cutoff, after which uncollected orders display expired badges and reject verification.
+- **Service Day Cutoff:** Enforces configurable QR expiration policy (default 10:00 PM IST daily service cutoff, customizable from the Developer Console), after which uncollected orders display expired badges and reject verification.
 
 ### 4.3 Printable Receipts (`@media print`)
-- **Monochrome & High Contrast:** Pure black-on-white typography (`#000000` text on `#ffffff` background) designed for standard 80mm POS thermal printers or office inkjet/laser printers.
-- **CSS Print Media Queries:** Strict `@media print` rules hiding headers, footers, breadcrumbs, action buttons, and navigation elements (`.no-print { display: none !important; }`), ensuring crisp zero-margin page output (`@page { margin: 8mm; }`).
+- **Monochrome & High Contrast:** Pure black-on-white typography (`#000000` text on `#ffffff` background) designed for standard 3-inch (`76.2mm`) POS thermal printers.
+- **CSS Print Media Queries:** Strict `@media print` rules hiding headers, footers, breadcrumbs, action buttons, and navigation elements (`print:hidden`), ensuring exact 3-inch thermal output (`@page { size: 76.2mm auto; margin: 2mm; }`).
 
 ### 4.4 Canonical Order Lifecycles & Collection UX
 - **Canonical Stages:**

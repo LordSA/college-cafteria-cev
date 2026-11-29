@@ -24,10 +24,21 @@ export function MobileBottomNav() {
     { label: 'Profile', href: '/profile', icon: User, isActive: pathname.startsWith('/profile') },
   ];
 
+  const activeIndex = navItems.findIndex((item) => item.isActive);
+  const hasActive = activeIndex !== -1;
+
   return (
     <div className="md:hidden fixed bottom-3 left-3 right-3 z-50 max-w-md mx-auto pointer-events-none safe-area-bottom">
-      <nav className="pointer-events-auto rounded-[28px] bg-white/85 dark:bg-[#161820]/85 backdrop-blur-xl border border-black/[0.06] dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] px-2 py-2">
-        <div className="flex items-center justify-around">
+      <nav className="pointer-events-auto rounded-[28px] bg-white/85 dark:bg-[#161820]/85 backdrop-blur-xl border border-black/[0.06] dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] p-1.5">
+        <div className="relative grid grid-cols-4 items-center">
+          {hasActive && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/4 rounded-[22px] bg-[#ff5e3a]/12 dark:bg-[#ff5e3a]/20 border border-[#ff5e3a]/20 shadow-xs transition-transform duration-300 ease-out"
+              style={{ transform: `translateX(${activeIndex * 100}%)` }}
+            />
+          )}
+
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.isActive;
@@ -36,15 +47,15 @@ export function MobileBottomNav() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center flex-1 py-1.5 px-2 rounded-2xl transition-all duration-200 active:scale-90 ${
+                className={`relative z-10 flex flex-col items-center justify-center py-2 px-2 rounded-[22px] transition-all duration-200 active:scale-90 ${
                   isActive
-                    ? 'text-[#ff5e3a] font-bold bg-[#ff5e3a]/10 dark:bg-[#ff5e3a]/15 shadow-xs'
+                    ? 'text-[#ff5e3a] font-bold'
                     : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white font-medium'
                 }`}
               >
                 <div className="relative">
                   <Icon
-                    className={`h-5 w-5 transition-transform duration-200 ${
+                    className={`h-5 w-5 transition-transform duration-300 ${
                       isActive ? 'scale-110 text-[#ff5e3a]' : 'text-stone-500 dark:text-stone-400'
                     }`}
                   />
@@ -54,7 +65,7 @@ export function MobileBottomNav() {
                     </span>
                   )}
                 </div>
-                <span className={`text-[10px] mt-1 tracking-tight ${isActive ? 'font-bold text-[#ff5e3a]' : ''}`}>
+                <span className={`text-[10px] mt-1 tracking-tight transition-colors duration-200 ${isActive ? 'font-bold text-[#ff5e3a]' : ''}`}>
                   {item.label}
                 </span>
               </Link>

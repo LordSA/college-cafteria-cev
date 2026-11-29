@@ -148,7 +148,20 @@ function AdminReceiptContent() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl print:max-w-[76.2mm] print:w-[76.2mm] print:mx-auto space-y-6 print:space-y-0">
+      <style>{`
+        @media print {
+          @page {
+            size: 76.2mm auto;
+            margin: 2mm;
+          }
+          body {
+            width: 76.2mm;
+            margin: 0 auto;
+            background: #ffffff !important;
+          }
+        }
+      `}</style>
       <div className="flex items-center justify-between print:hidden">
         <Link
           href="/orders"
@@ -167,10 +180,10 @@ function AdminReceiptContent() {
         </button>
       </div>
 
-      <div className="rounded-3xl border border-[#EEEEEE] bg-white p-8 shadow-sm print:border-none print:shadow-none print:p-0 space-y-6 text-[#252525] font-sans">
-        <div className="border-b border-[#EEEEEE] pb-6 text-center space-y-2">
-          <img src="/logo/logo_bl.svg" alt="icon" className="h-16 w-full object-contain" />
-          <h1 className="text-xl font-extrabold tracking-tight text-[#252525] uppercase">
+      <div className="rounded-3xl border border-[#EEEEEE] bg-white p-8 shadow-sm print:border-none print:shadow-none print:p-2 print:w-[76.2mm] print:max-w-[76.2mm] print:mx-auto print:space-y-3 space-y-6 text-[#252525] font-sans">
+        <div className="border-b border-[#EEEEEE] pb-6 print:pb-3 text-center space-y-2 print:space-y-1">
+          <img src="/logo/logo_bl.svg" alt="icon" className="h-16 print:h-10 w-full object-contain" />
+          <h1 className="text-xl print:text-sm font-extrabold tracking-tight text-[#252525] uppercase">
             Cafeteria CEV
           </h1>
           <div className="inline-block px-3 py-0.2 text-[10px] font-bold text-black uppercase tracking-wider">

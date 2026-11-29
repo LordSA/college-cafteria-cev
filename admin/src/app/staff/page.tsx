@@ -576,7 +576,8 @@ export default function StaffHomePage() {
   const isScanExpired = Boolean(
     scanResult &&
     !isScanCompleted &&
-    (scanResult.is_expired || isOrderQrExpired(scanResult.created_at) || scanResult.ineligibility_reason?.toLowerCase().includes('expired'))
+    ((scanResult.is_expired !== undefined ? Boolean(scanResult.is_expired) : isOrderQrExpired(scanResult.created_at)) ||
+      scanResult.ineligibility_reason?.toLowerCase().includes('expired'))
   );
 
   return (
@@ -789,7 +790,9 @@ export default function StaffHomePage() {
                 {isScanExpired && (
                   <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-[#D94A43] flex items-center gap-2">
                     <XCircle className="h-4 w-4 flex-shrink-0" />
-                    <span className="font-bold">Order Expired (10:00 PM IST service cutoff passed)</span>
+                    <span className="font-bold">
+                      {scanResult.ineligibility_reason || 'Order Expired'}
+                    </span>
                   </div>
                 )}
 

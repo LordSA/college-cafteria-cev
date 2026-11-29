@@ -2,10 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { useAdminAuth } from '../../context/AdminAuthContext';
+import { loadPrinterSettings, type PrinterSettingsConfig } from '../../lib/printerSettings';
 import {
   Printer,
   QrCode,
@@ -13,8 +15,7 @@ import {
   AlertCircle,
   Loader2,
   Receipt,
-  Volume2,
-  Sliders,
+  Settings,
   Check,
 } from 'lucide-react';
 
@@ -69,9 +70,7 @@ export default function PrinterKioskPage() {
   const [recentBills, setRecentBills] = useState<PrintedBill[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [autoPrint, setAutoPrint] = useState(true);
-  const [paperWidth, setPaperWidth] = useState<'58mm' | '80mm'>('80mm');
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [settings, setSettings] = useState<PrinterSettingsConfig>(loadPrinterSettings);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -86,30 +85,25 @@ export default function PrinterKioskPage() {
   }, [adminUser, isUnauthorized, canScanQr, authLoading, router]);
 
   useEffect(() => {
-    if (inputRef.current) {
+    const sync = () => setSettings(loadPrinterSettings());
+    sync();
+    window.addEventListener('focus', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('focus', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (settings.autoFocusScanner && inputRef.current) {
       inputRef.current.focus();
     }
-  }, [processing, activeReceipt]);
-
-  const playBeep = () => {
-    if (!soundEnabled || typeof window === 'undefined') return;
-    try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.12);
-    } catch {}
-  };
+  }, [processing, activeReceipt, settings.autoFocusScanner]);
 
   const handleScanSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const token = scanToken.trim();
+    const token = scanToken.trim().replace(/^#/, '');
     if (!token || !session?.access_token || processing) return;
 
     setProcessing(true);
@@ -139,8 +133,6 @@ export default function PrinterKioskPage() {
         throw new Error('Order verification succeeded but order identifier is missing');
       }
 
-      playBeep();
-
       const receiptRes = await fetch(`${API_BASE_URL}/api/v1/admin/orders/${orderId}/receipt`, {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
@@ -162,9 +154,9 @@ export default function PrinterKioskPage() {
         };
 
         setRecentBills((prev) => [newBill, ...prev.slice(0, 19)]);
-        setStatusMessage(`Order #${receiptData.order_number} verified and checkout collected successfully`);
+        setStatusMessage(`Order #${receiptData.order_number} verified and collected successfully`);
 
-        if (autoPrint) {
+        if (settings.autoPrint) {
           setTimeout(() => {
             window.print();
           }, 300);
@@ -178,7 +170,7 @@ export default function PrinterKioskPage() {
       setErrorMessage(err.message || 'Error communicating with collection terminal');
     } finally {
       setProcessing(false);
-      if (inputRef.current) {
+      if (settings.autoFocusScanner && inputRef.current) {
         inputRef.current.focus();
       }
     }
@@ -186,11 +178,26 @@ export default function PrinterKioskPage() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none">
+      <style>{`
+        @media print {
+          @page {
+            size: 76.2mm auto;
+            margin: ${settings.printMarginMm}mm;
+          }
+          body {
+            width: 76.2mm;
+            margin: 0 auto;
+            background: #ffffff !important;
+          }
+        }
+      `}</style>
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <Header />
-        <main className="flex-1 pt-6 pb-20 md:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#EEEEEE] gap-4">
+        <div className="print:hidden">
+          <Header />
+        </div>
+        <main className="flex-1 pt-6 pb-20 md:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full print:p-0 print:max-w-[76.2mm] print:w-[76.2mm]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#EEEEEE] gap-4 print:hidden">
             <div className="flex items-center gap-3">
               <div className="h-11 w-11 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shadow-xs">
                 <Printer className="h-6 w-6" />
@@ -200,25 +207,32 @@ export default function PrinterKioskPage() {
                   Hardware Terminal Mode
                 </span>
                 <h1 className="text-xl sm:text-2xl font-black text-[#252525] tracking-tight">
-                  Kiosk Scanner & Thermal Printer
+                  Kiosk Scanner &amp; Thermal Printer
                 </h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#EEEEEE] text-[11px] font-bold text-[#666666] shadow-xs">
                 <span className="h-2 w-2 rounded-full bg-[#269B62] animate-pulse" />
-                <span>Scanner Active</span>
+                <span>{settings.detectedScannerName || 'Scanner Active'}</span>
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#EEEEEE] text-[11px] font-bold text-[#666666] shadow-xs">
                 <span className="h-2 w-2 rounded-full bg-blue-500" />
-                <span>Printer ESC/POS ({paperWidth})</span>
+                <span>3 in ({settings.paperWidthMm}mm) • {settings.selectedPrinterName}</span>
               </div>
+              <Link
+                href="/printer/settings"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF7F0] border border-[#F47721]/30 text-[11px] font-bold text-[#F47721] hover:bg-[#F47721] hover:text-white transition shadow-xs"
+              >
+                <Settings className="h-3.5 w-3.5" />
+                <span>Settings</span>
+              </Link>
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-7 space-y-6">
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 print:mt-0 print:block">
+            <div className="lg:col-span-7 space-y-6 print:hidden">
               <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs">
                 <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE]">
                   <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2">
@@ -226,21 +240,21 @@ export default function PrinterKioskPage() {
                     <span>Barcode / QR Token Capture</span>
                   </h2>
                   <span className="text-[10px] font-mono text-[#888888] bg-[#FAFAFA] border border-[#EEEEEE] px-2 py-0.5 rounded-full">
-                    Auto-Focused
+                    {settings.autoFocusScanner ? 'Auto-Focused' : 'Manual Focus'}
                   </span>
                 </div>
 
                 <form onSubmit={handleScanSubmit} className="mt-6 space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-[#666666] mb-2 uppercase tracking-wider text-[10px]">
-                      Scan Token or Input Manually
+                      Scan Order ID or Input Manually
                     </label>
                     <input
                       ref={inputRef}
                       type="text"
                       value={scanToken}
                       onChange={(e) => setScanToken(e.target.value)}
-                      placeholder="Point scanner at diner's QR code..."
+                      placeholder="Point scanner at diner's QR code (CAF-...)..."
                       disabled={processing}
                       className="w-full text-base sm:text-lg font-mono px-4 py-3.5 rounded-2xl bg-[#FAFAFA] border-2 border-[#EEEEEE] focus:border-[#F47721] focus:bg-white focus:outline-none transition-all shadow-inner"
                     />
@@ -254,12 +268,12 @@ export default function PrinterKioskPage() {
                     {processing ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Processing Token & Printing Bill...</span>
+                        <span>Processing Order &amp; Printing Bill...</span>
                       </>
                     ) : (
                       <>
                         <Check className="h-4 w-4 stroke-[3]" />
-                        <span>Accept Checkout & Print Bill</span>
+                        <span>Accept Checkout &amp; Print Bill</span>
                       </>
                     )}
                   </button>
@@ -278,61 +292,6 @@ export default function PrinterKioskPage() {
                     <span>{errorMessage}</span>
                   </div>
                 )}
-              </div>
-
-              <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs">
-                <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE]">
-                  <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                    <Sliders className="h-4 w-4 text-[#F47721]" />
-                    <span>Hardware Kiosk Configuration</span>
-                  </h2>
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE]">
-                    <span className="text-[10px] font-bold text-[#888888] uppercase tracking-wider block mb-1.5">
-                      Auto-Print Bill
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setAutoPrint(!autoPrint)}
-                      className={`w-full py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                        autoPrint ? 'bg-[#269B62] text-white shadow-xs' : 'bg-gray-200 text-[#666666]'
-                      }`}
-                    >
-                      {autoPrint ? 'Enabled' : 'Disabled'}
-                    </button>
-                  </div>
-
-                  <div className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE]">
-                    <span className="text-[10px] font-bold text-[#888888] uppercase tracking-wider block mb-1.5">
-                      Paper Width
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setPaperWidth(paperWidth === '80mm' ? '58mm' : '80mm')}
-                      className="w-full py-1.5 px-3 rounded-xl bg-white border border-[#EEEEEE] text-xs font-bold text-[#252525] shadow-xs hover:border-[#F47721] transition"
-                    >
-                      {paperWidth} (POS Roll)
-                    </button>
-                  </div>
-
-                  <div className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE]">
-                    <span className="text-[10px] font-bold text-[#888888] uppercase tracking-wider block mb-1.5">
-                      Sound Feedback
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSoundEnabled(!soundEnabled)}
-                      className={`w-full py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                        soundEnabled ? 'bg-blue-600 text-white shadow-xs' : 'bg-gray-200 text-[#666666]'
-                      }`}
-                    >
-                      <Volume2 className="h-3.5 w-3.5" />
-                      <span>{soundEnabled ? 'Chime On' : 'Mute'}</span>
-                    </button>
-                  </div>
-                </div>
               </div>
 
               <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs">
@@ -367,12 +326,12 @@ export default function PrinterKioskPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="sticky top-20 rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-sm">
-                <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE]">
+            <div className="lg:col-span-5 print:col-span-12">
+              <div className="sticky top-20 rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-sm print:static print:border-none print:shadow-none print:p-0">
+                <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE] print:hidden">
                   <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2">
                     <Receipt className="h-4 w-4 text-[#F47721]" />
-                    <span>Thermal Bill Preview</span>
+                    <span>3-Inch Thermal Bill Preview ({settings.paperWidthMm}mm)</span>
                   </h2>
                   {activeReceipt && (
                     <button
@@ -380,20 +339,20 @@ export default function PrinterKioskPage() {
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-100 transition shadow-xs"
                     >
                       <Printer className="h-3.5 w-3.5" />
-                      <span>Print</span>
+                      <span>Print ({settings.copies}x)</span>
                     </button>
                   )}
                 </div>
 
                 {activeReceipt ? (
-                  <div className="mt-6 p-6 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] font-mono text-xs text-[#252525] print:p-0 print:border-none print:bg-white print:m-0 space-y-4">
-                    <div className="text-center pb-3 border-b border-dashed border-[#CCCCCC]">
+                  <div className="mt-6 w-full max-w-[76.2mm] mx-auto p-4 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] font-mono text-[11px] text-[#252525] print:mt-0 print:w-[76.2mm] print:max-w-[76.2mm] print:p-2 print:border-none print:bg-white print:m-0 space-y-3">
+                    <div className="text-center pb-2.5 border-b border-dashed border-[#CCCCCC]">
                       <h3 className="font-black text-sm uppercase tracking-wider">{activeReceipt.canteen.name}</h3>
-                      <p className="text-[11px] text-[#666666]">{activeReceipt.canteen.campus}</p>
-                      <p className="text-[10px] text-[#888888] mt-1">Official Collection Receipt</p>
+                      <p className="text-[10px] text-[#666666]">{activeReceipt.canteen.campus}</p>
+                      <p className="text-[9px] text-[#888888] mt-1">Official Collection Receipt</p>
                     </div>
 
-                    <div className="text-[11px] space-y-1 pb-3 border-b border-dashed border-[#CCCCCC]">
+                    <div className="text-[10px] space-y-1 pb-2.5 border-b border-dashed border-[#CCCCCC]">
                       <div className="flex justify-between">
                         <span className="text-[#666666]">Order #:</span>
                         <span className="font-bold">{activeReceipt.order_number}</span>
@@ -412,15 +371,15 @@ export default function PrinterKioskPage() {
                       </div>
                     </div>
 
-                    <div className="space-y-2 pb-3 border-b border-dashed border-[#CCCCCC]">
-                      <div className="flex justify-between text-[10px] text-[#888888] font-bold uppercase">
+                    <div className="space-y-1.5 pb-2.5 border-b border-dashed border-[#CCCCCC]">
+                      <div className="flex justify-between text-[9px] text-[#888888] font-bold uppercase">
                         <span>Item</span>
                         <span>Qty x Price</span>
                         <span>Total</span>
                       </div>
                       {activeReceipt.items.map((it, idx) => (
-                        <div key={idx} className="flex justify-between text-[11px]">
-                          <span className="max-w-[140px] truncate">{it.name}</span>
+                        <div key={idx} className="flex justify-between text-[10px]">
+                          <span className="max-w-[110px] truncate">{it.name}</span>
                           <span className="text-[#666666]">
                             {it.quantity} x ₹{(it.unit_price / 100).toFixed(0)}
                           </span>
@@ -429,30 +388,30 @@ export default function PrinterKioskPage() {
                       ))}
                     </div>
 
-                    <div className="space-y-1.5 pt-1 text-sm">
-                      <div className="flex justify-between font-black text-base">
+                    <div className="space-y-1 pt-1 text-xs">
+                      <div className="flex justify-between font-black text-sm">
                         <span>TOTAL PAID:</span>
                         <span>₹{(activeReceipt.financials.total / 100).toFixed(2)}</span>
                       </div>
-                      <div className="flex justify-between text-[10px] text-[#666666]">
+                      <div className="flex justify-between text-[9px] text-[#666666]">
                         <span>Payment Method:</span>
                         <span className="uppercase font-bold">{activeReceipt.financials.payment_method}</span>
                       </div>
-                      <div className="flex justify-between text-[10px] text-[#666666]">
+                      <div className="flex justify-between text-[9px] text-[#666666]">
                         <span>Status:</span>
                         <span className="font-bold text-[#269B62]">COLLECTED</span>
                       </div>
                     </div>
 
-                    <div className="text-center pt-3 text-[10px] text-[#888888] border-t border-dashed border-[#CCCCCC]">
-                      Thank you for dining at College Cafeteria!
+                    <div className="text-center pt-2 text-[9px] text-[#888888] border-t border-dashed border-[#CCCCCC]">
+                      {settings.footerNotice}
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-8 py-16 text-center space-y-3">
+                  <div className="mt-8 py-16 text-center space-y-3 print:hidden">
                     <Receipt className="h-10 w-10 text-[#CCCCCC] mx-auto" />
                     <p className="text-xs text-[#888888]">
-                      Scan a customer QR code to view and print the thermal receipt.
+                      Scan a customer QR code to view and print the 3-inch (76.2mm) thermal receipt.
                     </p>
                   </div>
                 )}
@@ -460,7 +419,9 @@ export default function PrinterKioskPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <div className="print:hidden">
+          <Footer />
+        </div>
       </div>
     </div>
   );

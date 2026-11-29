@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Env, AuthContextVariables } from '../types/env';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
-import { isOrderQrExpired } from '../utils/orderExpiry';
+import { isOrderQrExpired, getQrExpiryConfig, formatCutoffTimeLabel } from '../utils/orderExpiry';
 
 const OrderStatusUpdateSchema = z.object({
   status: z.enum([
@@ -600,7 +600,8 @@ adminOrdersRouter.post(
     const stage = order.order_stage === 'COLLECTED' || order.order_status === 'completed' || order.order_status === 'COLLECTED' ? 'COLLECTED' : 'ORDER_PLACED';
     let isEligible = false;
     let ineligibilityReason: string | null = null;
-    const isExpired = isOrderQrExpired(order.created_at);
+    const qrConfig = await getQrExpiryConfig(adminClient);
+    const isExpired = isOrderQrExpired(order.created_at, new Date(), qrConfig);
 
     if (order.payment_status !== 'paid') {
       isEligible = false;
@@ -610,7 +611,9 @@ adminOrdersRouter.post(
       ineligibilityReason = 'Order already collected';
     } else if (isExpired) {
       isEligible = false;
-      ineligibilityReason = 'Order pickup pass expired at 10:00 PM IST. Uncollected meal closed.';
+      ineligibilityReason = qrConfig.mode === 'duration_hours'
+        ? `Order pickup pass expired after ${qrConfig.duration_hours} hours.`
+        : `Order pickup pass expired at ${formatCutoffTimeLabel(qrConfig.cutoff_time)}. Uncollected meal closed.`;
     } else {
       isEligible = true;
       ineligibilityReason = null;
@@ -693,9 +696,18 @@ adminOrdersRouter.post(
       );
     }
 
-    if (isOrderQrExpired(order.created_at)) {
+    const qrConfigCollect = await getQrExpiryConfig(adminClient);
+    if (isOrderQrExpired(order.created_at, new Date(), qrConfigCollect)) {
       return c.json(
-        { success: false, error: { code: 'QR_EXPIRED', message: 'Order pickup pass expired at 10:00 PM IST. Uncollected order cannot be collected.' } },
+        {
+          success: false,
+          error: {
+            code: 'QR_EXPIRED',
+            message: qrConfigCollect.mode === 'duration_hours'
+              ? `Order pickup pass expired after ${qrConfigCollect.duration_hours} hours.`
+              : `Order pickup pass expired at ${formatCutoffTimeLabel(qrConfigCollect.cutoff_time)}. Uncollected order cannot be collected.`,
+          },
+        },
         400
       );
     }

@@ -61,7 +61,7 @@ interface VerificationResult {
   ineligibility_reason?: string | null;
 }
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 function isOrderQrExpired(createdAt?: string | Date | null): boolean {
   if (!createdAt) return false;
@@ -522,7 +522,8 @@ function AdminScanContent() {
   const isExpired = Boolean(
     result &&
     !isCompleted &&
-    (result.is_expired || isOrderQrExpired(result.created_at) || result.ineligibility_reason?.toLowerCase().includes('expired'))
+    ((result.is_expired !== undefined ? Boolean(result.is_expired) : isOrderQrExpired(result.created_at)) ||
+      result.ineligibility_reason?.toLowerCase().includes('expired'))
   );
   const allItemsChecked = result && result.items.length > 0 && result.items.every((it) => checkedItems[it.id]);
 
@@ -784,7 +785,7 @@ function AdminScanContent() {
                     <div>
                       <p className="text-sm font-black">Expired</p>
                       <p className="text-[11px] text-[#D94A43]/80 mt-0.5">
-                        This order pickup pass expired at 10:00 PM IST and can no longer be dispatched.
+                        {result.ineligibility_reason || 'This order pickup pass has expired and can no longer be dispatched.'}
                       </p>
                     </div>
                   </div>

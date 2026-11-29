@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Env, AuthContextVariables } from '../types/env';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
+import { getQrExpiryConfig } from '../utils/orderExpiry';
 
 const StoreStatusUpdateSchema = z.object({
   is_open: z.boolean(),
@@ -62,11 +63,14 @@ publicStoreStatusRouter.get('/', async (c) => {
     }
   } catch {}
 
+  const qrExpiryConfig = await getQrExpiryConfig(adminClient);
+
   return c.json({
     success: true,
     data: {
       is_open: isOpen,
       message,
+      qr_expiry_config: qrExpiryConfig,
       updated_at: data?.updated_at || new Date().toISOString(),
     },
   });

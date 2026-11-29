@@ -5,6 +5,14 @@ import type { Env, AuthContextVariables } from '../types/env';
 import { requireAuth, requireDeveloper, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
 import { sendEmail } from '../lib/mailer';
+import { getQrExpiryConfig, normalizeQrExpiryConfig } from '../utils/orderExpiry';
+
+const QrExpiryConfigSchema = z.object({
+  enabled: z.boolean(),
+  mode: z.enum(['daily_cutoff', 'duration_hours']),
+  cutoff_time: z.string().regex(/^\d{2}:\d{2}$/, 'Cutoff time must be HH:MM').default('22:00'),
+  duration_hours: z.number().int().min(1).max(168).default(12),
+});
 
 const RoleUpdateSchema = z.object({
   role: z.enum(['developer', 'admin', 'retail', 'staff', 'printer', 'customer']),
@@ -668,5 +676,50 @@ adminRouter.post('/system/test-email', requireDeveloper, async (c) => {
     message: result.success
       ? `Test email dispatched to ${to}`
       : `Test email dispatch failed: ${result.error}`,
+  });
+});
+
+adminRouter.get('/system/qr-expiry', requireDeveloper, async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  const config = await getQrExpiryConfig(adminClient);
+  return c.json({
+    success: true,
+    data: config,
+  });
+});
+
+adminRouter.patch('/system/qr-expiry', requireDeveloper, zValidator('json', QrExpiryConfigSchema), async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  const user = c.get('user');
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const payload = c.req.valid('json');
+  const nextConfig = normalizeQrExpiryConfig(payload);
+
+  const { error } = await adminClient
+    .from('store_settings')
+    .upsert({
+      key: 'qr_expiry_config',
+      value: nextConfig,
+      updated_at: new Date().toISOString(),
+      updated_by: user.id,
+    });
+
+  if (error) {
+    return c.json(
+      { success: false, error: { code: 'UPDATE_FAILED', message: error.message } },
+      500
+    );
+  }
+
+  return c.json({
+    success: true,
+    data: nextConfig,
+    message: 'QR expiration configuration updated',
   });
 });

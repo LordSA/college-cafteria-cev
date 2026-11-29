@@ -6,8 +6,9 @@ import Link from 'next/link';
 import { Header } from '../../../components/Header';
 import { Footer } from '../../../components/Footer';
 import { useAuth } from '../../../context/AuthContext';
+import { useStoreStatus } from '../../../context/StoreStatusContext';
 import { QRCodeSvg } from '../../../components/QRCodeSvg';
-import { isOrderQrExpired } from '../../../lib/orderExpiry';
+import { isOrderQrExpired, formatCutoffTimeLabel } from '../../../lib/orderExpiry';
 import {
   Printer,
   ArrowLeft,
@@ -57,6 +58,7 @@ function ReceiptContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('id');
   const { session, loading: authLoading } = useAuth();
+  const { qrExpiryConfig } = useStoreStatus();
 
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -125,7 +127,20 @@ function ReceiptContent() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl print:max-w-[76.2mm] print:w-[76.2mm] print:mx-auto space-y-6 print:space-y-0">
+      <style>{`
+        @media print {
+          @page {
+            size: 76.2mm auto;
+            margin: 2mm;
+          }
+          body {
+            width: 76.2mm;
+            margin: 0 auto;
+            background: #ffffff !important;
+          }
+        }
+      `}</style>
       <div className="flex items-center justify-between print:hidden">
         <Link
           href={`/orders/track/?id=${receipt.id}`}
@@ -144,10 +159,10 @@ function ReceiptContent() {
         </button>
       </div>
 
-      <div className="rounded-3xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822] p-8 shadow-sm print:border-none print:shadow-none print:p-0 space-y-6 text-stone-900 dark:text-stone-100 font-sans">
-        <div className="border-b border-stone-200 dark:border-white/10 pb-6 text-center space-y-2">
-          <img src="/logo/logo_bl.svg" alt="icon" className="h-16 w-full object-contain" />
-          <h1 className="text-xl font-extrabold tracking-tight text-[#252525] uppercase">
+      <div className="rounded-3xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822] p-8 shadow-sm print:border-none print:shadow-none print:p-2 print:bg-white print:text-black print:w-[76.2mm] print:max-w-[76.2mm] print:mx-auto print:space-y-3 space-y-6 text-stone-900 dark:text-stone-100 font-sans">
+        <div className="border-b border-stone-200 dark:border-white/10 pb-6 print:pb-3 text-center space-y-2 print:space-y-1">
+          <img src="/logo/logo_bl.svg" alt="icon" className="h-16 print:h-10 w-full object-contain" />
+          <h1 className="text-xl print:text-sm font-extrabold tracking-tight text-[#252525] uppercase">
             Cafeteria CEV
           </h1>
           <div className="inline-block rounded-full bg-emerald-100 dark:bg-emerald-950/40 px-3 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider print:border print:border-emerald-800">
@@ -267,13 +282,15 @@ function ReceiptContent() {
                 </p>
               )}
             </div>
-          ) : isOrderQrExpired(receipt.created_at) ? (
-            <div className="border-t border-dashed border-stone-300 dark:border-white/15 pt-6 text-center space-y-2">
+          ) : isOrderQrExpired(receipt.created_at, new Date(), qrExpiryConfig) ? (
+            <div className="border-t border-dashed border-stone-300 dark:border-white/15 pt-6 print:pt-3 text-center space-y-2">
               <div className="inline-block rounded-xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/20 px-4 py-1.5 text-xs font-black uppercase tracking-widest text-rose-600 dark:text-rose-400">
                 QR Expired
               </div>
               <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                This meal collection pass expired at 10:00 PM IST on the order date.
+                {qrExpiryConfig.mode === 'duration_hours'
+                  ? `This meal collection pass expired after ${qrExpiryConfig.duration_hours} hours.`
+                  : `This meal collection pass expired at ${formatCutoffTimeLabel(qrExpiryConfig.cutoff_time)} on the order date.`}
               </p>
             </div>
           ) : (

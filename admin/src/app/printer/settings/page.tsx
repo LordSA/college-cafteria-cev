@@ -1,0 +1,694 @@
+'use client';
+
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Header } from '../../../components/Header';
+import { Footer } from '../../../components/Footer';
+import { AdminSidebar } from '../../../components/AdminSidebar';
+import { useAdminAuth } from '../../../context/AdminAuthContext';
+import {
+  loadPrinterSettings,
+  savePrinterSettings,
+  type PrinterSettingsConfig,
+} from '../../../lib/printerSettings';
+import {
+  Printer,
+  Settings,
+  RefreshCw,
+  Usb,
+  QrCode,
+  CheckCircle2,
+  Loader2,
+  Check,
+  ArrowLeft,
+  Camera,
+  Keyboard,
+} from 'lucide-react';
+
+interface DetectedPrinterDevice {
+  id: string;
+  name: string;
+  transport: 'system' | 'usb' | 'serial';
+  detail: string;
+}
+
+interface DetectedScannerDevice {
+  id: string;
+  name: string;
+  transport: 'hid' | 'usb' | 'serial' | 'camera' | 'keyboard_wedge';
+  detail: string;
+}
+
+export default function PrinterSettingsPage() {
+  const router = useRouter();
+  const { adminUser, isUnauthorized, loading: authLoading, canScanQr, role } = useAdminAuth();
+
+  const [config, setConfig] = useState<PrinterSettingsConfig>(loadPrinterSettings);
+  const [printers, setPrinters] = useState<DetectedPrinterDevice[]>([
+    {
+      id: 'system-default',
+      name: 'System Print Driver (Default)',
+      transport: 'system',
+      detail: 'OS thermal spooler • 3 inches (76.2mm)',
+    },
+  ]);
+  const [scanners, setScanners] = useState<DetectedScannerDevice[]>([]);
+  const [scanningDevices, setScanningDevices] = useState(false);
+  const [savedBanner, setSavedBanner] = useState(false);
+  const [scannerTestValue, setScannerTestValue] = useState('');
+  const [hidBurstInfo, setHidBurstInfo] = useState<string | null>(null);
+
+  const keyTimestampsRef = useRef<number[]>([]);
+  const lastDetectedBufferRef = useRef<string>('');
+
+  useEffect(() => {
+    if (!authLoading) {
+      if (!adminUser) {
+        router.push('/login');
+      } else if (isUnauthorized || (!canScanQr && role !== 'printer')) {
+        router.push('/unauthorized');
+      }
+    }
+  }, [adminUser, isUnauthorized, canScanQr, role, authLoading, router]);
+
+  const detectDevices = useCallback(async () => {
+    setScanningDevices(true);
+    const detectedPrinters: DetectedPrinterDevice[] = [
+      {
+        id: 'system-default',
+        name: 'System Print Driver (Default)',
+        transport: 'system',
+        detail: 'OS thermal spooler • 3 inches (76.2mm)',
+      },
+    ];
+    const detectedScanners: DetectedScannerDevice[] = [];
+
+    const nav = navigator as any;
+
+    if (nav.usb && typeof nav.usb.getDevices === 'function') {
+      try {
+        const usbDevices = await nav.usb.getDevices();
+        for (const dev of usbDevices) {
+          const label = dev.productName || dev.manufacturerName || `USB Device (${dev.vendorId}:${dev.productId})`;
+          const lower = String(label).toLowerCase();
+          const isScanner = lower.includes('scan') || lower.includes('barcode') || lower.includes('hid') || lower.includes('honeywell') || lower.includes('zebra');
+          if (isScanner) {
+            detectedScanners.push({
+              id: `usb-scan:${dev.vendorId}:${dev.productId}`,
+              name: label,
+              transport: 'usb',
+              detail: `USB Vendor 0x${Number(dev.vendorId).toString(16)}`,
+            });
+          } else {
+            detectedPrinters.push({
+              id: `usb:${dev.vendorId}:${dev.productId}`,
+              name: label,
+              transport: 'usb',
+              detail: `USB Thermal/POS • 0x${Number(dev.vendorId).toString(16)}`,
+            });
+          }
+        }
+      } catch {}
+    }
+
+    if (nav.serial && typeof nav.serial.getPorts === 'function') {
+      try {
+        const ports = await nav.serial.getPorts();
+        ports.forEach((port: any, index: number) => {
+          const info = port.getInfo?.() || {};
+          const suffix = info.usbVendorId ? `0x${Number(info.usbVendorId).toString(16)}` : `COM #${index + 1}`;
+          detectedPrinters.push({
+            id: `serial:${index}`,
+            name: `Serial POS Printer (${suffix})`,
+            transport: 'serial',
+            detail: 'Serial/COM thermal link',
+          });
+        });
+      } catch {}
+    }
+
+    if (nav.hid && typeof nav.hid.getDevices === 'function') {
+      try {
+        const hidDevices = await nav.hid.getDevices();
+        for (const hid of hidDevices) {
+          const label = hid.productName || `HID Scanner (${hid.vendorId}:${hid.productId})`;
+          detectedScanners.push({
+            id: `hid:${hid.vendorId}:${hid.productId}`,
+            name: label,
+            transport: 'hid',
+            detail: 'USB HID Hardware Scanner',
+          });
+        }
+      } catch {}
+    }
+
+    if (navigator?.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === 'function') {
+      try {
+        const mediaDevices = await navigator.mediaDevices.enumerateDevices();
+        const cameras = mediaDevices.filter((d) => d.kind === 'videoinput');
+        cameras.forEach((cam, idx) => {
+          detectedScanners.push({
+            id: `cam:${cam.deviceId || idx}`,
+            name: cam.label || `Optical Camera Scanner #${idx + 1}`,
+            transport: 'camera',
+            detail: 'Video optical QR device',
+          });
+        });
+      } catch {}
+    }
+
+    const saved = loadPrinterSettings();
+    if (saved.detectedScannerName) {
+      detectedScanners.unshift({
+        id: 'keyboard-wedge-hid',
+        name: saved.detectedScannerName,
+        transport: 'keyboard_wedge',
+        detail: 'Auto-detected HID hardware burst input',
+      });
+    }
+
+    setPrinters(detectedPrinters);
+    setScanners(detectedScanners);
+    setScanningDevices(false);
+  }, []);
+
+  useEffect(() => {
+    setConfig(loadPrinterSettings());
+    detectDevices();
+  }, [detectDevices]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const now = performance.now();
+      if (e.key === 'Enter') {
+        const times = keyTimestampsRef.current;
+        if (times.length >= 4 && lastDetectedBufferRef.current.length >= 4) {
+          let totalDelta = 0;
+          for (let i = 1; i < times.length; i++) {
+            totalDelta += times[i]! - times[i - 1]!;
+          }
+          const avgMs = Math.round(totalDelta / (times.length - 1));
+          if (avgMs <= 75) {
+            const scannerLabel = `HID Barcode/QR Scanner (${avgMs}ms/char)`;
+            setHidBurstInfo(`Detected ${scannerLabel} — payload "${lastDetectedBufferRef.current}"`);
+            setConfig((prev) => {
+              const next = { ...prev, detectedScannerName: scannerLabel };
+              savePrinterSettings(next);
+              return next;
+            });
+            setScanners((prev) => {
+              const withoutOld = prev.filter((s) => s.id !== 'keyboard-wedge-hid');
+              return [
+                {
+                  id: 'keyboard-wedge-hid',
+                  name: scannerLabel,
+                  transport: 'keyboard_wedge',
+                  detail: 'Auto-detected HID hardware burst input',
+                },
+                ...withoutOld,
+              ];
+            });
+          }
+        }
+        keyTimestampsRef.current = [];
+        lastDetectedBufferRef.current = '';
+        return;
+      }
+
+      if (e.key.length === 1) {
+        const times = keyTimestampsRef.current;
+        if (times.length > 0 && now - times[times.length - 1]! > 150) {
+          keyTimestampsRef.current = [now];
+          lastDetectedBufferRef.current = e.key;
+        } else {
+          keyTimestampsRef.current.push(now);
+          lastDetectedBufferRef.current += e.key;
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handlePairUsbPrinter = async () => {
+    const nav = navigator as any;
+    if (!nav.usb?.requestDevice) {
+      alert('Direct USB pairing requires Chrome/Edge over HTTPS or localhost. System Print Driver works with all installed OS printers.');
+      return;
+    }
+    try {
+      const device = await nav.usb.requestDevice({ filters: [] });
+      if (device) {
+        const name = device.productName || `USB Printer (0x${Number(device.vendorId).toString(16)})`;
+        const id = `usb:${device.vendorId}:${device.productId}`;
+        await detectDevices();
+        setConfig((prev) => ({
+          ...prev,
+          selectedPrinterId: id,
+          selectedPrinterName: name,
+        }));
+      }
+    } catch {}
+  };
+
+  const handlePairSerialPrinter = async () => {
+    const nav = navigator as any;
+    if (!nav.serial?.requestPort) {
+      alert('Serial port discovery requires Chrome/Edge over HTTPS or localhost.');
+      return;
+    }
+    try {
+      await nav.serial.requestPort();
+      await detectDevices();
+    } catch {}
+  };
+
+  const handlePairHidScanner = async () => {
+    const nav = navigator as any;
+    if (nav.hid?.requestDevice) {
+      try {
+        const devices = await nav.hid.requestDevice({ filters: [] });
+        if (devices && devices.length > 0) {
+          const scannerName = devices[0].productName || 'USB HID QR Scanner';
+          setConfig((prev) => ({ ...prev, detectedScannerName: scannerName }));
+          await detectDevices();
+          return;
+        }
+      } catch {}
+    }
+    if (nav.usb?.requestDevice) {
+      try {
+        const dev = await nav.usb.requestDevice({ filters: [] });
+        if (dev) {
+          const scannerName = dev.productName || 'USB QR Scanner';
+          setConfig((prev) => ({ ...prev, detectedScannerName: scannerName }));
+          await detectDevices();
+        }
+      } catch {}
+    }
+  };
+
+  const handleSave = () => {
+    savePrinterSettings(config);
+    setSavedBanner(true);
+    setTimeout(() => setSavedBanner(false), 3000);
+  };
+
+  const handlePrintTestSlip = () => {
+    savePrinterSettings(config);
+    window.print();
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none">
+      <style>{`
+        @media print {
+          @page {
+            size: 76.2mm auto;
+            margin: ${config.printMarginMm}mm;
+          }
+          body {
+            width: 76.2mm;
+            margin: 0 auto;
+            background: #ffffff !important;
+          }
+        }
+      `}</style>
+      <AdminSidebar />
+      <div className="flex-1 flex flex-col min-w-0">
+        <div className="print:hidden">
+          <Header />
+        </div>
+
+        <main className="flex-1 pt-6 pb-24 md:py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full space-y-6 print:hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-5">
+            <div className="flex items-center gap-3">
+              <div className="h-11 w-11 rounded-2xl bg-[#FFF7F0] border border-[#F47721]/25 flex items-center justify-center text-[#F47721] shadow-xs">
+                <Settings className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-black text-[#252525] tracking-tight">
+                  Printer &amp; Scanner Settings
+                </h1>
+                <p className="text-xs text-[#666666]">
+                  Auto-detect hardware printers &amp; scanners • Configured for 3-inch (76.2mm) thermal paper
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 self-start sm:self-auto">
+              <Link
+                href="/printer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-xs"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Printer Kiosk</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={detectDevices}
+                disabled={scanningDevices}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${scanningDevices ? 'animate-spin' : ''}`} />
+                <span>Scan Devices</span>
+              </button>
+            </div>
+          </div>
+
+          {savedBanner && (
+            <div className="rounded-2xl border border-green-200 bg-green-50 p-4 text-xs font-bold text-[#269B62] flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+              <span>Printer &amp; scanner configuration saved cleanly.</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEEEEE] pb-4">
+                  <div className="flex items-center gap-2">
+                    <Printer className="h-4 w-4 text-[#F47721]" />
+                    <h2 className="text-sm font-bold text-[#252525]">Auto-Detected Printers</h2>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handlePairUsbPrinter}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
+                    >
+                      <Usb className="h-3 w-3" />
+                      <span>Pair USB</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handlePairSerialPrinter}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
+                    >
+                      <span>Serial/COM</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2.5">
+                  {printers.map((printer) => {
+                    const selected = config.selectedPrinterId === printer.id;
+                    return (
+                      <button
+                        key={printer.id}
+                        type="button"
+                        onClick={() =>
+                          setConfig((prev) => ({
+                            ...prev,
+                            selectedPrinterId: printer.id,
+                            selectedPrinterName: printer.name,
+                          }))
+                        }
+                        className={`w-full rounded-2xl border p-3.5 text-left flex items-center justify-between transition ${
+                          selected
+                            ? 'bg-[#FFF7F0] border-[#F47721] shadow-xs'
+                            : 'bg-[#FAFAFA] border-[#EEEEEE] hover:border-gray-300'
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-[#252525]">{printer.name}</span>
+                            <span className="rounded-full bg-white border border-[#EEEEEE] px-2 py-0.5 text-[9px] font-bold uppercase text-[#666666]">
+                              {printer.transport}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#666666] mt-0.5">{printer.detail}</p>
+                        </div>
+
+                        {selected && (
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F47721] text-white">
+                            <Check className="h-3.5 w-3.5" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEEEEE] pb-4">
+                  <div className="flex items-center gap-2">
+                    <QrCode className="h-4 w-4 text-[#F47721]" />
+                    <h2 className="text-sm font-bold text-[#252525]">Hardware Scanner Detection</h2>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handlePairHidScanner}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
+                  >
+                    <Usb className="h-3 w-3" />
+                    <span>Pair USB / HID Scanner</span>
+                  </button>
+                </div>
+
+                {scanners.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-4 text-center space-y-1.5">
+                    <Keyboard className="h-6 w-6 text-[#888888] mx-auto" />
+                    <p className="text-xs font-semibold text-[#666666]">
+                      No USB/HID scanner enumerated yet.
+                    </p>
+                    <p className="text-[11px] text-[#888888]">
+                      Scan any barcode/QR code into the test box below to auto-detect your keyboard-wedge scanner.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {scanners.map((sc) => (
+                      <div
+                        key={sc.id}
+                        className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3 flex items-center justify-between text-xs"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          {sc.transport === 'camera' ? (
+                            <Camera className="h-4 w-4 text-[#269B62]" />
+                          ) : (
+                            <QrCode className="h-4 w-4 text-[#269B62]" />
+                          )}
+                          <div>
+                            <div className="font-bold text-[#252525]">{sc.name}</div>
+                            <div className="text-[10px] text-[#666666]">{sc.detail}</div>
+                          </div>
+                        </div>
+                        <span className="rounded-full bg-white border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-[#269B62]">
+                          Detected
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="pt-2">
+                  <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-wider mb-1.5">
+                    Live Scanner Auto-Detection Input
+                  </label>
+                  <input
+                    type="text"
+                    value={scannerTestValue}
+                    onChange={(e) => setScannerTestValue(e.target.value)}
+                    placeholder="Focus here and scan any QR/barcode to detect hardware scanner..."
+                    className="w-full rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-2.5 font-mono text-xs text-[#252525] focus:bg-white focus:border-[#F47721] focus:outline-none"
+                  />
+                  {hidBurstInfo && (
+                    <p className="mt-1.5 text-[11px] font-bold text-[#269B62]">{hidBurstInfo}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-6">
+              <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-5">
+                <h2 className="text-sm font-bold text-[#252525] border-b border-[#EEEEEE] pb-3">
+                  Thermal Roll &amp; Terminal Options
+                </h2>
+
+                <div className="rounded-2xl bg-[#FFF7F0] border border-[#F47721]/30 p-3.5 flex items-center justify-between text-xs">
+                  <div>
+                    <span className="font-bold text-[#252525] block">Print Paper Width</span>
+                    <span className="text-[11px] text-[#666666]">Standard 3-inch thermal roll</span>
+                  </div>
+                  <span className="font-mono font-black text-sm text-[#F47721]">
+                    3 in ({config.paperWidthMm}mm)
+                  </span>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                    Auto-Print After Scan
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setConfig((prev) => ({ ...prev, autoPrint: !prev.autoPrint }))}
+                    className="relative grid grid-cols-2 items-center w-full h-10 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                  >
+                    <span
+                      className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
+                        config.autoPrint
+                          ? 'translate-x-0 bg-[#269B62]'
+                          : 'translate-x-full bg-stone-500'
+                      }`}
+                    />
+                    <span className={`relative z-10 text-center text-xs font-bold ${config.autoPrint ? 'text-white' : 'text-[#666666]'}`}>
+                      Enabled
+                    </span>
+                    <span className={`relative z-10 text-center text-xs font-bold ${!config.autoPrint ? 'text-white' : 'text-[#666666]'}`}>
+                      Manual Only
+                    </span>
+                  </button>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                    Scanner Auto-Focus Lock
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setConfig((prev) => ({ ...prev, autoFocusScanner: !prev.autoFocusScanner }))}
+                    className="relative grid grid-cols-2 items-center w-full h-10 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                  >
+                    <span
+                      className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
+                        config.autoFocusScanner
+                          ? 'translate-x-0 bg-[#F47721]'
+                          : 'translate-x-full bg-stone-500'
+                      }`}
+                    />
+                    <span className={`relative z-10 text-center text-xs font-bold ${config.autoFocusScanner ? 'text-white' : 'text-[#666666]'}`}>
+                      Locked
+                    </span>
+                    <span className={`relative z-10 text-center text-xs font-bold ${!config.autoFocusScanner ? 'text-white' : 'text-[#666666]'}`}>
+                      Unlocked
+                    </span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                      Copies Per Print
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      {([1, 2] as const).map((cnt) => (
+                        <button
+                          key={cnt}
+                          type="button"
+                          onClick={() => setConfig((prev) => ({ ...prev, copies: cnt }))}
+                          className={`rounded-xl py-2 text-xs font-bold border transition ${
+                            config.copies === cnt
+                              ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                              : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                          }`}
+                        >
+                          {cnt}x
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                      Roll Margin
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[0, 2].map((margin) => (
+                        <button
+                          key={margin}
+                          type="button"
+                          onClick={() => setConfig((prev) => ({ ...prev, printMarginMm: margin }))}
+                          className={`rounded-xl py-2 text-xs font-bold border transition ${
+                            config.printMarginMm === margin
+                              ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                              : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                          }`}
+                        >
+                          {margin}mm
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#252525] mb-1.5" htmlFor="footerNotice">
+                    Receipt Footer Message
+                  </label>
+                  <input
+                    id="footerNotice"
+                    type="text"
+                    value={config.footerNotice}
+                    onChange={(e) => setConfig((prev) => ({ ...prev, footerNotice: e.target.value }))}
+                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                  />
+                </div>
+
+                <div className="pt-3 border-t border-[#EEEEEE] flex flex-col gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Save Settings</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handlePrintTestSlip}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FAFAFA] py-2.5 text-xs font-bold text-[#252525] transition"
+                  >
+                    <Printer className="h-3.5 w-3.5 text-[#F47721]" />
+                    <span>Print 3-Inch (76.2mm) Test Slip</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <div className="hidden print:block w-[76.2mm] max-w-[76.2mm] mx-auto p-2 font-mono text-[11px] text-black bg-white">
+          <div className="text-center border-b border-dashed border-black pb-2 mb-2">
+            <h3 className="font-black text-sm uppercase">CAFETERIA CEV</h3>
+            <p className="text-[10px]">3-Inch Thermal Calibration Test</p>
+          </div>
+          <div className="space-y-1 text-[10px] border-b border-dashed border-black pb-2 mb-2">
+            <div className="flex justify-between">
+              <span>Printer:</span>
+              <span className="font-bold truncate max-w-[42mm]">{config.selectedPrinterName}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Width:</span>
+              <span className="font-bold">3 in (76.2mm)</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Copies:</span>
+              <span className="font-bold">{config.copies}x</span>
+            </div>
+          </div>
+          <p className="text-center text-[10px]">{config.footerNotice}</p>
+        </div>
+
+        <div className="print:hidden">
+          <Footer />
+        </div>
+      </div>
+    </div>
+  );
+}

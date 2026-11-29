@@ -24,6 +24,8 @@ import {
   Globe,
   Database,
   HardDrive,
+  QrCode,
+  Clock,
 } from 'lucide-react';
 
 interface ManagedUser {
@@ -73,7 +75,7 @@ export default function DeveloperPage() {
   const router = useRouter();
   const { adminUser, isDeveloper, loading: authLoading, session } = useAdminAuth();
 
-  const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'api_status' | 'payments' | 'smtp'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'api_status' | 'payments' | 'smtp' | 'qr_expiry'>('users');
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [healthData, setHealthData] = useState<SystemHealthData | null>(null);
   const [paymentTelemetry, setPaymentTelemetry] = useState<PaymentTelemetryData | null>(null);
@@ -117,6 +119,12 @@ export default function DeveloperPage() {
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
   const [testEmailResult, setTestEmailResult] = useState<string | null>(null);
 
+  const [qrEnabled, setQrEnabled] = useState(true);
+  const [qrMode, setQrMode] = useState<'daily_cutoff' | 'duration_hours'>('daily_cutoff');
+  const [qrCutoffTime, setQrCutoffTime] = useState('22:00');
+  const [qrDurationHours, setQrDurationHours] = useState(12);
+  const [savingQrConfig, setSavingQrConfig] = useState(false);
+
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
@@ -135,10 +143,11 @@ export default function DeveloperPage() {
     try {
       const headers = { Authorization: `Bearer ${session.access_token}` };
 
-      const [usersRes, healthRes, payRes] = await Promise.all([
+      const [usersRes, healthRes, payRes, qrRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/v1/admin/users?t=${Date.now()}`, { headers }).catch(() => null),
         fetch(`${API_BASE_URL}/api/v1/admin/system/health?t=${Date.now()}`, { headers }).catch(() => null),
         fetch(`${API_BASE_URL}/api/v1/admin/system/payments?t=${Date.now()}`, { headers }).catch(() => null),
+        fetch(`${API_BASE_URL}/api/v1/admin/system/qr-expiry?t=${Date.now()}`, { headers }).catch(() => null),
       ]);
 
       if (usersRes && usersRes.ok) {
@@ -154,6 +163,16 @@ export default function DeveloperPage() {
       if (payRes && payRes.ok) {
         const pJson = await payRes.json();
         if (pJson.success) setPaymentTelemetry(pJson.data || null);
+      }
+
+      if (qrRes && qrRes.ok) {
+        const qJson = await qrRes.json();
+        if (qJson.success && qJson.data) {
+          setQrEnabled(Boolean(qJson.data.enabled));
+          setQrMode(qJson.data.mode === 'duration_hours' ? 'duration_hours' : 'daily_cutoff');
+          setQrCutoffTime(qJson.data.cutoff_time || '22:00');
+          setQrDurationHours(Number(qJson.data.duration_hours || 12));
+        }
       }
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to load developer system metrics');
@@ -475,6 +494,43 @@ export default function DeveloperPage() {
     }
   };
 
+  const handleSaveQrConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!session?.access_token) return;
+
+    setSavingQrConfig(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/system/qr-expiry`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          enabled: qrEnabled,
+          mode: qrMode,
+          cutoff_time: qrCutoffTime,
+          duration_hours: qrDurationHours,
+        }),
+      });
+
+      const body = await res.json();
+      if (!res.ok || !body.success) {
+        throw new Error(body.error?.message || 'Failed to save QR expiration configuration');
+      }
+
+      setSuccessMessage('QR code expiration configuration updated successfully.');
+      setTimeout(() => setSuccessMessage(null), 4000);
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Error saving QR expiration configuration');
+    } finally {
+      setSavingQrConfig(false);
+    }
+  };
+
   const filteredUsers = users.filter((u) => {
     const q = searchQuery.toLowerCase();
     return (
@@ -589,6 +645,17 @@ export default function DeveloperPage() {
                   }`}
               >
                 <span>SMTP</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('qr_expiry')}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'qr_expiry'
+                  ? 'bg-[#F47721] text-white shadow-xs'
+                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  }`}
+              >
+                <Clock className="h-3.5 w-3.5" />
+                <span>QR Expiry</span>
               </button>
             </div>
 
@@ -1181,6 +1248,196 @@ export default function DeveloperPage() {
                     </form>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'qr_expiry' && (
+              <div className="space-y-6">
+                <form onSubmit={handleSaveQrConfig} className="grid gap-6 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-5">
+                    <div className="flex items-center gap-2.5 border-b border-[#EEEEEE] pb-4">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/20">
+                        <QrCode className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-[#252525]">QR Pass Expiration Rules</h3>
+                        <p className="text-[11px] text-[#666666]">
+                          Control when customer pickup QR codes automatically expire
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <span className="block text-xs font-semibold text-[#252525]">
+                        Expiration Status
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setQrEnabled(!qrEnabled)}
+                        className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                      >
+                        <span
+                          className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
+                            qrEnabled
+                              ? 'translate-x-0 bg-[#269B62]'
+                              : 'translate-x-full bg-stone-600'
+                          }`}
+                        />
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrEnabled ? 'text-white' : 'text-[#666666]'}`}>
+                          Enforced
+                        </span>
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!qrEnabled ? 'text-white' : 'text-[#666666]'}`}>
+                          Disabled (Never)
+                        </span>
+                      </button>
+                    </div>
+
+                    {qrEnabled && (
+                      <>
+                        <div className="space-y-2">
+                          <span className="block text-xs font-semibold text-[#252525]">
+                            Expiration Mode
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setQrMode(qrMode === 'daily_cutoff' ? 'duration_hours' : 'daily_cutoff')}
+                            className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                          >
+                            <span
+                              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
+                                qrMode === 'daily_cutoff'
+                                  ? 'translate-x-0 bg-[#F47721]'
+                                  : 'translate-x-full bg-[#F47721]'
+                              }`}
+                            />
+                            <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrMode === 'daily_cutoff' ? 'text-white' : 'text-[#666666]'}`}>
+                              Daily Cutoff Time
+                            </span>
+                            <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrMode === 'duration_hours' ? 'text-white' : 'text-[#666666]'}`}>
+                              Fixed Duration
+                            </span>
+                          </button>
+                        </div>
+
+                        {qrMode === 'daily_cutoff' ? (
+                          <div className="space-y-2.5">
+                            <label className="block text-xs font-semibold text-[#252525]" htmlFor="qrCutoffTime">
+                              Daily Cutoff Time (IST — Asia/Kolkata)
+                            </label>
+                            <input
+                              id="qrCutoffTime"
+                              type="time"
+                              required
+                              value={qrCutoffTime}
+                              onChange={(e) => setQrCutoffTime(e.target.value)}
+                              className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                            />
+                            <div className="flex flex-wrap gap-1.5">
+                              {[
+                                { label: '7:00 PM', val: '19:00' },
+                                { label: '8:00 PM', val: '20:00' },
+                                { label: '9:00 PM', val: '21:00' },
+                                { label: '10:00 PM', val: '22:00' },
+                                { label: '11:59 PM', val: '23:59' },
+                              ].map((preset) => (
+                                <button
+                                  key={preset.val}
+                                  type="button"
+                                  onClick={() => setQrCutoffTime(preset.val)}
+                                  className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${
+                                    qrCutoffTime === preset.val
+                                      ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                                      : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666] hover:border-gray-300'
+                                  }`}
+                                >
+                                  {preset.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="space-y-2.5">
+                            <label className="block text-xs font-semibold text-[#252525]" htmlFor="qrDurationHours">
+                              Validity Duration After Order (Hours)
+                            </label>
+                            <input
+                              id="qrDurationHours"
+                              type="number"
+                              min={1}
+                              max={168}
+                              required
+                              value={qrDurationHours}
+                              onChange={(e) => setQrDurationHours(Math.min(168, Math.max(1, parseInt(e.target.value || '1', 10))))}
+                              className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                            />
+                            <div className="flex flex-wrap gap-1.5">
+                              {[1, 2, 4, 6, 12, 24].map((hrs) => (
+                                <button
+                                  key={hrs}
+                                  type="button"
+                                  onClick={() => setQrDurationHours(hrs)}
+                                  className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${
+                                    qrDurationHours === hrs
+                                      ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                                      : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666] hover:border-gray-300'
+                                  }`}
+                                >
+                                  {hrs} hr{hrs > 1 ? 's' : ''}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    <div className="pt-3 border-t border-[#EEEEEE]">
+                      <button
+                        type="submit"
+                        disabled={savingQrConfig}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition active:scale-95"
+                      >
+                        {savingQrConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                        <span>{savingQrConfig ? 'Saving Configuration...' : 'Save QR Expiry Settings'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">Active Policy Preview</h3>
+                    <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-4 space-y-3 text-xs">
+                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
+                        <span className="text-[#666666]">Enforcement:</span>
+                        <span className={`font-bold ${qrEnabled ? 'text-[#269B62]' : 'text-stone-500'}`}>
+                          {qrEnabled ? 'Active' : 'Disabled (QR Never Expires)'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
+                        <span className="text-[#666666]">Expiration Type:</span>
+                        <span className="font-bold text-[#252525]">
+                          {qrEnabled ? (qrMode === 'daily_cutoff' ? 'Daily Service Cutoff' : 'Rolling Hour Window') : 'None'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
+                        <span className="text-[#666666]">Timezone:</span>
+                        <span className="font-mono font-bold text-[#252525]">Asia/Kolkata (IST)</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#666666]">Rule:</span>
+                        <span className="font-mono font-bold text-[#F47721]">
+                          {!qrEnabled
+                            ? 'No expiration'
+                            : qrMode === 'daily_cutoff'
+                              ? `Expires daily at ${qrCutoffTime} IST`
+                              : `Expires ${qrDurationHours}h after order`}
+                        </span>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-[#666666] leading-relaxed">
+                      Changes take effect immediately across backend QR verification, customer tracking/receipt pages, and all staff QR scanners.
+                    </p>
+                  </div>
+                </form>
               </div>
             )}
 
