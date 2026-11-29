@@ -77,15 +77,17 @@ function isOrderQrExpired(createdAt?: string | Date | null): boolean {
 }
 
 function parseToken(raw: string): string {
-  const trimmed = raw.trim();
+  const trimmed = raw.trim().replace(/^#/, '');
   if (!trimmed) return '';
 
   if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
     try {
       const parsed = JSON.parse(trimmed);
+      if (parsed.order_number) return String(parsed.order_number).trim();
       if (parsed.token) return String(parsed.token).trim();
       if (parsed.qr_token) return String(parsed.qr_token).trim();
       if (parsed.qr_verification_token) return String(parsed.qr_verification_token).trim();
+      if (parsed.id) return String(parsed.id).trim();
     } catch { }
   }
 
@@ -93,16 +95,16 @@ function parseToken(raw: string): string {
     try {
       const match = trimmed.match(/[?&]token=([^&#\s]+)/);
       if (match && match[1]) {
-        return decodeURIComponent(match[1]).trim();
+        return decodeURIComponent(match[1]).trim().replace(/^#/, '');
       }
       const idMatch = trimmed.match(/[?&]id=([^&#\s]+)/);
       if (idMatch && idMatch[1]) {
-        return decodeURIComponent(idMatch[1]).trim();
+        return decodeURIComponent(idMatch[1]).trim().replace(/^#/, '');
       }
     } catch { }
   }
 
-  const cafMatch = trimmed.match(/CAF-QR-[A-Za-z0-9_-]+/i);
+  const cafMatch = trimmed.match(/CAF-[A-Za-z0-9_-]+/i);
   if (cafMatch) {
     return cafMatch[0].trim();
   }
@@ -665,7 +667,7 @@ function AdminScanContent() {
                     type="text"
                     value={manualToken}
                     onChange={(e) => setManualToken(e.target.value)}
-                    placeholder="Or enter token manually (e.g. CAF-QR-9F8K2A)"
+                    placeholder="Or enter order ID manually (e.g. CAF-261129-A1B2)"
                     className="flex-1 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-2.5 font-mono text-xs text-[#252525] placeholder:text-stone-400 focus:bg-white focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition"
                   />
                   <button

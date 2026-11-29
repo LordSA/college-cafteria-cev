@@ -252,7 +252,7 @@ function ReceiptContent() {
           </div>
         </div>
 
-        {receipt.qr_verification_token && (
+        {(receipt.qr_verification_token || receipt.order_number) && (
           receipt.order_stage === 'COLLECTED' || receipt.collected_at ? (
             <div className="border-t border-dashed border-stone-300 dark:border-white/15 pt-6 text-center space-y-2">
               <div className="inline-block rounded-xl border-2 border-stone-800 dark:border-white/30 px-4 py-1.5 text-xs font-black uppercase tracking-widest text-stone-900 dark:text-white">
@@ -283,13 +283,13 @@ function ReceiptContent() {
               </p>
               <div className="flex justify-center">
                 <div className="bg-white p-3 rounded-2xl inline-block shadow-sm">
-                  <QRCodeSvg value={receipt.qr_verification_token} size={150} />
+                  <QRCodeSvg value={receipt.order_number || receipt.qr_verification_token || ''} size={150} />
                 </div>
               </div>
               <div>
-                <span className="text-[10px] text-stone-400">Token String:</span>
+                <span className="text-[10px] text-stone-400">Order ID:</span>
                 <p className="font-mono text-xs font-extrabold text-stone-800 dark:text-stone-200 tracking-wider">
-                  {receipt.qr_verification_token}
+                  {receipt.order_number || receipt.qr_verification_token}
                 </p>
               </div>
             </div>

@@ -494,6 +494,44 @@ const VerifyQrSchema = z.object({
   qr_token: z.string().trim().min(5, 'QR verification token is required'),
 });
 
+async function findOrderByQrOrOrderNumber(adminClient: any, token: string) {
+  const { data: order, error } = await adminClient
+    .from('orders')
+    .select('*, order_items(*)')
+    .eq('qr_verification_token', token)
+    .maybeSingle();
+
+  if (order) {
+    return { order, error: null };
+  }
+
+  try {
+    const { data: byNumber } = await adminClient
+      .from('orders')
+      .select('*, order_items(*)')
+      .eq('order_number', token)
+      .maybeSingle();
+    if (byNumber) {
+      return { order: byNumber, error: null };
+    }
+  } catch {}
+
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) {
+    try {
+      const { data: byId } = await adminClient
+        .from('orders')
+        .select('*, order_items(*)')
+        .eq('id', token)
+        .maybeSingle();
+      if (byId) {
+        return { order: byId, error: null };
+      }
+    } catch {}
+  }
+
+  return { order: null, error };
+}
+
 adminOrdersRouter.post(
   '/verify-qr',
   requireRole(['developer', 'admin', 'staff', 'printer']),
@@ -538,11 +576,7 @@ adminOrdersRouter.post(
       );
     }
 
-    const { data: order, error: orderErr } = await adminClient
-      .from('orders')
-      .select('*, order_items(*)')
-      .eq('qr_verification_token', qr_token)
-      .maybeSingle();
+    const { order, error: orderErr } = await findOrderByQrOrOrderNumber(adminClient, qr_token);
 
     if (orderErr || !order) {
       return c.json(
@@ -641,11 +675,7 @@ adminOrdersRouter.post(
       );
     }
 
-    const { data: order, error: orderErr } = await adminClient
-      .from('orders')
-      .select('*, order_items(*)')
-      .eq('qr_verification_token', qr_token)
-      .maybeSingle();
+    const { order, error: orderErr } = await findOrderByQrOrOrderNumber(adminClient, qr_token);
 
     if (orderErr || !order) {
       return c.json(

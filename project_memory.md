@@ -167,6 +167,7 @@ college-canteen-cev/
     - `0014_support_tickets.sql` / `20261124000005_support_tickets.sql`: Support tickets system table with auto-generated ticket numbers, user feedback categories, and RLS policies.
     - `0015_fix_stock_and_profile_recovery.sql` / `20261124000006_fix_stock_and_profile_recovery.sql`: Comprehensive stock locks, cart limits, and profile schema recovery migration ensuring non-deducting `lock_cart_item`, zero negative inventory, and PostgREST schema cache reload.
     - `0016_daily_reset_and_store_status.sql` / `20261127000000_daily_reset_and_store_status.sql`: Category daily stock reset and store status migration adding `daily_reset` boolean to `categories`, `'daily_reset'` reason to `inventory_logs_reason_check`, creating `store_settings` table, and stored procedure `public.reset_daily_category_stock()`.
+    - `0017_unify_qr_token_with_order_number.sql` / `20261129000000_unify_qr_token_with_order_number.sql`: Unifies `qr_verification_token` with `order_number` (`CAF-YYMMDD-XXXX`), backfills existing orders, and updates `public.verify_qr_token()` to resolve by `qr_verification_token`, `order_number`, or UUID `id`.
 
 ---
 

@@ -177,7 +177,7 @@ function OrderTrackerContent() {
         </div>
       </div>
 
-      {order.qr_verification_token && (
+      {(order.qr_verification_token || (order.order_number && (order.payment_status === 'paid' || order.payment_method === 'pay_later'))) && (
         <div className="rounded-3xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-6 sm:p-8 text-center shadow-xs space-y-4">
           {isCollected ? (
             <div className="space-y-2 py-4">
@@ -216,13 +216,13 @@ function OrderTrackerContent() {
             <>
               <div className="flex justify-center py-2">
                 <div className="p-4 bg-white dark:bg-white rounded-3xl border border-stone-200 shadow-md">
-                  <QRCodeSvg value={order.qr_verification_token} size={210} />
+                  <QRCodeSvg value={order.order_number || order.qr_verification_token || order.id} size={210} />
                 </div>
               </div>
 
               <div>
                 <span className="text-[10px] text-stone-400 uppercase tracking-wider font-semibold">
-                  Token Number
+                  Order ID
                 </span>
                 <p className="font-mono text-3xl font-black text-[#ff5e3a] tracking-wider mt-0.5">
                   {order.order_number}

@@ -310,9 +310,7 @@ customerOrdersRouter.post(
     }
 
     const isPayLater = paymentMethod === 'pay_later';
-    const qrVerificationToken = isPayLater
-      ? `CAF-QR-${Math.random().toString(36).substring(2, 8).toUpperCase()}${Date.now().toString(36).slice(-4).toUpperCase()}`
-      : null;
+    const qrVerificationToken = isPayLater ? orderNumber : null;
 
     const { data: createdOrder, error: orderErr } = await adminClient
       .from('orders')
@@ -544,9 +542,7 @@ customerOrdersRouter.post(
       );
     }
 
-    const qrToken =
-      order.qr_verification_token ||
-      `CAF-QR-${Math.random().toString(36).substring(2, 8).toUpperCase()}${Date.now().toString(36).slice(-4).toUpperCase()}`;
+    const qrToken = order.order_number || order.qr_verification_token || `CAF-${Date.now()}`;
 
     const now = new Date().toISOString();
 

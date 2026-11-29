@@ -86,14 +86,12 @@ webhooksRouter.post('/razorpay', async (c) => {
       if (razorpayOrderId) {
         const { data: order } = await adminClient
           .from('orders')
-          .select('id, payment_status, qr_verification_token')
+          .select('id, order_number, payment_status, qr_verification_token')
           .eq('razorpay_order_id', razorpayOrderId)
           .maybeSingle();
 
         if (order) {
-          const qrToken =
-            order.qr_verification_token ||
-            `CAF-QR-${Math.random().toString(36).substring(2, 8).toUpperCase()}${Date.now().toString(36).slice(-4).toUpperCase()}`;
+          const qrToken = order.order_number || order.qr_verification_token;
 
           const now = new Date().toISOString();
 

@@ -12,8 +12,6 @@ import {
   LogOut,
   RefreshCw,
   ArrowRight,
-  QrCode,
-  Camera,
   Image as ImageIcon,
   CheckCircle2,
   XCircle,
@@ -22,7 +20,6 @@ import {
   PackageCheck,
   RotateCcw,
   ReceiptText,
-  Boxes,
 } from 'lucide-react';
 
 interface OrderItem {
@@ -82,7 +79,7 @@ interface VerificationResult {
   ineligibility_reason?: string | null;
 }
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 function getIstDateString(dateInput: string | Date): string {
   return new Date(dateInput).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -102,15 +99,17 @@ function isOrderQrExpired(createdAt?: string | Date | null): boolean {
 }
 
 function parseToken(raw: string): string {
-  const trimmed = raw.trim();
+  const trimmed = raw.trim().replace(/^#/, '');
   if (!trimmed) return '';
 
   if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
     try {
       const parsed = JSON.parse(trimmed);
+      if (parsed.order_number) return String(parsed.order_number).trim();
       if (parsed.token) return String(parsed.token).trim();
       if (parsed.qr_token) return String(parsed.qr_token).trim();
       if (parsed.qr_verification_token) return String(parsed.qr_verification_token).trim();
+      if (parsed.id) return String(parsed.id).trim();
     } catch { }
   }
 
@@ -118,16 +117,16 @@ function parseToken(raw: string): string {
     try {
       const match = trimmed.match(/[?&]token=([^&#\s]+)/);
       if (match && match[1]) {
-        return decodeURIComponent(match[1]).trim();
+        return decodeURIComponent(match[1]).trim().replace(/^#/, '');
       }
       const idMatch = trimmed.match(/[?&]id=([^&#\s]+)/);
       if (idMatch && idMatch[1]) {
-        return decodeURIComponent(idMatch[1]).trim();
+        return decodeURIComponent(idMatch[1]).trim().replace(/^#/, '');
       }
     } catch { }
   }
 
-  const cafMatch = trimmed.match(/CAF-QR-[A-Za-z0-9_-]+/i);
+  const cafMatch = trimmed.match(/CAF-[A-Za-z0-9_-]+/i);
   if (cafMatch) {
     return cafMatch[0].trim();
   }

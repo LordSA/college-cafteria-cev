@@ -104,7 +104,7 @@ For full color scales, component anatomy, layout grids, and interactive states:
 - Historical context: Amber/Yellow badges (`bg-amber-500/10 text-amber-500`) and `"Testing Wallet — Demo Credits Only. No Real Money"` disclaimer notices previously identified simulated credits.
 
 ### 4.2 High-Contrast QR Code Pass & Verification
-- **Token Format:** Cryptographically generated token format `#CAF-QR-XXXXXX`, displayed in bold monospace font (`font-mono text-lg font-bold`).
+- **Token Format:** Unified with order identifier (`CAF-YYMMDD-XXXX`), displayed in bold monospace font (`font-mono text-lg font-bold`).
 - **QR SVG Rendering:** Pure SVG client rendering (`qrcode` library) with dark module contrast (`#0f172a` or `#000000`) on high-contrast white card container with rounded corners and `p-4` padding, optimized for handheld optical camera recognition.
 - **Scanner Viewfinder:** Responsive video viewport with optical scan guide overlay and instant manual token input fallback.
 - **Service Day Cutoff:** Enforces a 10:00 PM IST (UTC+05:30) daily service cutoff, after which uncollected orders display expired badges and reject verification.

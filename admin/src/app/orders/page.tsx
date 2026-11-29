@@ -305,7 +305,7 @@ export default function AdminOrdersPage() {
                       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EEEEEE]">
                         {stage === 'ORDER_PLACED' && (
                           <Link
-                            href={`/scan?token=${encodeURIComponent(order.qr_verification_token || '')}`}
+                            href={`/scan?token=${encodeURIComponent(order.order_number || order.qr_verification_token || '')}`}
                             className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition"
                           >
                             <QrCode className="h-3.5 w-3.5" />

@@ -21,6 +21,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Added modal **Invalid QR Code** popup with immediate scan-again recovery, plus prominent **Order Completed** and **Expired** banners when scanning fulfilled or past-cutoff QR passes.
   - Added `image_key` and `image_url` resolution to `GET /api/v1/admin/inventory` in `backend/src/routes/adminInventory.ts`, and `is_expired` awareness on `POST /api/v1/admin/orders/verify-qr` in `backend/src/routes/adminOrders.ts`.
   - Refactored `admin/src/app/inventory/page.tsx` so every card renders the dish photo (`image_url`) as a full-bleed background image with high-contrast scrim overlay, clickable card trigger (removing inner buttons), and modal slidable pill toggles for **Stock Mode** (`Unlimited` vs `Stock`) and **Item Availability** (`Available` vs `Not Available (Sold Out)`).
+- **Unified QR Code & Order ID (`backend`, `supabase`, `customer`, `admin`)**:
+  - Unified `qr_verification_token` with `order_number` (`CAF-YYMMDD-XXXX`) across `orders.ts` (`POST /api/v1/orders` Pay Later, `POST /api/v1/orders/verify-payment`) and `webhooks.ts`.
+  - Created database migrations `backend/migrations/0017_unify_qr_token_with_order_number.sql` and `supabase/migrations/20261129000000_unify_qr_token_with_order_number.sql` (and appended to `supabase/complete_setup.sql`) to backfill existing `orders.qr_verification_token = order_number` and update `public.verify_qr_token()` and `public.generate_qr_token()`.
+  - Updated `adminOrders.ts` (`findOrderByQrOrOrderNumber`) and frontend QR displays/scanners (`track`, `receipt`, `ReceiptPrinterAnimation`, `admin/orders`, `admin/scan`, `admin/staff`) so QR codes encode and accept `order_number` seamlessly.
 - **Daily Category Stock Reset System (`backend`, `admin`, `supabase`)**:
   - Added `daily_reset boolean NOT NULL DEFAULT false` to `public.categories`.
   - Added `'daily_reset'` valid reason to `inventory_logs_reason_check` constraint.

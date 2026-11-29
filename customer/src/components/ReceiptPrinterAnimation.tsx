@@ -269,7 +269,7 @@ function ThermalReceiptPaper({ order }: { order: Order }) {
       <div className="pt-4 pb-2 text-center flex flex-col items-center">
         <div className="p-2.5 bg-white border border-gray-300 rounded-xl shadow-xs inline-block">
           <QRCodeSvg
-            value={order.qr_verification_token || order.id}
+            value={order.order_number || order.qr_verification_token || order.id}
             size={110}
           />
         </div>

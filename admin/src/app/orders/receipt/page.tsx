@@ -270,15 +270,15 @@ function AdminReceiptContent() {
           </div>
         </div>
 
-        {receipt.qr_verification_token && (
+        {(receipt.qr_verification_token || receipt.order_number) && (
           <div className="border-t border-dashed border-gray-300 pt-6 text-center space-y-3">
             <div className="flex justify-center">
-              <QRCodeSvg value={receipt.qr_verification_token} size={150} />
+              <QRCodeSvg value={receipt.order_number || receipt.qr_verification_token || ''} size={150} />
             </div>
             <div>
-              <span className="text-[10px] text-[#888888]">Token ID:</span>
+              <span className="text-[10px] text-[#888888]">Order ID:</span>
               <p className="font-mono text-xs font-extrabold text-[#252525] tracking-wider">
-                {receipt.qr_verification_token}
+                {receipt.order_number || receipt.qr_verification_token}
               </p>
             </div>
           </div>
