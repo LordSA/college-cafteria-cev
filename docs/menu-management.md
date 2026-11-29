@@ -23,6 +23,7 @@ Cafteria provides a robust menu and catalog engine designed for high-throughput 
 - `description text`
 - `sort_order integer NOT NULL DEFAULT 0`
 - `is_active boolean NOT NULL DEFAULT true`
+- `daily_reset boolean NOT NULL DEFAULT false` *(resets category stock to `0` at 12:00 AM IST when enabled)*
 - `created_at timestamptz NOT NULL DEFAULT now()`
 - `updated_at timestamptz NOT NULL DEFAULT now()`
 

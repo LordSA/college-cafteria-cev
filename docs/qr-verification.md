@@ -7,12 +7,12 @@
 
 ## 1. Subsystem Overview
 
-Cafteria establishes cryptographic pickup verification and print-optimized billing for canteen meal dispatch:
-1. **Opaque Verification Token**: Upon successful payment or Pay Later checkout, an unguessable token (`CAF-QR-XXXXXX`) is generated and securely bound to the order record.
-2. **Customer Pass Screen**: Customer displays a high-resolution SVG QR code and alphanumeric token on their phone at the pickup counter.
-3. **Staff Scanner & Dispatch (`admin/src/app/scan/page.tsx`)**: Canteen operators scan the QR pass via camera or enter the manual token code to inspect items and confirm collection.
-4. **Hardware Kiosk & Auto-Printer (`admin/src/app/printer/page.tsx`)**: Dedicated hardware thermal printing interface for the `printer` role that auto-focuses scanner keystrokes, submits tokens directly via `/api/v1/admin/orders/collect-qr`, and triggers automatic ESC/POS printing.
-5. **Printable Bills**: Print-optimized stylesheets (`@media print`) format full register receipts on 80mm POS thermal paper or standard sheets with zero margins.
+Cafteria establishes unified pickup verification and 3-inch thermal billing for canteen meal dispatch:
+1. **Unified Verification Token (`order_number`)**: Upon successful payment or Faculty Pay Later checkout, `qr_verification_token` is unified directly with the order identifier (`CAF-YYMMDD-XXXX`).
+2. **Customer Pass Screen**: Customer displays a high-resolution SVG QR code and alphanumeric order ID on their phone at the pickup counter (showing dynamic expiration warnings when expired).
+3. **Staff Scanner & Dispatch (`admin/src/app/scan/page.tsx`, `admin/src/app/staff/page.tsx`)**: GPay-style continuous rear camera optical scanner (`BarcodeDetector` + `jsQR`, no Stop or Camera Switch buttons) with invalid QR modal popup and explicit **Order Completed** / **Expired** state cards before confirming collection.
+4. **Hardware Kiosk & Auto-Printer (`admin/src/app/printer/page.tsx`, `admin/src/app/printer/settings/page.tsx`)**: Dedicated hardware thermal printing interface for the `printer` role with auto-focused Order ID input, `/printer/settings` auto-detection for USB/Serial printers and HID/USB/Camera/keyboard-wedge scanners, audio feedback removed, and support for collecting and printing unpaid `pay_later` faculty orders.
+5. **Printable Bills**: Print-optimized stylesheets (`@media print`) format itemized register and counter slips cleanly onto 3-inch (`76.2mm`) POS thermal rolls (`@page { size: 76.2mm auto; margin: 2mm; }`).
 
 ---
 
@@ -29,9 +29,9 @@ stateDiagram-v2
 
 ### Verification Eligibility Rules:
 An order is eligible for collection if and only if:
-- `payment_status = 'paid'` (or approved Pay Later).
-- `order_stage != 'COLLECTED'` (duplicate collections are rejected with `ALREADY_COLLECTED`).
-- Time of scan is before 10:00 PM IST (UTC+05:30) of the order's service day (late scans rejected with `QR_EXPIRED`).
+- `payment_status = 'paid'` **or** `payment_method = 'pay_later'` (Faculty Pay Later).
+- `order_stage != 'COLLECTED'` and `qr_consumed_at IS NULL` (duplicate collections are rejected with `ALREADY_COLLECTED`).
+- Order has not expired under the developer-configured `qr_expiry_config` in `public.store_settings` (default 10:00 PM IST daily cutoff; supports `daily_cutoff`, rolling `duration_hours`, or disabled mode; expired scans are rejected with `QR_EXPIRED`).
 
 ---
 
@@ -59,4 +59,5 @@ An order is eligible for collection if and only if:
 
 Both customer and admin bill views implement CSS `@media print` rules:
 - Interactive headers, footers, buttons, and navigation bars are hidden (`print:hidden`, `.no-print`).
-- Receipts format cleanly for 80mm thermal receipt printers with zero margin clipping (`@page { margin: 8mm; }`).
+- Receipts format cleanly for 3-inch (`76.2mm`) thermal receipt printers (`@page { size: 76.2mm auto; margin: 2mm; }`), with configurable copies, margins, auto-print, and hardware auto-detection persisted in `printerSettings.ts` via `/printer/settings`.
+- Unpaid `pay_later` faculty receipts print clearly on `/printer` and `/orders/receipt` with explicit `PAY LATER (STAFF)` / `UNPAID` status indicators.

@@ -85,8 +85,8 @@ All API endpoints return JSON conforming to standard response envelopes:
 ### 3.4 Menu & Categories (`/api/v1/categories`, `/api/v1/menu`)
 - `GET /api/v1/categories`: Public list of active categories (`Cache-Control: no-store`).
 - `GET /api/v1/admin/categories`: Admin category management list.
-- `POST /api/v1/admin/categories`: Create category.
-- `PATCH /api/v1/admin/categories/:id`: Update category name, sort order, or active status.
+- `POST /api/v1/admin/categories`: Create category (supports `daily_reset` midnight stock wipe option).
+- `PATCH /api/v1/admin/categories/:id`: Update category name, sort order, `daily_reset` flag, or active status.
 - `GET /api/v1/menu`: Public list of available dishes with integer paise prices.
 - `GET /api/v1/admin/menu`: Admin dish catalog list.
 - `POST /api/v1/admin/menu`: Create menu dish.
@@ -113,15 +113,16 @@ All API endpoints return JSON conforming to standard response envelopes:
 - `GET /api/v1/admin/orders/:id`: Full order inspection drawer with line items.
 - `POST /api/v1/admin/orders/:id/ready`: Transitions order to `READY_TO_PICK`.
 - `PATCH /api/v1/admin/orders/:id/status`: Updates fulfillment status.
-- `POST /api/v1/admin/orders/verify-qr`: Non-mutating QR scan pre-flight check validating 10:00 PM IST service day cutoff.
-- `POST /api/v1/admin/orders/collect-qr`: Instant counter collection by QR token code.
-- `POST /api/v1/admin/orders/:id/collect`: Confirms order collection and expires QR pass.
-- `GET /api/v1/admin/orders/:id/receipt`: Operational POS thermal receipt layout.
+- `POST /api/v1/admin/orders/verify-qr`: Non-mutating QR/Order ID pre-flight check validating developer-configured QR expiry policy and payment/faculty `pay_later` eligibility.
+- `POST /api/v1/admin/orders/collect-qr`: Direct atomic counter collection by QR/Order ID (allows `paid` and unpaid `pay_later` teacher orders; rejects other unpaid orders with `ORDER_UNPAID` and expired tokens with `QR_EXPIRED`).
+- `POST /api/v1/admin/orders/:id/collect`: Confirms order collection (allows `paid` and unpaid `pay_later` teacher orders) and expires QR pass.
+- `GET /api/v1/admin/orders/:id/receipt`: Operational 3-inch (`76.2mm`) POS thermal and register receipt data snapshot.
 
 ### 3.8 Pantry Inventory (`/api/v1/admin/inventory`)
-- `GET /api/v1/admin/inventory`: Current stock levels, low-stock alerts, and tracking status.
-- `PATCH /api/v1/admin/inventory/:menuItemId`: Quick stock adjustment or 86 toggle.
+- `GET /api/v1/admin/inventory`: Current stock levels, low-stock alerts, tracking status, and resolved `image_key` / `image_url` thumbnails.
+- `PATCH /api/v1/admin/inventory/:menuItemId`: Quick stock adjustment or 86 availability toggle.
 - `PUT /api/v1/admin/inventory/:menuItemId`: Full inventory parameters update.
+- `POST /api/v1/admin/inventory/daily-reset`: Executes `public.reset_daily_category_stock()` on-demand for `daily_reset = true` categories (`developer`, `admin`).
 
 ### 3.9 Teachers Administration (`/api/v1/admin/staff-requests`)
 - `GET /api/v1/admin/staff-requests/teachers/list`: Lists all verified faculty accounts.
@@ -156,6 +157,6 @@ All API endpoints return JSON conforming to standard response envelopes:
 - `POST /api/v1/admin/support/:id/reply`: Admin records response and dispatches transactional notification email to user via SMTP.
 
 ### 3.14 Store Status & Daily Reset (`/api/v1/store-status`, `/api/v1/admin/store-status`)
-- `GET /api/v1/store-status`: Public endpoint returning store status (`is_open`, `message`, `last_daily_reset_date`), performing automatic midnight IST daily stock reset catch-up.
+- `GET /api/v1/store-status`: Public endpoint returning store status (`is_open`, `message`, `last_daily_reset_date`) and active `qr_expiry_config`, performing automatic midnight IST daily stock reset catch-up.
 - `PATCH /api/v1/admin/store-status`: Admin endpoint to toggle open/closed status (`is_open: boolean`, `message?: string`). Restricted to `developer` and `admin`.
 - `POST /api/v1/admin/inventory/daily-reset`: Admin endpoint to invoke `public.reset_daily_category_stock()` on-demand.

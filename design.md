@@ -54,10 +54,10 @@ Exclusively powered by `lucide-react` across both applications:
     - Circular Category Rail: Circular icon buttons (Meals, Coffee, Gifts, Juice, Cake, Pizza, Fruits) with active coral gradient pill highlight.
     - Hot Products Carousel: Horizontal card scroll for top campus favorites ("Most Ordered & Clicked") with star ratings (`★ 4.8`), order volume (`12K+ orders`), prep times (`⏱ 4-12 Min`), and instant Add-to-cart buttons.
     - Exclusive Deals: Vibrant tri-color gradient circular offer badges.
-    - Floating Curved Mobile Bottom Dock (`rounded-[28px]`): Fixed 4-tab floating glass dock (`Home`, `Menu`, `Cart`, `Profile`) with active orange pill highlight, safe-area-bottom padding, and live cart badge counter.
-    - Floating Cart Checkout Bar (`.floating-cart-bottom`): Responsive floating action card pinned at `calc(6rem + max(0.75rem, env(safe-area-inset-bottom, 0px)))` on mobile viewports to guarantee an exact, collision-free 16px clearance above the mobile bottom dock on all viewport heights and iOS devices, with desktop fallback to `md:bottom-6`. Scroll padding expanded to `pb-44`.
+    - Floating Pill Mobile Bottom Dock (`rounded-full`): Fixed 4-tab floating glass dock (`Home`, `Menu`, `Cart`, `Profile`) with trailing-slash-safe path matching, GPU-accelerated sliding orange pill highlight (`bg-[#ff5e3a]/15 dark:bg-[#ff5e3a]/20 border-[#ff5e3a]/25`), `[@media(hover:hover)]` hover tint, safe-area-bottom padding, and live cart badge counter.
+    - Floating Cart Checkout Bar (`.floating-cart-bottom`): Responsive floating action card pinned at `calc(7rem + max(0.75rem, env(safe-area-inset-bottom, 0px)))` on mobile viewports to guarantee collision-free clearance above the mobile bottom dock on all viewport heights and iOS devices, with desktop fallback to `md:bottom-6`. Scroll padding expanded to `pb-44`.
   - **PC Desktop Layout (`hidden md:block`):**
-    - Clean Unified Navbar (`Navbar.tsx`): Header across all desktop pages with `logo title.svg`, dynamic theme icon, primary navigation links (`Home`, `Menu`), Cart button with item count badge, and User Profile with preset avatar / Login button.
+    - Clean Unified Navbar (`Navbar.tsx`): Header across all desktop pages with `logo title.svg`, dynamic theme icon, `rounded-full` primary navigation links (`Home`, `Menu`, `Cart` with active highlighting), rounded Cart pill button with item count badge, and User Profile with preset avatar / Login button.
   - **Menu & Cart Column Layout:**
     - Single-column vertical list system for fast scrolling and thumb reach.
     - Category Filter dialog button with active filter dismissal tags.
@@ -85,15 +85,14 @@ For full color scales, component anatomy, layout grids, and interactive states:
   - Order token cards
 
 - **Admin & KDS Design System Specification:** [docs/design_admin.md](docs/design_admin.md)
-  - Neo-Dark Obsidian Canvas (`#101114`) with elevated surfaces (`#17181f`) and subtle borders (`#22242e`)
-  - Dual-Mode Responsive Navigation:
-    - Desktop (`md:` and above): 80px left-side vertical rail (`hidden md:flex md:w-20`) with Cafeteria.cev branding, role-gated vertical icon list, active `#f5a4c6` pink pill highlight, and bottom sign out.
-    - Mobile (`< md`): Fixed docked bottom bar (`md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#121316]/95 backdrop-blur-md border-t border-[#1e1f25]`) with icon + 1-word label, active highlight, safe area spacing, and smooth horizontal scrolling (`.no-scrollbar`).
-  - Pastel Rose Active Pills (`#f5a4c6`), Purple Accents (`#9d8bf0`), and Amber Warnings (`#ea9955`)
-  - High-density rounded table containers with neon portion alerts and 1-click availability ("86") toggles
-  - Order State Machine badges (Order Placed, Ready to Pick, Collected, Pay Later Due)
-  - Kitchen Display System (KDS) and high-contrast POS thermal receipt printing specs (`@media print`)
-  - Audio and visual alarm states
+  - Pure-White Canvas (`#FFFFFF`) & Soft Light Surface (`#F8F9FA`) with Warm Culinary Orange (`#F47721`) accents and Soft Peach (`#FFF7F0`) cards
+  - Dual-Mode Responsive Navigation (`AdminSidebar.tsx`):
+    - Desktop (`md:` and above): Compact left-side vertical rail (`hidden md:flex md:w-20`) with role-gated navigation icons, active `#F47721` orange highlight, and bottom Sign Out (hidden for `staff`, whose Sign Out lives in the `/staff` header; `printer` scoped to `Printer` & `Printer Settings`).
+    - Mobile (`< md`): Fixed docked bottom navigation strip with icon + label, safe area spacing, and smooth horizontal scrolling (`.no-scrollbar`).
+  - Inventory clickable full-bleed photo cards (`image_url` background with dark scrim) and slidable **Stock Mode** (`Unlimited`/`Stock`) & **Item Availability** (`Available`/`Not Available`) switches
+  - GPay-style continuous optical camera QR scanner (`/scan`, `/staff`) with modal invalid QR popup and `Order Completed` / `Expired` states
+  - Order State Machine badges (`ORDER_PLACED`, `READY_TO_PICK`, `COLLECTED`, Pay Later Due)
+  - Hardware Thermal Printer Kiosk (`/printer`) & Printer/Scanner Auto-Detection Settings (`/printer/settings`) formatted for 3-inch (`76.2mm`) rolls (without terminal sound feedback)
 
 ---
 
@@ -138,8 +137,8 @@ For full color scales, component anatomy, layout grids, and interactive states:
 
 ### 4.6 Phase 5 Design Upgrades: Razorpay Checkout, 5-Tier Roles, Settings & Developer Console
 - **Razorpay Standard Checkout:** Responsive popup modal integration via Razorpay SDK with INR integer paise calculations. Seamless error recovery and instant verification redirect.
-- **Instagram-Style Circular Profile Photo:** Circular avatar layout with bottom-right camera overlay badge, file picker (JPEG/PNG/WebP), crop/preview modal, presigned direct S3/R2 upload.
-- **Customer Settings Page (`/settings`):** Clean stone-900 typography, light card layout with Back button, Account Security (Password change, Google Link/Unlink, Sign out), and Account Information (Email, Role).
+- **Circular Preset Profile Avatar:** Circular avatar display with edit badge opening the 5-option preset campus SVG picker (`/avatars/avatar-1.svg` through `avatar-5.svg`) persisted via `avatar_key`.
+- **Customer Settings Page (`/settings`):** Clean stone-900 typography, light/dark card layout with Back button, Appearance 3-way switcher (`Device`, `Dark`, `Light`), Account Security (Password change modal, Google Link/Unlink, Sign out), and Account Information (Email, Role).
 - **Admin 5-Tier Role Badges:** Color-coded role pills:
   - Developer: Purple/Indigo pill (`bg-purple-500/15 border-purple-500/30 text-purple-300`)
   - Admin: Rose/Pink pill (`bg-pink-500/15 border-pink-500/30 text-pink-300`)
@@ -169,10 +168,10 @@ For full color scales, component anatomy, layout grids, and interactive states:
   - Instant optimistic client feedback paired with live `PATCH /api/v1/admin/store-status` synchronization.
 - **Customer "We Are Closed" Portal (`customer/src/components/CanteenClosedView.tsx` & `/closed`):**
   - Full-screen distraction-free blocking modal/view rendering whenever canteen status is closed.
-  - Soft coral/stone canvas with frosted glassmorphic card container.
-  - Prominent bowl/moon badge with high-contrast `"We are Closed"` heading.
-  - Campus schedule notice detailing standard operating hours (8:00 AM – 7:00 PM IST) and Counter #1 collection policy.
-  - Interactive `"Check Again"` refresh button with rotating spinner indicator.
+  - Soft warm surface canvas (`bg-[#fafaf9]` / `dark:bg-[#0d0e12]`) with blurred glow accents and frosted card container.
+  - Prominent `/logo/logo_clr.svg` badge, `"CAFETERIA CEV"` header, and high-contrast `"We Are Closed"` heading.
+  - Operating Hours schedule box displaying `Monday – Friday: 9:00 AM – 4:00 PM`, `Break Time(Closed): 2:00 PM - 2:30 PM`, and `Saturday(Special Class): 9:00 AM - 4:00 PM`.
+  - Interactive `"Check If Open"` orange gradient button with rotating spinner indicator.
   - Suppresses `MobileBottomNav` and guards all ordering paths (`/`, `/menu`, `/cart`, `/checkout`, `/orders`) while preserving access to legal terms, privacy policies, and authentication pages.
 
 ---

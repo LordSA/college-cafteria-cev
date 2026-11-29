@@ -30,7 +30,7 @@ Stores header-level order records, customer references, timestamps, QR tokens, a
 | `subtotal` | `integer` | `NOT NULL CHECK (subtotal >= 0)` | Subtotal in integer paise |
 | `total` | `integer` | `NOT NULL CHECK (total >= 0)` | Final payable in integer paise |
 | `idempotency_key` | `text` | `NULLABLE` | Scoped submission deduplication key |
-| `qr_verification_token` | `text` | `NOT NULL UNIQUE` | Unguessable verification token e.g. `CAF-QR-XXXXXX` |
+| `qr_verification_token` | `text` | `NULLABLE / UNIQUE` | Unified with `order_number` (e.g. `CAF-YYMMDD-XXXX`) on payment/Pay Later confirmation |
 | `qr_consumed_at` | `timestamptz` | `NULLABLE` | Counter collection timestamp expiring the token |
 | `confirmed_at` | `timestamptz` | `NULLABLE` | Kitchen acceptance timestamp |
 | `preparing_at` | `timestamptz` | `NULLABLE` | Cooking progression timestamp |
@@ -76,7 +76,8 @@ stateDiagram-v2
 - `READY_TO_PICK -> COLLECTED`: Verified by scanning counter staff via `POST /api/v1/admin/orders/:id/collect`.
 - `ORDER_PLACED -> COLLECTED`: Permitted directly via automated QR barcode submission (`POST /api/v1/admin/orders/collect-qr`).
 - `COLLECTED -> any`: FORBIDDEN. Terminal fulfillment state. `qr_consumed_at` is set, invalidating subsequent pickup attempts.
-- **Service Day Expiration:** Orders uncollected by 10:00 PM IST on the service day are automatically deemed expired by verification endpoints.
+- **Service Day Expiration:** Expiration is governed by `qr_expiry_config` in `public.store_settings` (configurable by Developers via `/developer`: default 10:00 PM IST daily cutoff, fixed duration in hours, or disabled).
+- **Teacher Pay Later Collection:** Approved `pay_later` orders placed by `staff_t` faculty are eligible for QR verification, counter collection, and 3-inch thermal receipt printing even while `payment_status = 'unpaid'`.
 
 ---
 

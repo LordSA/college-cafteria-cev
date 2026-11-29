@@ -5,7 +5,7 @@
 [![Admin](https://img.shields.io/badge/Admin-Next.js%20(Port%203001)-indigo.svg)](admin)
 [![Backend](https://img.shields.io/badge/Backend-Hono%20%2B%20Cloudflare%20(Port%208787)-orange.svg)](backend)
 
-Cafteria is a modern, full-stack digital canteen platform for college campuses. It enables students and faculty to browse daily food menus, pre-order meals between classes, skip physical queues, and pay securely via Razorpay or Faculty Pay Later, while providing canteen staff and management with real-time kitchen displays, inventory tracking with automated 12:00 AM IST daily category resets, store open/closed controls, teacher administration, QR collection passes, thermal bill printing, financial ledgers, and campus support desks.
+Cafteria is a modern, full-stack digital canteen platform for college campuses. It enables students and faculty to browse daily food menus, pre-order meals between classes, skip physical queues, and pay securely via Razorpay or Faculty Pay Later, while providing canteen staff and management with real-time kitchen displays, inventory tracking with automated 12:00 AM IST daily category resets, store open/closed controls, teacher administration, unified Order ID QR collection passes with developer-configurable expiration rules, 3-inch (`76.2mm`) thermal bill printing, hardware printer/scanner auto-detection, financial ledgers, and campus support desks.
 
 For deep architectural details, see [docs/architecture.md](docs/architecture.md).  
 For authentication and RLS policies, see [docs/authentication.md](docs/authentication.md).  
@@ -49,6 +49,8 @@ college-canteen-cev/
 ├── supabase/migrations/      # Versioned PostgreSQL migrations for Supabase CLI
 ├── docs/                     # Specifications and design systems
 ├── AGENTS.md                 # Strict rules for AI agents and human developers
+├── CONTRIBUTING.md           # Contribution guide, copyright & proprietary license terms
+├── LICENSE                   # Proprietary License — All Rights Reserved
 ├── project_memory.md         # Persistent memory & file/schema registry
 ├── design.md                 # Unified design manifesto and theme index
 ├── changelogs.md             # Chronological platform change history
@@ -77,8 +79,8 @@ Frontends communicate exclusively with backend REST endpoints (`/api/v1/uploads/
 
 | Application | Framework / Runtime | Language | Styling / Validation | Target Platform | Local Port |
 |---|---|---|---|---|---|
-| **Customer** | Next.js 16.4.3 (App Router) | TypeScript 5.7 (Strict) | Tailwind CSS 3.4 | Cloudflare Pages (Static Export) | `3000` |
-| **Admin** | Next.js 16.4.3 (App Router) | TypeScript 5.7 (Strict) | Tailwind CSS 3.4 | Cloudflare Pages (Static Export) | `3001` |
+| **Customer** | Next.js 16.4.6 (App Router) | TypeScript 5.7 (Strict) | Tailwind CSS 3.4 | Cloudflare Pages (Static Export) | `3000` |
+| **Admin** | Next.js 16.4.6 (App Router) | TypeScript 5.7 (Strict) | Tailwind CSS 3.4 | Cloudflare Pages (Static Export) | `3001` |
 | **Backend** | Hono 4.6 (Cloudflare Workers) | TypeScript 5.7 (Strict) | Zod 3.24 | Cloudflare Workers Edge | `8787` |
 
 ### 3.2 Dependency Details by Application
@@ -98,13 +100,13 @@ Frontends communicate exclusively with backend REST endpoints (`/api/v1/uploads/
 * **Developer Tooling & Cloudflare Worker CLI:**
   - `wrangler` (`^4.158.0`): **Latest** Cloudflare developer platform CLI for Worker local emulation and global deployment.
   - `@cloudflare/workers-types` (`^5.20261107.1`): **Latest** TypeScript definitions for Cloudflare Workers runtime APIs.
-  - `vitest` (`^2.1.8`): Fast unit and integration test runner (76 passing tests).
+  - `vitest` (`^2.1.8`): Fast unit and integration test runner (92 passing tests across 8 suites).
   - `typescript` (`^5.7.2`): Strict static type checking.
   - `@types/node` (`^22.10.5`): Node.js environment type declarations.
 
 #### 2. Customer Application (`customer/package.json`)
 * **Core Application & UI Framework:**
-  - `next` (`^16.4.3`): Next.js 16 App Router configured for static export (`output: 'export'`).
+  - `next` (`^16.4.6`): Next.js 16 App Router configured for static export (`output: 'export'`).
   - `react` (`^19.3.1`): React 19 component library.
   - `react-dom` (`^19.3.1`): React DOM renderer.
 * **State, Authentication & Helpers:**
@@ -118,13 +120,14 @@ Frontends communicate exclusively with backend REST endpoints (`/api/v1/uploads/
 
 #### 3. Admin Dashboard (`admin/package.json`)
 * **Core Application & UI Framework:**
-  - `next` (`^16.4.3`): Next.js 16 App Router for back-office dashboard (`output: 'export'`).
+  - `next` (`^16.4.6`): Next.js 16 App Router for back-office dashboard (`output: 'export'`).
   - `react` (`^19.3.1`): React 19 component library.
   - `react-dom` (`^19.3.1`): React DOM renderer.
 * **State, Authentication & Security:**
   - `@supabase/supabase-js` (`^2.118.0`): Supabase Auth admin verification and session evaluation.
   - `lucide-react` (`^1.62.0`): Icon library for kitchen displays and operations metrics.
   - `clsx` (`^2.1.1`) & `tailwind-merge` (`^3.7.0`): Class composing utilities.
+  - `jsqr` (`^1.4.0`): Real-time optical QR code decoding alongside native `BarcodeDetector`.
   - `qrcode` (`^1.5.4`) & `@types/qrcode` (`^1.5.6`): SVG QR generation for verification passes.
 * **Styling & Build Tooling:**
   - `tailwindcss` (`^3.4.17`), `postcss` (`^8.4.49`), `autoprefixer` (`^10.4.20`).
@@ -192,8 +195,10 @@ npm run dev
 * Cart: [http://localhost:3000/cart](http://localhost:3000/cart)
 * Checkout: [http://localhost:3000/checkout](http://localhost:3000/checkout)
 * Orders Record: [http://localhost:3000/orders](http://localhost:3000/orders)
+* Order Tracking & Receipt: [http://localhost:3000/orders/track](http://localhost:3000/orders/track), [http://localhost:3000/orders/receipt](http://localhost:3000/orders/receipt)
+* Profile & Settings: [http://localhost:3000/profile](http://localhost:3000/profile), [http://localhost:3000/settings](http://localhost:3000/settings)
 * Campus Support Desk: [http://localhost:3000/support](http://localhost:3000/support)
-* Account Settings: [http://localhost:3000/settings](http://localhost:3000/settings)
+* Canteen Closed Portal: [http://localhost:3000/closed](http://localhost:3000/closed)
 
 #### 3. Admin Dashboard (Port 3001)
 ```bash
@@ -202,9 +207,10 @@ npm run dev
 ```
 * Local URL: [http://localhost:3001](http://localhost:3001)
 * Operations Dashboard: [http://localhost:3001](http://localhost:3001)
-* Orders Queue: [http://localhost:3001/orders](http://localhost:3001/orders)
+* Staff Home Portal: [http://localhost:3001/staff](http://localhost:3001/staff)
+* Orders Queue & Receipt: [http://localhost:3001/orders](http://localhost:3001/orders), [http://localhost:3001/orders/receipt](http://localhost:3001/orders/receipt)
 * QR Scanner & Dispatch: [http://localhost:3001/scan](http://localhost:3001/scan)
-* Thermal Kiosk & Printer: [http://localhost:3001/printer](http://localhost:3001/printer)
+* Thermal Kiosk & Settings: [http://localhost:3001/printer](http://localhost:3001/printer), [http://localhost:3001/printer/settings](http://localhost:3001/printer/settings)
 * Pantry Inventory: [http://localhost:3001/inventory](http://localhost:3001/inventory)
 * Unified Menu Management: [http://localhost:3001/menu](http://localhost:3001/menu)
 * Teachers Administration: [http://localhost:3001/staff-requests](http://localhost:3001/staff-requests)
@@ -219,7 +225,7 @@ npm run dev
 Run type-checking, automated unit tests, and production builds for each project:
 
 ```bash
-# Backend Typecheck & Tests (76 Passing Tests)
+# Backend Typecheck & Tests (92 Passing Tests Across 8 Suites)
 cd backend
 npm run typecheck
 npm run test
@@ -234,6 +240,8 @@ cd ../admin
 npm run typecheck
 npm run build
 ```
+
+> **Database Migrations:** Apply migrations sequentially from `backend/migrations/` (0001–0019) or `supabase/migrations/`, or execute `supabase/complete_setup.sql` on a fresh Supabase project.
 
 ---
 
@@ -257,3 +265,11 @@ npm run build
   - Campus support ticket system (`/support`) with auto-generated ticket numbers, user inquiry forms, and admin response email alerts. Raw socket SMTP mailer (ports 587/465, STARTTLS/TLS, Cloudflare Workers `node:tls` compatibility, RFC 5321 envelope sanitization) and developer console test email dispatcher. Atomic stock reservation locks (`cart_item_locks`) with session claim upon sign-in and non-deducting concurrency logic. 10:00 PM IST daily QR service cutoff. Permanent purge of legacy wallet and cancellation schemas from database and codebases.
 * **Phase 6: Advanced Analytics & Predictive Inventory** *(Upcoming)*
   - End-of-day financial reconciliation, peak rush traffic heatmaps, demand forecasting, and automated re-ordering triggers.
+
+---
+
+## 7. Contributing, License & Author
+
+* **Developer:** Shibili Aman TK ([www.shibili.xyz](https://www.shibili.xyz) · [github.com/LordSA](https://github.com/LordSA))
+* **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture rules, verification commands, and PR guidelines.
+* **License:** Copyright © 2026 Shibili Aman TK — **All Rights Reserved** ([LICENSE](LICENSE)). Copying, modifying, editing, or distributing this software without prior written permission is strictly prohibited.

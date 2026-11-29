@@ -67,10 +67,11 @@ graph TD
 * **Hosting Target:** Cloudflare Pages (Static Export via `output: 'export'`).
 * **Port (Dev):** `http://localhost:3000`
 * **Responsibilities:**
-  - Responsive, mobile-first ordering UI.
-  - Live menu browsing with category filtering and real-time availability badges (Upcoming).
-  - Cart state and scheduled pickup interval selection (Upcoming).
-  - Razorpay payment initiation and student order tracking (Upcoming).
+  - Responsive, mobile-first ordering UI with light/dark theme switching and floating pill bottom navigation.
+  - Live menu browsing with category filtering, search results, and real-time availability badges.
+  - Persistent cart state with 5-minute atomic stock reservation locks (`cart_item_locks`).
+  - Razorpay Standard Checkout & Faculty Pay Later payment flows, live order tracking, 3-inch printable receipts, and campus support desk.
+  - Automatic canteen closed mode portal (`CanteenClosedView` / `/closed`) driven by `/api/v1/store-status`.
   - Direct consumption of backend endpoints via `fetch()` using `NEXT_PUBLIC_API_URL`.
 
 ### 3.2 Admin Application (`admin/`)
@@ -79,17 +80,17 @@ graph TD
 * **Hosting Target:** Cloudflare Pages (Static Export via `output: 'export'`).
 * **Port (Dev):** `http://localhost:3001`
 * **Roles Supported (`app_role`):**
-  - `developer`: Superadmin authority with diagnostic logs and user role assignment tools (`/developer`).
-  - `admin`: Full operations authority over orders, menu dishes, categories, inventory, teacher verification, and reports.
-  - `staff`: Kitchen/store floor worker authority. Can scan QR pickup tokens, accept checkouts, update portion stocks, and add new dish stocks (`/orders`, `/scan`, `/inventory`, `/menu`).
-  - `retail`: Inventory portion manager ONLY. Can adjust portion stock quantities and low-stock cut-offs (`/inventory`).
-  - `printer`: Hardware terminal kiosk role with barcode/QR scanner and thermal receipt bill printer (`/printer`). Scans pickup QR codes, executes `/collect-qr`, and generates thermal bills via `/:id/receipt`.
+  - `developer`: Superadmin authority with diagnostic logs, QR expiration configuration, SMTP tester, and user role assignment tools (`/developer`).
+  - `admin`: Full operations authority over orders, menu dishes, categories, inventory, teacher verification, store open/closed controls, and reports.
+  - `staff`: Kitchen/store floor worker authority routed to dedicated `/staff` dashboard with embedded QR scanner, today's order list (max 5), and inventory preview (max 4), plus `/scan` and `/inventory`.
+  - `retail`: Inventory portion manager ONLY. Can adjust portion stock quantities and availability toggles on full-bleed photo cards (`/inventory`).
+  - `printer`: Hardware terminal kiosk role with manual/scanner Order ID entry, 3-inch (`76.2mm`) thermal bill printer (`/printer`), and hardware printer/scanner auto-detection settings (`/printer/settings`). Prints both paid and unpaid `pay_later` faculty receipts without sound feedback.
 * **Responsibilities:**
   - Secure operational dashboards mapped by specific role permissions.
   - Real-time Kitchen Display System (KDS) order dispatch queue (`/orders`).
-  - Menu catalog management and category controls (`/menu`, `/categories`).
-  - Inventory portion adjustments and stock logging (`/inventory`).
-  - Hardware bill printing terminal interface (`/printer`).
+  - Menu catalog management and category controls with 12:00 AM IST `daily_reset` (`/menu`, `/categories`).
+  - Inventory portion adjustments, slidable Unlimited/Stock and Available/Sold Out switches, and stock logging (`/inventory`).
+  - Hardware bill printing terminal and printer/scanner settings interfaces (`/printer`, `/printer/settings`).
   - Zero privileged business logic in client code; all state transitions are authorized and executed by the backend.
 
 ### 3.3 Backend API (`backend/`)

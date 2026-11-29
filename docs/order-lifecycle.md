@@ -32,12 +32,12 @@ Cafteria enforces a strict order lifecycle and pickup verification workflow to e
    - `READY_TO_PICK`: Kitchen preparation completed.
    - `COLLECTED`: Counter fulfillment completed.
 2. **Scanner Verification & Direct Collection**:
-   - **Pre-flight Inspection (`POST /api/v1/admin/orders/verify-qr`)**: Inspects order validity, line items, payment status, and 10:00 PM IST cutoff without mutating state.
-   - **Explicit Confirmation (`POST /api/v1/admin/orders/:id/collect`)**: Staff confirms physical tray handoff.
-   - **Direct Barcode/Kiosk Collection (`POST /api/v1/admin/orders/collect-qr`)**: Hardware barcode scanners and thermal printer kiosks can submit the token directly to atomize fulfillment.
-3. **Daily Service Cutoff (10:00 PM IST)**:
-   - Verification utility calculates the 10:00 PM IST (UTC+05:30) service boundary of the day the order was placed.
-   - Any order scanned after 10:00 PM IST is rejected with `QR_EXPIRED` (`"Service day ended (10:00 PM IST cutoff)"`).
+   - **Pre-flight Inspection (`POST /api/v1/admin/orders/verify-qr`)**: Resolves by `qr_verification_token`, `order_number`, or order UUID and inspects validity, line items, `paid` / `pay_later` eligibility, and dynamic QR expiration policy without mutating state.
+   - **Explicit Confirmation (`POST /api/v1/admin/orders/:id/collect`)**: Staff confirms physical tray handoff (supports `paid` and teacher `pay_later` orders).
+   - **Direct Barcode/Kiosk Collection (`POST /api/v1/admin/orders/collect-qr`)**: Hardware barcode scanners and thermal printer kiosks submit the token/Order ID directly to atomize fulfillment (supports `paid` and unpaid `pay_later` faculty orders).
+3. **Developer-Configurable QR Expiration (`qr_expiry_config`)**:
+   - Enforces the active policy in `public.store_settings` (`daily_cutoff` IST time defaulting to `22:00` / 10:00 PM IST, rolling `duration_hours`, or disabled mode).
+   - Expired orders are rejected with `QR_EXPIRED`.
 4. **Atomic Single-Use Invalidation**:
    - Transition to `COLLECTED` sets `qr_consumed_at = now()`. Duplicate scans return `400 ALREADY_COLLECTED`.
 5. **Zero Cancellation Policy**:
@@ -70,9 +70,9 @@ Cafteria enforces a strict order lifecycle and pickup verification workflow to e
 |-------------|------------|-------------|--------------|
 | `400` | `ORDER_NOT_READY` | Order is in `ORDER_PLACED` | Order is not ready for pickup yet |
 | `400` | `ALREADY_COLLECTED` | Order is already in `COLLECTED` | Order already collected |
-| `400` | `ORDER_UNPAID` | Payment status is not `paid` | Cannot mark unpaid order as ready / collect |
-| `400` | `QR_EXPIRED` | Scanned after 10:00 PM IST cutoff | Service day ended (10:00 PM IST cutoff) |
-| `404` | `INVALID_TOKEN` | Token does not match any order | Invalid QR verification code |
+| `400` | `ORDER_UNPAID` | Payment status is not `paid` (and method is not `pay_later`) | Cannot mark unpaid order as ready / collect unpaid order |
+| `400` | `QR_EXPIRED` | Scanned past configured QR expiration cutoff or window | Order pickup pass expired |
+| `404` | `INVALID_QR_TOKEN` | Token does not match any order | Order with this QR token was not found |
 | `403` | `FORBIDDEN` | Request lacks required staff/admin role | Admin privileges required |
 
 ---

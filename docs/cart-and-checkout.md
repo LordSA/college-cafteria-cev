@@ -1,7 +1,7 @@
 # Cart & Checkout Specification — Cafteria Platform
 
-> **Status:** Phase 4 Live  
-> **Scope:** Client-Side Cart Persistence, Server-Side Authoritative Pricing, and Checkout Experience.
+> **Status:** Phase 5.1 Live  
+> **Scope:** 5-Minute Stock-Locked Cart Persistence, Server-Side Authoritative Pricing, Razorpay Standard Checkout & Faculty Pay Later.
 
 ---
 
@@ -66,12 +66,12 @@ sequenceDiagram
 
 ---
 
-## 4. Phase 4 vs Phase 5 Payment Boundary
+## 4. Live Phase 5.1 Payment Channels
 
-| Feature | Phase 4 (Current) | Phase 5 (Upcoming) |
+| Feature | Student & Guest Diners | Approved Faculty (`staff_t`) |
 |---|---|---|
-| Order Status | `pending` immediately queued | `pending` awaiting checkout |
-| Payment Status | `unpaid` | `unpaid` -> `paid` via Razorpay |
-| Gateways | None (Zero real payment claims) | Razorpay Orders API & Checkout Modal |
-| Webhooks | None | Razorpay Signature Verification Webhook |
-| Fulfillment Trigger | Immediately upon order creation | Triggered upon cryptographic webhook confirmation |
+| Order Stage on Placement | `ORDER_PLACED` after payment verification | `ORDER_PLACED` immediately (or upon online pay) |
+| Supported Payment Methods | Razorpay Standard Checkout (INR paise) | Razorpay Standard Checkout or **Faculty Pay Later** |
+| Pay at Counter (`counter_cash`) | Removed from Customer UI | Removed from Customer UI |
+| Stock Reservation | 5-minute atomic `cart_item_locks` | 5-minute atomic `cart_item_locks` |
+| QR Token Generation | Unified `order_number` (`CAF-YYMMDD-XXXX`) on `verify-payment` | Unified `order_number` generated immediately |

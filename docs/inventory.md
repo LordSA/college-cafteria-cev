@@ -61,7 +61,7 @@ To prevent multiple users from attempting to checkout the last portion simultane
 | `id` | `uuid` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Unique log identifier |
 | `menu_item_id` | `uuid` | `NOT NULL REFERENCES menu_items(id)` | Target dish |
 | `quantity_change` | `integer` | `NOT NULL` | Delta (+ or -) |
-| `reason` | `text` | `CHECK (reason IN ('order_placed', 'manual_adjustment', 'restock'))` | Cause of movement |
+| `reason` | `text` | `CHECK (reason IN ('order_placed', 'manual_adjustment', 'restock', 'daily_reset'))` | Cause of movement |
 | `order_id` | `uuid` | `NULLABLE REFERENCES orders(id)` | Associated order if applicable |
 | `actor_id` | `uuid` | `NULLABLE REFERENCES auth.users(id)` | User or admin triggering change |
 | `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Timestamp of adjustment |
@@ -70,10 +70,9 @@ To prevent multiple users from attempting to checkout the last portion simultane
 
 ## 5. Administrative Controls
 
-Authorized administrators (`developer`, `admin`, `retail`) can:
-- Adjust stock count through `PATCH /api/v1/admin/inventory/:menuItemId`.
-- Toggle `is_available` at any time to instantly 86 an item if ingredients spoil or sell out.
-- View responsive 2-column mobile box cards or desktop tables with portion meters.
+Authorized personnel (`developer`, `admin`, `staff`, `retail`) can:
+- Adjust stock count, switch **Stock Mode** (`Unlimited` vs `Stock`), and toggle **Item Availability** (`Available` vs `Not Available (Sold Out)`) using the slidable pill controls inside the clickable item edit modal via `PATCH /api/v1/admin/inventory/:menuItemId`.
+- View clickable full-bleed background dish photo cards (`image_url`) across responsive grids (`grid-cols-2 sm:grid-cols-3 lg:grid-cols-4`).
 - Filter inventory by low-stock status to proactively prepare batches during prep hours.
 
 ---
