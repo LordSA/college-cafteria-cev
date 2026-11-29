@@ -15,7 +15,7 @@ import {
   AlertCircle,
   Plus,
   Minus,
-  Edit3,
+  Utensils,
 } from 'lucide-react';
 
 interface InventoryItem {
@@ -24,6 +24,8 @@ interface InventoryItem {
   price: number;
   category_id: string;
   category_name?: string;
+  image_key?: string | null;
+  image_url?: string | null;
   is_available: boolean;
   track_inventory: boolean;
   stock_quantity: number;
@@ -32,7 +34,7 @@ interface InventoryItem {
   updated_at: string;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
 
 export default function AdminInventoryPage() {
   const router = useRouter();
@@ -79,6 +81,7 @@ export default function AdminInventoryPage() {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
+        cache: 'no-store',
       });
 
       const data = await res.json();
@@ -100,33 +103,6 @@ export default function AdminInventoryPage() {
       loadInventory();
     }
   }, [adminUser, isUnauthorized, loadInventory]);
-
-  const toggleAvailability = async (item: InventoryItem) => {
-    if (!session?.access_token) return;
-
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/admin/inventory/${item.id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({ is_available: !item.is_available }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error?.message || 'Failed to update item availability');
-      }
-
-      setItems((prev) =>
-        prev.map((i) => (i.id === item.id ? { ...i, is_available: !item.is_available } : i))
-      );
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error toggling availability';
-      alert(msg);
-    }
-  };
 
   const openEditModal = (item: InventoryItem) => {
     setEditingItem(item);
@@ -196,6 +172,7 @@ export default function AdminInventoryPage() {
                   Inventory Management
                 </h1>
                 <p className="mt-1 text-xs text-[#666666]">
+                  Tap any item card to update stock mode, quantity, or availability
                 </p>
               </div>
 
@@ -268,14 +245,50 @@ export default function AdminInventoryPage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 gap-3 md:hidden">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:hidden gap-3">
                   {items.map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl border border-[#EEEEEE] bg-white p-3.5 shadow-xs flex flex-col justify-between hover:border-[#F47721]/30 transition"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => openEditModal(item)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          openEditModal(item);
+                        }
+                      }}
+                      className="rounded-2xl border border-[#EEEEEE] bg-white p-3 shadow-xs flex flex-col justify-between cursor-pointer hover:border-[#F47721] hover:shadow-md active:scale-[0.98] transition text-left"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <div className="relative h-24 w-full rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center mb-2.5">
+                          {item.image_url ? (
+                            <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
+                          ) : (
+                            <Utensils className="h-6 w-6 text-[#888888]" />
+                          )}
+                          <span
+                            className={`absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold shadow-xs border ${
+                              item.is_available
+                                ? 'bg-green-50/95 border-green-200 text-[#269B62]'
+                                : 'bg-red-50/95 border-red-200 text-[#D94A43]'
+                            }`}
+                          >
+                            {item.is_available ? (
+                              <>
+                                <CheckCircle2 className="h-2.5 w-2.5" />
+                                <span>Available</span>
+                              </>
+                            ) : (
+                              <>
+                                <XCircle className="h-2.5 w-2.5" />
+                                <span>Sold Out</span>
+                              </>
+                            )}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-1 mb-1">
                           <span className="rounded-md bg-[#FAFAFA] border border-[#EEEEEE] px-1.5 py-0.5 text-[9px] font-semibold text-[#666666] truncate max-w-[85px]">
                             {item.category_name || 'General'}
                           </span>
@@ -287,179 +300,126 @@ export default function AdminInventoryPage() {
                         <h3 className="font-bold text-[#252525] text-xs line-clamp-2 leading-tight">
                           {item.name}
                         </h3>
-
-                        <div className="mt-2.5 pt-2 border-t border-[#EEEEEE]/80">
-                          {item.track_inventory ? (
-                            <div className="flex items-baseline justify-between">
-                              <span className="text-[10px] text-[#888888]">Stock:</span>
-                              <div className="flex items-center gap-1">
-                                <span
-                                  className={`font-mono text-sm font-black tabular-nums ${
-                                    item.stock_quantity === 0
-                                      ? 'text-[#D94A43]'
-                                      : item.is_low_stock
-                                      ? 'text-amber-700'
-                                      : 'text-[#269B62]'
-                                  }`}
-                                >
-                                  {item.stock_quantity}
-                                </span>
-                                {item.is_low_stock && (
-                                  <AlertTriangle className="h-3 w-3 text-amber-500 flex-shrink-0" />
-                                )}
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="text-[10px] font-semibold text-[#888888]">
-                              Unlimited Stock
-                            </div>
-                          )}
-                        </div>
                       </div>
 
-                      <div className="mt-3 space-y-1.5 pt-2 border-t border-[#EEEEEE]/80">
-                        <button
-                          type="button"
-                          onClick={() => toggleAvailability(item)}
-                          className={`w-full inline-flex items-center justify-center gap-1 rounded-xl py-1 px-2 text-[10px] font-bold transition shadow-2xs ${
-                            item.is_available
-                              ? 'bg-green-50 border border-green-200 text-[#269B62]'
-                              : 'bg-red-50 border border-red-200 text-[#D94A43]'
-                          }`}
-                        >
-                          {item.is_available ? (
-                            <>
-                              <CheckCircle2 className="h-2.5 w-2.5" />
-                              <span>Available</span>
-                            </>
-                          ) : (
-                            <>
-                              <XCircle className="h-2.5 w-2.5" />
-                              <span>Sold Out</span>
-                            </>
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(item)}
-                          className="w-full inline-flex items-center justify-center gap-1 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] py-1 px-2 text-[10px] font-bold text-[#252525] hover:text-[#F47721] transition shadow-2xs"
-                        >
-                          <Edit3 className="h-2.5 w-2.5 text-[#F47721]" />
-                          <span>Restock / Edit</span>
-                        </button>
+                      <div className="mt-2.5 pt-2 border-t border-[#EEEEEE]/80">
+                        {item.track_inventory ? (
+                          <div className="flex items-baseline justify-between">
+                            <span className="text-[10px] text-[#888888]">Stock:</span>
+                            <div className="flex items-center gap-1">
+                              <span
+                                className={`font-mono text-sm font-black tabular-nums ${
+                                  item.stock_quantity === 0
+                                    ? 'text-[#D94A43]'
+                                    : item.is_low_stock
+                                    ? 'text-amber-700'
+                                    : 'text-[#269B62]'
+                                }`}
+                              >
+                                {item.stock_quantity}
+                              </span>
+                              {item.is_low_stock && (
+                                <AlertTriangle className="h-3 w-3 text-amber-500 flex-shrink-0" />
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-[10px] font-semibold text-[#888888]">
+                            Unlimited
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="hidden md:block overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-[#FAFAFA] border-b border-[#EEEEEE] text-[11px] font-bold uppercase tracking-wider text-[#666666]">
-                      <tr>
-                        <th className="px-5 py-3.5">Item</th>
-                        <th className="px-4 py-3.5">Category</th>
-                        <th className="px-4 py-3.5">Price</th>
-                        <th className="px-4 py-3.5">Stock Quantity</th>
-                        <th className="px-4 py-3.5">Tracking Mode</th>
-                        <th className="px-4 py-3.5">Availability</th>
-                        <th className="px-5 py-3.5 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#EEEEEE]">
-                      {items.map((item) => (
-                        <tr key={item.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                          <td className="px-5 py-3.5">
-                            <div className="font-bold text-[#252525]">{item.name}</div>
-                            {item.is_low_stock && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-700 mt-1">
-                                <AlertTriangle className="h-2.5 w-2.5" />
-                                <span>Low Stock</span>
-                              </span>
+                <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {items.map((item) => (
+                    <div
+                      key={item.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => openEditModal(item)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          openEditModal(item);
+                        }
+                      }}
+                      className="rounded-2xl border border-[#EEEEEE] bg-white p-4 shadow-xs flex flex-col justify-between cursor-pointer hover:border-[#F47721] hover:shadow-md active:scale-[0.98] transition text-left"
+                    >
+                      <div>
+                        <div className="relative h-32 w-full rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center mb-3">
+                          {item.image_url ? (
+                            <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
+                          ) : (
+                            <Utensils className="h-7 w-7 text-[#888888]" />
+                          )}
+                          <span
+                            className={`absolute top-2 right-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold shadow-xs border ${
+                              item.is_available
+                                ? 'bg-green-50/95 border-green-200 text-[#269B62]'
+                                : 'bg-red-50/95 border-red-200 text-[#D94A43]'
+                            }`}
+                          >
+                            {item.is_available ? (
+                              <>
+                                <CheckCircle2 className="h-3 w-3" />
+                                <span>Available</span>
+                              </>
+                            ) : (
+                              <>
+                                <XCircle className="h-3 w-3" />
+                                <span>Sold Out</span>
+                              </>
                             )}
-                          </td>
+                          </span>
+                        </div>
 
-                          <td className="px-4 py-3.5 text-[#666666] font-medium">
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span className="rounded-md bg-[#FAFAFA] border border-[#EEEEEE] px-2 py-0.5 text-[10px] font-semibold text-[#666666] truncate max-w-[120px]">
                             {item.category_name || 'General'}
-                          </td>
-
-                          <td className="px-4 py-3.5 font-mono font-bold text-[#252525] tabular-nums">
+                          </span>
+                          <span className="font-mono text-sm font-black text-[#252525] tabular-nums">
                             ₹{(item.price / 100).toFixed(2)}
-                          </td>
+                          </span>
+                        </div>
 
-                          <td className="px-4 py-3.5">
-                            {item.track_inventory ? (
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`font-mono text-sm font-extrabold tabular-nums ${item.stock_quantity === 0
-                                    ? 'text-[#D94A43]'
-                                    : item.is_low_stock
-                                      ? 'text-amber-700'
-                                      : 'text-[#269B62]'
-                                    }`}
-                                >
-                                  {item.stock_quantity}
-                                </span>
-                                <span className="text-[10px] text-[#888888]">
-                                  (alert ≤ {item.low_stock_threshold})
-                                </span>
-                              </div>
-                            ) : (
-                              <span className="rounded-full bg-[#FAFAFA] px-2.5 py-0.5 text-[10px] font-semibold text-[#666666] border border-[#EEEEEE]">
-                                Unlimited / On-Demand
-                              </span>
-                            )}
-                          </td>
+                        <h3 className="font-bold text-[#252525] text-sm line-clamp-1">
+                          {item.name}
+                        </h3>
+                      </div>
 
-                          <td className="px-4 py-3.5">
-                            {item.track_inventory ? (
-                              <span className="rounded-full bg-[#FFF7F0] border border-[#F47721]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#F47721]">
-                                Tracked Unit
-                              </span>
-                            ) : (
-                              <span className="text-[#888888] text-[11px]">Uncapped</span>
-                            )}
-                          </td>
-
-                          <td className="px-4 py-3.5">
-                            <button
-                              onClick={() => toggleAvailability(item)}
-                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition shadow-xs ${item.is_available
-                                ? 'bg-green-50 border border-green-200 text-[#269B62] hover:bg-green-100'
-                                : 'bg-red-50 border border-red-200 text-[#D94A43] hover:bg-red-100'
-                                }`}
-                              title="Click to toggle availability"
+                      <div className="mt-3 pt-2.5 border-t border-[#EEEEEE] flex items-center justify-between text-xs">
+                        <span className="text-[11px] font-medium text-[#888888]">
+                          {item.track_inventory ? 'Stock Mode' : 'Mode'}
+                        </span>
+                        {item.track_inventory ? (
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`font-mono text-sm font-black tabular-nums ${
+                                item.stock_quantity === 0
+                                  ? 'text-[#D94A43]'
+                                  : item.is_low_stock
+                                  ? 'text-amber-700'
+                                  : 'text-[#269B62]'
+                              }`}
                             >
-                              {item.is_available ? (
-                                <>
-                                  <CheckCircle2 className="h-3 w-3" />
-                                  <span>Available</span>
-                                </>
-                              ) : (
-                                <>
-                                  <XCircle className="h-3 w-3" />
-                                  <span>Sold Out</span>
-                                </>
-                              )}
-                            </button>
-                          </td>
-
-                          <td className="px-5 py-3.5 text-right">
-                            <button
-                              onClick={() => openEditModal(item)}
-                              className="inline-flex items-center gap-1 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3 py-1 text-xs font-bold text-[#252525] hover:text-[#F47721] transition"
-                            >
-                              <Edit3 className="h-3.5 w-3.5 text-[#F47721]" />
-                              <span>Edit Stock</span>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                              {item.stock_quantity} left
+                            </span>
+                            {item.is_low_stock && (
+                              <AlertTriangle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
+                            )}
+                          </div>
+                        ) : (
+                          <span className="rounded-full bg-[#FAFAFA] border border-[#EEEEEE] px-2.5 py-0.5 text-[10px] font-bold text-[#666666]">
+                            Unlimited
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
               </>
             )}
 
@@ -467,12 +427,22 @@ export default function AdminInventoryPage() {
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
                 <div className="w-full max-w-md rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-2xl space-y-5">
                   <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-base font-bold text-[#252525]">
-                      Adjust Inventory: {editingItem.name}
-                    </h3>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="h-10 w-10 rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center flex-shrink-0">
+                        {editingItem.image_url ? (
+                          <img src={editingItem.image_url} alt={editingItem.name} className="h-full w-full object-cover" />
+                        ) : (
+                          <Utensils className="h-4 w-4 text-[#888888]" />
+                        )}
+                      </div>
+                      <h3 className="text-base font-bold text-[#252525] truncate">
+                        {editingItem.name}
+                      </h3>
+                    </div>
                     <button
+                      type="button"
                       onClick={() => setEditingItem(null)}
-                      className="text-[#888888] hover:text-[#252525]"
+                      className="text-[#888888] hover:text-[#252525] p-1"
                     >
                       ✕
                     </button>
@@ -480,30 +450,46 @@ export default function AdminInventoryPage() {
 
                   <div className="space-y-4 text-xs">
                     <div>
-                      <label className="flex items-center gap-2 cursor-pointer font-medium text-[#252525]">
-                        <input
-                          type="checkbox"
-                          checked={editTrack}
-                          onChange={(e) => setEditTrack(e.target.checked)}
-                          className="rounded border-[#EEEEEE] text-[#F47721] focus:ring-0"
+                      <span className="block text-[#666666] mb-1.5 font-semibold">
+                        Stock Mode
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setEditTrack(!editTrack)}
+                        className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                      >
+                        <span
+                          className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
+                            editTrack
+                              ? 'translate-x-full bg-[#F47721]'
+                              : 'translate-x-0 bg-emerald-600'
+                          }`}
                         />
-                        <span>Track Individual Stock</span>
-                      </label>
-                      <p className="text-[11px] text-[#666666] mt-1">
-                        When enabled, orders deduct stock atomically. Item is automatically marked sold out when stock hits 0.
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!editTrack ? 'text-white' : 'text-[#666666]'}`}>
+                          Unlimited
+                        </span>
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${editTrack ? 'text-white' : 'text-[#666666]'}`}>
+                          Stock
+                        </span>
+                      </button>
+                      <p className="text-[11px] text-[#666666] mt-1.5">
+                        {editTrack
+                          ? 'Orders deduct stock automatically. Marks sold out when stock hits 0.'
+                          : 'Item can be ordered freely without fixed stock deduction.'}
                       </p>
                     </div>
 
                     {editTrack && (
                       <>
                         <div>
-                          <label className="block text-[#666666] mb-1.5 font-medium">
+                          <label className="block text-[#666666] mb-1.5 font-semibold">
                             Stock Quantity
                           </label>
                           <div className="flex items-center gap-3">
                             <button
+                              type="button"
                               onClick={() => setEditStock((s) => Math.max(0, s - 1))}
-                              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100"
+                              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100"
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
@@ -515,8 +501,9 @@ export default function AdminInventoryPage() {
                               className="w-24 rounded-full border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-center text-sm font-bold text-[#252525] focus:outline-none focus:border-[#F47721]"
                             />
                             <button
+                              type="button"
                               onClick={() => setEditStock((s) => s + 1)}
-                              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100"
+                              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100"
                             >
                               <Plus className="h-3.5 w-3.5" />
                             </button>
@@ -524,7 +511,7 @@ export default function AdminInventoryPage() {
                         </div>
 
                         <div>
-                          <label className="block text-[#666666] mb-1.5 font-medium">
+                          <label className="block text-[#666666] mb-1.5 font-semibold">
                             Alert Threshold
                           </label>
                           <input
@@ -535,27 +522,41 @@ export default function AdminInventoryPage() {
                             className="w-24 rounded-full border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-center text-sm font-bold text-[#252525] focus:outline-none focus:border-[#F47721]"
                           />
                           <p className="text-[11px] text-[#666666] mt-1">
-                            Shows Low Alert When it is below Threshold
+                            Shows low-stock alert when portions reach or fall below threshold
                           </p>
                         </div>
                       </>
                     )}
 
                     <div>
-                      <label className="flex items-center gap-2 cursor-pointer font-medium text-[#252525]">
-                        <input
-                          type="checkbox"
-                          checked={editAvailable}
-                          onChange={(e) => setEditAvailable(e.target.checked)}
-                          className="rounded border-[#EEEEEE] text-[#F47721] focus:ring-0"
+                      <span className="block text-[#666666] mb-1.5 font-semibold">
+                        Item Availability
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setEditAvailable(!editAvailable)}
+                        className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                      >
+                        <span
+                          className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
+                            editAvailable
+                              ? 'translate-x-0 bg-[#269B62]'
+                              : 'translate-x-full bg-[#D94A43]'
+                          }`}
                         />
-                        <span>Ready to Supply</span>
-                      </label>
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${editAvailable ? 'text-white' : 'text-[#666666]'}`}>
+                          Available
+                        </span>
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!editAvailable ? 'text-white' : 'text-[#666666]'}`}>
+                          Not Available (Sold Out)
+                        </span>
+                      </button>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EEEEEE]">
                     <button
+                      type="button"
                       onClick={() => setEditingItem(null)}
                       disabled={saving}
                       className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50"
@@ -563,6 +564,7 @@ export default function AdminInventoryPage() {
                       Cancel
                     </button>
                     <button
+                      type="button"
                       onClick={handleSaveInventory}
                       disabled={saving}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50"
