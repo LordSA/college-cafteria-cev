@@ -2,8 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Header } from '../../../components/Header';
 import { Footer } from '../../../components/Footer';
 import { AdminSidebar } from '../../../components/AdminSidebar';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
@@ -14,14 +12,12 @@ import {
 } from '../../../lib/printerSettings';
 import {
   Printer,
-  Settings,
   RefreshCw,
   Usb,
   QrCode,
   CheckCircle2,
   Loader2,
   Check,
-  ArrowLeft,
   Camera,
   Keyboard,
 } from 'lucide-react';
