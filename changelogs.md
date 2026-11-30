@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Unified `qr_verification_token` with `order_number` (`CAF-YYMMDD-XXXX`) across `orders.ts` (`POST /api/v1/orders` Pay Later, `POST /api/v1/orders/verify-payment`) and `webhooks.ts`.
   - Created database migrations `backend/migrations/0017_unify_qr_token_with_order_number.sql` and `supabase/migrations/20261129000000_unify_qr_token_with_order_number.sql` (and appended to `supabase/complete_setup.sql`) to backfill existing `orders.qr_verification_token = order_number` and update `public.verify_qr_token()` and `public.generate_qr_token()`.
   - Updated `adminOrders.ts` (`findOrderByQrOrOrderNumber`) and frontend QR displays/scanners (`track`, `receipt`, `ReceiptPrinterAnimation`, `admin/orders`, `admin/scan`, `admin/staff`) so QR codes encode and accept `order_number` seamlessly.
+- **Admin Deployment TypeScript Fix (`admin/src/app/printer/settings/page.tsx`)**:
+  - Removed 4 unused imports (`Link`, `Header`, `Settings`, `ArrowLeft`) in `admin/src/app/printer/settings/page.tsx` that triggered `TS6133` during Cloudflare Pages `npx next build`.
+
 - **Standard README, Security Policy & Code of Conduct (`README.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`)**:
   - Refactored `README.md` into a standard project overview removing development phase timelines, local run commands, and port details, and added a **Contributors** section highlighting GitHub contributors (`@LordSA` / Shibili Aman TK and `@hemanthctrlv`).
   - Added [SECURITY.md](SECURITY.md) detailing zero-trust authentication/RBAC, Razorpay signature/webhook protection, single-use Order ID QR security, log sanitization, and private vulnerability disclosure rules.
