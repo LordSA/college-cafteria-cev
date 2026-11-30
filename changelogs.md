@@ -25,6 +25,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Unified `qr_verification_token` with `order_number` (`CAF-YYMMDD-XXXX`) across `orders.ts` (`POST /api/v1/orders` Pay Later, `POST /api/v1/orders/verify-payment`) and `webhooks.ts`.
   - Created database migrations `backend/migrations/0017_unify_qr_token_with_order_number.sql` and `supabase/migrations/20261129000000_unify_qr_token_with_order_number.sql` (and appended to `supabase/complete_setup.sql`) to backfill existing `orders.qr_verification_token = order_number` and update `public.verify_qr_token()` and `public.generate_qr_token()`.
   - Updated `adminOrders.ts` (`findOrderByQrOrOrderNumber`) and frontend QR displays/scanners (`track`, `receipt`, `ReceiptPrinterAnimation`, `admin/orders`, `admin/scan`, `admin/staff`) so QR codes encode and accept `order_number` seamlessly.
+- **Black-and-White 3-Inch Thermal Print Preview Parity (`admin/src/lib/thermalReceipt.ts`, `admin/src/app/printer/page.tsx`, `admin/src/app/printer/settings/page.tsx`, `admin/src/app/orders/receipt/page.tsx`)**:
+  - Added [thermalReceipt.ts](admin/src/lib/thermalReceipt.ts) rendering receipts onto a pure monochrome (`#000000` on `#FFFFFF`) 203-DPI (`576px`) `<canvas>` PNG bitmap (with centered monochrome logo, dashed rules, aligned item/price columns, and crisp `₹` totals), plus a 42-column ASCII padded formatter (`Rs.`) and direct WebUSB/WebSerial ESC/POS `GS v 0` raster helper.
+  - Updated `printer/page.tsx` and `printer/settings/page.tsx` so Bill Preview and printed output render the exact same pure black-and-white 3-inch sheet via an isolated top-level `@media print` container (`print:hidden` wrapper separation, multi-copy support, zero colors), with `Print Format Engine` selector (`Exact Preview Image` vs `Text-Only Driver`).
+  - Hardened `admin/src/app/orders/receipt/page.tsx` `@media print` CSS to force pure `#000000` black text and borders on thermal rolls.
+
 - **Admin Deployment TypeScript Fix (`admin/src/app/printer/settings/page.tsx`)**:
   - Removed 4 unused imports (`Link`, `Header`, `Settings`, `ArrowLeft`) in `admin/src/app/printer/settings/page.tsx` that triggered `TS6133` during Cloudflare Pages `npx next build`.
 

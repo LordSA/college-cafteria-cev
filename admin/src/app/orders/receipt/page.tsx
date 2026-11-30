@@ -159,6 +159,11 @@ function AdminReceiptContent() {
             width: 76.2mm;
             margin: 0 auto;
             background: #ffffff !important;
+            color: #000000 !important;
+          }
+          * {
+            color: #000000 !important;
+            border-color: #000000 !important;
           }
         }
       `}</style>

@@ -8,6 +8,7 @@ export interface PrinterSettingsConfig {
   autoFocusScanner: boolean;
   detectedScannerName: string | null;
   footerNotice: string;
+  printMode: 'image' | 'text';
 }
 
 export const PRINTER_SETTINGS_KEY = 'cafteria_printer_settings';
@@ -22,6 +23,7 @@ export const DEFAULT_PRINTER_SETTINGS: PrinterSettingsConfig = {
   autoFocusScanner: true,
   detectedScannerName: null,
   footerNotice: 'Thank you for dining at College Cafeteria!',
+  printMode: 'image',
 };
 
 export function loadPrinterSettings(): PrinterSettingsConfig {

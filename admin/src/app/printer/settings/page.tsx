@@ -11,6 +11,12 @@ import {
   type PrinterSettingsConfig,
 } from '../../../lib/printerSettings';
 import {
+  renderThermalReceiptPng,
+  buildThermalPlainTextLines,
+  printCanvasViaEscPosIfPaired,
+  type ThermalReceiptRenderInput,
+} from '../../../lib/thermalReceipt';
+import {
   Printer,
   RefreshCw,
   Usb,
@@ -54,6 +60,7 @@ export default function PrinterSettingsPage() {
   const [savedBanner, setSavedBanner] = useState(false);
   const [scannerTestValue, setScannerTestValue] = useState('');
   const [hidBurstInfo, setHidBurstInfo] = useState<string | null>(null);
+  const [testPngUrl, setTestPngUrl] = useState<string | null>(null);
 
   const keyTimestampsRef = useRef<number[]>([]);
   const lastDetectedBufferRef = useRef<string>('');
@@ -292,9 +299,32 @@ export default function PrinterSettingsPage() {
     setTimeout(() => setSavedBanner(false), 3000);
   };
 
-  const handlePrintTestSlip = () => {
+  const testSlipInput: ThermalReceiptRenderInput = {
+    orderNumber: 'CAF-TEST-7620',
+    customerName: config.selectedPrinterName.slice(0, 22),
+    timeLabel: '3-inch (76.2mm)',
+    items: [
+      { name: 'Calibration Sample', quantity: 1, unitPrice: 5000, lineTotal: 5000 },
+    ],
+    total: 5000,
+    isPaid: true,
+    paymentMethod: 'pay_later',
+    orderStage: 'COLLECTED',
+    footerNotice: config.footerNotice,
+    logoSrc: '/logo/logo_bl.svg',
+  };
+
+  const handlePrintTestSlip = async () => {
     savePrinterSettings(config);
-    window.print();
+    const { dataUrl, canvas } = await renderThermalReceiptPng(testSlipInput);
+    setTestPngUrl(dataUrl);
+    if (config.selectedPrinterId !== 'system-default') {
+      const sent = await printCanvasViaEscPosIfPaired(canvas, config.selectedPrinterId, config.copies);
+      if (sent) return;
+    }
+    setTimeout(() => {
+      window.print();
+    }, 150);
   };
 
   if (authLoading) {
@@ -306,17 +336,19 @@ export default function PrinterSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
         @media print {
           @page {
             size: 76.2mm auto;
             margin: ${config.printMarginMm}mm;
           }
-          body {
-            width: 76.2mm;
-            margin: 0 auto;
+          html, body {
+            width: 76.2mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
             background: #ffffff !important;
+            color: #000000 !important;
           }
         }
       `}</style>
@@ -598,6 +630,34 @@ export default function PrinterSettingsPage() {
                 </div>
 
                 <div>
+                  <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                    Print Format Engine (B&amp;W Thermal)
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfig((prev) => ({ ...prev, printMode: 'image' }))}
+                      className={`rounded-full py-2 px-2 text-xs font-bold border transition ${config.printMode !== 'text'
+                        ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                        : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                        }`}
+                    >
+                      Exact Preview Image
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfig((prev) => ({ ...prev, printMode: 'text' }))}
+                      className={`rounded-full py-2 px-2 text-xs font-bold border transition ${config.printMode === 'text'
+                        ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                        : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                        }`}
+                    >
+                      Text-Only Driver
+                    </button>
+                  </div>
+                </div>
+
+                <div>
                   <label className="block text-xs font-semibold text-[#252525] mb-1.5" htmlFor="footerNotice">
                     Receipt Footer Message
                   </label>
@@ -634,33 +694,18 @@ export default function PrinterSettingsPage() {
           </div>
         </main>
 
-        <div className="hidden print:block w-[76.2mm] max-w-[76.2mm] mx-auto p-2 font-mono text-[11px] text-black bg-white">
-          <div className="border-b border-dashed border-[#CCCCCC] pb-6 print:pb-3 text-center space-y-2 print:space-y-1">
-            <img
-              src="/logo/logo_bl.svg"
-              alt="icon"
-              className="h-10 print:h-6 w-full object-contain"
-            />
-            <h1 className="text-l print:text-sm font-extrabold tracking-tight text-[#252525] uppercase">
-              Cafeteria CEV
-            </h1>
-            <p className="text-[10px]">3-Inch Thermal Calibration Test</p>
-          </div>
-          <div className="space-y-1 text-[10px] border-b border-dashed border-black pb-2 mb-2">
-            <div className="flex justify-between">
-              <span>Printer:</span>
-              <span className="font-bold truncate max-w-[42mm]">{config.selectedPrinterName}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Width:</span>
-              <span className="font-bold">3 in (76.2mm)</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Copies:</span>
-              <span className="font-bold">{config.copies}x</span>
-            </div>
-          </div>
-          <p className="text-center text-[10px]">{config.footerNotice}</p>
+        <div className="hidden print:block w-[76.2mm] max-w-[76.2mm] bg-white text-black m-0 p-0">
+          {config.printMode === 'text' ? (
+            <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
+              {buildThermalPlainTextLines(testSlipInput)}
+            </pre>
+          ) : testPngUrl ? (
+            <img src={testPngUrl} alt="3-Inch Test Slip" className="w-full h-auto block" />
+          ) : (
+            <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
+              {buildThermalPlainTextLines(testSlipInput)}
+            </pre>
+          )}
         </div>
 
         <div className="print:hidden">

@@ -1,11 +1,17 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { loadPrinterSettings, type PrinterSettingsConfig } from '../../lib/printerSettings';
+import {
+  renderThermalReceiptPng,
+  buildThermalPlainTextLines,
+  printCanvasViaEscPosIfPaired,
+  type ThermalReceiptRenderInput,
+} from '../../lib/thermalReceipt';
 import {
   Printer,
   CheckCircle2,
@@ -80,8 +86,71 @@ export default function PrinterKioskPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [settings, setSettings] = useState<PrinterSettingsConfig>(loadPrinterSettings);
+  const [receiptPngUrl, setReceiptPngUrl] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const receiptCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const toThermalInput = useCallback((receipt: ReceiptDetails): ThermalReceiptRenderInput => {
+    const totalAmount = receipt.financials?.total ?? receipt.total ?? 0;
+    const paymentMethod = receipt.financials?.payment_method ?? receipt.payment_method ?? 'razorpay';
+    const paymentStatus = (receipt.financials?.payment_status ?? receipt.payment_status ?? 'paid').toLowerCase();
+    const isPaid = paymentStatus === 'paid';
+    const itemsList = Array.isArray(receipt.items) ? receipt.items : [];
+    const customerName = receipt.customer?.display_name || receipt.customer?.name || 'Customer';
+    const timeSource = receipt.collected_at || receipt.created_at || new Date().toISOString();
+
+    return {
+      orderNumber: receipt.order_number,
+      customerName,
+      timeLabel: new Date(timeSource).toLocaleTimeString(),
+      items: itemsList.map((it) => ({
+        name: it.item_name || it.name || 'Item',
+        quantity: it.quantity,
+        unitPrice: it.unit_price,
+        lineTotal: it.line_total,
+      })),
+      total: totalAmount,
+      isPaid,
+      paymentMethod,
+      orderStage: receipt.order_stage || 'COLLECTED',
+      footerNotice: settings.footerNotice,
+      logoSrc: '/logo/logo_bl.svg',
+    };
+  }, [settings.footerNotice]);
+
+  const triggerThermalPrint = useCallback(async () => {
+    if (receiptCanvasRef.current && settings.selectedPrinterId !== 'system-default') {
+      const printedDirect = await printCanvasViaEscPosIfPaired(
+        receiptCanvasRef.current,
+        settings.selectedPrinterId,
+        settings.copies
+      );
+      if (printedDirect) return;
+    }
+    window.print();
+  }, [settings.selectedPrinterId, settings.copies]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!activeReceipt) {
+      setReceiptPngUrl(null);
+      receiptCanvasRef.current = null;
+      return;
+    }
+
+    const thermalInput = toThermalInput(activeReceipt);
+    renderThermalReceiptPng(thermalInput).then(({ dataUrl, canvas }) => {
+      if (!cancelled) {
+        receiptCanvasRef.current = canvas;
+        setReceiptPngUrl(dataUrl);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeReceipt, toThermalInput]);
 
   useEffect(() => {
     if (!authLoading) {
@@ -200,10 +269,14 @@ export default function PrinterKioskPage() {
         setRecentBills((prev) => [newBill, ...prev.slice(0, 19)]);
         setStatusMessage(`Order #${resolvedReceipt.order_number} verified and collected successfully`);
 
+        const { dataUrl, canvas } = await renderThermalReceiptPng(toThermalInput(resolvedReceipt));
+        receiptCanvasRef.current = canvas;
+        setReceiptPngUrl(dataUrl);
+
         if (settings.autoPrint) {
           setTimeout(() => {
-            window.print();
-          }, 300);
+            triggerThermalPrint();
+          }, 250);
         }
       }
 
@@ -218,24 +291,57 @@ export default function PrinterKioskPage() {
     }
   };
 
+  const thermalInput = activeReceipt ? toThermalInput(activeReceipt) : null;
+  const plainTextReceipt = thermalInput ? buildThermalPlainTextLines(thermalInput) : '';
+
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
         @media print {
           @page {
             size: 76.2mm auto;
             margin: ${settings.printMarginMm}mm;
           }
-          body {
-            width: 76.2mm;
-            margin: 0 auto;
+          html, body {
+            width: 76.2mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
             background: #ffffff !important;
+            color: #000000 !important;
+          }
+          * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
         }
       `}</style>
+      <div className="hidden print:block w-[76.2mm] max-w-[76.2mm] bg-white text-black m-0 p-0">
+        {activeReceipt && Array.from({ length: settings.copies }).map((_, copyIdx) => (
+          <div
+            key={copyIdx}
+            className={`w-full bg-white text-black ${copyIdx < settings.copies - 1 ? 'break-after-page pb-4' : ''}`}
+          >
+            {settings.printMode === 'text' ? (
+              <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
+                {plainTextReceipt}
+              </pre>
+            ) : receiptPngUrl ? (
+              <img
+                src={receiptPngUrl}
+                alt={`Receipt ${activeReceipt.order_number}`}
+                className="w-full h-auto block"
+              />
+            ) : (
+              <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
+                {plainTextReceipt}
+              </pre>
+            )}
+          </div>
+        ))}
+      </div>
       <AdminSidebar />
-      <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-6 pb-20 md:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full print:p-0 print:max-w-[76.2mm] print:w-[76.2mm]">
+      <div className="flex-1 flex flex-col min-w-0 print:hidden">
+        <main className="flex-1 pt-6 pb-20 md:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#EEEEEE] gap-4 print:hidden">
             <div className="flex items-center gap-3">
               <div>
@@ -339,16 +445,16 @@ export default function PrinterKioskPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 print:col-span-12">
-              <div className="sticky top-20 rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-sm print:static print:border-none print:shadow-none print:p-0">
-                <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE] print:hidden">
+            <div className="lg:col-span-5">
+              <div className="sticky top-20 rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-sm">
+                <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE]">
                   <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2">
                     <span>Bill Preview ({settings.paperWidthMm}mm)</span>
                   </h2>
                   {activeReceipt && (
                     <button
-                      onClick={() => window.print()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-100 transition shadow-xs"
+                      onClick={() => triggerThermalPrint()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-black text-white text-xs font-bold hover:bg-neutral-800 transition shadow-xs"
                     >
                       <Printer className="h-3.5 w-3.5" />
                       <span>Print ({settings.copies}x)</span>
@@ -356,81 +462,83 @@ export default function PrinterKioskPage() {
                   )}
                 </div>
 
-                {activeReceipt ? (() => {
-                  const activeTotal = activeReceipt.financials?.total ?? activeReceipt.total ?? 0;
-                  const activePaymentMethod = activeReceipt.financials?.payment_method ?? activeReceipt.payment_method ?? 'razorpay';
-                  const activePaymentStatus = (activeReceipt.financials?.payment_status ?? activeReceipt.payment_status ?? 'paid').toLowerCase();
-                  const isPaid = activePaymentStatus === 'paid';
-                  const activeItems = Array.isArray(activeReceipt.items) ? activeReceipt.items : [];
-                  const customerName = activeReceipt.customer?.display_name || activeReceipt.customer?.name || 'Customer';
-                  const timeSource = activeReceipt.collected_at || activeReceipt.created_at || new Date().toISOString();
+                {activeReceipt && thermalInput ? (
+                  <div className="mt-6 w-full max-w-[76.2mm] mx-auto bg-white border border-black overflow-hidden shadow-xs">
+                    {settings.printMode === 'text' ? (
+                      <pre className="p-3 font-mono text-[10px] leading-snug whitespace-pre-wrap text-black bg-white">
+                        {plainTextReceipt}
+                      </pre>
+                    ) : receiptPngUrl ? (
+                      <img
+                        src={receiptPngUrl}
+                        alt={`Bill preview for ${activeReceipt.order_number}`}
+                        className="w-full h-auto block bg-white"
+                      />
+                    ) : (
+                      <div className="p-4 font-mono text-[11px] text-black bg-white space-y-3">
+                        <div className="border-b border-dashed border-black pb-3 text-center space-y-1">
+                          <img src="/logo/logo_bl.svg" alt="icon" className="h-8 w-full object-contain grayscale contrast-200" />
+                          <h1 className="text-sm font-extrabold tracking-tight text-black uppercase">
+                            Cafeteria CEV
+                          </h1>
+                          <p className="text-[10px] font-bold text-black uppercase">Receipt</p>
+                        </div>
 
-                  return (
-                    <div className="mt-6 w-full max-w-[76.2mm] mx-auto p-4 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] font-mono text-[11px] text-[#252525] print:mt-0 print:w-[76.2mm] print:max-w-[76.2mm] print:p-2 print:border-none print:bg-white print:m-0 space-y-3">
-                      <div className="border-b border-dashed border-[#CCCCCC] pb-6 print:pb-3 text-center space-y-2 print:space-y-1">
-                        <img src="/logo/logo_bl.svg" alt="icon" className="h-10 print:h-6 w-full object-contain" />
-                        <h1 className="text-l print:text-sm font-extrabold tracking-tight text-[#252525] uppercase">
-                          Cafeteria CEV
-                        </h1>
-                        <p className="text-[10px] font-bold">Reciept</p>
-                      </div>
-
-                      <div className="text-[10px] space-y-1 pb-2.5 border-b border-dashed border-[#CCCCCC]">
-                        <div className="flex justify-between">
-                          <span className="text-[#666666]">Order #:</span>
-                          <span className="font-bold">{activeReceipt.order_number}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-[#666666]">Customer:</span>
-                          <span>{customerName}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-[#666666]">Time:</span>
-                          <span>{new Date(timeSource).toLocaleTimeString()}</span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5 pb-2.5 border-b border-dashed border-[#CCCCCC]">
-                        <div className="flex justify-between text-[9px] text-[#888888] font-bold uppercase">
-                          <span>Item</span>
-                          <span>Qty x Price</span>
-                          <span>Total</span>
-                        </div>
-                        {activeItems.map((it, idx) => (
-                          <div key={it.id || idx} className="flex justify-between text-[10px]">
-                            <span className="max-w-[110px] truncate">{it.item_name || it.name || 'Item'}</span>
-                            <span className="text-[#666666]">
-                              {it.quantity} x ₹{(it.unit_price / 100).toFixed(0)}
-                            </span>
-                            <span className="font-bold">₹{(it.line_total / 100).toFixed(2)}</span>
+                        <div className="text-[10px] space-y-1 pb-2.5 border-b border-dashed border-black text-black">
+                          <div className="flex justify-between">
+                            <span>Order #:</span>
+                            <span className="font-bold">{thermalInput.orderNumber}</span>
                           </div>
-                        ))}
-                      </div>
+                          <div className="flex justify-between">
+                            <span>Customer:</span>
+                            <span className="font-bold">{thermalInput.customerName}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Time:</span>
+                            <span className="font-bold">{thermalInput.timeLabel}</span>
+                          </div>
+                        </div>
 
-                      <div className="space-y-1 pt-1 text-xs">
-                        <div className="flex justify-between font-black text-sm">
-                          <span>{isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):'}</span>
-                          <span>₹{(activeTotal / 100).toFixed(2)}</span>
+                        <div className="space-y-1.5 pb-2.5 border-b border-dashed border-black text-black">
+                          <div className="flex justify-between text-[9px] font-bold uppercase">
+                            <span>Item</span>
+                            <span>Qty x Rate</span>
+                            <span>Total</span>
+                          </div>
+                          {thermalInput.items.map((it, idx) => (
+                            <div key={idx} className="flex justify-between text-[10px]">
+                              <span className="max-w-[110px] truncate">{it.name}</span>
+                              <span>{it.quantity} x ₹{(it.unitPrice / 100).toFixed(0)}</span>
+                              <span className="font-bold">₹{(it.lineTotal / 100).toFixed(2)}</span>
+                            </div>
+                          ))}
                         </div>
-                        <div className="flex justify-between text-[9px] text-[#666666]">
-                          <span>Payment Method:</span>
-                          <span className="uppercase font-bold">
-                            {activePaymentMethod === 'pay_later' ? 'PAY LATER (STAFF)' : activePaymentMethod}
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-[9px] text-[#666666]">
-                          <span>Order Status:</span>
-                          <span className="font-bold text-[#269B62]">{activeReceipt.order_stage || 'COLLECTED'}</span>
-                        </div>
-                      </div>
 
-                      <div className="text-center pt-2 text-[9px] text-[#888888] border-t border-dashed border-[#CCCCCC]">
-                        {settings.footerNotice}
+                        <div className="space-y-1 pt-1 text-xs text-black">
+                          <div className="flex justify-between font-black text-sm">
+                            <span>{thermalInput.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):'}</span>
+                            <span>₹{(thermalInput.total / 100).toFixed(2)}</span>
+                          </div>
+                          <div className="flex justify-between text-[9px]">
+                            <span>Payment Method:</span>
+                            <span className="uppercase font-bold">
+                              {thermalInput.paymentMethod === 'pay_later' ? 'PAY LATER (STAFF)' : thermalInput.paymentMethod}
+                            </span>
+                          </div>
+                          <div className="flex justify-between text-[9px]">
+                            <span>Order Status:</span>
+                            <span className="font-bold">{thermalInput.orderStage}</span>
+                          </div>
+                        </div>
+
+                        <div className="text-center pt-2 text-[9px] text-black border-t border-dashed border-black">
+                          {settings.footerNotice}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })() : (
-                  <div className="mt-8 py-16 text-center space-y-3 print:hidden">
+                    )}
+                  </div>
+                ) : (
+                  <div className="mt-8 py-16 text-center space-y-3">
                     <Receipt className="h-10 w-10 text-[#CCCCCC] mx-auto" />
                     <p className="text-xs text-[#888888]">
                       Scan a customer QR code to view and print the 3-inch (76.2mm) thermal receipt.
@@ -441,7 +549,7 @@ export default function PrinterKioskPage() {
             </div>
           </div>
         </main>
-        <div className="print:hidden">
+        <div>
           <Footer />
         </div>
       </div>
