@@ -1,12 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { MoonStar, Clock, RefreshCw, HelpCircle, UtensilsCrossed } from 'lucide-react';
+import { Clock, RefreshCw } from 'lucide-react';
 import { useStoreStatus } from '../context/StoreStatusContext';
 
 export function CanteenClosedView() {
-  const { closedMessage, refreshStatus } = useStoreStatus();
+  const { refreshStatus } = useStoreStatus();
   const [checking, setChecking] = useState(false);
 
   const handleManualCheck = async () => {
