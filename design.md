@@ -110,7 +110,7 @@ For full color scales, component anatomy, layout grids, and interactive states:
 
 ### 4.3 Printable Receipts (`@media print`)
 - **Monochrome & High Contrast:** Pure black-on-white typography (`#000000` text on `#ffffff` background) designed for standard 3-inch (`76.2mm`) POS thermal printers.
-- **CSS Print Media Queries:** Strict `@media print` rules hiding headers, footers, breadcrumbs, action buttons, and navigation elements (`print:hidden`), ensuring exact 3-inch thermal output (`@page { size: 76.2mm auto; margin: 2mm; }`).
+- **CSS Print Media Queries:** Strict `@media print` and top-level `@page` rules hiding headers, footers, breadcrumbs, action buttons, and navigation elements (`print:hidden`), ensuring exact 3-inch thermal output (`@page { size: 76.2mm <computed-height>mm; margin: 2mm; }`).
 
 ### 4.4 Canonical Order Lifecycles & Collection UX
 - **Canonical Stages:**

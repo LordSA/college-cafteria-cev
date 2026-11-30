@@ -126,18 +126,27 @@ function ReceiptContent() {
     );
   }
 
+  const thermalPageHeightMm = Math.max(150, 130 + (receipt.items?.length || 1) * 14);
+
   return (
     <div className="mx-auto max-w-2xl print:max-w-[76.2mm] print:w-[76.2mm] print:mx-auto space-y-6 print:space-y-0">
       <style>{`
+        @page {
+          size: 76.2mm ${thermalPageHeightMm}mm;
+          margin: 2mm;
+        }
         @media print {
-          @page {
-            size: 76.2mm auto;
-            margin: 2mm;
-          }
-          body {
-            width: 76.2mm;
-            margin: 0 auto;
+          html, body {
+            width: 76.2mm !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
             background: #ffffff !important;
+            color: #000000 !important;
+          }
+          * {
+            color: #000000 !important;
+            border-color: #000000 !important;
           }
         }
       `}</style>

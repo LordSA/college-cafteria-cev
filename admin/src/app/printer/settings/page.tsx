@@ -61,6 +61,7 @@ export default function PrinterSettingsPage() {
   const [scannerTestValue, setScannerTestValue] = useState('');
   const [hidBurstInfo, setHidBurstInfo] = useState<string | null>(null);
   const [testPngUrl, setTestPngUrl] = useState<string | null>(null);
+  const [testHeightMm, setTestHeightMm] = useState<number>(110);
 
   const keyTimestampsRef = useRef<number[]>([]);
   const lastDetectedBufferRef = useRef<string>('');
@@ -316,8 +317,9 @@ export default function PrinterSettingsPage() {
 
   const handlePrintTestSlip = async () => {
     savePrinterSettings(config);
-    const { dataUrl, canvas } = await renderThermalReceiptPng(testSlipInput);
+    const { dataUrl, canvas, heightMm } = await renderThermalReceiptPng(testSlipInput, config.printMarginMm);
     setTestPngUrl(dataUrl);
+    setTestHeightMm(heightMm);
     if (config.selectedPrinterId !== 'system-default') {
       const sent = await printCanvasViaEscPosIfPaired(canvas, config.selectedPrinterId, config.copies);
       if (sent) return;
@@ -338,17 +340,22 @@ export default function PrinterSettingsPage() {
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
+        @page {
+          size: 76.2mm ${testHeightMm}mm;
+          margin: ${config.printMarginMm}mm;
+        }
         @media print {
-          @page {
-            size: 76.2mm auto;
-            margin: ${config.printMarginMm}mm;
-          }
           html, body {
             width: 76.2mm !important;
+            height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
             color: #000000 !important;
+          }
+          * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
         }
       `}</style>

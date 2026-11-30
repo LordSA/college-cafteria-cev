@@ -87,6 +87,7 @@ export default function PrinterKioskPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [settings, setSettings] = useState<PrinterSettingsConfig>(loadPrinterSettings);
   const [receiptPngUrl, setReceiptPngUrl] = useState<string | null>(null);
+  const [pageHeightMm, setPageHeightMm] = useState<number>(120);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const receiptCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -140,17 +141,18 @@ export default function PrinterKioskPage() {
     }
 
     const thermalInput = toThermalInput(activeReceipt);
-    renderThermalReceiptPng(thermalInput).then(({ dataUrl, canvas }) => {
+    renderThermalReceiptPng(thermalInput, settings.printMarginMm).then(({ dataUrl, canvas, heightMm }) => {
       if (!cancelled) {
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
+        setPageHeightMm(heightMm);
       }
     });
 
     return () => {
       cancelled = true;
     };
-  }, [activeReceipt, toThermalInput]);
+  }, [activeReceipt, toThermalInput, settings.printMarginMm]);
 
   useEffect(() => {
     if (!authLoading) {
@@ -269,9 +271,13 @@ export default function PrinterKioskPage() {
         setRecentBills((prev) => [newBill, ...prev.slice(0, 19)]);
         setStatusMessage(`Order #${resolvedReceipt.order_number} verified and collected successfully`);
 
-        const { dataUrl, canvas } = await renderThermalReceiptPng(toThermalInput(resolvedReceipt));
+        const { dataUrl, canvas, heightMm } = await renderThermalReceiptPng(
+          toThermalInput(resolvedReceipt),
+          settings.printMarginMm
+        );
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
+        setPageHeightMm(heightMm);
 
         if (settings.autoPrint) {
           setTimeout(() => {
@@ -293,17 +299,22 @@ export default function PrinterKioskPage() {
 
   const thermalInput = activeReceipt ? toThermalInput(activeReceipt) : null;
   const plainTextReceipt = thermalInput ? buildThermalPlainTextLines(thermalInput) : '';
+  const effectiveHeightMm =
+    settings.printMode === 'text'
+      ? Math.max(80, Math.ceil((plainTextReceipt.split('\n').length || 12) * 4.5 + settings.printMarginMm * 2 + 12))
+      : pageHeightMm;
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
+        @page {
+          size: 76.2mm ${effectiveHeightMm}mm;
+          margin: ${settings.printMarginMm}mm;
+        }
         @media print {
-          @page {
-            size: 76.2mm auto;
-            margin: ${settings.printMarginMm}mm;
-          }
           html, body {
             width: 76.2mm !important;
+            height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;

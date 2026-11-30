@@ -73,8 +73,9 @@ function drawDashedDivider(ctx: CanvasRenderingContext2D, y: number, padX: numbe
 }
 
 export async function renderThermalReceiptPng(
-  input: ThermalReceiptRenderInput
-): Promise<{ dataUrl: string; canvas: HTMLCanvasElement }> {
+  input: ThermalReceiptRenderInput,
+  marginMm = 2
+): Promise<{ dataUrl: string; canvas: HTMLCanvasElement; heightMm: number }> {
   const width = 576;
   const padX = 18;
   const innerWidth = width - padX * 2;
@@ -249,9 +250,16 @@ export async function renderThermalReceiptPng(
     y += 24;
   }
 
+  const contentWidthMm = Math.max(40, 76.2 - Math.max(0, marginMm) * 2);
+  const heightMm = Math.max(
+    80,
+    Math.ceil((canvas.height / canvas.width) * contentWidthMm + Math.max(0, marginMm) * 2 + 6)
+  );
+
   return {
     dataUrl: canvas.toDataURL('image/png'),
     canvas,
+    heightMm,
   };
 }
 

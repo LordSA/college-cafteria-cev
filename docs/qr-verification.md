@@ -59,5 +59,5 @@ An order is eligible for collection if and only if:
 
 Both customer and admin bill views implement CSS `@media print` rules:
 - Interactive headers, footers, buttons, and navigation bars are hidden (`print:hidden`, `.no-print`).
-- Receipts format cleanly for 3-inch (`76.2mm`) thermal receipt printers (`@page { size: 76.2mm auto; margin: 2mm; }`), with configurable copies, margins, auto-print, and hardware auto-detection persisted in `printerSettings.ts` via `/printer/settings`.
+- Receipts format cleanly for 3-inch (`76.2mm`) thermal receipt printers using explicit two-dimension `@page` sizing (`@page { size: 76.2mm <computed-height>mm; margin: 2mm; }`), with configurable copies, margins, auto-print, and hardware auto-detection persisted in `printerSettings.ts` via `/printer/settings`.
 - Unpaid `pay_later` faculty receipts print clearly on `/printer` and `/orders/receipt` with explicit `PAY LATER (STAFF)` / `UNPAID` status indicators.
