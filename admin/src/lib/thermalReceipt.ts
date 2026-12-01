@@ -10,44 +10,108 @@ export interface ThermalReceiptRenderInput {
   customerName: string;
   timeLabel: string;
   items: ThermalReceiptItemInput[];
+  subtotal?: number;
   total: number;
-  isPaid: boolean;
   paymentMethod: string;
+  isPaid: boolean;
   orderStage: string;
   footerNotice: string;
   logoSrc?: string;
 }
 
-function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [''];
-  const lines: string[] = [];
-  let current = '';
+export interface ThermalRenderResult {
+  dataUrl: string;
+  canvas: HTMLCanvasElement;
+  heightMm: number;
+}
 
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (ctx.measureText(candidate).width <= maxWidth) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      if (ctx.measureText(word).width <= maxWidth) {
-        current = word;
-      } else {
-        let chunk = '';
-        for (const ch of word) {
-          if (ctx.measureText(chunk + ch).width <= maxWidth) {
-            chunk += ch;
+export interface PairedDirectPrinter {
+  id: string;
+  name: string;
+  transport: 'usb' | 'serial';
+  detail: string;
+}
+
+const RENDER_SCALE = 2;
+const OUTPUT_DOTS_WIDTH = 576;
+const CANVAS_WIDTH = OUTPUT_DOTS_WIDTH * RENDER_SCALE;
+
+let cachedLogoDataUrl: string | null = null;
+let logoLoadPromise: Promise<string | null> | null = null;
+
+export async function getPreloadedLogoDataUrl(logoPath = '/logo/logo_bl.svg'): Promise<string | null> {
+  if (cachedLogoDataUrl && logoPath === '/logo/logo_bl.svg') return cachedLogoDataUrl;
+  if (logoLoadPromise && logoPath === '/logo/logo_bl.svg') return logoLoadPromise;
+
+  const task = (async () => {
+    try {
+      const res = await fetch(logoPath, { cache: 'force-cache' });
+      if (!res.ok) return null;
+      const svgText = await res.text();
+      if (!svgText || !svgText.includes('<svg')) return null;
+
+      const bytes = new TextEncoder().encode(svgText);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i] ?? 0);
+      }
+      const base64 = btoa(binary);
+      const svgDataUrl = `data:image/svg+xml;base64,${base64}`;
+
+      const img = new Image();
+      img.src = svgDataUrl;
+      await img.decode();
+
+      const rasterCanvas = document.createElement('canvas');
+      const targetSize = 240;
+      rasterCanvas.width = targetSize;
+      rasterCanvas.height = targetSize;
+      const rCtx = rasterCanvas.getContext('2d');
+      if (rCtx) {
+        rCtx.fillStyle = '#FFFFFF';
+        rCtx.fillRect(0, 0, targetSize, targetSize);
+        rCtx.drawImage(img, 0, 0, targetSize, targetSize);
+        const imgData = rCtx.getImageData(0, 0, targetSize, targetSize);
+        const data = imgData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i] ?? 255;
+          const g = data[i + 1] ?? 255;
+          const b = data[i + 2] ?? 255;
+          const a = data[i + 3] ?? 255;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (lum < 200 && a > 64) {
+            data[i] = 0;
+            data[i + 1] = 0;
+            data[i + 2] = 0;
+            data[i + 3] = 255;
           } else {
-            if (chunk) lines.push(chunk);
-            chunk = ch;
+            data[i] = 255;
+            data[i + 1] = 255;
+            data[i + 2] = 255;
+            data[i + 3] = 255;
           }
         }
-        current = chunk;
+        rCtx.putImageData(imgData, 0, 0);
+        const pngDataUrl = rasterCanvas.toDataURL('image/png');
+        if (logoPath === '/logo/logo_bl.svg') {
+          cachedLogoDataUrl = pngDataUrl;
+        }
+        return pngDataUrl;
       }
+
+      if (logoPath === '/logo/logo_bl.svg') {
+        cachedLogoDataUrl = svgDataUrl;
+      }
+      return svgDataUrl;
+    } catch {
+      return null;
     }
+  })();
+
+  if (logoPath === '/logo/logo_bl.svg') {
+    logoLoadPromise = task;
   }
-  if (current) lines.push(current);
-  return lines;
+  return task;
 }
 
 function loadImageElement(src: string): Promise<HTMLImageElement | null> {
@@ -60,354 +124,526 @@ function loadImageElement(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function drawDashedDivider(ctx: CanvasRenderingContext2D, y: number, padX: number, width: number) {
+function wrapTextLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const lines: string[] = [];
+  let current = words[0] ?? '';
+
+  for (let i = 1; i < words.length; i++) {
+    const nextWord = words[i] ?? '';
+    const candidate = `${current} ${nextWord}`;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = nextWord;
+    }
+  }
+  lines.push(current);
+  return lines;
+}
+
+function drawDashedLine(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number) {
   ctx.save();
   ctx.strokeStyle = '#000000';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([8, 6]);
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 8]);
   ctx.beginPath();
-  ctx.moveTo(padX, y);
-  ctx.lineTo(width - padX, y);
+  ctx.moveTo(x1, y);
+  ctx.lineTo(x2, y);
   ctx.stroke();
   ctx.restore();
 }
 
+function snapCanvasToPureMonochrome(canvas: HTMLCanvasElement, width: number, height: number) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] ?? 255;
+    const g = d[i + 1] ?? 255;
+    const b = d[i + 2] ?? 255;
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const v = lum < 205 ? 0 : 255;
+    d[i] = v;
+    d[i + 1] = v;
+    d[i + 2] = v;
+    d[i + 3] = 255;
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
 export async function renderThermalReceiptPng(
   input: ThermalReceiptRenderInput,
-  marginMm = 2
-): Promise<{ dataUrl: string; canvas: HTMLCanvasElement; heightMm: number }> {
-  const width = 576;
-  const padX = 18;
-  const innerWidth = width - padX * 2;
+  marginMm = 0
+): Promise<ThermalRenderResult> {
+  const S = RENDER_SCALE;
+  const W = CANVAS_WIDTH;
+  const sidePad = 24 * S + Math.max(0, Math.round(marginMm * 8 * S));
+  const contentWidth = W - sidePad * 2;
+  const rightX = W - sidePad;
+
   const measureCanvas = document.createElement('canvas');
-  const measureCtx = measureCanvas.getContext('2d')!;
+  measureCanvas.width = W;
+  measureCanvas.height = 100;
+  const mCtx = measureCanvas.getContext('2d')!;
+  mCtx.font = `600 ${21 * S}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
 
-  const logoImg = await loadImageElement(input.logoSrc || '/logo/logo_bl.svg');
+  const prewrappedItems = input.items.map((item) => {
+    const wrappedName = wrapTextLines(mCtx, item.name, contentWidth - 190 * S);
+    return {
+      item,
+      nameLines: wrappedName.length > 0 ? wrappedName : [item.name],
+    };
+  });
 
-  measureCtx.font = '600 18px "Courier New", Consolas, monospace';
-  const itemRows: Array<{ wrappedName: string[]; qtyRate: string; totalStr: string }> = [];
-  for (const it of input.items) {
-    const wrappedName = wrapLines(measureCtx, it.name || 'Item', 240);
-    itemRows.push({
-      wrappedName,
-      qtyRate: `${it.quantity} x ₹${(it.unitPrice / 100).toFixed(0)}`,
-      totalStr: `₹${(it.lineTotal / 100).toFixed(2)}`,
-    });
+  mCtx.font = `700 ${18 * S}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+  const footerLines = wrapTextLines(
+    mCtx,
+    input.footerNotice || 'Thank you for dining at College Cafeteria!',
+    contentWidth
+  );
+
+  const logoSrc = await getPreloadedLogoDataUrl(input.logoSrc || '/logo/logo_bl.svg');
+  const logoImg = logoSrc ? await loadImageElement(logoSrc) : null;
+
+  let estimatedHeight = 20 * S;
+  estimatedHeight += logoImg ? 78 * S : 10 * S;
+  estimatedHeight += 72 * S;
+  estimatedHeight += 108 * S;
+  estimatedHeight += 38 * S;
+  for (const row of prewrappedItems) {
+    estimatedHeight += Math.max(1, row.nameLines.length) * 28 * S + 10 * S;
   }
-
-  measureCtx.font = '500 17px "Courier New", Consolas, monospace';
-  const footerLines = wrapLines(measureCtx, input.footerNotice || 'Thank you!', innerWidth);
-
-  let totalHeight = 20;
-  if (logoImg) totalHeight += 68;
-  totalHeight += 36;
-  totalHeight += 28;
-  totalHeight += 18;
-  totalHeight += 3 * 28;
-  totalHeight += 18;
-  totalHeight += 30;
-  for (const row of itemRows) {
-    totalHeight += Math.max(1, row.wrappedName.length) * 24 + 8;
-  }
-  totalHeight += 18;
-  totalHeight += 38;
-  totalHeight += 26;
-  totalHeight += 26;
-  totalHeight += 22;
-  totalHeight += footerLines.length * 24;
-  totalHeight += 28;
+  estimatedHeight += 165 * S;
+  estimatedHeight += Math.max(1, footerLines.length) * 24 * S;
+  estimatedHeight += 48 * S;
 
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = totalHeight;
+  canvas.width = W;
+  canvas.height = estimatedHeight;
   const ctx = canvas.getContext('2d')!;
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(0, 0, width, totalHeight);
+  ctx.fillRect(0, 0, W, estimatedHeight);
   ctx.fillStyle = '#000000';
   ctx.textBaseline = 'top';
 
-  let y = 20;
+  let y = 18 * S;
 
   if (logoImg) {
-    const targetH = 54;
-    const ratio = logoImg.naturalWidth && logoImg.naturalHeight ? logoImg.naturalWidth / logoImg.naturalHeight : 1;
-    const targetW = Math.max(1, Math.min(200, Math.round(targetH * ratio)));
-    const drawX = Math.round((width - targetW) / 2);
-    ctx.drawImage(logoImg, drawX, y, targetW, targetH);
-    try {
-      const imgData = ctx.getImageData(drawX, y, targetW, targetH);
-      const pixels = imgData.data;
-      for (let i = 0; i < pixels.length; i += 4) {
-        const alpha = pixels[i + 3] ?? 255;
-        const lum = 0.299 * (pixels[i] ?? 255) + 0.587 * (pixels[i + 1] ?? 255) + 0.114 * (pixels[i + 2] ?? 255);
-        if (alpha > 80 && lum < 200) {
-          pixels[i] = 0;
-          pixels[i + 1] = 0;
-          pixels[i + 2] = 0;
-          pixels[i + 3] = 255;
-        } else {
-          pixels[i] = 255;
-          pixels[i + 1] = 255;
-          pixels[i + 2] = 255;
-          pixels[i + 3] = 255;
-        }
-      }
-      ctx.putImageData(imgData, drawX, y);
-    } catch {}
-    y += 68;
+    const logoSize = 68 * S;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(logoImg, (W - logoSize) / 2, y, logoSize, logoSize);
+    y += logoSize + 10 * S;
   }
 
   ctx.textAlign = 'center';
-  ctx.font = '900 28px "Inter", Arial, sans-serif';
-  ctx.fillText('CAFETERIA CEV', width / 2, y);
-  y += 34;
+  ctx.font = `900 ${28 * S}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`;
+  ctx.fillText('CAFETERIA CEV', W / 2, y);
+  y += 34 * S;
 
-  ctx.font = '700 18px "Courier New", Consolas, monospace';
-  ctx.fillText('RECEIPT', width / 2, y);
-  y += 30;
+  ctx.font = `800 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.fillText('RECEIPT', W / 2, y);
+  y += 28 * S;
 
-  drawDashedDivider(ctx, y, padX, width);
-  y += 16;
+  drawDashedLine(ctx, sidePad, rightX, y);
+  y += 14 * S;
 
-  const drawKv = (label: string, val: string) => {
+  const drawKv = (label: string, value: string) => {
     ctx.textAlign = 'left';
-    ctx.font = '600 18px "Courier New", Consolas, monospace';
-    ctx.fillText(label, padX, y);
+    ctx.font = `700 ${20 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.fillText(label, sidePad, y);
     ctx.textAlign = 'right';
-    ctx.font = '700 18px "Courier New", Consolas, monospace';
-    ctx.fillText(val, width - padX, y);
-    y += 28;
+    ctx.font = `900 ${20 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.fillText(value, rightX, y);
+    y += 28 * S;
   };
 
   drawKv('Order #:', input.orderNumber);
-  drawKv('Customer:', input.customerName);
+  drawKv('Customer:', input.customerName.slice(0, 24));
   drawKv('Time:', input.timeLabel);
 
-  y += 4;
-  drawDashedDivider(ctx, y, padX, width);
-  y += 16;
+  y += 6 * S;
+  drawDashedLine(ctx, sidePad, rightX, y);
+  y += 14 * S;
 
-  ctx.font = '800 16px "Courier New", Consolas, monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('ITEM', padX, y);
+  ctx.font = `900 ${18 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.fillText('ITEM', sidePad, y);
   ctx.textAlign = 'right';
-  ctx.fillText('QTY x RATE', width - 145, y);
-  ctx.fillText('TOTAL', width - padX, y);
-  y += 28;
+  ctx.fillText('QTY x RATE', rightX - 96 * S, y);
+  ctx.fillText('TOTAL', rightX, y);
+  y += 26 * S;
 
-  for (const row of itemRows) {
-    const startY = y;
+  for (const row of prewrappedItems) {
+    const { item, nameLines } = row;
     ctx.textAlign = 'left';
-    ctx.font = '600 18px "Courier New", Consolas, monospace';
-    row.wrappedName.forEach((line, lineIdx) => {
-      ctx.fillText(line, padX, startY + lineIdx * 24);
+    ctx.font = `700 ${20 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    nameLines.forEach((line, idx) => {
+      ctx.fillText(line, sidePad, y + idx * 26 * S);
     });
+
     ctx.textAlign = 'right';
-    ctx.font = '600 18px "Courier New", Consolas, monospace';
-    ctx.fillText(row.qtyRate, width - 145, startY);
-    ctx.font = '700 18px "Courier New", Consolas, monospace';
-    ctx.fillText(row.totalStr, width - padX, startY);
-    y += Math.max(1, row.wrappedName.length) * 24 + 8;
+    ctx.font = `700 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.fillText(`${item.quantity} x ₹${(item.unitPrice / 100).toFixed(0)}`, rightX - 96 * S, y);
+    ctx.font = `900 ${20 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.fillText(`₹${(item.lineTotal / 100).toFixed(2)}`, rightX, y);
+
+    y += Math.max(1, nameLines.length) * 26 * S + 8 * S;
   }
 
-  y += 6;
-  drawDashedDivider(ctx, y, padX, width);
-  y += 16;
+  y += 6 * S;
+  drawDashedLine(ctx, sidePad, rightX, y);
+  y += 14 * S;
 
   ctx.textAlign = 'left';
-  ctx.font = '900 22px "Courier New", Consolas, monospace';
-  ctx.fillText(input.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):', padX, y);
+  ctx.font = `900 ${24 * S}px system-ui, -apple-system, sans-serif`;
+  ctx.fillText(input.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):', sidePad, y);
   ctx.textAlign = 'right';
-  ctx.font = '900 24px "Courier New", Consolas, monospace';
-  ctx.fillText(`₹${(input.total / 100).toFixed(2)}`, width - padX, y - 2);
-  y += 38;
+  ctx.fillText(`₹${(input.total / 100).toFixed(2)}`, rightX, y);
+  y += 34 * S;
 
-  const paymentMethodLabel = input.paymentMethod === 'pay_later' ? 'PAY LATER (STAFF)' : input.paymentMethod.toUpperCase();
+  const methodLabel =
+    input.paymentMethod === 'pay_later'
+      ? 'PAY LATER (STAFF)'
+      : input.paymentMethod.toUpperCase();
+
+  ctx.font = `700 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
   ctx.textAlign = 'left';
-  ctx.font = '600 17px "Courier New", Consolas, monospace';
-  ctx.fillText('Payment Method:', padX, y);
+  ctx.fillText('Payment Method:', sidePad, y);
   ctx.textAlign = 'right';
-  ctx.font = '700 17px "Courier New", Consolas, monospace';
-  ctx.fillText(paymentMethodLabel, width - padX, y);
-  y += 26;
+  ctx.font = `900 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.fillText(methodLabel, rightX, y);
+  y += 26 * S;
 
   ctx.textAlign = 'left';
-  ctx.font = '600 17px "Courier New", Consolas, monospace';
-  ctx.fillText('Order Status:', padX, y);
+  ctx.font = `700 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.fillText('Order Status:', sidePad, y);
   ctx.textAlign = 'right';
-  ctx.font = '700 17px "Courier New", Consolas, monospace';
-  ctx.fillText(input.orderStage || 'COLLECTED', width - padX, y);
-  y += 28;
+  ctx.font = `900 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.fillText(input.orderStage, rightX, y);
+  y += 30 * S;
 
-  drawDashedDivider(ctx, y, padX, width);
-  y += 16;
+  drawDashedLine(ctx, sidePad, rightX, y);
+  y += 14 * S;
 
   ctx.textAlign = 'center';
-  ctx.font = '600 17px "Courier New", Consolas, monospace';
-  for (const line of footerLines) {
-    ctx.fillText(line, width / 2, y);
-    y += 24;
-  }
+  ctx.font = `700 ${18 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  footerLines.forEach((line) => {
+    ctx.fillText(line, W / 2, y);
+    y += 23 * S;
+  });
 
-  const contentWidthMm = Math.max(40, 76.2 - Math.max(0, marginMm) * 2);
-  const heightMm = Math.max(
-    80,
-    Math.ceil((canvas.height / canvas.width) * contentWidthMm + Math.max(0, marginMm) * 2 + 6)
-  );
+  const finalHeight = Math.max(200 * S, y + 16 * S);
+  const trimmedCanvas = document.createElement('canvas');
+  trimmedCanvas.width = W;
+  trimmedCanvas.height = finalHeight;
+  const tCtx = trimmedCanvas.getContext('2d')!;
+  tCtx.fillStyle = '#FFFFFF';
+  tCtx.fillRect(0, 0, W, finalHeight);
+  tCtx.drawImage(canvas, 0, 0);
+
+  snapCanvasToPureMonochrome(trimmedCanvas, W, finalHeight);
+
+  const heightMm = Math.max(80, Math.ceil((finalHeight / W) * 74 + marginMm * 2 + 12));
 
   return {
-    dataUrl: canvas.toDataURL('image/png'),
-    canvas,
+    dataUrl: trimmedCanvas.toDataURL('image/png'),
+    canvas: trimmedCanvas,
     heightMm,
   };
 }
 
-function padPair(left: string, right: string, width = 42): string {
-  const cleanL = left.trim();
-  const cleanR = right.trim();
-  const spaces = Math.max(1, width - cleanL.length - cleanR.length);
-  return `${cleanL}${' '.repeat(spaces)}${cleanR}`;
-}
-
-function centerLine(text: string, width = 42): string {
-  const clean = text.trim();
-  if (clean.length >= width) return clean;
-  const leftPad = Math.floor((width - clean.length) / 2);
-  return `${' '.repeat(leftPad)}${clean}`;
-}
-
 export function buildThermalPlainTextLines(input: ThermalReceiptRenderInput): string {
-  const sep = '-'.repeat(42);
+  const divider = '------------------------------------------';
   const lines: string[] = [
-    centerLine('CAFETERIA CEV'),
-    centerLine('RECEIPT'),
-    sep,
-    padPair('Order #:', input.orderNumber),
-    padPair('Customer:', input.customerName),
-    padPair('Time:', input.timeLabel),
-    sep,
-    padPair('ITEM', 'QTY   TOTAL'),
+    '             CAFETERIA CEV                ',
+    '                RECEIPT                   ',
+    divider,
+    `Order #: ${input.orderNumber}`,
+    `Customer: ${input.customerName}`,
+    `Time: ${input.timeLabel}`,
+    divider,
+    'ITEM                QTY x RATE       TOTAL',
   ];
 
-  for (const it of input.items) {
-    const qtyRate = `${it.quantity}x${(it.unitPrice / 100).toFixed(0)}`;
-    const totalStr = `Rs.${(it.lineTotal / 100).toFixed(2)}`;
-    const rightCol = `${qtyRate} ${totalStr}`;
-    const maxName = Math.max(10, 41 - rightCol.length);
-    const trimmedName = (it.name || 'Item').slice(0, maxName);
-    lines.push(padPair(trimmedName, rightCol));
-  }
+  input.items.forEach((item) => {
+    const qtyRate = `${item.quantity}xRs.${(item.unitPrice / 100).toFixed(0)}`;
+    const tot = `Rs.${(item.lineTotal / 100).toFixed(2)}`;
+    const namePart = item.name.slice(0, 19).padEnd(19, ' ');
+    lines.push(`${namePart} ${qtyRate.padStart(10, ' ')} ${tot.padStart(11, ' ')}`);
+  });
 
-  const methodLabel = input.paymentMethod === 'pay_later' ? 'PAY LATER (STAFF)' : input.paymentMethod.toUpperCase();
+  const methodLabel =
+    input.paymentMethod === 'pay_later'
+      ? 'PAY LATER (STAFF)'
+      : input.paymentMethod.toUpperCase();
+
+  lines.push(divider);
   lines.push(
-    sep,
-    padPair(input.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):', `Rs.${(input.total / 100).toFixed(2)}`),
-    padPair('Payment Method:', methodLabel),
-    padPair('Order Status:', input.orderStage || 'COLLECTED'),
-    sep,
-    centerLine(input.footerNotice || 'Thank you for dining!'),
+    `${input.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):'} Rs.${(input.total / 100).toFixed(2)}`
   );
+  lines.push(`Payment Method: ${methodLabel}`);
+  lines.push(`Order Status: ${input.orderStage}`);
+  lines.push(divider);
+  lines.push(input.footerNotice || 'Thank you for dining at College Cafeteria!');
+  lines.push('\n\n\n');
 
   return lines.join('\n');
 }
 
-function canvasToEscPosRaster(canvas: HTMLCanvasElement, copies: number): Uint8Array {
-  const w = canvas.width;
-  const h = canvas.height;
-  const ctx = canvas.getContext('2d')!;
-  const imgData = ctx.getImageData(0, 0, w, h).data;
-  const widthBytes = Math.ceil(w / 8);
-  const rasterBytes = new Uint8Array(widthBytes * h);
+function downsampleForThermalHead(sourceCanvas: HTMLCanvasElement): HTMLCanvasElement {
+  if (sourceCanvas.width === OUTPUT_DOTS_WIDTH) {
+    return sourceCanvas;
+  }
+  const targetHeight = Math.max(1, Math.round((sourceCanvas.height * OUTPUT_DOTS_WIDTH) / sourceCanvas.width));
+  const out = document.createElement('canvas');
+  out.width = OUTPUT_DOTS_WIDTH;
+  out.height = targetHeight;
+  const ctx = out.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, OUTPUT_DOTS_WIDTH, targetHeight);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(sourceCanvas, 0, 0, OUTPUT_DOTS_WIDTH, targetHeight);
+    snapCanvasToPureMonochrome(out, OUTPUT_DOTS_WIDTH, targetHeight);
+  }
+  return out;
+}
 
-  for (let y = 0; y < h; y++) {
-    for (let xByte = 0; xByte < widthBytes; xByte++) {
-      let byte = 0;
+function canvasToEscPosRasterPayload(sourceCanvas: HTMLCanvasElement, copies: number): Uint8Array {
+  const thermalCanvas = downsampleForThermalHead(sourceCanvas);
+  const ctx = thermalCanvas.getContext('2d')!;
+  const width = thermalCanvas.width;
+  const height = thermalCanvas.height;
+  const imgData = ctx.getImageData(0, 0, width, height).data;
+
+  const bytesPerRow = Math.ceil(width / 8);
+  const header = [0x1b, 0x40, 0x1d, 0x76, 0x30, 0x00];
+  const xL = bytesPerRow & 0xff;
+  const xH = (bytesPerRow >> 8) & 0xff;
+  const yL = height & 0xff;
+  const yH = (height >> 8) & 0xff;
+
+  const raster = new Uint8Array(bytesPerRow * height);
+  for (let row = 0; row < height; row++) {
+    for (let colByte = 0; colByte < bytesPerRow; colByte++) {
+      let byteVal = 0;
       for (let bit = 0; bit < 8; bit++) {
-        const x = xByte * 8 + bit;
-        if (x < w) {
-          const idx = (y * w + x) * 4;
-          const lum = 0.299 * (imgData[idx] ?? 255) + 0.587 * (imgData[idx + 1] ?? 255) + 0.114 * (imgData[idx + 2] ?? 255);
-          if (lum < 160) {
-            byte |= 1 << (7 - bit);
+        const x = colByte * 8 + bit;
+        if (x < width) {
+          const idx = (row * width + x) * 4;
+          const lum = ((imgData[idx] ?? 255) + (imgData[idx + 1] ?? 255) + (imgData[idx + 2] ?? 255)) / 3;
+          if (lum < 165) {
+            byteVal |= 1 << (7 - bit);
           }
         }
       }
-      rasterBytes[y * widthBytes + xByte] = byte;
+      raster[row * bytesPerRow + colByte] = byteVal;
     }
   }
 
-  const xL = widthBytes & 0xff;
-  const xH = (widthBytes >> 8) & 0xff;
-  const yL = h & 0xff;
-  const yH = (h >> 8) & 0xff;
+  const cutAndFeed = [0x1b, 0x64, 0x04, 0x1d, 0x56, 0x42, 0x0a];
+  const copyBlockLen = header.length + 4 + raster.length + cutAndFeed.length;
+  const totalBytes = new Uint8Array(copyBlockLen * Math.max(1, copies));
 
-  const singleTicket = new Uint8Array(2 + 8 + rasterBytes.length + 4);
-  singleTicket.set([0x1b, 0x40], 0);
-  singleTicket.set([0x1d, 0x76, 0x30, 0x00, xL, xH, yL, yH], 2);
-  singleTicket.set(rasterBytes, 10);
-  singleTicket.set([0x1d, 0x56, 0x42, 0x10], 10 + rasterBytes.length);
-
-  const count = Math.max(1, copies);
-  const combined = new Uint8Array(singleTicket.length * count);
-  for (let i = 0; i < count; i++) {
-    combined.set(singleTicket, i * singleTicket.length);
+  for (let c = 0; c < Math.max(1, copies); c++) {
+    const base = c * copyBlockLen;
+    totalBytes.set([...header, xL, xH, yL, yH], base);
+    totalBytes.set(raster, base + header.length + 4);
+    totalBytes.set(cutAndFeed, base + header.length + 4 + raster.length);
   }
-  return combined;
+
+  return totalBytes;
+}
+
+function buildEscPosTextPayload(text: string, copies: number): Uint8Array {
+  const sanitized = text.replace(/[^\x09\x0a\x0d\x20-\x7e]/g, ' ');
+  const textBytes = new TextEncoder().encode(sanitized);
+  const initBytes = [0x1b, 0x40];
+  const cutBytes = [0x1b, 0x64, 0x04, 0x1d, 0x56, 0x42, 0x0a];
+  const blockLen = initBytes.length + textBytes.length + cutBytes.length;
+  const out = new Uint8Array(blockLen * Math.max(1, copies));
+
+  for (let c = 0; c < Math.max(1, copies); c++) {
+    const base = c * blockLen;
+    out.set(initBytes, base);
+    out.set(textBytes, base + initBytes.length);
+    out.set(cutBytes, base + initBytes.length + textBytes.length);
+  }
+  return out;
+}
+
+export async function getPairedDirectPrinters(): Promise<PairedDirectPrinter[]> {
+  const list: PairedDirectPrinter[] = [];
+  if (typeof navigator === 'undefined') return list;
+
+  try {
+    const navUsb = (navigator as any).usb;
+    if (navUsb && typeof navUsb.getDevices === 'function') {
+      const usbDevices: any[] = await navUsb.getDevices();
+      usbDevices.forEach((dev, idx) => {
+        list.push({
+          id: `usb:${dev.vendorId}:${dev.productId}`,
+          name: dev.productName || `USB Thermal Printer #${idx + 1}`,
+          transport: 'usb',
+          detail: `${dev.manufacturerName || 'ESC/POS USB'} (VID:${dev.vendorId})`,
+        });
+      });
+    }
+  } catch {}
+
+  try {
+    const navSerial = (navigator as any).serial;
+    if (navSerial && typeof navSerial.getPorts === 'function') {
+      const ports: any[] = await navSerial.getPorts();
+      ports.forEach((port, idx) => {
+        const info = typeof port.getInfo === 'function' ? port.getInfo() : {};
+        list.push({
+          id: `serial:${idx}`,
+          name: `Serial Thermal Printer #${idx + 1}`,
+          transport: 'serial',
+          detail: info.usbVendorId ? `COM/Serial Port (VID:${info.usbVendorId})` : 'RS-232 / USB-Serial Bridge',
+        });
+      });
+    }
+  } catch {}
+
+  return list;
+}
+
+async function sendBytesOverUsb(payload: Uint8Array, preferredPrinterId?: string): Promise<boolean> {
+  try {
+    const navUsb = (navigator as any).usb;
+    if (!navUsb || typeof navUsb.getDevices !== 'function') return false;
+    const devices: any[] = await navUsb.getDevices();
+    if (!devices || devices.length === 0) return false;
+
+    const target =
+      (preferredPrinterId?.startsWith('usb:')
+        ? devices.find(
+            (d, idx) =>
+              `usb:${d.vendorId}:${d.productId}` === preferredPrinterId ||
+              `usb:${d.vendorId}:${d.productId}:${d.serialNumber || idx}` === preferredPrinterId
+          )
+        : null) ||
+      devices.find((d) =>
+        d.configuration?.interfaces?.some((i: any) =>
+          i.alternates?.some((a: any) => a.interfaceClass === 7)
+        )
+      ) ||
+      devices[0];
+
+    if (!target) return false;
+
+    await target.open();
+    if (!target.configuration) {
+      await target.selectConfiguration(1);
+    }
+
+    const iface =
+      target.configuration?.interfaces?.find((i: any) =>
+        i.alternates?.some((a: any) => a.interfaceClass === 7)
+      ) || target.configuration?.interfaces?.[0];
+    if (!iface) {
+      await target.close();
+      return false;
+    }
+
+    await target.claimInterface(iface.interfaceNumber);
+    const outEp = iface.alternates?.[0]?.endpoints?.find(
+      (e: any) => e.direction === 'out'
+    );
+    if (!outEp) {
+      await target.close();
+      return false;
+    }
+
+    const chunkSize = 1024;
+    for (let offset = 0; offset < payload.length; offset += chunkSize) {
+      await target.transferOut(outEp.endpointNumber, payload.slice(offset, offset + chunkSize));
+    }
+
+    await target.close();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function sendBytesOverSerial(payload: Uint8Array, preferredPrinterId?: string): Promise<boolean> {
+  try {
+    const navSerial = (navigator as any).serial;
+    if (!navSerial || typeof navSerial.getPorts !== 'function') return false;
+    const ports: any[] = await navSerial.getPorts();
+    if (!ports || ports.length === 0) return false;
+
+    let targetPort = ports[0];
+    if (preferredPrinterId?.startsWith('serial:')) {
+      const matched = ports.find((port, idx) => {
+        const info = typeof port.getInfo === 'function' ? port.getInfo() : {};
+        return (
+          `serial:${idx}` === preferredPrinterId ||
+          `serial:${info.usbVendorId || 0}:${info.usbProductId || 0}:${idx}` === preferredPrinterId
+        );
+      });
+      if (matched) targetPort = matched;
+    }
+
+    if (!targetPort.readable && !targetPort.writable) {
+      await targetPort.open({ baudRate: 9600 });
+    }
+    const writer = targetPort.writable?.getWriter();
+    if (!writer) return false;
+
+    await writer.write(payload);
+    writer.releaseLock();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function printCanvasViaEscPosIfPaired(
   canvas: HTMLCanvasElement,
-  selectedPrinterId: string,
-  copies: number
+  preferredPrinterId?: string,
+  copies = 1
 ): Promise<boolean> {
-  if (!selectedPrinterId || selectedPrinterId === 'system-default') return false;
-  const nav = navigator as any;
-  const payload = canvasToEscPosRaster(canvas, copies);
+  const payload = canvasToEscPosRasterPayload(canvas, copies);
 
-  if (selectedPrinterId.startsWith('usb:') && nav.usb?.getDevices) {
-    try {
-      const devices = await nav.usb.getDevices();
-      const parts = selectedPrinterId.split(':');
-      const vid = Number(parts[1]);
-      const pid = Number(parts[2]);
-      const dev = devices.find((d: any) => d.vendorId === vid && d.productId === pid);
-      if (dev) {
-        if (!dev.opened) await dev.open();
-        if (!dev.configuration) await dev.selectConfiguration(1);
-        const iface = dev.configuration.interfaces[0];
-        await dev.claimInterface(iface.interfaceNumber);
-        const outEp = iface.alternate.endpoints.find((ep: any) => ep.direction === 'out');
-        if (outEp) {
-          await dev.transferOut(outEp.endpointNumber, payload);
-          return true;
-        }
-      }
-    } catch {
-      return false;
-    }
+  if (preferredPrinterId?.startsWith('serial:')) {
+    const serialOk = await sendBytesOverSerial(payload, preferredPrinterId);
+    if (serialOk) return true;
   }
 
-  if (selectedPrinterId.startsWith('serial:') && nav.serial?.getPorts) {
-    try {
-      const ports = await nav.serial.getPorts();
-      const idx = Number(selectedPrinterId.split(':')[1] || '0');
-      const port = ports[idx];
-      if (port) {
-        if (!port.readable && !port.writable) {
-          await port.open({ baudRate: 9600 });
-        }
-        if (port.writable) {
-          const writer = port.writable.getWriter();
-          await writer.write(payload);
-          writer.releaseLock();
-          return true;
-        }
-      }
-    } catch {
-      return false;
-    }
+  const usbOk = await sendBytesOverUsb(payload, preferredPrinterId);
+  if (usbOk) return true;
+
+  return sendBytesOverSerial(payload, preferredPrinterId);
+}
+
+export async function printTextViaEscPosIfPaired(
+  text: string,
+  preferredPrinterId?: string,
+  copies = 1
+): Promise<boolean> {
+  const payload = buildEscPosTextPayload(text, copies);
+
+  if (preferredPrinterId?.startsWith('serial:')) {
+    const serialOk = await sendBytesOverSerial(payload, preferredPrinterId);
+    if (serialOk) return true;
   }
 
-  return false;
+  const usbOk = await sendBytesOverUsb(payload, preferredPrinterId);
+  if (usbOk) return true;
+
+  return sendBytesOverSerial(payload, preferredPrinterId);
 }

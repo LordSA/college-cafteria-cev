@@ -485,4 +485,293 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     const unpaidRzpBody = await unpaidRzpRes.json();
     expect(unpaidRzpBody.error.code).toBe('ORDER_UNPAID');
   });
+
+  it('Auto-enables availability when stock transitions 0 -> >0 and marks Sold Out when stock reaches 0', async () => {
+    const staffUser = createMockUser('staff-inv-1', 'staff@campus.edu');
+    const staffProfile = createMockProfile('staff-inv-1', 'staff');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: staffUser,
+      profile: staffProfile,
+    });
+
+    const updatePayloads: any[] = [];
+    const mockDbZeroToPositive = {
+      from: vi.fn((table: string) => {
+        if (table === 'menu_items') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: {
+                    id: 'item-1',
+                    stock_quantity: 0,
+                    track_inventory: true,
+                    low_stock_threshold: 5,
+                    is_available: false,
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+            update: vi.fn((payload: any) => {
+              updatePayloads.push(payload);
+              return {
+                eq: vi.fn().mockReturnValue({
+                  select: vi.fn().mockReturnValue({
+                    single: vi.fn().mockResolvedValue({
+                      data: { id: 'item-1', name: 'Puff', price: 2500, ...payload },
+                      error: null,
+                    }),
+                  }),
+                }),
+              };
+            }),
+          };
+        }
+        return { insert: vi.fn().mockResolvedValue({ error: null }) };
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDbZeroToPositive as any);
+
+    const resRestock = await app.request('/api/v1/admin/inventory/item-1', {
+      method: 'PATCH',
+      headers: {
+        Authorization: 'Bearer staff-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ stock_quantity: 12 }),
+    });
+    expect(resRestock.status).toBe(200);
+    expect(updatePayloads[0].stock_quantity).toBe(12);
+    expect(updatePayloads[0].is_available).toBe(true);
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: staffUser,
+      profile: staffProfile,
+    });
+
+    const zeroPayloads: any[] = [];
+    const mockDbToZero = {
+      from: vi.fn((table: string) => {
+        if (table === 'menu_items') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: {
+                    id: 'item-1',
+                    stock_quantity: 12,
+                    track_inventory: true,
+                    low_stock_threshold: 5,
+                    is_available: true,
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+            update: vi.fn((payload: any) => {
+              zeroPayloads.push(payload);
+              return {
+                eq: vi.fn().mockReturnValue({
+                  select: vi.fn().mockReturnValue({
+                    single: vi.fn().mockResolvedValue({
+                      data: { id: 'item-1', name: 'Puff', price: 2500, ...payload },
+                      error: null,
+                    }),
+                  }),
+                }),
+              };
+            }),
+          };
+        }
+        return { insert: vi.fn().mockResolvedValue({ error: null }) };
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDbToZero as any);
+
+    const resSoldOut = await app.request('/api/v1/admin/inventory/item-1', {
+      method: 'PATCH',
+      headers: {
+        Authorization: 'Bearer staff-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ stock_quantity: 0 }),
+    });
+    expect(resSoldOut.status).toBe(200);
+    expect(zeroPayloads[0].stock_quantity).toBe(0);
+    expect(zeroPayloads[0].is_available).toBe(false);
+  });
+
+  it('Exports CSV with exact 6 columns and Total Amount summary row, and serves teacher ledger', async () => {
+    const adminUser = createMockUser('admin-rep-1', 'admin@campus.edu');
+    const adminProfile = createMockProfile('admin-rep-1', 'admin');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: adminUser,
+      profile: adminProfile,
+    });
+
+    const mockExportDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              gte: vi.fn().mockReturnValue({
+                lte: vi.fn().mockReturnValue({
+                  order: vi.fn().mockResolvedValue({
+                    data: [
+                      {
+                        id: 'ord-1',
+                        order_number: 'CAF-261201-0001',
+                        customer_id: 'teach-1',
+                        total: 5000,
+                        payment_method: 'razorpay',
+                        payment_status: 'paid',
+                        paid_at: '2026-12-01T10:00:00.000Z',
+                        created_at: '2026-12-01T09:59:00.000Z',
+                        order_items: [{ item_name: 'Tea', quantity: 2 }],
+                      },
+                      {
+                        id: 'ord-2',
+                        order_number: 'CAF-261201-0002',
+                        customer_id: 'teach-1',
+                        total: 7500,
+                        payment_method: 'pay_later',
+                        payment_status: 'unpaid',
+                        paid_at: null,
+                        created_at: '2026-12-01T10:15:00.000Z',
+                        order_items: [{ item_name: 'Biriyani', quantity: 1 }],
+                      },
+                    ],
+                    error: null,
+                  }),
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === 'profiles') {
+          return {
+            select: vi.fn().mockReturnValue({
+              in: vi.fn().mockResolvedValue({
+                data: [{ id: 'teach-1', display_name: 'Prof. Asha', account_type: 'staff_t' }],
+                error: null,
+              }),
+            }),
+          };
+        }
+        return {};
+      }),
+      auth: {
+        admin: {
+          getUserById: vi.fn().mockResolvedValue({ data: { user: { email: 'asha@campus.edu' } } }),
+        },
+      },
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockExportDb as any);
+
+    const exportRes = await app.request('/api/v1/admin/reports/export?range=daily', {
+      headers: { Authorization: 'Bearer admin-token' },
+    });
+    expect(exportRes.status).toBe(200);
+    const csvText = await exportRes.text();
+    const csvLines = csvText.trim().split('\n');
+    expect(csvLines[0]).toBe('Order No,Payment Date,Customer Name,Order Items,Total Bill Amount,Payment Status');
+    expect(csvLines[1]).toContain('CAF-261201-0001');
+    expect(csvLines[1]).toContain('paid');
+    expect(csvLines[2]).toContain('CAF-261201-0002');
+    expect(csvLines[2]).toContain('paylater');
+    expect(csvLines[csvLines.length - 1]).toContain('Total Amount');
+    expect(csvLines[csvLines.length - 1]).toContain('125.00');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: adminUser,
+      profile: adminProfile,
+    });
+
+    const mockLedgerDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'profiles') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: {
+                    id: 'teach-1',
+                    display_name: 'Prof. Asha',
+                    email: 'asha@campus.edu',
+                    phone: '9876543210',
+                    account_type: 'staff_t',
+                    created_at: '2026-10-01T00:00:00.000Z',
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                order: vi.fn().mockResolvedValue({
+                  data: [
+                    {
+                      id: 'ord-2',
+                      order_number: 'CAF-261201-0002',
+                      total: 7500,
+                      payment_method: 'pay_later',
+                      payment_status: 'unpaid',
+                      order_stage: 'COLLECTED',
+                      order_status: 'completed',
+                      created_at: '2026-12-01T10:15:00.000Z',
+                      paid_at: null,
+                      pay_later_settled_at: null,
+                      pay_later_settled_via: null,
+                      order_items: [{ id: 'oi-2', item_name: 'Biriyani', quantity: 1, item_price: 7500, line_total: 7500 }],
+                    },
+                  ],
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === 'payments') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                order: vi.fn().mockResolvedValue({
+                  data: [],
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        return {};
+      }),
+      auth: {
+        admin: {
+          getUserById: vi.fn().mockResolvedValue({ data: { user: { email: 'asha@campus.edu' } } }),
+        },
+      },
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockLedgerDb as any);
+
+    const ledgerRes = await app.request('/api/v1/admin/reports/teachers/teach-1/ledger', {
+      headers: { Authorization: 'Bearer admin-token' },
+    });
+    expect(ledgerRes.status).toBe(200);
+    const ledgerBody = await ledgerRes.json();
+    expect(ledgerBody.success).toBe(true);
+    expect(ledgerBody.data.teacher.display_name).toBe('Prof. Asha');
+    expect(ledgerBody.data.summary.outstanding_due_paise).toBe(7500);
+    expect(ledgerBody.data.orders).toHaveLength(1);
+  });
 });

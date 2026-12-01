@@ -66,7 +66,6 @@ export default function AdminMenuPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [priceRupees, setPriceRupees] = useState('');
-  const [isAvailable, setIsAvailable] = useState(true);
   const [uploadedImageKey, setUploadedImageKey] = useState<string | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -267,7 +266,7 @@ export default function AdminMenuPage() {
           name: name.trim(),
           description: description.trim() || undefined,
           price: priceInPaise,
-          is_available: isAvailable,
+          is_available: true,
           image_key: uploadedImageKey || undefined,
         }),
       });
@@ -900,17 +899,7 @@ export default function AdminMenuPage() {
                           )}
                         </div>
 
-                        <div className="pt-2">
-                          <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#252525]">
-                            <input
-                              type="checkbox"
-                              checked={isAvailable}
-                              onChange={(e) => setIsAvailable(e.target.checked)}
-                              className="rounded border-[#EEEEEE] text-[#F47721] focus:ring-0"
-                            />
-                            <span>Mark available for immediate ordering</span>
-                          </label>
-                        </div>
+
 
                         <div className="pt-4 flex items-center justify-end gap-2">
                           <button
@@ -1081,7 +1070,7 @@ export default function AdminMenuPage() {
                             )}
                             {item.is_archived && (
                               <span className="absolute top-1.5 left-1.5 rounded-full bg-red-600/90 text-white text-[9px] font-bold px-2 py-0.5 shadow-xs">
-                                Archived
+                                Hidden
                               </span>
                             )}
                           </div>
@@ -1144,7 +1133,7 @@ export default function AdminMenuPage() {
                                   ? 'border-green-200 bg-green-50 text-[#269B62]'
                                   : 'border-amber-200 bg-amber-50 text-[#F59E0B]'
                               }`}
-                              title={item.is_archived ? 'Restore dish' : 'Archive dish'}
+                              title={item.is_archived ? 'Show dish' : 'Hide dish'}
                             >
                               {item.is_archived ? <RotateCcw className="h-3 w-3" /> : <Archive className="h-3 w-3" />}
                             </button>
@@ -1196,7 +1185,7 @@ export default function AdminMenuPage() {
                                   )}
                                   {item.is_archived && (
                                     <span className="inline-block rounded-full bg-red-50 border border-red-200 text-[#D94A43] text-[10px] font-bold px-2 py-0.5 mt-1">
-                                      Archived
+                                      Hidden
                                     </span>
                                   )}
                                 </div>
@@ -1245,7 +1234,7 @@ export default function AdminMenuPage() {
                                 <button
                                   onClick={() => handleToggleArchive(item)}
                                   disabled={actionInProgress === item.id}
-                                  title={item.is_archived ? 'Restore dish' : 'Archive dish'}
+                                  title={item.is_archived ? 'Show dish' : 'Hide dish'}
                                   className={`inline-flex items-center justify-center rounded-xl border p-2 transition disabled:opacity-30 ${item.is_archived
                                     ? 'border-green-200 bg-green-50 text-[#269B62] hover:bg-green-100'
                                     : 'border-amber-200 bg-amber-50 text-[#F59E0B] hover:bg-amber-100'
@@ -1587,26 +1576,39 @@ export default function AdminMenuPage() {
                         )}
                       </div>
 
-                      <div className="space-y-2 pt-2">
-                        <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#252525]">
-                          <input
-                            type="checkbox"
-                            checked={editIsAvailable}
-                            onChange={(e) => setEditIsAvailable(e.target.checked)}
-                            className="rounded border-[#EEEEEE] text-[#F47721] focus:ring-0"
-                          />
-                          <span>Mark available for immediate ordering</span>
-                        </label>
-
-                        <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#252525]">
-                          <input
-                            type="checkbox"
-                            checked={editIsArchived}
-                            onChange={(e) => setEditIsArchived(e.target.checked)}
-                            className="rounded border-[#EEEEEE] text-[#D94A43] focus:ring-0"
-                          />
-                          <span className="text-[#666666]">Archive this dish (hidden from customer menu)</span>
-                        </label>
+                      <div className="pt-2">
+                        <div className="flex items-center justify-between gap-3 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] px-3 py-2.5">
+                          <div>
+                            <p className="text-xs font-medium text-[#252525]">Menu Visibility</p>
+                            <p className="text-[11px] text-[#666666]">
+                              {editIsArchived ? 'Hidden from customer menu' : 'Shown on customer menu'}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className={`text-[11px] font-medium ${!editIsArchived ? 'text-[#252525]' : 'text-[#999999]'}`}>
+                              Show
+                            </span>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={editIsArchived}
+                              aria-label="Toggle Show or Hide dish"
+                              onClick={() => setEditIsArchived((prev) => !prev)}
+                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                                editIsArchived ? 'bg-[#D94A43]' : 'bg-[#28965A]'
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                                  editIsArchived ? 'translate-x-5' : 'translate-x-0.5'
+                                }`}
+                              />
+                            </button>
+                            <span className={`text-[11px] font-medium ${editIsArchived ? 'text-[#D94A43]' : 'text-[#999999]'}`}>
+                              Hide
+                            </span>
+                          </div>
+                        </div>
                       </div>
 
                       <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">

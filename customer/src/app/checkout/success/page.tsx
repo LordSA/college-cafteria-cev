@@ -1,23 +1,24 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '../../../components/Header';
 import { Footer } from '../../../components/Footer';
+import { CustomerLoadingScreen } from '../../../components/CustomerLoadingScreen';
 import { useAuth } from '../../../context/AuthContext';
 import { ReceiptPrinterAnimation, type Order as PrinterOrder } from '../../../components/ReceiptPrinterAnimation';
 import {
   Printer,
   ShoppingBag,
   ExternalLink,
-  Loader2,
   AlertCircle,
 } from 'lucide-react';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 function CheckoutSuccessContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const orderId = searchParams.get('order_id') || searchParams.get('id');
   const { session, loading: authLoading } = useAuth();
@@ -25,6 +26,27 @@ function CheckoutSuccessContent() {
   const [order, setOrder] = useState<PrinterOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [redirectingToTrack, setRedirectingToTrack] = useState(false);
+  const hasCheckedVisitRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!orderId) return;
+    if (hasCheckedVisitRef.current === orderId) return;
+    hasCheckedVisitRef.current = orderId;
+    try {
+      if (window.sessionStorage.getItem(`cafteria_receipt_anim_done_${orderId}`) === '1') {
+        setRedirectingToTrack(true);
+        router.replace(`/orders/track/?id=${orderId}`);
+      }
+    } catch {}
+  }, [orderId, router]);
+
+  const handleAnimationComplete = useCallback(() => {
+    if (!orderId) return;
+    try {
+      window.sessionStorage.setItem(`cafteria_receipt_anim_done_${orderId}`, '1');
+    } catch {}
+  }, [orderId]);
 
   useEffect(() => {
     async function fetchOrder() {
@@ -58,12 +80,12 @@ function CheckoutSuccessContent() {
     }
   }, [session, orderId, authLoading]);
 
+  if (redirectingToTrack) {
+    return <CustomerLoadingScreen message="Redirecting to live order tracker..." />;
+  }
+
   if (loading || authLoading) {
-    return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
-      </div>
-    );
+    return <CustomerLoadingScreen message="Loading your digital token..." />;
   }
 
   if (error || !order) {
@@ -84,7 +106,7 @@ function CheckoutSuccessContent() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <ReceiptPrinterAnimation order={order} />
+      <ReceiptPrinterAnimation order={order} onComplete={handleAnimationComplete} />
 
       <div className="flex flex-col sm:flex-row gap-2.5 max-w-sm mx-auto">
         <Link
@@ -122,13 +144,7 @@ export default function CheckoutSuccessPage() {
     <div className="min-h-screen flex flex-col bg-stone-50 dark:bg-[#0d0e12]">
       <Header />
       <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12">
-        <Suspense
-          fallback={
-            <div className="flex items-center justify-center py-24">
-              <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
-            </div>
-          }
-        >
+        <Suspense fallback={<CustomerLoadingScreen message="Loading your order receipt..." />}>
           <CheckoutSuccessContent />
         </Suspense>
       </main>

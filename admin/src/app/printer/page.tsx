@@ -5,11 +5,15 @@ import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { loadPrinterSettings, type PrinterSettingsConfig } from '../../lib/printerSettings';
+import { loadPrinterSettings, savePrinterSettings, type PrinterSettingsConfig } from '../../lib/printerSettings';
 import {
   renderThermalReceiptPng,
   buildThermalPlainTextLines,
   printCanvasViaEscPosIfPaired,
+  printTextViaEscPosIfPaired,
+  getPairedDirectPrinters,
+  getPreloadedLogoDataUrl,
+  type PairedDirectPrinter,
   type ThermalReceiptRenderInput,
 } from '../../lib/thermalReceipt';
 import {
@@ -87,10 +91,21 @@ export default function PrinterKioskPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [settings, setSettings] = useState<PrinterSettingsConfig>(loadPrinterSettings);
   const [receiptPngUrl, setReceiptPngUrl] = useState<string | null>(null);
-  const [pageHeightMm, setPageHeightMm] = useState<number>(120);
+  const [pairedPrinters, setPairedPrinters] = useState<PairedDirectPrinter[]>([]);
+  const [preloadedLogoUrl, setPreloadedLogoUrl] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const receiptCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const settingsRef = useRef<PrinterSettingsConfig>(settings);
+
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+
+  useEffect(() => {
+    getPairedDirectPrinters().then(setPairedPrinters);
+    getPreloadedLogoDataUrl().then(setPreloadedLogoUrl);
+  }, []);
 
   const toThermalInput = useCallback((receipt: ReceiptDetails): ThermalReceiptRenderInput => {
     const totalAmount = receipt.financials?.total ?? receipt.total ?? 0;
@@ -120,17 +135,64 @@ export default function PrinterKioskPage() {
     };
   }, [settings.footerNotice]);
 
-  const triggerThermalPrint = useCallback(async () => {
-    if (receiptCanvasRef.current && settings.selectedPrinterId !== 'system-default') {
-      const printedDirect = await printCanvasViaEscPosIfPaired(
-        receiptCanvasRef.current,
-        settings.selectedPrinterId,
-        settings.copies
-      );
-      if (printedDirect) return;
-    }
-    window.print();
-  }, [settings.selectedPrinterId, settings.copies]);
+  const triggerThermalPrint = useCallback(
+    async (canvasOverride?: HTMLCanvasElement | null, plainTextOverride?: string) => {
+      const currentSettings = settingsRef.current;
+      const targetCanvas = canvasOverride || receiptCanvasRef.current;
+      const targetText =
+        plainTextOverride ??
+        (activeReceipt ? buildThermalPlainTextLines(toThermalInput(activeReceipt)) : '');
+
+      const isSystemDriver =
+        !currentSettings.selectedPrinterId ||
+        currentSettings.selectedPrinterId === 'default-system' ||
+        currentSettings.selectedPrinterId === 'system-default';
+
+      const tryDirectEscPos = async () => {
+        if (currentSettings.printMode === 'text' && targetText) {
+          return printTextViaEscPosIfPaired(
+            targetText,
+            currentSettings.selectedPrinterId,
+            currentSettings.copies
+          );
+        }
+        if (targetCanvas) {
+          return printCanvasViaEscPosIfPaired(
+            targetCanvas,
+            currentSettings.selectedPrinterId,
+            currentSettings.copies
+          );
+        }
+        return false;
+      };
+
+      if (currentSettings.printDispatchMode === 'direct_hardware') {
+        const ok = await tryDirectEscPos();
+        if (!ok) {
+          setErrorMessage(
+            'Direct USB/Serial thermal printer is not paired or unreachable. Pair your printer in Printer Settings or switch dispatch mode to Auto / System Spooler.'
+          );
+        }
+        return;
+      }
+
+      if (currentSettings.printDispatchMode === 'system_spooler') {
+        window.print();
+        return;
+      }
+
+      if (!isSystemDriver || currentSettings.printDispatchMode === 'auto') {
+        const hasPaired = !isSystemDriver || pairedPrinters.length > 0;
+        if (hasPaired) {
+          const printedDirect = await tryDirectEscPos();
+          if (printedDirect) return;
+        }
+      }
+
+      window.print();
+    },
+    [activeReceipt, pairedPrinters.length, toThermalInput]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -141,11 +203,10 @@ export default function PrinterKioskPage() {
     }
 
     const thermalInput = toThermalInput(activeReceipt);
-    renderThermalReceiptPng(thermalInput, settings.printMarginMm).then(({ dataUrl, canvas, heightMm }) => {
+    renderThermalReceiptPng(thermalInput, settings.printMarginMm).then(({ dataUrl, canvas }) => {
       if (!cancelled) {
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
-        setPageHeightMm(heightMm);
       }
     });
 
@@ -271,18 +332,19 @@ export default function PrinterKioskPage() {
         setRecentBills((prev) => [newBill, ...prev.slice(0, 19)]);
         setStatusMessage(`Order #${resolvedReceipt.order_number} verified and collected successfully`);
 
-        const { dataUrl, canvas, heightMm } = await renderThermalReceiptPng(
-          toThermalInput(resolvedReceipt),
+        const inputPayload = toThermalInput(resolvedReceipt);
+        const { dataUrl, canvas } = await renderThermalReceiptPng(
+          inputPayload,
           settings.printMarginMm
         );
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
-        setPageHeightMm(heightMm);
 
         if (settings.autoPrint) {
+          const textPayload = buildThermalPlainTextLines(inputPayload);
           setTimeout(() => {
-            triggerThermalPrint();
-          }, 250);
+            triggerThermalPrint(canvas, textPayload);
+          }, 120);
         }
       }
 
@@ -299,21 +361,17 @@ export default function PrinterKioskPage() {
 
   const thermalInput = activeReceipt ? toThermalInput(activeReceipt) : null;
   const plainTextReceipt = thermalInput ? buildThermalPlainTextLines(thermalInput) : '';
-  const effectiveHeightMm =
-    settings.printMode === 'text'
-      ? Math.max(80, Math.ceil((plainTextReceipt.split('\n').length || 12) * 4.5 + settings.printMarginMm * 2 + 12))
-      : pageHeightMm;
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
         @page {
-          size: 76.2mm ${effectiveHeightMm}mm;
-          margin: ${settings.printMarginMm}mm;
+          size: 80mm auto;
+          margin: 0mm;
         }
         @media print {
           html, body {
-            width: 76.2mm !important;
+            width: 80mm !important;
             height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
@@ -326,7 +384,7 @@ export default function PrinterKioskPage() {
           }
         }
       `}</style>
-      <div className="hidden print:block w-[76.2mm] max-w-[76.2mm] bg-white text-black m-0 p-0">
+      <div className="hidden print:block w-[74mm] max-w-[74mm] bg-white text-black m-0 p-0 pb-[11mm]">
         {activeReceipt && Array.from({ length: settings.copies }).map((_, copyIdx) => (
           <div
             key={copyIdx}
@@ -360,6 +418,36 @@ export default function PrinterKioskPage() {
                   Printer Dashboard
                 </h1>
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="text-[11px] font-bold text-[#666666]" htmlFor="activePrinterSelect">
+                Printer:
+              </label>
+              <select
+                id="activePrinterSelect"
+                value={settings.selectedPrinterId}
+                onChange={(e) => {
+                  const chosenId = e.target.value;
+                  const matched = pairedPrinters.find((p) => p.id === chosenId);
+                  const next: PrinterSettingsConfig = {
+                    ...settings,
+                    selectedPrinterId: chosenId,
+                    selectedPrinterName:
+                      matched?.name || 'System Print Driver (80mm Default)',
+                  };
+                  setSettings(next);
+                  savePrinterSettings(next);
+                }}
+                className="rounded-xl border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none max-w-[240px]"
+              >
+                <option value="default-system">System Print Driver (80mm Default)</option>
+                {pairedPrinters.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.transport.toUpperCase()})
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -474,7 +562,7 @@ export default function PrinterKioskPage() {
                 </div>
 
                 {activeReceipt && thermalInput ? (
-                  <div className="mt-6 w-full max-w-[76.2mm] mx-auto bg-white border border-black overflow-hidden shadow-xs">
+                  <div className="mt-6 w-full max-w-[74mm] mx-auto bg-white border border-black overflow-hidden shadow-xs">
                     {settings.printMode === 'text' ? (
                       <pre className="p-3 font-mono text-[10px] leading-snug whitespace-pre-wrap text-black bg-white">
                         {plainTextReceipt}
@@ -488,7 +576,7 @@ export default function PrinterKioskPage() {
                     ) : (
                       <div className="p-4 font-mono text-[11px] text-black bg-white space-y-3">
                         <div className="border-b border-dashed border-black pb-3 text-center space-y-1">
-                          <img src="/logo/logo_bl.svg" alt="icon" className="h-8 w-full object-contain grayscale contrast-200" />
+                          <img src={preloadedLogoUrl || '/logo/logo_bl.svg'} alt="icon" className="h-8 w-full object-contain grayscale contrast-200" />
                           <h1 className="text-sm font-extrabold tracking-tight text-black uppercase">
                             Cafeteria CEV
                           </h1>
@@ -552,7 +640,7 @@ export default function PrinterKioskPage() {
                   <div className="mt-8 py-16 text-center space-y-3">
                     <Receipt className="h-10 w-10 text-[#CCCCCC] mx-auto" />
                     <p className="text-xs text-[#888888]">
-                      Scan a customer QR code to view and print the 3-inch (76.2mm) thermal receipt.
+                      Scan a customer QR code to view and print the 80mm thermal receipt.
                     </p>
                   </div>
                 )}

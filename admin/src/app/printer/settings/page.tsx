@@ -14,6 +14,7 @@ import {
   renderThermalReceiptPng,
   buildThermalPlainTextLines,
   printCanvasViaEscPosIfPaired,
+  printTextViaEscPosIfPaired,
   type ThermalReceiptRenderInput,
 } from '../../../lib/thermalReceipt';
 import {
@@ -49,10 +50,10 @@ export default function PrinterSettingsPage() {
   const [config, setConfig] = useState<PrinterSettingsConfig>(loadPrinterSettings);
   const [printers, setPrinters] = useState<DetectedPrinterDevice[]>([
     {
-      id: 'system-default',
+      id: 'default-system',
       name: 'System Print Driver (Default)',
       transport: 'system',
-      detail: 'OS thermal spooler • 3 inches (76.2mm)',
+      detail: 'OS thermal spooler • 80mm thermal roll',
     },
   ]);
   const [scanners, setScanners] = useState<DetectedScannerDevice[]>([]);
@@ -61,7 +62,7 @@ export default function PrinterSettingsPage() {
   const [scannerTestValue, setScannerTestValue] = useState('');
   const [hidBurstInfo, setHidBurstInfo] = useState<string | null>(null);
   const [testPngUrl, setTestPngUrl] = useState<string | null>(null);
-  const [testHeightMm, setTestHeightMm] = useState<number>(110);
+  const [testPrintError, setTestPrintError] = useState<string | null>(null);
 
   const keyTimestampsRef = useRef<number[]>([]);
   const lastDetectedBufferRef = useRef<string>('');
@@ -80,10 +81,10 @@ export default function PrinterSettingsPage() {
     setScanningDevices(true);
     const detectedPrinters: DetectedPrinterDevice[] = [
       {
-        id: 'system-default',
+        id: 'default-system',
         name: 'System Print Driver (Default)',
         transport: 'system',
-        detail: 'OS thermal spooler • 3 inches (76.2mm)',
+        detail: 'OS thermal spooler • 80mm thermal roll',
       },
     ];
     const detectedScanners: DetectedScannerDevice[] = [];
@@ -301,9 +302,9 @@ export default function PrinterSettingsPage() {
   };
 
   const testSlipInput: ThermalReceiptRenderInput = {
-    orderNumber: 'CAF-TEST-7620',
+    orderNumber: 'CAF-TEST-80MM',
     customerName: config.selectedPrinterName.slice(0, 22),
-    timeLabel: '3-inch (76.2mm)',
+    timeLabel: '80mm Thermal Roll',
     items: [
       { name: 'Calibration Sample', quantity: 1, unitPrice: 5000, lineTotal: 5000 },
     ],
@@ -316,14 +317,49 @@ export default function PrinterSettingsPage() {
   };
 
   const handlePrintTestSlip = async () => {
+    setTestPrintError(null);
     savePrinterSettings(config);
-    const { dataUrl, canvas, heightMm } = await renderThermalReceiptPng(testSlipInput, config.printMarginMm);
+    const { dataUrl, canvas } = await renderThermalReceiptPng(testSlipInput, config.printMarginMm);
     setTestPngUrl(dataUrl);
-    setTestHeightMm(heightMm);
-    if (config.selectedPrinterId !== 'system-default') {
-      const sent = await printCanvasViaEscPosIfPaired(canvas, config.selectedPrinterId, config.copies);
+
+    const isSystemDriver =
+      !config.selectedPrinterId ||
+      config.selectedPrinterId === 'default-system' ||
+      config.selectedPrinterId === 'system-default';
+
+    const tryDirect = async () => {
+      if (config.printMode === 'text') {
+        return printTextViaEscPosIfPaired(
+          buildThermalPlainTextLines(testSlipInput),
+          config.selectedPrinterId,
+          config.copies
+        );
+      }
+      return printCanvasViaEscPosIfPaired(canvas, config.selectedPrinterId, config.copies);
+    };
+
+    if (config.printDispatchMode === 'direct_hardware') {
+      const sent = await tryDirect();
+      if (!sent) {
+        setTestPrintError(
+          'No paired USB/Serial printer responded. Connect & pair a USB or Serial printer first, or switch Dispatch Method to Auto / System Spooler.'
+        );
+      }
+      return;
+    }
+
+    if (config.printDispatchMode === 'system_spooler') {
+      setTimeout(() => {
+        window.print();
+      }, 150);
+      return;
+    }
+
+    if (!isSystemDriver) {
+      const sent = await tryDirect();
       if (sent) return;
     }
+
     setTimeout(() => {
       window.print();
     }, 150);
@@ -341,12 +377,12 @@ export default function PrinterSettingsPage() {
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
         @page {
-          size: 76.2mm ${testHeightMm}mm;
-          margin: ${config.printMarginMm}mm;
+          size: 80mm auto;
+          margin: 0mm;
         }
         @media print {
           html, body {
-            width: 76.2mm !important;
+            width: 80mm !important;
             height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
@@ -537,11 +573,57 @@ export default function PrinterSettingsPage() {
                 <div className="rounded-2xl bg-[#FFF7F0] border border-[#F47721]/30 p-3.5 flex items-center justify-between text-xs">
                   <div>
                     <span className="font-bold text-[#252525] block">Print Paper Width</span>
-                    <span className="text-[11px] text-[#666666]">Standard 3-inch thermal roll</span>
+                    <span className="text-[11px] text-[#666666]">Standard 80mm thermal roll</span>
                   </div>
                   <span className="font-mono font-black text-sm text-[#F47721]">
-                    3 in ({config.paperWidthMm}mm)
+                    80mm
                   </span>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                    Direct Print Dispatch Method
+                  </span>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {(
+                      [
+                        {
+                          value: 'auto',
+                          title: 'Auto (Hardware First, Spooler Fallback)',
+                          desc: 'Sends silent ESC/POS over USB/Serial if paired; otherwise invokes system spooler.',
+                        },
+                        {
+                          value: 'direct_hardware',
+                          title: 'Direct Hardware Only (ESC/POS Silent)',
+                          desc: 'Zero browser print dialog. Prints straight to paired USB/Serial printer.',
+                        },
+                        {
+                          value: 'system_spooler',
+                          title: 'OS System Spooler (Browser Print)',
+                          desc: 'Uses OS thermal driver directly (silent with Chrome --kiosk-printing).',
+                        },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          setConfig((prev) => ({
+                            ...prev,
+                            printDispatchMode: opt.value,
+                          }))
+                        }
+                        className={`rounded-2xl border px-3 py-2 text-left transition ${
+                          config.printDispatchMode === opt.value
+                            ? 'bg-[#FFF7F0] border-[#F47721]'
+                            : 'bg-[#FAFAFA] border-[#EEEEEE] hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="text-[11px] font-bold text-[#252525]">{opt.title}</div>
+                        <div className="text-[10px] text-[#666666]">{opt.desc}</div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div>
@@ -693,21 +775,27 @@ export default function PrinterSettingsPage() {
                     className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FAFAFA] py-2.5 text-xs font-bold text-[#252525] transition"
                   >
                     <Printer className="h-3.5 w-3.5 text-[#F47721]" />
-                    <span>Print 3-Inch (76.2mm) Test Slip</span>
+                    <span>Print 80mm Test Slip</span>
                   </button>
+
+                  {testPrintError && (
+                    <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-[#D94A43]">
+                      {testPrintError}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </main>
 
-        <div className="hidden print:block w-[76.2mm] max-w-[76.2mm] bg-white text-black m-0 p-0">
+        <div className="hidden print:block w-[74mm] max-w-[74mm] bg-white text-black m-0 p-0 pb-[11mm]">
           {config.printMode === 'text' ? (
             <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
               {buildThermalPlainTextLines(testSlipInput)}
             </pre>
           ) : testPngUrl ? (
-            <img src={testPngUrl} alt="3-Inch Test Slip" className="w-full h-auto block" />
+            <img src={testPngUrl} alt="80mm Test Slip" className="w-full h-auto block" />
           ) : (
             <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
               {buildThermalPlainTextLines(testSlipInput)}

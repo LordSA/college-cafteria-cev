@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useStoreStatus } from '../context/StoreStatusContext';
 import { CanteenClosedView } from './CanteenClosedView';
+import { CustomerLoadingScreen } from './CustomerLoadingScreen';
 
 const EXEMPT_PATHS = [
   '/support',
@@ -21,7 +22,7 @@ export function StoreStatusGuard({ children }: { children: ReactNode }) {
   const { isOpen, loading } = useStoreStatus();
 
   if (loading) {
-    return <>{children}</>;
+    return <CustomerLoadingScreen message="Checking kitchen status..." />;
   }
 
   if (!isOpen) {
