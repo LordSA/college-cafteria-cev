@@ -19,8 +19,6 @@ import {
   FlashlightOff,
   Image as ImageIcon,
   RotateCcw,
-  CheckSquare,
-  Square,
   User,
   Clock,
   ArrowRight,
@@ -158,7 +156,6 @@ function AdminScanContent() {
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [torchOn, setTorchOn] = useState(false);
   const [torchSupported, setTorchSupported] = useState(false);
-  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -191,7 +188,6 @@ function AdminScanContent() {
     setResult(null);
     setCollectError(null);
     setCollectSuccess(null);
-    setCheckedItems({});
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/orders/verify-qr`, {
@@ -452,7 +448,6 @@ function AdminScanContent() {
     setCollectSuccess(null);
     setCollectError(null);
     setManualToken('');
-    setCheckedItems({});
     isPaused.current = false;
     if (cameraActive) {
       animFrameRef.current = requestAnimationFrame(scanFrame);
@@ -503,20 +498,6 @@ function AdminScanContent() {
     }
   };
 
-  const toggleCheckItem = (id: string) => {
-    setCheckedItems((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const toggleCheckAll = () => {
-    if (!result) return;
-    const allChecked = result.items.every((it) => checkedItems[it.id]);
-    const next: Record<string, boolean> = {};
-    result.items.forEach((it) => {
-      next[it.id] = !allChecked;
-    });
-    setCheckedItems(next);
-  };
-
   const stage = result?.order_stage || (result?.order_status === 'COLLECTED' || result?.order_status === 'completed' ? 'COLLECTED' : 'ORDER_PLACED');
   const isCompleted = Boolean(result && (stage === 'COLLECTED' || result.qr_consumed_at));
   const isExpired = Boolean(
@@ -525,7 +506,6 @@ function AdminScanContent() {
     ((result.is_expired !== undefined ? Boolean(result.is_expired) : isOrderQrExpired(result.created_at)) ||
       result.ineligibility_reason?.toLowerCase().includes('expired'))
   );
-  const allItemsChecked = result && result.items.length > 0 && result.items.every((it) => checkedItems[it.id]);
 
   return (
     <div className="min-h-screen bg-[#fafaf9] text-[#252525] flex flex-col md:flex-row select-none">
@@ -803,52 +783,36 @@ function AdminScanContent() {
                   </div>
                 )}
 
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-xs font-bold text-stone-700 uppercase tracking-wider">
-                      Item Packing Checklist ({result.items.length} items)
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={toggleCheckAll}
-                      className="text-[11px] font-bold text-[#F47721] hover:underline"
-                    >
-                      {allItemsChecked ? 'Uncheck All' : 'Check All Items'}
-                    </button>
-                  </div>
+                {!isCompleted && !isExpired && (
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Order Items ({result.items.length})
+                      </h3>
+                    </div>
 
-                  <div className="divide-y divide-[#EEEEEE] rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] overflow-hidden">
-                    {result.items.map((item) => {
-                      const isChecked = Boolean(checkedItems[item.id]);
-                      return (
-                        <button
+                    <div className="divide-y divide-[#EEEEEE] rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] overflow-hidden">
+                      {result.items.map((item) => (
+                        <div
                           key={item.id}
-                          type="button"
-                          onClick={() => toggleCheckItem(item.id)}
-                          className={`w-full p-3.5 flex items-center justify-between text-left transition ${isChecked ? 'bg-orange-50/50' : 'hover:bg-white'
-                            }`}
+                          className="w-full p-3.5 flex items-center justify-between text-left"
                         >
                           <div className="flex items-center gap-3">
-                            {isChecked ? (
-                              <CheckSquare className="h-4 w-4 text-[#F47721] flex-shrink-0" />
-                            ) : (
-                              <Square className="h-4 w-4 text-stone-400 flex-shrink-0" />
-                            )}
                             <span className="font-mono font-bold text-[#F47721] min-w-[28px]">
                               {item.quantity}×
                             </span>
-                            <span className={`text-xs font-semibold ${isChecked ? 'text-stone-400 line-through' : 'text-[#252525]'}`}>
+                            <span className="text-xs font-semibold text-[#252525]">
                               {item.item_name}
                             </span>
                           </div>
                           <span className="font-mono text-xs font-bold text-[#252525] tabular-nums">
                             ₹{(item.line_total / 100).toFixed(2)}
                           </span>
-                        </button>
-                      );
-                    })}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
                   {!isCompleted && !isExpired && result.is_eligible_for_collection && (

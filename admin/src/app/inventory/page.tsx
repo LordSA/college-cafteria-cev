@@ -112,8 +112,29 @@ export default function AdminInventoryPage() {
     setEditAvailable(item.is_available);
   };
 
+  const updateEditStockValue = (nextVal: number) => {
+    const clamped = Math.max(0, nextVal);
+    setEditStock((prev) => {
+      if (editTrack) {
+        if (clamped === 0) {
+          setEditAvailable(false);
+        } else if (prev === 0 || editingItem?.stock_quantity === 0) {
+          setEditAvailable(true);
+        }
+      }
+      return clamped;
+    });
+  };
+
   const handleSaveInventory = async () => {
     if (!editingItem || !session?.access_token) return;
+
+    const resolvedAvailable =
+      editTrack && editStock === 0
+        ? false
+        : editTrack && editingItem.stock_quantity === 0 && editStock > 0
+          ? true
+          : editAvailable;
 
     setSaving(true);
     try {
@@ -127,7 +148,7 @@ export default function AdminInventoryPage() {
           stock_quantity: editStock,
           low_stock_threshold: editThreshold,
           track_inventory: editTrack,
-          is_available: editAvailable,
+          is_available: resolvedAvailable,
         }),
       });
 
@@ -135,6 +156,8 @@ export default function AdminInventoryPage() {
       if (!res.ok || !data.success) {
         throw new Error(data.error?.message || 'Failed to update inventory');
       }
+
+      const finalAvailable = data.data?.is_available !== undefined ? Boolean(data.data.is_available) : resolvedAvailable;
 
       setItems((prev) =>
         prev.map((i) =>
@@ -144,7 +167,7 @@ export default function AdminInventoryPage() {
               stock_quantity: editStock,
               low_stock_threshold: editThreshold,
               track_inventory: editTrack,
-              is_available: editAvailable,
+              is_available: finalAvailable,
               is_low_stock: editTrack && editStock <= editThreshold,
             }
             : i
@@ -403,7 +426,7 @@ export default function AdminInventoryPage() {
                           <div className="flex items-center gap-3">
                             <button
                               type="button"
-                              onClick={() => setEditStock((s) => Math.max(0, s - 1))}
+                              onClick={() => updateEditStockValue(editStock - 1)}
                               className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100"
                             >
                               <Minus className="h-3.5 w-3.5" />
@@ -412,12 +435,12 @@ export default function AdminInventoryPage() {
                               type="number"
                               min="0"
                               value={editStock}
-                              onChange={(e) => setEditStock(Math.max(0, parseInt(e.target.value || '0', 10)))}
+                              onChange={(e) => updateEditStockValue(parseInt(e.target.value || '0', 10))}
                               className="w-24 rounded-full border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-center text-sm font-bold text-[#252525] focus:outline-none focus:border-[#F47721]"
                             />
                             <button
                               type="button"
-                              onClick={() => setEditStock((s) => s + 1)}
+                              onClick={() => updateEditStockValue(editStock + 1)}
                               className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100"
                             >
                               <Plus className="h-3.5 w-3.5" />

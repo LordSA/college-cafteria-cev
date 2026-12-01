@@ -724,7 +724,11 @@ export default function AdminDashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-[#EEEEEE] font-medium">
                       {payLaterLogs.slice(0, 8).map((log) => (
-                        <tr key={log.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                        <tr
+                          key={log.id}
+                          onClick={() => log.customer_id && router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
+                          className="hover:bg-[#FFF7F0]/50 cursor-pointer transition-colors"
+                        >
                           <td className="px-4 py-3">
                             <div className="font-bold text-[#252525]">{log.teacher_name}</div>
                             {log.teacher_email && (
@@ -772,7 +776,8 @@ export default function AdminDashboardPage() {
                   {payLaterLogs.slice(0, 8).map((log) => (
                     <div
                       key={log.id}
-                      className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 text-xs space-y-2"
+                      onClick={() => log.customer_id && router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
+                      className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721]/40 p-3 text-xs space-y-2 cursor-pointer transition"
                     >
                       <div className="flex items-center justify-between">
                         <div>

@@ -19,9 +19,11 @@ import {
 
 interface PaymentRecord {
   id: string;
+  customer_id?: string | null;
   order_number: string;
   customer_name: string;
   customer_email: string;
+  account_type?: string | null;
   amount_paise: number;
   amount_inr: string;
   payment_method: string;
@@ -30,6 +32,20 @@ interface PaymentRecord {
   razorpay_payment_id?: string | null;
   created_at: string;
   paid_at?: string;
+}
+
+interface PayLaterFinancialLog {
+  id: string;
+  order_number: string;
+  customer_id: string;
+  teacher_name: string;
+  teacher_email?: string;
+  amount_paise: number;
+  amount_inr: string;
+  payment_status: string;
+  is_settled: boolean;
+  created_at: string;
+  settled_at?: string | null;
 }
 
 interface RazorpayPaymentRecord {
@@ -74,7 +90,7 @@ export default function AdminFinancialPage() {
   const router = useRouter();
   const { adminUser, isUnauthorized, loading: authLoading, session, canAccessDashboard } = useAdminAuth();
 
-  const [activeTab, setActiveTab] = useState<'razorpay' | 'database' | 'settlement'>('razorpay');
+  const [activeTab, setActiveTab] = useState<'razorpay' | 'database' | 'settlement' | 'pay_later'>('razorpay');
   const [razorpayRange, setRazorpayRange] = useState<'today' | 'all'>('today');
   const [razorpayPayments, setRazorpayPayments] = useState<RazorpayPaymentRecord[]>([]);
   const [razorpayLoading, setRazorpayLoading] = useState(false);
@@ -83,6 +99,9 @@ export default function AdminFinancialPage() {
   const [settlements, setSettlements] = useState<SettlementRecord[]>([]);
   const [settlementsLoading, setSettlementsLoading] = useState(false);
   const [settlementsTotalPaise, setSettlementsTotalPaise] = useState<number>(0);
+
+  const [payLaterLogs, setPayLaterLogs] = useState<PayLaterFinancialLog[]>([]);
+  const [payLaterLoading, setPayLaterLoading] = useState(false);
 
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(false);
@@ -98,6 +117,8 @@ export default function AdminFinancialPage() {
         setActiveTab('database');
       } else if (tabParam === 'settlement') {
         setActiveTab('settlement');
+      } else if (tabParam === 'pay_later') {
+        setActiveTab('pay_later');
       } else {
         setActiveTab('razorpay');
       }
@@ -192,12 +213,35 @@ export default function AdminFinancialPage() {
     }
   };
 
+  const loadPayLaterFinancialLogs = async () => {
+    if (!session?.access_token) return;
+    setPayLaterLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/pay-later-logs?limit=200&t=${Date.now()}`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: 'no-store',
+      });
+      const body = await res.json();
+      if (!res.ok || !body.success) {
+        throw new Error(body.error?.message || 'Failed to fetch teachers pay later logs');
+      }
+      setPayLaterLogs(body.data?.items || []);
+    } catch (err: any) {
+      setError(err.message || 'Error loading teachers pay later logs');
+    } finally {
+      setPayLaterLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (adminUser && !isUnauthorized) {
       if (activeTab === 'razorpay') {
         loadRazorpayPayments(razorpayRange);
       } else if (activeTab === 'settlement') {
         loadSettlements();
+      } else if (activeTab === 'pay_later') {
+        loadPayLaterFinancialLogs();
       } else {
         loadDatabasePayments();
       }
@@ -297,11 +341,19 @@ export default function AdminFinancialPage() {
 
               <div className="flex items-center gap-2 flex-wrap">
                 <button
-                  onClick={() => (activeTab === 'razorpay' ? loadRazorpayPayments(razorpayRange) : activeTab === 'settlement' ? loadSettlements() : loadDatabasePayments())}
-                  disabled={loading || razorpayLoading || settlementsLoading}
+                  onClick={() => (
+                    activeTab === 'razorpay'
+                      ? loadRazorpayPayments(razorpayRange)
+                      : activeTab === 'settlement'
+                        ? loadSettlements()
+                        : activeTab === 'pay_later'
+                          ? loadPayLaterFinancialLogs()
+                          : loadDatabasePayments()
+                  )}
+                  disabled={loading || razorpayLoading || settlementsLoading || payLaterLoading}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${(loading || razorpayLoading || settlementsLoading) ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${(loading || razorpayLoading || settlementsLoading || payLaterLoading) ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
                 </button>
 
@@ -362,6 +414,20 @@ export default function AdminFinancialPage() {
                 <span>Bank Settlements</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'settlement' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
                   {settlements.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('pay_later')}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs ${activeTab === 'pay_later'
+                  ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
+                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
+                  }`}
+              >
+                <span>Teachers Pay Later</span>
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'pay_later' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
+                  {payLaterLogs.length}
                 </span>
               </button>
             </div>
@@ -622,8 +688,18 @@ export default function AdminFinancialPage() {
                               minute: '2-digit',
                             });
 
+                            const canRedirectTeacher = Boolean(p.customer_id && (p.payment_method === 'pay_later' || p.account_type === 'staff_t'));
+
                             return (
-                              <tr key={p.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                              <tr
+                                key={p.id}
+                                onClick={() => {
+                                  if (canRedirectTeacher && p.customer_id) {
+                                    router.push(`/staff-requests/teacher/?id=${p.customer_id}`);
+                                  }
+                                }}
+                                className={`hover:bg-[#FFF7F0]/30 transition-colors ${canRedirectTeacher ? 'cursor-pointer' : ''}`}
+                              >
                                 <td className="px-6 py-4 font-mono font-bold text-[#252525]">
                                   #{p.order_number}
                                 </td>
@@ -739,6 +815,79 @@ export default function AdminFinancialPage() {
                                   dateStyle: 'medium',
                                   timeStyle: 'short',
                                 })}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'pay_later' && (
+              <div className="space-y-6">
+                {payLaterLoading ? (
+                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                    <p className="text-xs font-semibold">Loading teachers pay later logs...</p>
+                  </div>
+                ) : payLaterLogs.length === 0 ? (
+                  <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
+                    <h3 className="text-sm font-bold text-[#252525]">No Teacher Pay Later Logs</h3>
+                    <p className="mt-1 text-xs text-[#666666]">
+                      Click any teacher pay later log once recorded to view full ledger history.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs text-[#252525]">
+                        <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                          <tr>
+                            <th className="px-6 py-3.5 font-bold">Teacher</th>
+                            <th className="px-4 py-3.5 font-bold">Order #</th>
+                            <th className="px-4 py-3.5 font-bold">Date &amp; Time</th>
+                            <th className="px-4 py-3.5 font-bold">Amount (₹)</th>
+                            <th className="px-6 py-3.5 font-bold text-right">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                          {payLaterLogs.map((log) => (
+                            <tr
+                              key={log.id}
+                              onClick={() => router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
+                              className="hover:bg-[#FFF7F0]/50 cursor-pointer transition-colors"
+                            >
+                              <td className="px-6 py-4">
+                                <div className="font-bold text-[#252525]">{log.teacher_name}</div>
+                                {log.teacher_email && (
+                                  <div className="text-[10px] text-[#888888]">{log.teacher_email}</div>
+                                )}
+                              </td>
+                              <td className="px-4 py-4 font-mono font-bold text-[#252525]">
+                                #{log.order_number}
+                              </td>
+                              <td className="px-4 py-4 text-[11px] text-[#666666]">
+                                {new Date(log.created_at).toLocaleString('en-IN', {
+                                  dateStyle: 'medium',
+                                  timeStyle: 'short',
+                                })}
+                              </td>
+                              <td className="px-4 py-4 font-mono text-sm font-black text-[#252525] tabular-nums">
+                                ₹{(log.amount_paise / 100).toFixed(2)}
+                              </td>
+                              <td className="px-6 py-4 text-right">
+                                <span
+                                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                                    log.is_settled
+                                      ? 'bg-emerald-50 text-[#269B62] border border-emerald-200'
+                                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                  }`}
+                                >
+                                  {log.is_settled ? 'Settled' : 'Unpaid Due'}
+                                </span>
                               </td>
                             </tr>
                           ))}

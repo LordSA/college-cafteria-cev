@@ -169,6 +169,9 @@ export default function StaffHomePage() {
   const [inventoryItems, setInventoryItems] = useState<StaffInventoryItem[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
+  const [isCanteenOpen, setIsCanteenOpen] = useState(true);
+  const [statusLoading, setStatusLoading] = useState(true);
+  const [togglePending, setTogglePending] = useState(false);
 
   const [verifying, setVerifying] = useState(false);
   const [invalidPopup, setInvalidPopup] = useState<string | null>(null);
@@ -199,10 +202,19 @@ export default function StaffHomePage() {
     setDataLoading(true);
     try {
       const headers = { Authorization: `Bearer ${session.access_token}` };
-      const [ordersRes, invRes] = await Promise.allSettled([
+      const [ordersRes, invRes, statusRes] = await Promise.allSettled([
         fetch(`${API_BASE_URL}/api/v1/admin/orders?limit=50&t=${Date.now()}`, { headers, cache: 'no-store' }),
         fetch(`${API_BASE_URL}/api/v1/admin/inventory?t=${Date.now()}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE_URL}/api/v1/admin/store-status?t=${Date.now()}`, { headers, cache: 'no-store' }),
       ]);
+
+      if (statusRes.status === 'fulfilled' && statusRes.value.ok) {
+        const statusJson = await statusRes.value.json();
+        if (statusJson.success && statusJson.data) {
+          setIsCanteenOpen(Boolean(statusJson.data.is_open));
+        }
+      }
+      setStatusLoading(false);
 
       if (ordersRes.status === 'fulfilled' && ordersRes.value.ok) {
         const json = await ordersRes.value.json();
@@ -513,6 +525,31 @@ export default function StaffHomePage() {
     }
   };
 
+  const handleToggleCanteenStatus = async () => {
+    if (!session?.access_token || togglePending) return;
+    const targetOpen = !isCanteenOpen;
+    setTogglePending(true);
+    setIsCanteenOpen(targetOpen);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/store-status`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ is_open: targetOpen }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setIsCanteenOpen(!targetOpen);
+      }
+    } catch {
+      setIsCanteenOpen(!targetOpen);
+    } finally {
+      setTogglePending(false);
+    }
+  };
+
   const handleSignOut = async () => {
     setSigningOut(true);
     stopCamera();
@@ -599,7 +636,45 @@ export default function StaffHomePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={handleToggleCanteenStatus}
+              disabled={statusLoading || togglePending}
+              className={`relative inline-flex h-9 w-40 sm:w-44 items-center rounded-full p-1 transition-all duration-300 focus:outline-none shadow-xs border cursor-pointer ${
+                isCanteenOpen
+                  ? 'bg-[#EBFBF2] border-emerald-300 text-emerald-800'
+                  : 'bg-[#FFF2F0] border-rose-300 text-rose-800'
+              }`}
+              title={isCanteenOpen ? 'Canteen is OPEN — Click to close' : 'Canteen is CLOSED — Click to open'}
+            >
+              <span
+                className={`absolute top-1 bottom-1 w-[4.75rem] sm:w-[5.25rem] rounded-full transition-transform duration-300 flex items-center justify-center font-black text-[11px] shadow-sm select-none ${
+                  isCanteenOpen
+                    ? 'translate-x-0 bg-emerald-600 text-white'
+                    : 'translate-x-[4.75rem] sm:translate-x-[5.25rem] bg-rose-600 text-white'
+                }`}
+              >
+                {togglePending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : isCanteenOpen ? (
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                    OPEN
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                    CLOSED
+                  </span>
+                )}
+              </span>
+              <span className="w-full flex items-center justify-between px-3 text-[10px] font-bold select-none">
+                <span className={isCanteenOpen ? 'opacity-0' : 'text-emerald-700 ml-1'}>Open</span>
+                <span className={!isCanteenOpen ? 'opacity-0' : 'text-rose-700 mr-1'}>Closed</span>
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={fetchStaffData}
@@ -796,18 +871,20 @@ export default function StaffHomePage() {
                   </div>
                 )}
 
-                <div className="space-y-1.5">
-                  {scanResult.items.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between text-xs bg-[#FAFAFA] rounded-lg px-3 py-1.5 border border-[#EEEEEE]">
-                      <span className="font-semibold text-[#252525]">
-                        {item.quantity}x {item.item_name}
-                      </span>
-                      <span className="font-mono text-[11px] text-[#666666]">
-                        ₹{(item.line_total / 100).toFixed(2)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                {!isScanCompleted && !isScanExpired && (
+                  <div className="space-y-1.5">
+                    {scanResult.items.map((item) => (
+                      <div key={item.id} className="flex items-center justify-between text-xs bg-[#FAFAFA] rounded-lg px-3 py-1.5 border border-[#EEEEEE]">
+                        <span className="font-semibold text-[#252525]">
+                          {item.quantity}x {item.item_name}
+                        </span>
+                        <span className="font-mono text-[11px] text-[#666666]">
+                          ₹{(item.line_total / 100).toFixed(2)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {collectError && (
                   <p className="text-xs font-semibold text-[#D94A43]">{collectError}</p>

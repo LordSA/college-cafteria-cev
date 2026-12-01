@@ -119,8 +119,10 @@ const handleInventoryUpdate = async (c: any) => {
   const nextThreshold = payload.low_stock_threshold !== undefined ? payload.low_stock_threshold : item.low_stock_threshold;
   let nextAvailable = payload.is_available !== undefined ? payload.is_available : item.is_available;
 
-  if (nextTrack && nextStock === 0 && payload.is_available === undefined) {
+  if (nextTrack && nextStock === 0) {
     nextAvailable = false;
+  } else if (nextTrack && item.stock_quantity === 0 && nextStock > 0) {
+    nextAvailable = true;
   }
 
   const qtyChange = nextStock - item.stock_quantity;

@@ -486,7 +486,7 @@ adminReportsRouter.get('/payments', async (c) => {
 
   let query = adminClient
     .from('orders')
-    .select('id, order_number, total, payment_status, payment_method, order_stage, order_status, created_at, paid_at, razorpay_payment_id, razorpay_order_id, profiles(display_name, email)')
+    .select('id, order_number, customer_id, total, payment_status, payment_method, order_stage, order_status, created_at, paid_at, razorpay_payment_id, razorpay_order_id, profiles(display_name, email, account_type)')
     .order('created_at', { ascending: false })
     .limit(limit);
 
@@ -506,9 +506,11 @@ adminReportsRouter.get('/payments', async (c) => {
     const prof = Array.isArray(o.profiles) ? o.profiles[0] : o.profiles;
     return {
       id: o.id,
+      customer_id: o.customer_id || null,
       order_number: o.order_number,
       customer_name: prof?.display_name || 'Customer',
       customer_email: prof?.email || '—',
+      account_type: prof?.account_type || null,
       amount_paise: o.total,
       amount_inr: (o.total / 100).toFixed(2),
       payment_method: o.payment_method,
@@ -523,6 +525,118 @@ adminReportsRouter.get('/payments', async (c) => {
   return c.json({
     success: true,
     data: payments,
+  });
+});
+
+adminReportsRouter.get('/teachers/:id/ledger', async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const teacherId = c.req.param('id');
+
+  const { data: profile, error: profErr } = await adminClient
+    .from('profiles')
+    .select('id, display_name, email, phone, account_type, created_at')
+    .eq('id', teacherId)
+    .maybeSingle();
+
+  if (profErr) {
+    return c.json(
+      { success: false, error: { code: 'QUERY_FAILED', message: profErr.message } },
+      500
+    );
+  }
+
+  if (!profile) {
+    return c.json(
+      { success: false, error: { code: 'TEACHER_NOT_FOUND', message: 'Teacher profile not found' } },
+      404
+    );
+  }
+
+  const { data: orders, error: ordersErr } = await adminClient
+    .from('orders')
+    .select('*, order_items(*)')
+    .eq('customer_id', teacherId)
+    .order('created_at', { ascending: false });
+
+  if (ordersErr) {
+    return c.json(
+      { success: false, error: { code: 'QUERY_FAILED', message: ordersErr.message } },
+      500
+    );
+  }
+
+  let settlementPayments: any[] = [];
+  try {
+    const { data: payRows } = await adminClient
+      .from('payments')
+      .select('id, order_id, razorpay_order_id, razorpay_payment_id, amount, currency, status, payment_method, captured_at, created_at')
+      .eq('customer_id', teacherId)
+      .order('created_at', { ascending: false });
+    settlementPayments = payRows || [];
+  } catch {}
+
+  const orderList = orders || [];
+  const payLaterOrders = orderList.filter((o: any) => o.payment_method === 'pay_later');
+  const payLaterUnpaidPaise = payLaterOrders
+    .filter((o: any) => o.payment_status !== 'paid')
+    .reduce((sum: number, o: any) => sum + (o.total || 0), 0);
+  const payLaterSettledPaise = payLaterOrders
+    .filter((o: any) => o.payment_status === 'paid')
+    .reduce((sum: number, o: any) => sum + (o.total || 0), 0);
+  const onlinePaidPaise = orderList
+    .filter((o: any) => o.payment_method !== 'pay_later' && o.payment_status === 'paid')
+    .reduce((sum: number, o: any) => sum + (o.total || 0), 0);
+
+  return c.json({
+    success: true,
+    data: {
+      teacher: {
+        id: profile.id,
+        display_name: profile.display_name || (profile.email ? profile.email.split('@')[0] : 'Faculty Member'),
+        email: profile.email || null,
+        phone: profile.phone || null,
+        account_type: profile.account_type || 'staff_t',
+        created_at: profile.created_at,
+      },
+      summary: {
+        total_orders_count: orderList.length,
+        pay_later_orders_count: payLaterOrders.length,
+        pay_later_unpaid_paise: payLaterUnpaidPaise,
+        pay_later_settled_paise: payLaterSettledPaise,
+        pay_later_total_paise: payLaterUnpaidPaise + payLaterSettledPaise,
+        online_paid_paise: onlinePaidPaise,
+      },
+      orders: orderList.map((o: any) => ({
+        id: o.id,
+        order_number: o.order_number,
+        total: o.total || 0,
+        subtotal: o.subtotal || 0,
+        payment_method: o.payment_method,
+        payment_status: o.payment_status,
+        order_stage: o.order_stage || o.order_status,
+        created_at: o.created_at,
+        paid_at: o.paid_at || null,
+        collected_at: o.collected_at || null,
+        pay_later_settled_at: o.pay_later_settled_at || null,
+        pay_later_settled_via: o.pay_later_settled_via || null,
+        razorpay_payment_id: o.razorpay_payment_id || null,
+        items: (o.order_items || []).map((i: any) => ({
+          id: i.id,
+          item_name: i.item_name,
+          quantity: i.quantity,
+          unit_price: i.unit_price,
+          line_total: i.line_total,
+        })),
+      })),
+      payments: settlementPayments,
+    },
   });
 });
 
@@ -624,18 +738,52 @@ adminReportsRouter.get('/export', async (c) => {
     });
   }
 
-  const exportData = (orderList || []).map((o: any) => ({
-    'Order No': o.order_number || o.id,
-    'Payment Date': formatKolkataDate(o.paid_at || o.created_at),
-    'Total Payment Money': `₹${((o.total || 0) / 100).toFixed(2)}`,
-  }));
+  const exportData = (orderList || []).map((o: any) => {
+    const prof = customerMap.get(o.customer_id);
+    const itemsSummary = Array.isArray(o.order_items) && o.order_items.length > 0
+      ? o.order_items.map((it: any) => `${it.quantity || 1}x ${it.item_name || 'Item'}`).join(', ')
+      : '—';
+    const paymentStatusLabel = o.payment_method === 'pay_later'
+      ? 'paylater'
+      : (o.payment_status === 'paid' ? 'paid' : (o.payment_status || 'unpaid'));
+
+    return {
+      'Order No': o.order_number || o.id,
+      'Payment Date': formatKolkataDate(o.paid_at || o.created_at),
+      'Customer Name': prof?.display_name || 'Customer',
+      'Order Items': itemsSummary,
+      'Total Bill Amount': Number(((o.total || 0) / 100).toFixed(2)),
+      'Payment Status': paymentStatusLabel,
+    };
+  });
+
+  const totalPaise = (orderList || []).reduce((sum: number, o: any) => sum + (o.total || 0), 0);
+  const rowsWithTotal =
+    exportData.length > 0
+      ? [
+          ...exportData,
+          {
+            'Order No': 'Total Amount',
+            'Payment Date': '',
+            'Customer Name': '',
+            'Order Items': '',
+            'Total Bill Amount': Number((totalPaise / 100).toFixed(2)),
+            'Payment Status': '',
+          },
+        ]
+      : [
+          {
+            'Order No': 'No orders in range',
+            'Payment Date': '—',
+            'Customer Name': '—',
+            'Order Items': '—',
+            'Total Bill Amount': 0,
+            'Payment Status': '—',
+          },
+        ];
 
   const workbook = XLSX.utils.book_new();
-  const ws = XLSX.utils.json_to_sheet(
-    exportData.length > 0
-      ? exportData
-      : [{ 'Order No': 'No orders in range', 'Payment Date': '—', 'Total Payment Money': '₹0.00' }]
-  );
+  const ws = XLSX.utils.json_to_sheet(rowsWithTotal);
   XLSX.utils.book_append_sheet(workbook, ws, 'Orders');
 
   const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });

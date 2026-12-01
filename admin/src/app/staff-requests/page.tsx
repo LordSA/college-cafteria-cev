@@ -19,6 +19,8 @@ import {
   Trash2,
   Check,
   Pencil,
+  Receipt,
+  ArrowRight,
 } from 'lucide-react';
 
 interface Teacher {
@@ -38,6 +40,21 @@ interface Candidate {
   account_type: string;
 }
 
+interface PayLaterExpenseLog {
+  id: string;
+  order_number: string;
+  customer_id: string;
+  teacher_name: string;
+  teacher_email?: string;
+  amount_paise: number;
+  amount_inr: string;
+  payment_status: string;
+  is_settled: boolean;
+  created_at: string;
+  settled_at?: string | null;
+  settled_via?: string | null;
+}
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function TeacherManagementPage() {
@@ -46,6 +63,10 @@ export default function TeacherManagementPage() {
 
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [expenseLogs, setExpenseLogs] = useState<PayLaterExpenseLog[]>([]);
+  const [expenseUnpaidPaise, setExpenseUnpaidPaise] = useState(0);
+  const [expenseSettledPaise, setExpenseSettledPaise] = useState(0);
+  const [activeTab, setActiveTab] = useState<'directory' | 'expenses'>('directory');
   const [loading, setLoading] = useState(true);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +89,15 @@ export default function TeacherManagementPage() {
   const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'expenses') {
+        setActiveTab('expenses');
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
         router.push('/login');
@@ -83,12 +113,16 @@ export default function TeacherManagementPage() {
     setLoading(true);
     setError(null);
     try {
-      const [teachersRes, candidatesRes] = await Promise.all([
+      const [teachersRes, candidatesRes, expenseRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/v1/admin/staff-requests/teachers/list?t=${Date.now()}`, {
           headers: { Authorization: `Bearer ${session.access_token}` },
           cache: 'no-store',
         }),
         fetch(`${API_BASE_URL}/api/v1/admin/staff-requests/teachers/candidates?t=${Date.now()}`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: 'no-store',
+        }),
+        fetch(`${API_BASE_URL}/api/v1/admin/reports/pay-later-logs?limit=200&t=${Date.now()}`, {
           headers: { Authorization: `Bearer ${session.access_token}` },
           cache: 'no-store',
         }),
@@ -105,6 +139,15 @@ export default function TeacherManagementPage() {
       setCandidates(candidatesBody.data || []);
       if (candidatesBody.data?.length > 0 && !selectedCandidateId) {
         setSelectedCandidateId(candidatesBody.data[0].id);
+      }
+
+      if (expenseRes.ok) {
+        const expBody = await expenseRes.json();
+        if (expBody.success && expBody.data) {
+          setExpenseLogs(expBody.data.items || []);
+          setExpenseUnpaidPaise(expBody.data.total_unpaid_paise || 0);
+          setExpenseSettledPaise(expBody.data.total_settled_paise || 0);
+        }
       }
     } catch (err: any) {
       setError(err.message || 'Error loading teachers data');
@@ -357,6 +400,33 @@ export default function TeacherManagementPage() {
               </div>
             </div>
 
+            <div className="flex border-b border-[#EEEEEE] gap-6">
+              <button
+                type="button"
+                onClick={() => setActiveTab('directory')}
+                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${
+                  activeTab === 'directory'
+                    ? 'border-[#F47721] text-[#F47721]'
+                    : 'border-transparent text-[#666666] hover:text-[#252525]'
+                }`}
+              >
+                <Users className="h-4 w-4" />
+                <span>Teachers Directory ({teachers.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('expenses')}
+                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${
+                  activeTab === 'expenses'
+                    ? 'border-[#F47721] text-[#F47721]'
+                    : 'border-transparent text-[#666666] hover:text-[#252525]'
+                }`}
+              >
+                <Receipt className="h-4 w-4" />
+                <span>Teacher Expense ({expenseLogs.length})</span>
+              </button>
+            </div>
+
             {successMessage && (
               <div className="flex items-center gap-2 rounded-2xl bg-green-50 border border-green-200 p-4 text-xs text-[#269B62]">
                 <CheckCircle2 className="h-4 w-4 text-[#269B62] flex-shrink-0" />
@@ -374,7 +444,136 @@ export default function TeacherManagementPage() {
             {loading ? (
               <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
                 <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-                <p className="text-xs font-semibold">Loading teachers directory...</p>
+                <p className="text-xs font-semibold">Loading teachers data...</p>
+              </div>
+            ) : activeTab === 'expenses' ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 shadow-xs">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                      Total Unsettled Dues
+                    </span>
+                    <div className="mt-1 font-mono text-2xl font-black text-amber-900 tabular-nums">
+                      ₹{(expenseUnpaidPaise / 100).toFixed(2)}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-xs">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#269B62]">
+                      Total Settled Pay Later
+                    </span>
+                    <div className="mt-1 font-mono text-2xl font-black text-[#269B62] tabular-nums">
+                      ₹{(expenseSettledPaise / 100).toFixed(2)}
+                    </div>
+                  </div>
+                </div>
+
+                {expenseLogs.length === 0 ? (
+                  <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center space-y-2">
+                    <Receipt className="mx-auto h-8 w-8 text-[#888888]" />
+                    <h3 className="text-sm font-bold text-[#252525]">No Teacher Pay Later Logs</h3>
+                    <p className="text-xs text-[#666666]">
+                      Orders placed using Faculty Pay Later will appear here. Click any entry to open the full teacher ledger.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 gap-3 md:hidden">
+                      {expenseLogs.map((log) => (
+                        <button
+                          key={log.id}
+                          type="button"
+                          onClick={() => router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
+                          className="w-full text-left rounded-2xl border border-[#EEEEEE] bg-white p-4 shadow-xs hover:border-[#F47721]/40 transition space-y-2"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="font-bold text-xs text-[#252525]">{log.teacher_name}</div>
+                              <div className="font-mono text-[10px] text-[#888888]">#{log.order_number}</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="font-mono text-sm font-black text-[#252525]">
+                                ₹{(log.amount_paise / 100).toFixed(2)}
+                              </div>
+                              <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${log.is_settled ? 'bg-emerald-50 text-[#269B62]' : 'bg-amber-50 text-amber-800'}`}>
+                                {log.is_settled ? 'Settled' : 'Unpaid Due'}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between pt-2 border-t border-[#EEEEEE] text-[10px] text-[#666666]">
+                            <span>{new Date(log.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                            <span className="inline-flex items-center gap-1 font-bold text-[#F47721]">
+                              <span>Full Logs</span>
+                              <ArrowRight className="h-3 w-3" />
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="hidden md:block overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs text-[#252525]">
+                          <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                            <tr>
+                              <th className="px-6 py-3.5 font-bold">Teacher</th>
+                              <th className="px-4 py-3.5 font-bold">Order #</th>
+                              <th className="px-4 py-3.5 font-bold">Date &amp; Time</th>
+                              <th className="px-4 py-3.5 font-bold">Amount (₹)</th>
+                              <th className="px-4 py-3.5 font-bold">Status</th>
+                              <th className="px-6 py-3.5 font-bold text-right">Details</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                            {expenseLogs.map((log) => (
+                              <tr
+                                key={log.id}
+                                onClick={() => router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
+                                className="hover:bg-[#FFF7F0]/50 cursor-pointer transition-colors"
+                              >
+                                <td className="px-6 py-4">
+                                  <div className="font-bold text-[#252525]">{log.teacher_name}</div>
+                                  {log.teacher_email && (
+                                    <div className="text-[10px] text-[#888888]">{log.teacher_email}</div>
+                                  )}
+                                </td>
+                                <td className="px-4 py-4 font-mono font-bold text-[#252525]">
+                                  #{log.order_number}
+                                </td>
+                                <td className="px-4 py-4 text-[11px] text-[#666666]">
+                                  {new Date(log.created_at).toLocaleString('en-IN', {
+                                    dateStyle: 'medium',
+                                    timeStyle: 'short',
+                                  })}
+                                </td>
+                                <td className="px-4 py-4 font-mono text-sm font-black text-[#252525] tabular-nums">
+                                  ₹{(log.amount_paise / 100).toFixed(2)}
+                                </td>
+                                <td className="px-4 py-4">
+                                  {log.is_settled ? (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-[#269B62]">
+                                      <CheckCircle2 className="h-3 w-3" />
+                                      <span>Settled</span>
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                      <span>Due (Unsettled)</span>
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="px-6 py-4 text-right">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F47721]">
+                                    <span>View Ledger</span>
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : teachers.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
