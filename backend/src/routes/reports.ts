@@ -32,23 +32,44 @@ function formatKolkataDate(dateInput: string | Date | null | undefined): string 
   }
 }
 
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+function toIstParts(dateInput: Date | string) {
+  const d = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  const ist = new Date(d.getTime() + IST_OFFSET_MS);
+  return {
+    year: ist.getUTCFullYear(),
+    month: ist.getUTCMonth(),
+    day: ist.getUTCDate(),
+    dayOfWeek: ist.getUTCDay(),
+    hour: ist.getUTCHours(),
+    dateKey: ist.toISOString().slice(0, 10),
+  };
+}
+
+function getIstMidnightUtc(year: number, month: number, day: number): Date {
+  return new Date(Date.UTC(year, month, day, 0, 0, 0) - IST_OFFSET_MS);
+}
+
 function getDateRangeBounds(range: string, from?: string, to?: string): { startDate: Date; endDate: Date } {
   const now = new Date();
+  const istNow = toIstParts(now);
   const endDate = to ? new Date(to) : new Date(now);
 
   let startDate: Date;
   if (range === 'daily') {
-    startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+    startDate = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
   } else if (range === 'weekly') {
-    startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const todayMidnight = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
+    startDate = new Date(todayMidnight.getTime() - 6 * 24 * 60 * 60 * 1000);
   } else if (range === 'monthly') {
-    startDate = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
+    startDate = getIstMidnightUtc(istNow.year, istNow.month, 1);
   } else if (range === 'yearly') {
-    startDate = new Date(now.getFullYear(), 0, 1, 0, 0, 0);
+    startDate = getIstMidnightUtc(istNow.year, 0, 1);
   } else if (range === 'custom' && from) {
     startDate = new Date(from);
   } else {
-    startDate = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
+    startDate = getIstMidnightUtc(istNow.year, istNow.month, 1);
   }
 
   return { startDate, endDate };
@@ -69,12 +90,20 @@ adminReportsRouter.get('/stats', async (c) => {
   const { startDate, endDate } = getDateRangeBounds(range, from, to);
 
   const now = new Date();
+  const istNow = toIstParts(now);
+  const rollingMonthChartStart = new Date(
+    getIstMidnightUtc(istNow.year, istNow.month, istNow.day).getTime() - 27 * 24 * 60 * 60 * 1000
+  );
+  const queryStart =
+    range === 'monthly'
+      ? new Date(Math.min(startDate.getTime(), rollingMonthChartStart.getTime()))
+      : startDate;
 
   const [ordersRes, teachersRes] = await Promise.all([
     adminClient
       .from('orders')
       .select('id, order_number, total, payment_status, payment_method, order_stage, order_status, created_at, paid_at, customer_id')
-      .gte('created_at', startDate.toISOString())
+      .gte('created_at', queryStart.toISOString())
       .lte('created_at', endDate.toISOString()),
     adminClient
       .from('profiles')
@@ -89,7 +118,10 @@ adminReportsRouter.get('/stats', async (c) => {
     );
   }
 
-  const orderList = ordersRes.data || [];
+  const allFetchedOrders = ordersRes.data || [];
+  const startMs = startDate.getTime();
+  const orderList = allFetchedOrders.filter((o: any) => new Date(o.created_at).getTime() >= startMs);
+  const allPaidOrders = allFetchedOrders.filter((o: any) => o.payment_status === 'paid');
   const paidOrders = orderList.filter((o: any) => o.payment_status === 'paid');
   const totalRevenuePaise = paidOrders.reduce((sum, o: any) => sum + (o.total || 0), 0);
   const totalOrders = orderList.length;
@@ -119,20 +151,26 @@ adminReportsRouter.get('/stats', async (c) => {
   const chartData: Array<{ label: string; date: string; totalRevenue: number; razorpayRevenue: number; orderCount: number }> = [];
 
   if (range === 'daily') {
-    const hours: number[] = [8, 10, 12, 14, 16, 18, 20, 22];
-    for (let i = 0; i < hours.length; i++) {
-      const h = hours[i]!;
-      const nextH = (i < hours.length - 1 ? hours[i + 1] : 24)!;
+    const slots = [
+      { start: 0, end: 6, label: '12am' },
+      { start: 6, end: 9, label: '6am' },
+      { start: 9, end: 12, label: '9am' },
+      { start: 12, end: 15, label: '12pm' },
+      { start: 15, end: 18, label: '3pm' },
+      { start: 18, end: 20, label: '6pm' },
+      { start: 20, end: 22, label: '8pm' },
+      { start: 22, end: 24, label: '10pm' },
+    ];
+    for (const slot of slots) {
       const bOrders = paidOrders.filter((o: any) => {
-        const d = new Date(o.created_at);
-        const kolkataHour = (d.getUTCHours() + 5 + Math.floor((d.getUTCMinutes() + 30) / 60)) % 24;
-        return kolkataHour >= h && kolkataHour < nextH;
+        const kolkataHour = toIstParts(o.created_at).hour;
+        return kolkataHour >= slot.start && kolkataHour < slot.end;
       });
       const bTotal = bOrders.reduce((sum, o: any) => sum + (o.total || 0), 0);
       const bRazor = bOrders.filter((o: any) => o.payment_method === 'razorpay').reduce((sum, o: any) => sum + (o.total || 0), 0);
       chartData.push({
-        label: `${h > 12 ? h - 12 : h}${h >= 12 ? 'pm' : 'am'}`,
-        date: `${h}:00`,
+        label: slot.label,
+        date: `${slot.start}:00-${slot.end}:00 IST`,
         totalRevenue: Math.round(bTotal / 100),
         razorpayRevenue: Math.round(bRazor / 100),
         orderCount: bOrders.length,
@@ -140,33 +178,37 @@ adminReportsRouter.get('/stats', async (c) => {
     }
   } else if (range === 'weekly') {
     const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const todayIstMidnight = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
     for (let i = 6; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-      const dStr = d.toDateString();
-      const bOrders = paidOrders.filter((o: any) => new Date(o.created_at).toDateString() === dStr);
+      const dayUtc = new Date(todayIstMidnight.getTime() - i * 24 * 60 * 60 * 1000);
+      const dayParts = toIstParts(dayUtc);
+      const bOrders = paidOrders.filter((o: any) => toIstParts(o.created_at).dateKey === dayParts.dateKey);
       const bTotal = bOrders.reduce((sum, o: any) => sum + (o.total || 0), 0);
       const bRazor = bOrders.filter((o: any) => o.payment_method === 'razorpay').reduce((sum, o: any) => sum + (o.total || 0), 0);
       chartData.push({
-        label: dayNames[d.getDay()] || 'Day',
-        date: d.toISOString().slice(5, 10),
+        label: dayNames[dayParts.dayOfWeek] || 'Day',
+        date: dayParts.dateKey.slice(5),
         totalRevenue: Math.round(bTotal / 100),
         razorpayRevenue: Math.round(bRazor / 100),
         orderCount: bOrders.length,
       });
     }
   } else {
+    const todayIstEndMs = getIstMidnightUtc(istNow.year, istNow.month, istNow.day + 1).getTime() - 1;
+    const weekMs = 7 * 24 * 60 * 60 * 1000;
     for (let w = 4; w >= 1; w--) {
-      const wEnd = new Date(now.getTime() - (w - 1) * 7 * 24 * 60 * 60 * 1000);
-      const wStart = new Date(wEnd.getTime() - 7 * 24 * 60 * 60 * 1000);
-      const bOrders = paidOrders.filter((o: any) => {
+      const wEndMs = todayIstEndMs - (w - 1) * weekMs;
+      const wStartMs = wEndMs - weekMs + 1;
+      const bOrders = allPaidOrders.filter((o: any) => {
         const t = new Date(o.created_at).getTime();
-        return t >= wStart.getTime() && t <= wEnd.getTime();
+        return t >= wStartMs && t <= wEndMs;
       });
       const bTotal = bOrders.reduce((sum, o: any) => sum + (o.total || 0), 0);
       const bRazor = bOrders.filter((o: any) => o.payment_method === 'razorpay').reduce((sum, o: any) => sum + (o.total || 0), 0);
+      const startParts = toIstParts(new Date(wStartMs));
       chartData.push({
         label: `Wk ${5 - w}`,
-        date: wStart.toISOString().slice(5, 10),
+        date: startParts.dateKey.slice(5),
         totalRevenue: Math.round(bTotal / 100),
         razorpayRevenue: Math.round(bRazor / 100),
         orderCount: bOrders.length,

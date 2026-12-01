@@ -860,4 +860,119 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     expect(updatePayloads[0].track_inventory).toBe(false);
     expect(updatePayloads[0].low_stock_threshold).toBe(4);
   });
+
+  it('GET /api/v1/admin/reports/stats buckets daily (full 24h IST) and rolling monthly 4-week chart data accurately', async () => {
+    const adminUser = createMockUser('admin-stats-1', 'admin@campus.edu');
+    const adminProfile = createMockProfile('admin-stats-1', 'admin');
+
+    const now = new Date();
+    const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    const istNow = new Date(now.getTime() + istOffsetMs);
+    const earlyMorningIstUtc = new Date(
+      Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate(), 1, 30, 0) - istOffsetMs
+    );
+    const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: adminUser,
+      profile: adminProfile,
+    });
+
+    const mockDailyDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              gte: vi.fn().mockReturnValue({
+                lte: vi.fn().mockResolvedValue({
+                  data: [
+                    {
+                      id: 'ord-early',
+                      order_number: 'CAF-EARLY-1',
+                      total: 6000,
+                      payment_status: 'paid',
+                      payment_method: 'razorpay',
+                      order_stage: 'COLLECTED',
+                      order_status: 'completed',
+                      created_at: earlyMorningIstUtc.toISOString(),
+                      paid_at: earlyMorningIstUtc.toISOString(),
+                      customer_id: 'u1',
+                    },
+                  ],
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        return {
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockResolvedValue({ count: 3, error: null }),
+          }),
+        };
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDailyDb as any);
+
+    const dailyRes = await app.request('/api/v1/admin/reports/stats?range=daily', {
+      headers: { Authorization: 'Bearer admin-token' },
+    });
+    expect(dailyRes.status).toBe(200);
+    const dailyBody = await dailyRes.json();
+    expect(dailyBody.data.chart_data).toHaveLength(8);
+    expect(dailyBody.data.chart_data[0].label).toBe('12am');
+    expect(dailyBody.data.chart_data[0].totalRevenue).toBe(60);
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: adminUser,
+      profile: adminProfile,
+    });
+
+    const mockMonthlyDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              gte: vi.fn().mockReturnValue({
+                lte: vi.fn().mockResolvedValue({
+                  data: [
+                    {
+                      id: 'ord-prev',
+                      order_number: 'CAF-PREV-2',
+                      total: 15000,
+                      payment_status: 'paid',
+                      payment_method: 'razorpay',
+                      order_stage: 'COLLECTED',
+                      order_status: 'completed',
+                      created_at: twoWeeksAgo.toISOString(),
+                      paid_at: twoWeeksAgo.toISOString(),
+                      customer_id: 'u2',
+                    },
+                  ],
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        return {
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockResolvedValue({ count: 3, error: null }),
+          }),
+        };
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockMonthlyDb as any);
+
+    const monthlyRes = await app.request('/api/v1/admin/reports/stats?range=monthly', {
+      headers: { Authorization: 'Bearer admin-token' },
+    });
+    expect(monthlyRes.status).toBe(200);
+    const monthlyBody = await monthlyRes.json();
+    expect(monthlyBody.data.chart_data).toHaveLength(4);
+    const totalChartSum = monthlyBody.data.chart_data.reduce((s: number, d: any) => s + d.totalRevenue, 0);
+    expect(totalChartSum).toBe(150);
+  });
 });

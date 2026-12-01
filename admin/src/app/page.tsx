@@ -121,6 +121,9 @@ export default function AdminDashboardPage() {
   const [payLaterUnpaidPaise, setPayLaterUnpaidPaise] = useState(0);
   const [payLaterSettledPaise, setPayLaterSettledPaise] = useState(0);
   const [statsLoading, setStatsLoading] = useState(false);
+  const [chartLoading, setChartLoading] = useState(false);
+  const [chartError, setChartError] = useState<string | null>(null);
+  const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('monthly');
   const [isCanteenOpen, setIsCanteenOpen] = useState<boolean>(true);
@@ -245,7 +248,6 @@ export default function AdminDashboardPage() {
           teachersRes,
           ordersRes,
           inventoryRes,
-          financialRes,
           payLaterRes,
         ] = await Promise.allSettled([
           fetch(`${API_BASE_URL}/api/v1/admin/menu?t=${Date.now()}`, { headers, cache: 'no-store' }),
@@ -253,7 +255,6 @@ export default function AdminDashboardPage() {
           fetch(`${API_BASE_URL}/api/v1/admin/staff-requests/teachers/list?t=${Date.now()}`, { headers, cache: 'no-store' }),
           fetch(`${API_BASE_URL}/api/v1/admin/orders?limit=6&t=${Date.now()}`, { headers, cache: 'no-store' }),
           fetch(`${API_BASE_URL}/api/v1/admin/inventory?t=${Date.now()}`, { headers, cache: 'no-store' }),
-          fetch(`${API_BASE_URL}/api/v1/admin/reports/stats?range=${timeframe}&t=${Date.now()}`, { headers, cache: 'no-store' }),
           fetch(`${API_BASE_URL}/api/v1/admin/reports/pay-later-logs?limit=20&t=${Date.now()}`, { headers, cache: 'no-store' }),
         ]);
 
@@ -301,29 +302,6 @@ export default function AdminDashboardPage() {
           setLowStockItems(lowPortions.slice(0, 4));
         }
 
-        if (financialRes.status === 'fulfilled' && financialRes.value.ok) {
-          const json = await financialRes.value.json();
-          if (json.data) {
-            setFinancialStats({
-              totalRevenuePaise: json.data.total_revenue_paise || 0,
-              totalOrders: json.data.total_orders || 0,
-              activeOrders: json.data.placed_orders || 0,
-              completedOrders: json.data.collected_orders || 0,
-              paymentBreakdown: {
-                razorpayPaise: json.data.payment_breakdown?.razorpayPaise || 0,
-                payLaterPaise: json.data.payment_breakdown?.payLaterPaise || 0,
-              },
-            });
-            setChartData(json.data.chart_data || []);
-            setTodayPayments(json.data.today_payments || []);
-            setTodayRazorpayTotalPaise(json.data.today_razorpay_total_paise || 0);
-            setRazorpayConfigured(json.data.razorpay_configured ?? true);
-            if (json.data.teachers_count !== undefined) {
-              setTeachersCount(json.data.teachers_count);
-            }
-          }
-        }
-
         if (payLaterRes.status === 'fulfilled' && payLaterRes.value.ok) {
           const json = await payLaterRes.value.json();
           if (json.success && json.data) {
@@ -349,6 +327,63 @@ export default function AdminDashboardPage() {
     }
 
     fetchStats();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [session?.access_token, adminUser, isUnauthorized, canAccessDashboard]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchVelocityStats() {
+      if (!session?.access_token || !adminUser || isUnauthorized || !canAccessDashboard) return;
+      setChartLoading(true);
+      setChartError(null);
+      setHoveredPointIdx(null);
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/stats?range=${timeframe}&t=${Date.now()}`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: 'no-store',
+        });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => null);
+          throw new Error(errJson?.error?.message || `Failed to load chart stats (${res.status})`);
+        }
+        const json = await res.json();
+        if (!isMounted) return;
+        if (json.success && json.data) {
+          setFinancialStats({
+            totalRevenuePaise: json.data.total_revenue_paise || 0,
+            totalOrders: json.data.total_orders || 0,
+            activeOrders: json.data.placed_orders || 0,
+            completedOrders: json.data.collected_orders || 0,
+            paymentBreakdown: {
+              razorpayPaise: json.data.payment_breakdown?.razorpayPaise || 0,
+              payLaterPaise: json.data.payment_breakdown?.payLaterPaise || 0,
+            },
+          });
+          setChartData(Array.isArray(json.data.chart_data) ? json.data.chart_data : []);
+          setTodayPayments(json.data.today_payments || []);
+          setTodayRazorpayTotalPaise(json.data.today_razorpay_total_paise || 0);
+          setRazorpayConfigured(json.data.razorpay_configured ?? true);
+          if (json.data.teachers_count !== undefined) {
+            setTeachersCount(json.data.teachers_count);
+          }
+        }
+      } catch (err: any) {
+        if (isMounted) {
+          setChartError(err?.message || 'Unable to load financial graph');
+        }
+      } finally {
+        if (isMounted) {
+          setChartLoading(false);
+        }
+      }
+    }
+
+    fetchVelocityStats();
 
     return () => {
       isMounted = false;
@@ -381,23 +416,29 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const maxVal = Math.max(...chartData.map((d) => d.totalRevenue), 50);
-  const maxTick = Math.ceil(maxVal / 50) * 50;
+  const maxVal = Math.max(...chartData.map((d) => d.totalRevenue), 0);
+  const tickStep =
+    maxVal <= 50 ? 10 : maxVal <= 250 ? 50 : maxVal <= 1000 ? 250 : maxVal <= 5000 ? 1000 : 2500;
+  const maxTick = Math.max(50, Math.ceil(Math.max(maxVal, 10) / tickStep) * tickStep);
   const numPoints = chartData.length;
 
   const points = chartData.map((d, i) => {
     const x = numPoints > 1 ? (i / (numPoints - 1)) * 960 + 20 : 500;
-    const y = 175 - (d.totalRevenue / maxTick) * 155;
-    return { x, y, ...d };
+    const clampedY = Math.max(20, Math.min(175, 175 - (d.totalRevenue / maxTick) * 155));
+    return { x, y: clampedY, ...d };
   });
 
   const pathD = points.length === 0
     ? 'M 20 175 L 980 175'
-    : points.reduce((acc, p, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`, '');
+    : points.length === 1
+      ? `M 20 ${points[0]!.y.toFixed(1)} L 980 ${points[0]!.y.toFixed(1)}`
+      : points.reduce((acc, p, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`, '');
 
   const areaD = points.length === 0
     ? 'M 20 175 L 980 175 L 980 175 L 20 175 Z'
-    : `${pathD} L ${points[points.length - 1]!.x.toFixed(1)} 175 L ${points[0]!.x.toFixed(1)} 175 Z`;
+    : points.length === 1
+      ? `M 20 ${points[0]!.y.toFixed(1)} L 980 ${points[0]!.y.toFixed(1)} L 980 175 L 20 175 Z`
+      : `${pathD} L ${points[points.length - 1]!.x.toFixed(1)} 175 L ${points[0]!.x.toFixed(1)} 175 Z`;
 
   if (loading) {
     return (
@@ -580,30 +621,26 @@ export default function AdminDashboardPage() {
 
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-3 text-xs font-medium">
-                  <button
-                    type="button"
-                    onClick={() => setTimeframe('daily')}
-                    className={`transition ${timeframe === 'daily' ? 'text-[#F47721] font-bold' : 'text-[#666666] hover:text-[#252525]'}`}
-                  >
-                    Daily
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTimeframe('weekly')}
-                    className={`transition ${timeframe === 'weekly' ? 'text-[#F47721] font-bold' : 'text-[#666666] hover:text-[#252525]'}`}
-                  >
-                    Weekly
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTimeframe('monthly')}
-                    className={`relative pb-1 transition ${timeframe === 'monthly'
-                      ? 'text-[#F47721] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#F47721]'
-                      : 'text-[#666666] hover:text-[#252525]'
+                  {(
+                    [
+                      { key: 'daily', label: 'Daily' },
+                      { key: 'weekly', label: 'Weekly' },
+                      { key: 'monthly', label: 'Monthly' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setTimeframe(tab.key)}
+                      className={`relative pb-1 transition ${
+                        timeframe === tab.key
+                          ? 'text-[#F47721] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#F47721]'
+                          : 'text-[#666666] hover:text-[#252525]'
                       }`}
-                  >
-                    Monthly
-                  </button>
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
 
                 <button
@@ -622,8 +659,14 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
+            {chartError && (
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-[#D94A43]">
+                {chartError}
+              </div>
+            )}
+
             <div className="mt-6 relative h-56 w-full">
-              <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[11px] font-mono text-[#888888]">
+              <div className="w-14 absolute left-0 top-0 bottom-7 flex flex-col justify-between text-right pr-2 text-[11px] font-mono text-[#888888]">
                 <span>₹{maxTick >= 1000 ? `${(maxTick / 1000).toFixed(1)}k` : maxTick}</span>
                 <span>₹{Math.round(maxTick * 0.75) >= 1000 ? `${(Math.round(maxTick * 0.75) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.75)}</span>
                 <span>₹{Math.round(maxTick * 0.5) >= 1000 ? `${(Math.round(maxTick * 0.5) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.5)}</span>
@@ -631,41 +674,77 @@ export default function AdminDashboardPage() {
                 <span>₹0</span>
               </div>
 
-              <div className="ml-12 h-full">
-                <svg viewBox="0 0 1000 200" className="h-44 w-full overflow-visible" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="primaryGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#F47721" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="#F47721" stopOpacity="0.02" />
-                    </linearGradient>
-                  </defs>
+              <div className="ml-16 h-full relative">
+                {chartLoading && (
+                  <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-[1px]">
+                    <Loader2 className="h-5 w-5 animate-spin text-[#F47721]" />
+                  </div>
+                )}
 
-                  <line x1="0" y1="20" x2="1000" y2="20" stroke="#EEEEEE" strokeDasharray="2 2" />
-                  <line x1="0" y1="60" x2="1000" y2="60" stroke="#EEEEEE" strokeDasharray="2 2" />
-                  <line x1="0" y1="100" x2="1000" y2="100" stroke="#EEEEEE" strokeDasharray="2 2" />
-                  <line x1="0" y1="140" x2="1000" y2="140" stroke="#EEEEEE" strokeDasharray="2 2" />
-                  <line x1="0" y1="175" x2="1000" y2="175" stroke="#EEEEEE" />
+                <div className="relative h-44 w-full">
+                  <svg viewBox="0 0 1000 200" className="h-full w-full overflow-visible" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="primaryGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#F47721" stopOpacity="0.35" />
+                        <stop offset="100%" stopColor="#F47721" stopOpacity="0.02" />
+                      </linearGradient>
+                    </defs>
 
-                  <path d={areaD} fill="url(#primaryGradient)" />
-                  <path d={pathD} fill="none" stroke="#F47721" strokeWidth="3" />
+                    <line x1="0" y1="20" x2="1000" y2="20" stroke="#EEEEEE" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="60" x2="1000" y2="60" stroke="#EEEEEE" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="100" x2="1000" y2="100" stroke="#EEEEEE" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="140" x2="1000" y2="140" stroke="#EEEEEE" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="175" x2="1000" y2="175" stroke="#EEEEEE" vectorEffect="non-scaling-stroke" />
 
-                  {points.map((p, idx) => (
-                    <g key={idx}>
-                      <circle
-                        cx={p.x}
-                        cy={p.y}
-                        r="4.5"
-                        fill="#F47721"
-                        stroke="#FFFFFF"
-                        strokeWidth="2"
-                      />
-                    </g>
-                  ))}
-                </svg>
+                    <path d={areaD} fill="url(#primaryGradient)" />
+                    <path d={pathD} fill="none" stroke="#F47721" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+                  </svg>
 
-                <div className="flex justify-between text-[11px] font-mono text-[#888888] pt-2">
-                  {chartData.map((pt, idx) => (
-                    <span key={idx}>{pt.label}</span>
+                  {points.map((p, idx) => {
+                    const isActive = hoveredPointIdx === idx;
+                    return (
+                      <div
+                        key={idx}
+                        style={{
+                          left: `${(p.x / 1000) * 100}%`,
+                          top: `${(p.y / 200) * 100}%`,
+                        }}
+                        className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
+                      >
+                        <button
+                          type="button"
+                          onMouseEnter={() => setHoveredPointIdx(idx)}
+                          onMouseLeave={() => setHoveredPointIdx((cur) => (cur === idx ? null : cur))}
+                          onClick={() => setHoveredPointIdx((cur) => (cur === idx ? null : idx))}
+                          aria-label={`${p.label} ₹${p.totalRevenue}`}
+                          className={`block rounded-full border-2 border-white shadow-xs transition-transform cursor-pointer ${
+                            isActive
+                              ? 'h-3.5 w-3.5 bg-[#E06310] scale-110 ring-2 ring-[#F47721]/30'
+                              : 'h-2.5 w-2.5 bg-[#F47721] hover:scale-125'
+                          }`}
+                        />
+                        {isActive && (
+                          <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#252525] px-2.5 py-1.5 text-[10px] text-white shadow-lg z-30">
+                            <div className="font-bold">{p.label} · {p.date}</div>
+                            <div className="font-mono text-[#FFB380]">
+                              ₹{p.totalRevenue.toLocaleString('en-IN')} ({p.orderCount} orders)
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="relative h-6 text-[11px] font-mono text-[#888888] pt-2">
+                  {points.map((pt, idx) => (
+                    <span
+                      key={idx}
+                      style={{ left: `${(pt.x / 1000) * 100}%` }}
+                      className="absolute -translate-x-1/2 whitespace-nowrap"
+                    >
+                      {pt.label}
+                    </span>
                   ))}
                 </div>
               </div>
