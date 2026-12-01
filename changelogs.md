@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Customer Stock-Out Visibility & Profile Avatar Persistence Fixes (`customer/src/app/page.tsx`, `customer/src/app/menu/page.tsx`, `customer/src/context/AuthContext.tsx`, `customer/src/app/profile/page.tsx`, `customer/src/components/Navbar.tsx`)**:
+  - Updated customer Home (`/`) and Menu (`/menu`) filtering so stocked-out dishes (`!is_available` or `track_inventory && stock_quantity <= 0`) are hidden from default browse/hot lists and category counts, while appearing in live search results labeled **Stock Out** with disabled Add controls.
+  - Fixed `updateAvatarKey` and `fetchProfile` in `AuthContext.tsx` to persist `avatar_key` through the service-role backend endpoint `PATCH /api/v1/auth/me/profile` (and `GET /api/v1/auth/me`), preventing client-side Supabase RLS failures and updating profile and header avatars immediately without stale reloads.
 - **Financial Velocity Graph & Monthly/All Excel Export Fixes (`backend/src/routes/reports.ts`, `admin/src/app/page.tsx`)**:
   - Fixed `getDateRangeBounds` in `backend/src/routes/reports.ts` so `range=monthly` queries the trailing `30` IST days (`today - 29 days` through now) and `range=all` queries full history (`2020-01-01`), fixing empty `.xlsx` exports and empty KPI totals at the beginning of a calendar month (as well as `/financial` `range=all` exports), and added Supabase query error handling on `/export`.
   - Fixed `GET /api/v1/admin/reports/stats` to compute `daily`, `weekly`, and `monthly` date boundaries in `Asia/Kolkata` (IST) instead of Worker UTC, expand `daily` buckets across all 24 IST hours (`12am`–`10pm` instead of dropping `<8 AM` orders), and extend the `monthly` DB fetch window to cover the trailing 28 days so `Wk 1`–`Wk 4` render accurately on Day 1 of each month.

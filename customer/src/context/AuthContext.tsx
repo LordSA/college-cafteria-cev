@@ -53,6 +53,8 @@ interface AuthContextType {
   refreshProfile: () => Promise<void>;
 }
 
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -62,8 +64,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchProfile = useCallback(async (userId: string, userMeta?: Record<string, any>, userEmail?: string) => {
+  const fetchProfile = useCallback(async (userId: string, userMeta?: Record<string, any>, userEmail?: string, accessToken?: string) => {
     try {
+      const normalizeAccountType = (val: any): AccountType => {
+        if (val === 'staff' || val === 'staff_t') return 'staff_t';
+        return 'student';
+      };
+
+      if (accessToken) {
+        try {
+          const meRes = await fetch(`${API_BASE_URL}/api/v1/auth/me?t=${Date.now()}`, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+            cache: 'no-store',
+          });
+          if (meRes.ok) {
+            const meJson = await meRes.json();
+            const srvProfile = meJson?.data?.profile;
+            if (srvProfile) {
+              setProfile({
+                id: srvProfile.id || userId,
+                display_name: srvProfile.display_name || userMeta?.display_name || null,
+                phone: srvProfile.phone || userMeta?.phone || userMeta?.phone_number || null,
+                avatar_key: srvProfile.avatar_key ?? userMeta?.avatar_key ?? null,
+                account_type: normalizeAccountType(srvProfile.account_type),
+                requested_account_type: normalizeAccountType(srvProfile.account_type),
+                approved_account_type: normalizeAccountType(srvProfile.account_type),
+                staff_approval_status: srvProfile.account_type === 'staff_t' ? 'approved' : 'not_requested',
+                reviewed_by: null,
+                reviewed_at: null,
+                app_role: srvProfile.app_role || 'customer',
+                created_at: srvProfile.created_at || new Date().toISOString(),
+                updated_at: srvProfile.updated_at || new Date().toISOString(),
+              });
+              return;
+            }
+          }
+        } catch {}
+      }
+
       const { data, error: profileErr } = await supabase
         .from('profiles')
         .select('*')
@@ -74,17 +112,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw profileErr;
       }
 
-      const normalizeAccountType = (val: any): AccountType => {
-        if (val === 'staff' || val === 'staff_t') return 'staff_t';
-        return 'student';
-      };
-
       if (data) {
         setProfile({
           id: data.id,
           display_name: data.display_name,
           phone: data.phone || userMeta?.phone || userMeta?.phone_number || null,
-          avatar_key: data.avatar_key,
+          avatar_key: data.avatar_key ?? userMeta?.avatar_key ?? null,
           account_type: normalizeAccountType(data.account_type),
           requested_account_type: normalizeAccountType(data.account_type),
           approved_account_type: normalizeAccountType(data.account_type),
@@ -102,7 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           id: userId,
           display_name: userMeta?.display_name || (userEmail ? userEmail.split('@')[0] : 'User'),
           phone: userMeta?.phone || userMeta?.phone_number || null,
-          avatar_key: null,
+          avatar_key: userMeta?.avatar_key || null,
           account_type: appType,
           requested_account_type: reqType,
           approved_account_type: appType,
@@ -120,7 +153,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         id: userId,
         display_name: userMeta?.display_name || (userEmail ? userEmail.split('@')[0] : 'User'),
         phone: userMeta?.phone || userMeta?.phone_number || null,
-        avatar_key: null,
+        avatar_key: userMeta?.avatar_key || null,
         account_type: appType,
         requested_account_type: reqType,
         approved_account_type: appType,
@@ -134,9 +167,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshProfile = useCallback(async () => {
     if (user) {
-      await fetchProfile(user.id, user.user_metadata, user.email);
+      await fetchProfile(user.id, user.user_metadata, user.email, session?.access_token);
     }
-  }, [user, fetchProfile]);
+  }, [user, session?.access_token, fetchProfile]);
 
   useEffect(() => {
     let mounted = true;
@@ -154,7 +187,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           await fetchProfile(
             currentSession.user.id,
             currentSession.user.user_metadata,
-            currentSession.user.email
+            currentSession.user.email,
+            currentSession.access_token
           );
         } else {
           setProfile(null);
@@ -179,7 +213,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await fetchProfile(
           newSession.user.id,
           newSession.user.user_metadata,
-          newSession.user.email
+          newSession.user.email,
+          newSession.access_token
         );
       } else {
         setProfile(null);
@@ -352,16 +387,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      const { error: dbError } = await supabase
-        .from('profiles')
-        .update({ avatar_key: avatarKey })
-        .eq('id', user.id);
+      let persistedAvatarKey = avatarKey;
 
-      if (dbError) {
-        throw dbError;
+      if (session?.access_token) {
+        const res = await fetch(`${API_BASE_URL}/api/v1/auth/me/profile`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ avatar_key: avatarKey }),
+        });
+
+        const body = await res.json().catch(() => null);
+        if (!res.ok || !body?.success) {
+          throw new Error(body?.error?.message || 'Failed to update profile avatar');
+        }
+        persistedAvatarKey = body.data?.avatar_key ?? avatarKey;
+      } else {
+        const { error: dbError } = await supabase
+          .from('profiles')
+          .update({ avatar_key: avatarKey })
+          .eq('id', user.id);
+
+        if (dbError) {
+          throw dbError;
+        }
       }
 
-      await refreshProfile();
+      try {
+        await supabase.auth.updateUser({
+          data: { avatar_key: persistedAvatarKey },
+        });
+      } catch {}
+
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              avatar_key: persistedAvatarKey,
+              updated_at: new Date().toISOString(),
+            }
+          : prev
+      );
+
+      await fetchProfile(user.id, { ...user.user_metadata, avatar_key: persistedAvatarKey }, user.email, session?.access_token);
       return { success: true };
     } catch (err: any) {
       return { success: false, error: err.message || 'Failed to update profile avatar' };

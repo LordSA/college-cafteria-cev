@@ -44,6 +44,8 @@ export function Navbar() {
             setAvatarUrl(null);
           }
         }
+      } else {
+        setAvatarUrl(null);
       }
     }
 

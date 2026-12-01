@@ -115,10 +115,19 @@ export default function MenuPage() {
 
   const cartQuantityMap = new Map(cartItems.map((i) => [i.id, i.quantity]));
 
+  const isItemInStock = (item: MenuItem) => {
+    if (!item.is_available) return false;
+    const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
+    if (isTracked && (item.stock_quantity ?? 0) <= 0) return false;
+    return true;
+  };
+
+  const isSearching = searchQuery.trim().length > 0;
+
   const filteredItems = menuItems.filter((item) => {
     const matchesCategory = selectedCategory === 'all' || item.category_id === selectedCategory;
     if (!matchesCategory) return false;
-    if (!searchQuery.trim()) return true;
+    if (!isSearching) return isItemInStock(item);
     const q = searchQuery.toLowerCase().trim();
     return (
       item.name.toLowerCase().includes(q) ||
@@ -347,8 +356,8 @@ export default function MenuPage() {
                 const inCartQuantity = cartQuantityMap.get(item.id) || 0;
                 const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
                 const maxStock = isTracked ? (item.stock_quantity ?? 0) : 999;
-                const isOutOfStock = isTracked && maxStock <= 0;
-                const isAvailable = item.is_available && (!isTracked || maxStock > 0 || inCartQuantity > 0);
+                const isOutOfStock = !item.is_available || (isTracked && maxStock <= 0);
+                const isAvailable = !isOutOfStock || inCartQuantity > 0;
                 const cannotIncrement = !item.is_available || isOutOfStock || (isTracked && inCartQuantity >= maxStock);
 
                 return (
@@ -401,7 +410,7 @@ export default function MenuPage() {
                             ) : (
                               <>
                                 <XCircle className="h-3 w-3" />
-                                <span>Sold Out</span>
+                                <span>Stock Out</span>
                               </>
                             )}
                           </span>
@@ -449,8 +458,8 @@ export default function MenuPage() {
                             </button>
                           </div>
                         ) : isOutOfStock ? (
-                          <span className="rounded-lg bg-stone-100 dark:bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-stone-400 dark:text-stone-500">
-                            Sold Out
+                          <span className="rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                            Stock Out
                           </span>
                         ) : (
                           <button

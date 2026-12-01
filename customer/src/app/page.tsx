@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -185,6 +185,13 @@ export default function CustomerHomePage() {
 
   const isSearching = searchQuery.trim().length > 0;
 
+  const isItemInStock = useCallback((item: ApiMenuItem) => {
+    if (!item.is_available) return false;
+    const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
+    if (isTracked && (item.stock_quantity ?? 0) <= 0) return false;
+    return true;
+  }, []);
+
   const searchResults = useMemo(() => {
     if (!isSearching) return [];
     const query = searchQuery.trim().toLowerCase();
@@ -197,7 +204,7 @@ export default function CustomerHomePage() {
       const matchesCategory =
         selectedCategory === 'all' || item.category_id === selectedCategory;
 
-      return item.is_available && matchesCategory && matchesSearch;
+      return matchesCategory && matchesSearch;
     });
   }, [isSearching, searchQuery, menuItems, selectedCategory]);
 
@@ -206,12 +213,12 @@ export default function CustomerHomePage() {
       const matchesCategory =
         selectedCategory === 'all' || item.category_id === selectedCategory;
 
-      return item.is_available && matchesCategory;
+      return isItemInStock(item) && matchesCategory;
     });
-  }, [menuItems, selectedCategory]);
+  }, [menuItems, selectedCategory, isItemInStock]);
 
   const hotProducts = useMemo(() => {
-    const available = menuItems.filter((item) => item.is_available);
+    const available = menuItems.filter((item) => isItemInStock(item));
     return [...available]
       .sort((a, b) => {
         const scoreA = (itemClicks[a.id] || 0) * 2 + (userPurchases[a.id] || 0) * 5;
@@ -222,7 +229,7 @@ export default function CustomerHomePage() {
         return (b.price || 0) - (a.price || 0);
       })
       .slice(0, 6);
-  }, [menuItems, itemClicks, userPurchases]);
+  }, [menuItems, itemClicks, userPurchases, isItemInStock]);
 
   const handleAddToCart = (item: {
     id: string;
@@ -514,7 +521,7 @@ export default function CustomerHomePage() {
                   const inCartQty = cartQuantityMap.get(product.id) || 0;
                   const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
                   const maxStock = isTracked ? (product.stock_quantity ?? 0) : 999;
-                  const isOutOfStock = isTracked && maxStock <= 0;
+                  const isOutOfStock = !product.is_available || (isTracked && maxStock <= 0);
                   const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
 
                   return (
@@ -588,8 +595,8 @@ export default function CustomerHomePage() {
                             </button>
                           </div>
                         ) : isOutOfStock ? (
-                          <span className="rounded-xl bg-stone-100 dark:bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-stone-400 dark:text-stone-500">
-                            Sold Out
+                          <span className="inline-flex items-center rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400">
+                            Stock Out
                           </span>
                         ) : (
                           <button
@@ -1035,11 +1042,11 @@ export default function CustomerHomePage() {
                   <Grid className="h-4 w-4" />
                   <span>All Dishes</span>
                 </div>
-                <span className="text-[11px] opacity-80">{menuItems.filter((m) => m.is_available).length}</span>
+                <span className="text-[11px] opacity-80">{menuItems.filter((m) => isItemInStock(m)).length}</span>
               </button>
 
               {categories.map((cat) => {
-                const count = menuItems.filter((i) => i.category_id === cat.id && i.is_available).length;
+                const count = menuItems.filter((i) => i.category_id === cat.id && isItemInStock(i)).length;
                 const isSelected = selectedCategory === cat.id;
                 const IconComp = getCategoryIcon(cat.name);
 

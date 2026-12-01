@@ -32,7 +32,7 @@ const PRESET_AVATARS = [
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, profile, session, loading, updateProfileInfo, updateAvatarKey, refreshProfile } = useAuth();
+  const { user, profile, session, loading, updateProfileInfo, updateAvatarKey } = useAuth();
 
   const [displayName, setDisplayName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -108,8 +108,7 @@ export default function ProfilePage() {
       setTimeout(() => {
         setAvatarSuccess(null);
         setShowAvatarPicker(false);
-        refreshProfile();
-      }, 600);
+      }, 500);
     } catch (err: any) {
       setAvatarError(err.message || 'Error updating avatar');
     } finally {
