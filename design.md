@@ -110,7 +110,7 @@ For full color scales, component anatomy, layout grids, and interactive states:
 
 ### 4.3 Printable Receipts (`@media print`)
 - **Monochrome & High Contrast:** Pure black-on-white typography (`#000000` text on `#ffffff` background) designed for standard `80mm` POS thermal roll printers (`576px` 203-DPI printhead width).
-- **CSS Print Media Queries:** Strict `@media print` and top-level `@page` rules hiding headers, footers, breadcrumbs, action buttons, and navigation elements (`print:hidden`), setting explicit two-dimension `@page { size: 80mm <computed-height>mm; margin: 0mm; }` to lock roll paper width to `80mm` without falling back to A4, constraining `html, body` to `width: 80mm` top-left aligned, fitting receipt containers within `74mm`, and appending `11mm` bottom padding (`print:pb-[11mm]`) to feed cleanly past the thermal cutter blade before auto-cutting.
+- **CSS Print Media Queries:** Strict `@media print` and top-level `@page` rules hiding headers, footers, breadcrumbs, action buttons, and navigation elements (`print:hidden`), setting explicit two-dimension `@page { size: 80mm <computed-height>mm; margin: 0mm; }` to lock roll paper width to `80mm` without falling back to A4, constraining `html, body` to `width: 80mm` center-aligned (`margin: 0 auto`), fitting receipt containers centered within `74mm`, and appending `11mm` bottom padding (`print:pb-[11mm]`) to feed cleanly past the thermal cutter blade before auto-cutting.
 
 ### 4.4 Canonical Order Lifecycles & Collection UX
 - **Canonical Stages:**

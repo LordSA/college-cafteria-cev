@@ -388,7 +388,7 @@ export default function PrinterSettingsPage() {
             min-width: 80mm !important;
             max-width: 80mm !important;
             height: auto !important;
-            margin: 0 !important;
+            margin: 0 auto !important;
             padding: 0 !important;
             background: #ffffff !important;
             color: #000000 !important;
@@ -586,26 +586,23 @@ export default function PrinterSettingsPage() {
 
                 <div>
                   <span className="block text-xs font-semibold text-[#252525] mb-1.5">
-                    Direct Print Dispatch Method
+                    Print Dispatch Method
                   </span>
-                  <div className="grid grid-cols-1 gap-1.5">
+                  <div className="relative grid grid-cols-3 items-center w-full h-10 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE]">
+                    <span
+                      className={`absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full transition-transform duration-300 shadow-xs bg-[#F47721] ${
+                        config.printDispatchMode === 'direct_hardware'
+                          ? 'translate-x-full'
+                          : config.printDispatchMode === 'system_spooler'
+                            ? 'translate-x-[200%]'
+                            : 'translate-x-0'
+                      }`}
+                    />
                     {(
                       [
-                        {
-                          value: 'auto',
-                          title: 'Auto (Hardware First, Spooler Fallback)',
-                          desc: 'Sends silent ESC/POS over USB/Serial if paired; otherwise invokes system spooler.',
-                        },
-                        {
-                          value: 'direct_hardware',
-                          title: 'Direct Hardware Only (ESC/POS Silent)',
-                          desc: 'Zero browser print dialog. Prints straight to paired USB/Serial printer.',
-                        },
-                        {
-                          value: 'system_spooler',
-                          title: 'OS System Spooler (Browser Print)',
-                          desc: 'Uses OS thermal driver directly (silent with Chrome --kiosk-printing).',
-                        },
+                        { value: 'auto', label: 'Auto' },
+                        { value: 'direct_hardware', label: 'Direct' },
+                        { value: 'system_spooler', label: 'Spool' },
                       ] as const
                     ).map((opt) => (
                       <button
@@ -617,14 +614,11 @@ export default function PrinterSettingsPage() {
                             printDispatchMode: opt.value,
                           }))
                         }
-                        className={`rounded-2xl border px-3 py-2 text-left transition ${
-                          config.printDispatchMode === opt.value
-                            ? 'bg-[#FFF7F0] border-[#F47721]'
-                            : 'bg-[#FAFAFA] border-[#EEEEEE] hover:border-gray-300'
+                        className={`relative z-10 text-center text-xs font-bold cursor-pointer transition-colors ${
+                          config.printDispatchMode === opt.value ? 'text-white' : 'text-[#666666]'
                         }`}
                       >
-                        <div className="text-[11px] font-bold text-[#252525]">{opt.title}</div>
-                        <div className="text-[10px] text-[#666666]">{opt.desc}</div>
+                        {opt.label}
                       </button>
                     ))}
                   </div>
@@ -793,18 +787,20 @@ export default function PrinterSettingsPage() {
           </div>
         </main>
 
-        <div className="hidden print:block w-[74mm] max-w-[74mm] bg-white text-black m-0 p-0 pb-[11mm]">
-          {config.printMode === 'text' ? (
-            <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
-              {buildThermalPlainTextLines(testSlipInput)}
-            </pre>
-          ) : testPngUrl ? (
-            <img src={testPngUrl} alt="80mm Test Slip" className="w-full h-auto block" />
-          ) : (
-            <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
-              {buildThermalPlainTextLines(testSlipInput)}
-            </pre>
-          )}
+        <div className="hidden print:block w-[80mm] max-w-[80mm] mx-auto bg-white text-black m-0 p-0 pb-[11mm]">
+          <div className="w-[74mm] max-w-[74mm] mx-auto">
+            {config.printMode === 'text' ? (
+              <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
+                {buildThermalPlainTextLines(testSlipInput)}
+              </pre>
+            ) : testPngUrl ? (
+              <img src={testPngUrl} alt="80mm Test Slip" className="w-full h-auto block" />
+            ) : (
+              <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
+                {buildThermalPlainTextLines(testSlipInput)}
+              </pre>
+            )}
+          </div>
         </div>
 
         <div className="print:hidden">

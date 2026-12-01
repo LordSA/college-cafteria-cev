@@ -382,7 +382,7 @@ export default function PrinterKioskPage() {
             min-width: 80mm !important;
             max-width: 80mm !important;
             height: auto !important;
-            margin: 0 !important;
+            margin: 0 auto !important;
             padding: 0 !important;
             background: #ffffff !important;
             color: #000000 !important;
@@ -393,11 +393,11 @@ export default function PrinterKioskPage() {
           }
         }
       `}</style>
-      <div className="hidden print:block w-[74mm] max-w-[74mm] bg-white text-black m-0 p-0 pb-[11mm]">
+      <div className="hidden print:block w-[80mm] max-w-[80mm] mx-auto bg-white text-black m-0 p-0 pb-[11mm]">
         {activeReceipt && Array.from({ length: settings.copies }).map((_, copyIdx) => (
           <div
             key={copyIdx}
-            className={`w-full bg-white text-black ${copyIdx < settings.copies - 1 ? 'break-after-page pb-4' : ''}`}
+            className={`w-[74mm] max-w-[74mm] mx-auto bg-white text-black ${copyIdx < settings.copies - 1 ? 'break-after-page pb-4' : ''}`}
           >
             {settings.printMode === 'text' ? (
               <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
