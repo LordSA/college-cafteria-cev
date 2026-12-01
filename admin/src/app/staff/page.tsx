@@ -657,6 +657,22 @@ export default function StaffHomePage() {
     </button>
   );
 
+  const signOutButton = (
+    <button
+      type="button"
+      onClick={handleSignOut}
+      disabled={signingOut}
+      className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-[#D94A43] px-4 py-2 text-xs font-bold text-[#D94A43] hover:text-white transition shadow-xs active:scale-95 disabled:opacity-50"
+    >
+      {signingOut ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      ) : (
+        <LogOut className="h-3.5 w-3.5" />
+      )}
+      <span>Sign Out</span>
+    </button>
+  );
+
   return (
     <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
       <AdminSidebar />
@@ -668,7 +684,7 @@ export default function StaffHomePage() {
               <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-[#252525]">
                 DashBoard
               </h1>
-              <div className="sm:hidden shrink-0">{storeToggleButton}</div>
+              <div className="sm:hidden shrink-0">{signOutButton}</div>
             </div>
             <p className="text-xs text-[#666666] mt-0.5">
               Welcome back, {adminProfile?.display_name || adminUser.email?.split('@')[0]}
@@ -676,7 +692,7 @@ export default function StaffHomePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-            <div className="hidden sm:block">{storeToggleButton}</div>
+            {storeToggleButton}
 
             <button
               type="button"
@@ -688,19 +704,7 @@ export default function StaffHomePage() {
               <span>Refresh</span>
             </button>
 
-            <button
-              type="button"
-              onClick={handleSignOut}
-              disabled={signingOut}
-              className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-[#D94A43] px-4 py-2 text-xs font-bold text-[#D94A43] hover:text-white transition shadow-xs active:scale-95 disabled:opacity-50"
-            >
-              {signingOut ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <LogOut className="h-3.5 w-3.5" />
-              )}
-              <span>Sign Out</span>
-            </button>
+            <div className="hidden sm:block">{signOutButton}</div>
           </div>
         </header>
 
