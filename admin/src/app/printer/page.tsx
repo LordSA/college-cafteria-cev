@@ -574,7 +574,7 @@ export default function PrinterKioskPage() {
                 {activeReceipt && thermalInput ? (
                   <div className="mt-6 w-full max-w-[74mm] mx-auto bg-white border border-black overflow-hidden shadow-xs">
                     {settings.printMode === 'text' ? (
-                      <pre className="p-3 font-mono text-[10px] leading-snug whitespace-pre-wrap text-black bg-white">
+                      <pre className="p-2 font-mono text-[10px] leading-snug whitespace-pre overflow-x-hidden text-black bg-white">
                         {plainTextReceipt}
                       </pre>
                     ) : receiptPngUrl ? (
@@ -633,10 +633,6 @@ export default function PrinterKioskPage() {
                             <span className="uppercase font-bold">
                               {thermalInput.paymentMethod === 'pay_later' ? 'PAY LATER (STAFF)' : thermalInput.paymentMethod}
                             </span>
-                          </div>
-                          <div className="flex justify-between text-[9px]">
-                            <span>Order Status:</span>
-                            <span className="font-bold">{thermalInput.orderStage}</span>
                           </div>
                         </div>
 

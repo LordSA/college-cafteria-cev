@@ -617,63 +617,66 @@ export default function StaffHomePage() {
       scanResult.ineligibility_reason?.toLowerCase().includes('expired'))
   );
 
+  const storeToggleButton = (
+    <button
+      type="button"
+      onClick={handleToggleCanteenStatus}
+      disabled={statusLoading || togglePending}
+      className={`relative inline-flex h-9 w-40 sm:w-44 items-center rounded-full p-1 transition-all duration-300 focus:outline-none shadow-xs border cursor-pointer shrink-0 ${
+        isCanteenOpen
+          ? 'bg-[#EBFBF2] border-emerald-300 text-emerald-800'
+          : 'bg-[#FFF2F0] border-rose-300 text-rose-800'
+      }`}
+      title={isCanteenOpen ? 'Canteen is OPEN — Click to close' : 'Canteen is CLOSED — Click to open'}
+    >
+      <span
+        className={`absolute top-1 bottom-1 w-[4.75rem] sm:w-[5.25rem] rounded-full transition-transform duration-300 flex items-center justify-center font-black text-[11px] shadow-sm select-none ${
+          isCanteenOpen
+            ? 'translate-x-0 bg-emerald-600 text-white'
+            : 'translate-x-[4.75rem] sm:translate-x-[5.25rem] bg-rose-600 text-white'
+        }`}
+      >
+        {togglePending ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : isCanteenOpen ? (
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+            OPEN
+          </span>
+        ) : (
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-white" />
+            CLOSED
+          </span>
+        )}
+      </span>
+      <span className="w-full flex items-center justify-between px-3 text-[10px] font-bold select-none">
+        <span className={isCanteenOpen ? 'opacity-0' : 'text-emerald-700 ml-1'}>Open</span>
+        <span className={!isCanteenOpen ? 'opacity-0' : 'text-rose-700 mr-1'}>Closed</span>
+      </span>
+    </button>
+  );
+
   return (
     <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
       <AdminSidebar />
 
       <div className="flex-1 p-5 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-7 overflow-x-hidden min-w-0">
-        <header className="xl:col-span-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-5">
-          <div className="flex items-center gap-3.5">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-[#252525]">
-                  DashBoard
-                </h1>
-              </div>
-              <p className="text-xs text-[#666666] mt-0.5">
-                Welcome back, {adminProfile?.display_name || adminUser.email?.split('@')[0]}
-              </p>
+        <header className="xl:col-span-12 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#EEEEEE] pb-5">
+          <div className="w-full sm:w-auto">
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-[#252525]">
+                DashBoard
+              </h1>
+              <div className="sm:hidden shrink-0">{storeToggleButton}</div>
             </div>
+            <p className="text-xs text-[#666666] mt-0.5">
+              Welcome back, {adminProfile?.display_name || adminUser.email?.split('@')[0]}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-            <button
-              type="button"
-              onClick={handleToggleCanteenStatus}
-              disabled={statusLoading || togglePending}
-              className={`relative inline-flex h-9 w-40 sm:w-44 items-center rounded-full p-1 transition-all duration-300 focus:outline-none shadow-xs border cursor-pointer ${
-                isCanteenOpen
-                  ? 'bg-[#EBFBF2] border-emerald-300 text-emerald-800'
-                  : 'bg-[#FFF2F0] border-rose-300 text-rose-800'
-              }`}
-              title={isCanteenOpen ? 'Canteen is OPEN — Click to close' : 'Canteen is CLOSED — Click to open'}
-            >
-              <span
-                className={`absolute top-1 bottom-1 w-[4.75rem] sm:w-[5.25rem] rounded-full transition-transform duration-300 flex items-center justify-center font-black text-[11px] shadow-sm select-none ${
-                  isCanteenOpen
-                    ? 'translate-x-0 bg-emerald-600 text-white'
-                    : 'translate-x-[4.75rem] sm:translate-x-[5.25rem] bg-rose-600 text-white'
-                }`}
-              >
-                {togglePending ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : isCanteenOpen ? (
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
-                    OPEN
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                    CLOSED
-                  </span>
-                )}
-              </span>
-              <span className="w-full flex items-center justify-between px-3 text-[10px] font-bold select-none">
-                <span className={isCanteenOpen ? 'opacity-0' : 'text-emerald-700 ml-1'}>Open</span>
-                <span className={!isCanteenOpen ? 'opacity-0' : 'text-rose-700 mr-1'}>Closed</span>
-              </span>
-            </button>
+            <div className="hidden sm:block">{storeToggleButton}</div>
 
             <button
               type="button"

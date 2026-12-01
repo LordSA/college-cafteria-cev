@@ -185,6 +185,35 @@ function snapCanvasToPureMonochrome(canvas: HTMLCanvasElement, width: number, he
   ctx.putImageData(imgData, 0, 0);
 }
 
+const RECEIPT_MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
+
+function drawTrackedCenteredText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  y: number,
+  letterGap: number,
+  extraBoldStrokeWidth = 0
+) {
+  const chars = Array.from(text);
+  if (chars.length === 0) return;
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const totalWidth = widths.reduce((sum, w) => sum + w, 0) + letterGap * (chars.length - 1);
+  let cursorX = centerX - totalWidth / 2;
+  ctx.save();
+  ctx.textAlign = 'left';
+  chars.forEach((ch, idx) => {
+    if (extraBoldStrokeWidth > 0) {
+      ctx.lineWidth = extraBoldStrokeWidth;
+      ctx.strokeStyle = '#000000';
+      ctx.strokeText(ch, cursorX, y);
+    }
+    ctx.fillText(ch, cursorX, y);
+    cursorX += (widths[idx] ?? 0) + letterGap;
+  });
+  ctx.restore();
+}
+
 export async function renderThermalReceiptPng(
   input: ThermalReceiptRenderInput,
   marginMm = 0
@@ -199,7 +228,7 @@ export async function renderThermalReceiptPng(
   measureCanvas.width = W;
   measureCanvas.height = 100;
   const mCtx = measureCanvas.getContext('2d')!;
-  mCtx.font = `600 ${21 * S}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+  mCtx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
 
   const prewrappedItems = input.items.map((item) => {
     const wrappedName = wrapTextLines(mCtx, item.name, contentWidth - 190 * S);
@@ -209,7 +238,7 @@ export async function renderThermalReceiptPng(
     };
   });
 
-  mCtx.font = `700 ${18 * S}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+  mCtx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
   const footerLines = wrapTextLines(
     mCtx,
     input.footerNotice || 'Thank you for dining at College Cafeteria!',
@@ -225,10 +254,10 @@ export async function renderThermalReceiptPng(
   estimatedHeight += 108 * S;
   estimatedHeight += 38 * S;
   for (const row of prewrappedItems) {
-    estimatedHeight += Math.max(1, row.nameLines.length) * 28 * S + 10 * S;
+    estimatedHeight += Math.max(1, row.nameLines.length) * 26 * S + 8 * S;
   }
-  estimatedHeight += 165 * S;
-  estimatedHeight += Math.max(1, footerLines.length) * 24 * S;
+  estimatedHeight += 130 * S;
+  estimatedHeight += Math.max(1, footerLines.length) * 25 * S;
   estimatedHeight += 48 * S;
 
   const canvas = document.createElement('canvas');
@@ -250,12 +279,12 @@ export async function renderThermalReceiptPng(
     y += logoSize + 10 * S;
   }
 
-  ctx.textAlign = 'center';
-  ctx.font = `900 ${28 * S}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`;
-  ctx.fillText('CAFETERIA CEV', W / 2, y);
-  y += 34 * S;
+  ctx.font = `900 ${22 * S}px ${RECEIPT_MONO_FONT}`;
+  drawTrackedCenteredText(ctx, 'CAFETERIA CEV', W / 2, y, 3.0 * S, 1.1 * S);
+  y += 32 * S;
 
-  ctx.font = `800 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.textAlign = 'center';
+  ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
   ctx.fillText('RECEIPT', W / 2, y);
   y += 28 * S;
 
@@ -264,12 +293,12 @@ export async function renderThermalReceiptPng(
 
   const drawKv = (label: string, value: string) => {
     ctx.textAlign = 'left';
-    ctx.font = `700 ${20 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
     ctx.fillText(label, sidePad, y);
     ctx.textAlign = 'right';
-    ctx.font = `900 ${20 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
     ctx.fillText(value, rightX, y);
-    y += 28 * S;
+    y += 26 * S;
   };
 
   drawKv('Order #:', input.orderNumber);
@@ -281,28 +310,28 @@ export async function renderThermalReceiptPng(
   y += 14 * S;
 
   ctx.textAlign = 'left';
-  ctx.font = `900 ${18 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
   ctx.fillText('ITEM', sidePad, y);
   ctx.textAlign = 'right';
-  ctx.fillText('QTY x RATE', rightX - 96 * S, y);
+  ctx.fillText('QTY x RATE', rightX - 102 * S, y);
   ctx.fillText('TOTAL', rightX, y);
   y += 26 * S;
 
   for (const row of prewrappedItems) {
     const { item, nameLines } = row;
     ctx.textAlign = 'left';
-    ctx.font = `700 ${20 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
     nameLines.forEach((line, idx) => {
-      ctx.fillText(line, sidePad, y + idx * 26 * S);
+      ctx.fillText(line, sidePad, y + idx * 25 * S);
     });
 
     ctx.textAlign = 'right';
-    ctx.font = `700 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-    ctx.fillText(`${item.quantity} x ₹${(item.unitPrice / 100).toFixed(0)}`, rightX - 96 * S, y);
-    ctx.font = `900 ${20 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
+    ctx.fillText(`${item.quantity} x ₹${(item.unitPrice / 100).toFixed(0)}`, rightX - 102 * S, y);
+    ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
     ctx.fillText(`₹${(item.lineTotal / 100).toFixed(2)}`, rightX, y);
 
-    y += Math.max(1, nameLines.length) * 26 * S + 8 * S;
+    y += Math.max(1, nameLines.length) * 25 * S + 7 * S;
   }
 
   y += 6 * S;
@@ -310,44 +339,36 @@ export async function renderThermalReceiptPng(
   y += 14 * S;
 
   ctx.textAlign = 'left';
-  ctx.font = `900 ${24 * S}px system-ui, -apple-system, sans-serif`;
+  ctx.font = `900 ${20 * S}px ${RECEIPT_MONO_FONT}`;
   ctx.fillText(input.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):', sidePad, y);
   ctx.textAlign = 'right';
   ctx.fillText(`₹${(input.total / 100).toFixed(2)}`, rightX, y);
-  y += 34 * S;
+  y += 28 * S;
 
   const methodLabel =
     input.paymentMethod === 'pay_later'
       ? 'PAY LATER (STAFF)'
       : input.paymentMethod.toUpperCase();
 
-  ctx.font = `700 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
   ctx.textAlign = 'left';
   ctx.fillText('Payment Method:', sidePad, y);
   ctx.textAlign = 'right';
-  ctx.font = `900 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
   ctx.fillText(methodLabel, rightX, y);
-  y += 26 * S;
-
-  ctx.textAlign = 'left';
-  ctx.font = `700 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-  ctx.fillText('Order Status:', sidePad, y);
-  ctx.textAlign = 'right';
-  ctx.font = `900 ${19 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-  ctx.fillText(input.orderStage, rightX, y);
-  y += 30 * S;
+  y += 28 * S;
 
   drawDashedLine(ctx, sidePad, rightX, y);
   y += 14 * S;
 
   ctx.textAlign = 'center';
-  ctx.font = `700 ${18 * S}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
   footerLines.forEach((line) => {
     ctx.fillText(line, W / 2, y);
-    y += 23 * S;
+    y += 25 * S;
   });
 
-  const finalHeight = Math.max(200 * S, y + 16 * S);
+  const finalHeight = Math.max(180 * S, y + 16 * S);
   const trimmedCanvas = document.createElement('canvas');
   trimmedCanvas.width = W;
   trimmedCanvas.height = finalHeight;
@@ -367,24 +388,63 @@ export async function renderThermalReceiptPng(
   };
 }
 
+function wrapChars(text: string, maxCols: number): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [''];
+  const out: string[] = [];
+  let line = words[0] ?? '';
+
+  for (let i = 1; i < words.length; i++) {
+    const word = words[i] ?? '';
+    if (line.length + 1 + word.length <= maxCols) {
+      line = `${line} ${word}`;
+    } else {
+      out.push(line);
+      line = word;
+    }
+  }
+  out.push(line);
+  return out;
+}
+
 export function buildThermalPlainTextLines(input: ThermalReceiptRenderInput): string {
-  const divider = '------------------------------------------';
+  const LINE_WIDTH = 42;
+  const divider = '-'.repeat(LINE_WIDTH);
+  const centerLine = (text: string) => {
+    const t = text.trim();
+    if (t.length >= LINE_WIDTH) return t.slice(0, LINE_WIDTH);
+    const left = Math.floor((LINE_WIDTH - t.length) / 2);
+    return `${' '.repeat(left)}${t}`;
+  };
+  const kvLine = (label: string, value: string) => {
+    const l = label.trim();
+    const v = value.trim();
+    const maxL = Math.max(1, LINE_WIDTH - v.length - 1);
+    const clippedL = l.slice(0, maxL);
+    const spaces = Math.max(1, LINE_WIDTH - clippedL.length - v.length);
+    return `${clippedL}${' '.repeat(spaces)}${v}`;
+  };
+
   const lines: string[] = [
-    '             CAFETERIA CEV                ',
-    '                RECEIPT                   ',
+    centerLine('CAFETERIA CEV'),
+    centerLine('RECEIPT'),
     divider,
-    `Order #: ${input.orderNumber}`,
-    `Customer: ${input.customerName}`,
-    `Time: ${input.timeLabel}`,
+    kvLine('Order #:', input.orderNumber),
+    kvLine('Customer:', input.customerName.slice(0, 24)),
+    kvLine('Time:', input.timeLabel),
     divider,
-    'ITEM                QTY x RATE       TOTAL',
+    `${'ITEM'.padEnd(18, ' ')} ${'QTY x RATE'.padStart(11, ' ')} ${'TOTAL'.padStart(11, ' ')}`,
   ];
 
   input.items.forEach((item) => {
-    const qtyRate = `${item.quantity}xRs.${(item.unitPrice / 100).toFixed(0)}`;
+    const wrappedName = wrapChars(item.name, 18);
+    const qtyRate = `${item.quantity} x Rs.${(item.unitPrice / 100).toFixed(0)}`;
     const tot = `Rs.${(item.lineTotal / 100).toFixed(2)}`;
-    const namePart = item.name.slice(0, 19).padEnd(19, ' ');
-    lines.push(`${namePart} ${qtyRate.padStart(10, ' ')} ${tot.padStart(11, ' ')}`);
+    const firstPart = (wrappedName[0] || '').padEnd(18, ' ');
+    lines.push(`${firstPart} ${qtyRate.padStart(11, ' ')} ${tot.padStart(11, ' ')}`);
+    for (let i = 1; i < wrappedName.length; i++) {
+      lines.push(wrappedName[i]!);
+    }
   });
 
   const methodLabel =
@@ -394,12 +454,18 @@ export function buildThermalPlainTextLines(input: ThermalReceiptRenderInput): st
 
   lines.push(divider);
   lines.push(
-    `${input.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):'} Rs.${(input.total / 100).toFixed(2)}`
+    kvLine(
+      input.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):',
+      `Rs.${(input.total / 100).toFixed(2)}`
+    )
   );
-  lines.push(`Payment Method: ${methodLabel}`);
-  lines.push(`Order Status: ${input.orderStage}`);
+  lines.push(kvLine('Payment Method:', methodLabel));
   lines.push(divider);
-  lines.push(input.footerNotice || 'Thank you for dining at College Cafeteria!');
+
+  const footerText = input.footerNotice || 'Thank you for dining at College Cafeteria!';
+  wrapChars(footerText, LINE_WIDTH).forEach((line) => {
+    lines.push(centerLine(line));
+  });
   lines.push('\n\n\n');
 
   return lines.join('\n');
