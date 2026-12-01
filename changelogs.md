@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **24-Row Banded ESC/POS Raster, Configurable Serial Baud Rate, WebUSB Lock Diagnostics & Flush Top-Left 80mm Print CSS (`admin/src/lib/thermalReceipt.ts`, `admin/src/lib/printerSettings.ts`, `admin/src/app/printer/page.tsx`, `admin/src/app/printer/settings/page.tsx`, `admin/src/app/orders/receipt/page.tsx`, `customer/src/app/orders/receipt/page.tsx`)**:
+  - Updated `thermalReceipt.ts` raster encoder to slice 576px 1-bit bitmaps into horizontal 24-row `GS v 0` bands (`[0x1b, 0x40]` once per copy, `12ms` inter-band pacing, and `[0x1b, 0x64, 0x05, 0x1d, 0x56, 0x42, 0x00]` 5-line feed + partial cut at the end) to avoid buffer overflow on budget 4KB–8KB 80mm printers.
+  - Added configurable `serialBaudRate` (`9600`, `38400`, `115200`; default `115200`) to `PrinterSettingsConfig` and `/printer/settings`, wired into `sendChunksOverSerial`.
+  - Returned structured `DirectPrintResult` diagnostics from `printCanvasViaEscPosIfPaired` / `printTextViaEscPosIfPaired` to surface explicit Windows `USBPRINT.SYS` driver lock warnings in `/printer` and `/printer/settings`.
+  - Updated `@page` and `@media print` rules across printer and receipt views to `@page { size: 80mm auto; margin: 0mm; }` with flush top-left `html, body { width: 80mm !important; margin: 0 !important; padding: 0 !important; }` and `12mm` bottom cutter-feed padding (`pb-[12mm]`).
 - **Customer Stock-Out Visibility & Profile Avatar Persistence Fixes (`customer/src/app/page.tsx`, `customer/src/app/menu/page.tsx`, `customer/src/context/AuthContext.tsx`, `customer/src/app/profile/page.tsx`, `customer/src/components/Navbar.tsx`)**:
   - Updated customer Home (`/`) and Menu (`/menu`) filtering so stocked-out dishes (`!is_available` or `track_inventory && stock_quantity <= 0`) are hidden from default browse/hot lists and category counts, while appearing in live search results labeled **Stock Out** with disabled Add controls.
   - Fixed `updateAvatarKey` and `fetchProfile` in `AuthContext.tsx` to persist `avatar_key` through the service-role backend endpoint `PATCH /api/v1/auth/me/profile` (and `GET /api/v1/auth/me`), preventing client-side Supabase RLS failures and updating profile and header avatars immediately without stale reloads.

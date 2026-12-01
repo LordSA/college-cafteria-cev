@@ -1,4 +1,5 @@
 export type PrintDispatchMode = 'auto' | 'direct_hardware' | 'system_spooler';
+export type SerialBaudRate = 9600 | 38400 | 115200;
 
 export interface PrinterSettingsConfig {
   selectedPrinterId: string;
@@ -12,6 +13,7 @@ export interface PrinterSettingsConfig {
   footerNotice: string;
   printMode: 'image' | 'text';
   printDispatchMode: PrintDispatchMode;
+  serialBaudRate: SerialBaudRate;
 }
 
 export const PRINTER_SETTINGS_STORAGE_KEY = 'cafteria_printer_terminal_settings_v2';
@@ -28,6 +30,7 @@ export const DEFAULT_PRINTER_SETTINGS: PrinterSettingsConfig = {
   footerNotice: 'Thank you for dining at College Cafeteria!',
   printMode: 'image',
   printDispatchMode: 'auto',
+  serialBaudRate: 115200,
 };
 
 export function loadPrinterSettings(): PrinterSettingsConfig {
@@ -44,12 +47,19 @@ export function loadPrinterSettings(): PrinterSettingsConfig {
       parsed.printDispatchMode === 'auto'
         ? parsed.printDispatchMode
         : 'auto';
+    const serialBaudRate: SerialBaudRate =
+      parsed.serialBaudRate === 9600 ||
+      parsed.serialBaudRate === 38400 ||
+      parsed.serialBaudRate === 115200
+        ? parsed.serialBaudRate
+        : 115200;
     return {
       ...DEFAULT_PRINTER_SETTINGS,
       ...parsed,
       paperWidthMm: 80,
       printMarginMm: typeof parsed.printMarginMm === 'number' ? parsed.printMarginMm : 0,
       printDispatchMode: dispatchMode,
+      serialBaudRate,
     };
   } catch {
     return { ...DEFAULT_PRINTER_SETTINGS };

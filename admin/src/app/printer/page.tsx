@@ -91,7 +91,6 @@ export default function PrinterKioskPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [settings, setSettings] = useState<PrinterSettingsConfig>(loadPrinterSettings);
   const [receiptPngUrl, setReceiptPngUrl] = useState<string | null>(null);
-  const [pageHeightMm, setPageHeightMm] = useState<number>(120);
   const [pairedPrinters, setPairedPrinters] = useState<PairedDirectPrinter[]>([]);
   const [preloadedLogoUrl, setPreloadedLogoUrl] = useState<string | null>(null);
 
@@ -154,24 +153,27 @@ export default function PrinterKioskPage() {
           return printTextViaEscPosIfPaired(
             targetText,
             currentSettings.selectedPrinterId,
-            currentSettings.copies
+            currentSettings.copies,
+            currentSettings.serialBaudRate
           );
         }
         if (targetCanvas) {
           return printCanvasViaEscPosIfPaired(
             targetCanvas,
             currentSettings.selectedPrinterId,
-            currentSettings.copies
+            currentSettings.copies,
+            currentSettings.serialBaudRate
           );
         }
-        return false;
+        return { ok: false, error: 'Receipt bitmap is not ready yet.' };
       };
 
       if (currentSettings.printDispatchMode === 'direct_hardware') {
-        const ok = await tryDirectEscPos();
-        if (!ok) {
+        const res = await tryDirectEscPos();
+        if (!res.ok) {
           setErrorMessage(
-            'Direct USB/Serial thermal printer is not paired or unreachable. Pair your printer in Printer Settings or switch dispatch mode to Auto / System Spooler.'
+            res.error ||
+              'Direct USB/Serial thermal printer is not paired or unreachable. Pair your printer in Printer Settings or switch dispatch mode to Auto / Spool.'
           );
         }
         return;
@@ -185,8 +187,13 @@ export default function PrinterKioskPage() {
       if (!isSystemDriver || currentSettings.printDispatchMode === 'auto') {
         const hasPaired = !isSystemDriver || pairedPrinters.length > 0;
         if (hasPaired) {
-          const printedDirect = await tryDirectEscPos();
-          if (printedDirect) return;
+          const directRes = await tryDirectEscPos();
+          if (directRes.ok) return;
+          if (directRes.usbDriverLocked || !isSystemDriver) {
+            if (directRes.error) {
+              setErrorMessage(directRes.error);
+            }
+          }
         }
       }
 
@@ -204,11 +211,10 @@ export default function PrinterKioskPage() {
     }
 
     const thermalInput = toThermalInput(activeReceipt);
-    renderThermalReceiptPng(thermalInput, settings.printMarginMm).then(({ dataUrl, canvas, heightMm }) => {
+    renderThermalReceiptPng(thermalInput, settings.printMarginMm).then(({ dataUrl, canvas }) => {
       if (!cancelled) {
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
-        setPageHeightMm(heightMm);
       }
     });
 
@@ -335,13 +341,12 @@ export default function PrinterKioskPage() {
         setStatusMessage(`Order #${resolvedReceipt.order_number} verified and collected successfully`);
 
         const inputPayload = toThermalInput(resolvedReceipt);
-        const { dataUrl, canvas, heightMm } = await renderThermalReceiptPng(
+        const { dataUrl, canvas } = await renderThermalReceiptPng(
           inputPayload,
           settings.printMarginMm
         );
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
-        setPageHeightMm(heightMm);
 
         if (settings.autoPrint) {
           const textPayload = buildThermalPlainTextLines(inputPayload);
@@ -364,16 +369,12 @@ export default function PrinterKioskPage() {
 
   const thermalInput = activeReceipt ? toThermalInput(activeReceipt) : null;
   const plainTextReceipt = thermalInput ? buildThermalPlainTextLines(thermalInput) : '';
-  const effectiveHeightMm =
-    settings.printMode === 'text'
-      ? Math.max(85, Math.ceil((plainTextReceipt.split('\n').length || 12) * 4.5 + settings.printMarginMm * 2 + 12))
-      : pageHeightMm;
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
         @page {
-          size: 80mm ${effectiveHeightMm}mm;
+          size: 80mm auto;
           margin: 0mm;
         }
         @media print {
@@ -382,7 +383,7 @@ export default function PrinterKioskPage() {
             min-width: 80mm !important;
             max-width: 80mm !important;
             height: auto !important;
-            margin: 0 auto !important;
+            margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
             color: #000000 !important;
@@ -393,11 +394,11 @@ export default function PrinterKioskPage() {
           }
         }
       `}</style>
-      <div className="hidden print:block w-[80mm] max-w-[80mm] mx-auto bg-white text-black m-0 p-0 pb-[11mm]">
+      <div className="hidden print:block w-[74mm] max-w-[74mm] bg-white text-black m-0 p-0 pb-[12mm]">
         {activeReceipt && Array.from({ length: settings.copies }).map((_, copyIdx) => (
           <div
             key={copyIdx}
-            className={`w-[74mm] max-w-[74mm] mx-auto bg-white text-black ${copyIdx < settings.copies - 1 ? 'break-after-page pb-4' : ''}`}
+            className={`w-full bg-white text-black ${copyIdx < settings.copies - 1 ? 'break-after-page pb-4' : ''}`}
           >
             {settings.printMode === 'text' ? (
               <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">

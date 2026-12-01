@@ -126,13 +126,11 @@ function ReceiptContent() {
     );
   }
 
-  const thermalPageHeightMm = Math.max(150, Math.ceil(135 + (receipt.items?.length || 1) * 12 + 12));
-
   return (
-    <div className="mx-auto max-w-2xl print:max-w-[80mm] print:w-[80mm] print:mx-auto space-y-6 print:space-y-0">
+    <div className="mx-auto max-w-2xl print:max-w-[80mm] print:w-[80mm] print:mx-0 space-y-6 print:space-y-0">
       <style>{`
         @page {
-          size: 80mm ${thermalPageHeightMm}mm;
+          size: 80mm auto;
           margin: 0mm;
         }
         @media print {
@@ -141,7 +139,7 @@ function ReceiptContent() {
             min-width: 80mm !important;
             max-width: 80mm !important;
             height: auto !important;
-            margin: 0 auto !important;
+            margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
             color: #000000 !important;
@@ -170,7 +168,7 @@ function ReceiptContent() {
         </button>
       </div>
 
-      <div className="rounded-3xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822] p-8 shadow-sm print:border-none print:shadow-none print:p-2 print:pb-[11mm] print:bg-white print:text-black print:w-[74mm] print:max-w-[74mm] print:mx-auto print:space-y-3 space-y-6 text-stone-900 dark:text-stone-100 font-sans">
+      <div className="rounded-3xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822] p-8 shadow-sm print:border-none print:shadow-none print:p-2 print:pb-[12mm] print:bg-white print:text-black print:w-[74mm] print:max-w-[74mm] print:mx-0 print:space-y-3 space-y-6 text-stone-900 dark:text-stone-100 font-sans">
         <div className="border-b border-stone-200 dark:border-white/10 pb-6 print:pb-3 text-center space-y-2 print:space-y-1">
           <img src="/logo/logo_bl.svg" alt="icon" loading="eager" decoding="sync" className="h-16 print:h-10 w-full object-contain" />
           <h1 className="text-xl print:text-sm font-extrabold tracking-tight text-[#252525] uppercase">

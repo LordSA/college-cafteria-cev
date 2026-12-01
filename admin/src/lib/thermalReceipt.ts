@@ -32,6 +32,12 @@ export interface PairedDirectPrinter {
   detail: string;
 }
 
+export interface DirectPrintResult {
+  ok: boolean;
+  error?: string;
+  usbDriverLocked?: boolean;
+}
+
 const RENDER_SCALE = 2;
 const OUTPUT_DOTS_WIDTH = 576;
 const CANVAS_WIDTH = OUTPUT_DOTS_WIDTH * RENDER_SCALE;
@@ -419,7 +425,14 @@ function downsampleForThermalHead(sourceCanvas: HTMLCanvasElement): HTMLCanvasEl
   return out;
 }
 
-function canvasToEscPosRasterPayload(sourceCanvas: HTMLCanvasElement, copies: number): Uint8Array {
+const RASTER_BAND_ROWS = 24;
+const BAND_DELAY_MS = 12;
+
+function delayMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function canvasToEscPosRasterChunks(sourceCanvas: HTMLCanvasElement, copies: number): Uint8Array[] {
   const thermalCanvas = downsampleForThermalHead(sourceCanvas);
   const ctx = thermalCanvas.getContext('2d')!;
   const width = thermalCanvas.width;
@@ -427,59 +440,64 @@ function canvasToEscPosRasterPayload(sourceCanvas: HTMLCanvasElement, copies: nu
   const imgData = ctx.getImageData(0, 0, width, height).data;
 
   const bytesPerRow = Math.ceil(width / 8);
-  const header = [0x1b, 0x40, 0x1d, 0x76, 0x30, 0x00];
   const xL = bytesPerRow & 0xff;
   const xH = (bytesPerRow >> 8) & 0xff;
-  const yL = height & 0xff;
-  const yH = (height >> 8) & 0xff;
 
-  const raster = new Uint8Array(bytesPerRow * height);
-  for (let row = 0; row < height; row++) {
-    for (let colByte = 0; colByte < bytesPerRow; colByte++) {
-      let byteVal = 0;
-      for (let bit = 0; bit < 8; bit++) {
-        const x = colByte * 8 + bit;
-        if (x < width) {
-          const idx = (row * width + x) * 4;
-          const lum = ((imgData[idx] ?? 255) + (imgData[idx + 1] ?? 255) + (imgData[idx + 2] ?? 255)) / 3;
-          if (lum < 165) {
-            byteVal |= 1 << (7 - bit);
+  const chunks: Uint8Array[] = [];
+  const initCmd = new Uint8Array([0x1b, 0x40]);
+  const cutAndFeed = new Uint8Array([0x1b, 0x64, 0x05, 0x1d, 0x56, 0x42, 0x00]);
+
+  for (let c = 0; c < Math.max(1, copies); c++) {
+    chunks.push(initCmd);
+
+    for (let rowStart = 0; rowStart < height; rowStart += RASTER_BAND_ROWS) {
+      const bandRows = Math.min(RASTER_BAND_ROWS, height - rowStart);
+      const yL = bandRows & 0xff;
+      const yH = (bandRows >> 8) & 0xff;
+      const header = [0x1d, 0x76, 0x30, 0x00, xL, xH, yL, yH];
+      const bandPacket = new Uint8Array(header.length + bytesPerRow * bandRows);
+      bandPacket.set(header, 0);
+
+      for (let r = 0; r < bandRows; r++) {
+        const srcRow = rowStart + r;
+        for (let colByte = 0; colByte < bytesPerRow; colByte++) {
+          let byteVal = 0;
+          for (let bit = 0; bit < 8; bit++) {
+            const x = colByte * 8 + bit;
+            if (x < width) {
+              const idx = (srcRow * width + x) * 4;
+              const lum = ((imgData[idx] ?? 255) + (imgData[idx + 1] ?? 255) + (imgData[idx + 2] ?? 255)) / 3;
+              if (lum < 165) {
+                byteVal |= 1 << (7 - bit);
+              }
+            }
           }
+          bandPacket[header.length + r * bytesPerRow + colByte] = byteVal;
         }
       }
-      raster[row * bytesPerRow + colByte] = byteVal;
+
+      chunks.push(bandPacket);
     }
+
+    chunks.push(cutAndFeed);
   }
 
-  const cutAndFeed = [0x1b, 0x64, 0x04, 0x1d, 0x56, 0x42, 0x0a];
-  const copyBlockLen = header.length + 4 + raster.length + cutAndFeed.length;
-  const totalBytes = new Uint8Array(copyBlockLen * Math.max(1, copies));
-
-  for (let c = 0; c < Math.max(1, copies); c++) {
-    const base = c * copyBlockLen;
-    totalBytes.set([...header, xL, xH, yL, yH], base);
-    totalBytes.set(raster, base + header.length + 4);
-    totalBytes.set(cutAndFeed, base + header.length + 4 + raster.length);
-  }
-
-  return totalBytes;
+  return chunks;
 }
 
-function buildEscPosTextPayload(text: string, copies: number): Uint8Array {
+function buildEscPosTextChunks(text: string, copies: number): Uint8Array[] {
   const sanitized = text.replace(/[^\x09\x0a\x0d\x20-\x7e]/g, ' ');
   const textBytes = new TextEncoder().encode(sanitized);
-  const initBytes = [0x1b, 0x40];
-  const cutBytes = [0x1b, 0x64, 0x04, 0x1d, 0x56, 0x42, 0x0a];
-  const blockLen = initBytes.length + textBytes.length + cutBytes.length;
-  const out = new Uint8Array(blockLen * Math.max(1, copies));
+  const initBytes = new Uint8Array([0x1b, 0x40]);
+  const cutBytes = new Uint8Array([0x1b, 0x64, 0x05, 0x1d, 0x56, 0x42, 0x00]);
+  const chunks: Uint8Array[] = [];
 
   for (let c = 0; c < Math.max(1, copies); c++) {
-    const base = c * blockLen;
-    out.set(initBytes, base);
-    out.set(textBytes, base + initBytes.length);
-    out.set(cutBytes, base + initBytes.length + textBytes.length);
+    chunks.push(initBytes);
+    chunks.push(textBytes);
+    chunks.push(cutBytes);
   }
-  return out;
+  return chunks;
 }
 
 export async function getPairedDirectPrinters(): Promise<PairedDirectPrinter[]> {
@@ -520,12 +538,17 @@ export async function getPairedDirectPrinters(): Promise<PairedDirectPrinter[]> 
   return list;
 }
 
-async function sendBytesOverUsb(payload: Uint8Array, preferredPrinterId?: string): Promise<boolean> {
+async function sendChunksOverUsb(chunks: Uint8Array[], preferredPrinterId?: string): Promise<DirectPrintResult> {
+  let openedDevice: any = null;
   try {
     const navUsb = (navigator as any).usb;
-    if (!navUsb || typeof navUsb.getDevices !== 'function') return false;
+    if (!navUsb || typeof navUsb.getDevices !== 'function') {
+      return { ok: false, error: 'WebUSB is unavailable in this browser.' };
+    }
     const devices: any[] = await navUsb.getDevices();
-    if (!devices || devices.length === 0) return false;
+    if (!devices || devices.length === 0) {
+      return { ok: false, error: 'No WebUSB printer is currently paired.' };
+    }
 
     const target =
       (preferredPrinterId?.startsWith('usb:')
@@ -542,8 +565,11 @@ async function sendBytesOverUsb(payload: Uint8Array, preferredPrinterId?: string
       ) ||
       devices[0];
 
-    if (!target) return false;
+    if (!target) {
+      return { ok: false, error: 'Selected WebUSB printer could not be found.' };
+    }
 
+    openedDevice = target;
     await target.open();
     if (!target.configuration) {
       await target.selectConfiguration(1);
@@ -555,7 +581,7 @@ async function sendBytesOverUsb(payload: Uint8Array, preferredPrinterId?: string
       ) || target.configuration?.interfaces?.[0];
     if (!iface) {
       await target.close();
-      return false;
+      return { ok: false, error: 'No printable USB interface found on device.' };
     }
 
     await target.claimInterface(iface.interfaceNumber);
@@ -564,27 +590,65 @@ async function sendBytesOverUsb(payload: Uint8Array, preferredPrinterId?: string
     );
     if (!outEp) {
       await target.close();
-      return false;
+      return { ok: false, error: 'No USB OUT bulk endpoint available on device.' };
     }
 
-    const chunkSize = 1024;
-    for (let offset = 0; offset < payload.length; offset += chunkSize) {
-      await target.transferOut(outEp.endpointNumber, payload.slice(offset, offset + chunkSize));
+    const usbPacketSize = 1024;
+    for (let b = 0; b < chunks.length; b++) {
+      const band = chunks[b]!;
+      for (let offset = 0; offset < band.length; offset += usbPacketSize) {
+        await target.transferOut(outEp.endpointNumber, band.slice(offset, offset + usbPacketSize));
+      }
+      if (b < chunks.length - 1) {
+        await delayMs(BAND_DELAY_MS);
+      }
     }
 
     await target.close();
-    return true;
-  } catch {
-    return false;
+    return { ok: true };
+  } catch (err: any) {
+    try {
+      if (openedDevice?.opened) {
+        await openedDevice.close();
+      }
+    } catch {}
+    const msg = String(err?.message || err || '');
+    const errName = String(err?.name || '');
+    const isDriverLock =
+      errName === 'SecurityError' ||
+      errName === 'NetworkError' ||
+      errName === 'NotAllowedError' ||
+      /access denied|unable to claim|claim|exclusive|protected interface|in use/i.test(msg);
+
+    if (isDriverLock) {
+      return {
+        ok: false,
+        usbDriverLocked: true,
+        error:
+          'Windows spooler driver (USBPRINT.SYS) is locking this USB printer from WebUSB. Switch Dispatch Method to Spool (System Spooler) or bind a WinUSB driver (e.g., via Zadig) for Direct WebUSB.',
+      };
+    }
+    return {
+      ok: false,
+      error: msg ? `WebUSB print failed: ${msg}` : 'WebUSB print transfer failed.',
+    };
   }
 }
 
-async function sendBytesOverSerial(payload: Uint8Array, preferredPrinterId?: string): Promise<boolean> {
+async function sendChunksOverSerial(
+  chunks: Uint8Array[],
+  preferredPrinterId?: string,
+  baudRate = 115200
+): Promise<DirectPrintResult> {
   try {
     const navSerial = (navigator as any).serial;
-    if (!navSerial || typeof navSerial.getPorts !== 'function') return false;
+    if (!navSerial || typeof navSerial.getPorts !== 'function') {
+      return { ok: false, error: 'Web Serial is unavailable in this browser.' };
+    }
     const ports: any[] = await navSerial.getPorts();
-    if (!ports || ports.length === 0) return false;
+    if (!ports || ports.length === 0) {
+      return { ok: false, error: 'No Serial/COM printer port is currently paired.' };
+    }
 
     let targetPort = ports[0];
     if (preferredPrinterId?.startsWith('serial:')) {
@@ -599,51 +663,93 @@ async function sendBytesOverSerial(payload: Uint8Array, preferredPrinterId?: str
     }
 
     if (!targetPort.readable && !targetPort.writable) {
-      await targetPort.open({ baudRate: 9600 });
+      await targetPort.open({ baudRate });
     }
     const writer = targetPort.writable?.getWriter();
-    if (!writer) return false;
+    if (!writer) {
+      return { ok: false, error: 'Unable to open writable stream on Serial COM port.' };
+    }
 
-    await writer.write(payload);
-    writer.releaseLock();
-    return true;
-  } catch {
-    return false;
+    try {
+      for (let b = 0; b < chunks.length; b++) {
+        await writer.write(chunks[b]!);
+        if (b < chunks.length - 1) {
+          await delayMs(BAND_DELAY_MS);
+        }
+      }
+    } finally {
+      writer.releaseLock();
+    }
+
+    return { ok: true };
+  } catch (err: any) {
+    return {
+      ok: false,
+      error: err?.message ? `Serial COM print failed (${baudRate} baud): ${err.message}` : 'Serial COM print failed.',
+    };
   }
 }
 
 export async function printCanvasViaEscPosIfPaired(
   canvas: HTMLCanvasElement,
   preferredPrinterId?: string,
-  copies = 1
-): Promise<boolean> {
-  const payload = canvasToEscPosRasterPayload(canvas, copies);
+  copies = 1,
+  serialBaudRate = 115200
+): Promise<DirectPrintResult> {
+  const chunks = canvasToEscPosRasterChunks(canvas, copies);
 
   if (preferredPrinterId?.startsWith('serial:')) {
-    const serialOk = await sendBytesOverSerial(payload, preferredPrinterId);
-    if (serialOk) return true;
+    return sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
   }
 
-  const usbOk = await sendBytesOverUsb(payload, preferredPrinterId);
-  if (usbOk) return true;
+  if (preferredPrinterId?.startsWith('usb:')) {
+    return sendChunksOverUsb(chunks, preferredPrinterId);
+  }
 
-  return sendBytesOverSerial(payload, preferredPrinterId);
+  const usbResult = await sendChunksOverUsb(chunks, preferredPrinterId);
+  if (usbResult.ok) return usbResult;
+
+  const serialResult = await sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
+  if (serialResult.ok) return serialResult;
+
+  if (usbResult.usbDriverLocked) {
+    return usbResult;
+  }
+
+  return {
+    ok: false,
+    error: usbResult.error || serialResult.error || 'No direct USB/Serial printer available.',
+  };
 }
 
 export async function printTextViaEscPosIfPaired(
   text: string,
   preferredPrinterId?: string,
-  copies = 1
-): Promise<boolean> {
-  const payload = buildEscPosTextPayload(text, copies);
+  copies = 1,
+  serialBaudRate = 115200
+): Promise<DirectPrintResult> {
+  const chunks = buildEscPosTextChunks(text, copies);
 
   if (preferredPrinterId?.startsWith('serial:')) {
-    const serialOk = await sendBytesOverSerial(payload, preferredPrinterId);
-    if (serialOk) return true;
+    return sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
   }
 
-  const usbOk = await sendBytesOverUsb(payload, preferredPrinterId);
-  if (usbOk) return true;
+  if (preferredPrinterId?.startsWith('usb:')) {
+    return sendChunksOverUsb(chunks, preferredPrinterId);
+  }
 
-  return sendBytesOverSerial(payload, preferredPrinterId);
+  const usbResult = await sendChunksOverUsb(chunks, preferredPrinterId);
+  if (usbResult.ok) return usbResult;
+
+  const serialResult = await sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
+  if (serialResult.ok) return serialResult;
+
+  if (usbResult.usbDriverLocked) {
+    return usbResult;
+  }
+
+  return {
+    ok: false,
+    error: usbResult.error || serialResult.error || 'No direct USB/Serial printer available.',
+  };
 }

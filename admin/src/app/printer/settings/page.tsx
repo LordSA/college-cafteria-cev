@@ -62,7 +62,6 @@ export default function PrinterSettingsPage() {
   const [scannerTestValue, setScannerTestValue] = useState('');
   const [hidBurstInfo, setHidBurstInfo] = useState<string | null>(null);
   const [testPngUrl, setTestPngUrl] = useState<string | null>(null);
-  const [testHeightMm, setTestHeightMm] = useState<number>(115);
   const [testPrintError, setTestPrintError] = useState<string | null>(null);
 
   const keyTimestampsRef = useRef<number[]>([]);
@@ -320,9 +319,8 @@ export default function PrinterSettingsPage() {
   const handlePrintTestSlip = async () => {
     setTestPrintError(null);
     savePrinterSettings(config);
-    const { dataUrl, canvas, heightMm } = await renderThermalReceiptPng(testSlipInput, config.printMarginMm);
+    const { dataUrl, canvas } = await renderThermalReceiptPng(testSlipInput, config.printMarginMm);
     setTestPngUrl(dataUrl);
-    setTestHeightMm(heightMm);
 
     const isSystemDriver =
       !config.selectedPrinterId ||
@@ -334,17 +332,24 @@ export default function PrinterSettingsPage() {
         return printTextViaEscPosIfPaired(
           buildThermalPlainTextLines(testSlipInput),
           config.selectedPrinterId,
-          config.copies
+          config.copies,
+          config.serialBaudRate
         );
       }
-      return printCanvasViaEscPosIfPaired(canvas, config.selectedPrinterId, config.copies);
+      return printCanvasViaEscPosIfPaired(
+        canvas,
+        config.selectedPrinterId,
+        config.copies,
+        config.serialBaudRate
+      );
     };
 
     if (config.printDispatchMode === 'direct_hardware') {
-      const sent = await tryDirect();
-      if (!sent) {
+      const res = await tryDirect();
+      if (!res.ok) {
         setTestPrintError(
-          'No paired USB/Serial printer responded. Connect & pair a USB or Serial printer first, or switch Dispatch Method to Auto / System Spooler.'
+          res.error ||
+            'No paired USB/Serial printer responded. Connect & pair a USB or Serial printer first, or switch Print Dispatch Method to Auto / Spool.'
         );
       }
       return;
@@ -358,8 +363,11 @@ export default function PrinterSettingsPage() {
     }
 
     if (!isSystemDriver) {
-      const sent = await tryDirect();
-      if (sent) return;
+      const res = await tryDirect();
+      if (res.ok) return;
+      if (res.error) {
+        setTestPrintError(res.error);
+      }
     }
 
     setTimeout(() => {
@@ -379,7 +387,7 @@ export default function PrinterSettingsPage() {
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
         @page {
-          size: 80mm ${testHeightMm}mm;
+          size: 80mm auto;
           margin: 0mm;
         }
         @media print {
@@ -388,7 +396,7 @@ export default function PrinterSettingsPage() {
             min-width: 80mm !important;
             max-width: 80mm !important;
             height: auto !important;
-            margin: 0 auto !important;
+            margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
             color: #000000 !important;
@@ -718,6 +726,28 @@ export default function PrinterSettingsPage() {
 
                 <div>
                   <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                    Serial COM Baud Rate
+                  </span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([9600, 38400, 115200] as const).map((baud) => (
+                      <button
+                        key={baud}
+                        type="button"
+                        onClick={() => setConfig((prev) => ({ ...prev, serialBaudRate: baud }))}
+                        className={`rounded-full py-2 text-xs font-bold border transition ${
+                          config.serialBaudRate === baud
+                            ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                            : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                        }`}
+                      >
+                        {baud}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-semibold text-[#252525] mb-1.5">
                     Print Format Engine (B&amp;W Thermal)
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -787,20 +817,18 @@ export default function PrinterSettingsPage() {
           </div>
         </main>
 
-        <div className="hidden print:block w-[80mm] max-w-[80mm] mx-auto bg-white text-black m-0 p-0 pb-[11mm]">
-          <div className="w-[74mm] max-w-[74mm] mx-auto">
-            {config.printMode === 'text' ? (
-              <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
-                {buildThermalPlainTextLines(testSlipInput)}
-              </pre>
-            ) : testPngUrl ? (
-              <img src={testPngUrl} alt="80mm Test Slip" className="w-full h-auto block" />
-            ) : (
-              <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
-                {buildThermalPlainTextLines(testSlipInput)}
-              </pre>
-            )}
-          </div>
+        <div className="hidden print:block w-[74mm] max-w-[74mm] bg-white text-black m-0 p-0 pb-[12mm]">
+          {config.printMode === 'text' ? (
+            <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
+              {buildThermalPlainTextLines(testSlipInput)}
+            </pre>
+          ) : testPngUrl ? (
+            <img src={testPngUrl} alt="80mm Test Slip" className="w-full h-auto block" />
+          ) : (
+            <pre className="m-0 p-1 font-mono text-[10px] leading-snug whitespace-pre text-black bg-white">
+              {buildThermalPlainTextLines(testSlipInput)}
+            </pre>
+          )}
         </div>
 
         <div className="print:hidden">
