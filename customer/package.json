@@ -1,14 +1,15 @@
 {
-  "name": "cafteria-customer",
+  "name": "cafteria-cev",
   "version": "1.0.0",
   "private": true,
-  "description": "Cafteria - Customer Web Application",
+  "description": "Cafteria CEV",
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev --hostname 0.0.0.0 -p 3000",
     "build": "next build --webpack",
     "start": "next start -p 3000",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
@@ -22,6 +23,7 @@
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^22.10.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
