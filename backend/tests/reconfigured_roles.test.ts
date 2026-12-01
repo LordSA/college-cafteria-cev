@@ -975,4 +975,74 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     const totalChartSum = monthlyBody.data.chart_data.reduce((s: number, d: any) => s + d.totalRevenue, 0);
     expect(totalChartSum).toBe(150);
   });
+
+  it('GET /api/v1/admin/reports/export?range=monthly queries trailing 30 IST days instead of month-1st cutoff', async () => {
+    const adminUser = createMockUser('admin-export-m1', 'admin@campus.edu');
+    const adminProfile = createMockProfile('admin-export-m1', 'admin');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: adminUser,
+      profile: adminProfile,
+    });
+
+    let capturedGteIso = '';
+    const prevMonthOrderDate = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString();
+
+    const mockMonthlyExportDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              gte: vi.fn((_col: string, val: string) => {
+                capturedGteIso = val;
+                return {
+                  lte: vi.fn().mockReturnValue({
+                    order: vi.fn().mockResolvedValue({
+                      data: [
+                        {
+                          id: 'ord-m1',
+                          order_number: 'CAF-PREV-10',
+                          customer_id: 'cust-m1',
+                          total: 4000,
+                          payment_method: 'razorpay',
+                          payment_status: 'paid',
+                          paid_at: prevMonthOrderDate,
+                          created_at: prevMonthOrderDate,
+                          order_items: [{ item_name: 'Samosa', quantity: 2 }],
+                        },
+                      ],
+                      error: null,
+                    }),
+                  }),
+                };
+              }),
+            }),
+          };
+        }
+        return {
+          select: vi.fn().mockReturnValue({
+            in: vi.fn().mockResolvedValue({
+              data: [{ id: 'cust-m1', display_name: 'Student A', account_type: 'student' }],
+              error: null,
+            }),
+          }),
+        };
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockMonthlyExportDb as any);
+
+    const res = await app.request('/api/v1/admin/reports/export?range=monthly', {
+      headers: { Authorization: 'Bearer admin-token' },
+    });
+    expect(res.status).toBe(200);
+    const diffDays = (Date.now() - new Date(capturedGteIso).getTime()) / (24 * 60 * 60 * 1000);
+    expect(diffDays).toBeGreaterThanOrEqual(28);
+    expect(diffDays).toBeLessThanOrEqual(31);
+
+    const wb = XLSX.read(new Uint8Array(await res.arrayBuffer()), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json<any[]>(wb.Sheets[wb.SheetNames[0]!]!, { header: 1 });
+    expect(rows[1]![0]).toBe('CAF-PREV-10');
+    expect(rows[rows.length - 1]![4]).toBe(40);
+  });
 });

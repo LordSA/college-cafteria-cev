@@ -10,7 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
-- **Financial Velocity Graph Fixes (`backend/src/routes/reports.ts`, `admin/src/app/page.tsx`)**:
+- **Financial Velocity Graph & Monthly/All Excel Export Fixes (`backend/src/routes/reports.ts`, `admin/src/app/page.tsx`)**:
+  - Fixed `getDateRangeBounds` in `backend/src/routes/reports.ts` so `range=monthly` queries the trailing `30` IST days (`today - 29 days` through now) and `range=all` queries full history (`2020-01-01`), fixing empty `.xlsx` exports and empty KPI totals at the beginning of a calendar month (as well as `/financial` `range=all` exports), and added Supabase query error handling on `/export`.
   - Fixed `GET /api/v1/admin/reports/stats` to compute `daily`, `weekly`, and `monthly` date boundaries in `Asia/Kolkata` (IST) instead of Worker UTC, expand `daily` buckets across all 24 IST hours (`12am`–`10pm` instead of dropping `<8 AM` orders), and extend the `monthly` DB fetch window to cover the trailing 28 days so `Wk 1`–`Wk 4` render accurately on Day 1 of each month.
   - Updated `admin/src/app/page.tsx` to isolate velocity chart refreshes (`chartLoading` & `chartError`), apply active underline indicators dynamically across `Daily` / `Weekly` / `Monthly`, eliminate `preserveAspectRatio="none"` oval dot distortion using overlaid circular buttons with hover/click `₹` + order-count tooltips, align X-axis labels cleanly beneath data points, and prevent Y-axis label clipping.
 - **80mm Explicit Width Lock & Menu-Level Alert Threshold (`admin/src/app/printer/page.tsx`, `admin/src/app/printer/settings/page.tsx`, `admin/src/app/orders/receipt/page.tsx`, `customer/src/app/orders/receipt/page.tsx`, `backend/src/routes/menu.ts`, `admin/src/app/menu/page.tsx`, `admin/src/app/inventory/page.tsx`)**:

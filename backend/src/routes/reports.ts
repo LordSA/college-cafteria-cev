@@ -63,13 +63,17 @@ function getDateRangeBounds(range: string, from?: string, to?: string): { startD
     const todayMidnight = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
     startDate = new Date(todayMidnight.getTime() - 6 * 24 * 60 * 60 * 1000);
   } else if (range === 'monthly') {
-    startDate = getIstMidnightUtc(istNow.year, istNow.month, 1);
+    const todayMidnight = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
+    startDate = new Date(todayMidnight.getTime() - 29 * 24 * 60 * 60 * 1000);
   } else if (range === 'yearly') {
     startDate = getIstMidnightUtc(istNow.year, 0, 1);
+  } else if (range === 'all') {
+    startDate = new Date('2020-01-01T00:00:00.000Z');
   } else if (range === 'custom' && from) {
     startDate = new Date(from);
   } else {
-    startDate = getIstMidnightUtc(istNow.year, istNow.month, 1);
+    const todayMidnight = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
+    startDate = new Date(todayMidnight.getTime() - 29 * 24 * 60 * 60 * 1000);
   }
 
   return { startDate, endDate };
@@ -741,12 +745,19 @@ adminReportsRouter.get('/export', async (c) => {
   const to = c.req.query('to');
   const { startDate, endDate } = getDateRangeBounds(range, from, to);
 
-  const { data: orders } = await adminClient
+  const { data: orders, error: ordersErr } = await adminClient
     .from('orders')
     .select('*, order_items(*)')
     .gte('created_at', startDate.toISOString())
     .lte('created_at', endDate.toISOString())
     .order('created_at', { ascending: false });
+
+  if (ordersErr) {
+    return c.json(
+      { success: false, error: { code: 'QUERY_FAILED', message: ordersErr.message } },
+      500
+    );
+  }
 
   const orderList = orders || [];
   const customerIds = Array.from(new Set(orderList.map((o: any) => o.customer_id).filter(Boolean)));
