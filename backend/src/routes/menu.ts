@@ -13,6 +13,8 @@ const MenuItemCreateSchema = z.object({
   price: z.number().int().min(0, 'Price must be a positive integer in paise'),
   image_key: z.string().max(300).optional().nullable(),
   is_available: z.boolean().default(true),
+  track_inventory: z.boolean().default(false),
+  low_stock_threshold: z.number().int().min(0).max(10000).default(5),
 });
 
 const MenuItemUpdateSchema = z.object({
@@ -23,6 +25,8 @@ const MenuItemUpdateSchema = z.object({
   image_key: z.string().max(300).optional().nullable(),
   is_available: z.boolean().optional(),
   is_archived: z.boolean().optional(),
+  track_inventory: z.boolean().optional(),
+  low_stock_threshold: z.number().int().min(0).max(10000).optional(),
 });
 
 export const publicMenuRouter = new Hono<{

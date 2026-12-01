@@ -44,6 +44,9 @@ interface MenuItem {
   image_url: string | null;
   is_available: boolean;
   is_archived: boolean;
+  track_inventory?: boolean;
+  low_stock_threshold?: number;
+  stock_quantity?: number;
   created_at: string;
 }
 
@@ -66,6 +69,7 @@ export default function AdminMenuPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [priceRupees, setPriceRupees] = useState('');
+  const [lowStockThreshold, setLowStockThreshold] = useState(5);
   const [uploadedImageKey, setUploadedImageKey] = useState<string | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -96,6 +100,7 @@ export default function AdminMenuPage() {
   const [editPriceRupees, setEditPriceRupees] = useState('');
   const [editIsAvailable, setEditIsAvailable] = useState(true);
   const [editIsArchived, setEditIsArchived] = useState(false);
+  const [editLowStockThreshold, setEditLowStockThreshold] = useState(5);
   const [editUploadedImageKey, setEditUploadedImageKey] = useState<string | null>(null);
   const [editPreviewImageUrl, setEditPreviewImageUrl] = useState<string | null>(null);
   const [editUploadingImage, setEditUploadingImage] = useState(false);
@@ -267,6 +272,7 @@ export default function AdminMenuPage() {
           description: description.trim() || undefined,
           price: priceInPaise,
           is_available: true,
+          low_stock_threshold: Math.max(0, lowStockThreshold),
           image_key: uploadedImageKey || undefined,
         }),
       });
@@ -279,6 +285,7 @@ export default function AdminMenuPage() {
       setName('');
       setDescription('');
       setPriceRupees('');
+      setLowStockThreshold(5);
       setUploadedImageKey(null);
       setPreviewImageUrl(null);
       setShowAddForm(false);
@@ -329,6 +336,7 @@ export default function AdminMenuPage() {
     setEditPriceRupees((item.price / 100).toString());
     setEditIsAvailable(item.is_available);
     setEditIsArchived(item.is_archived);
+    setEditLowStockThreshold(Number(item.low_stock_threshold ?? 5));
     setEditUploadedImageKey(item.image_key);
     setEditPreviewImageUrl(item.image_url);
     setEditImageUploadError(null);
@@ -428,6 +436,7 @@ export default function AdminMenuPage() {
           price: Math.round(parsedPrice * 100),
           is_available: editIsAvailable,
           is_archived: editIsArchived,
+          low_stock_threshold: Math.max(0, editLowStockThreshold),
           image_key: editUploadedImageKey,
         }),
       });
@@ -901,6 +910,27 @@ export default function AdminMenuPage() {
 
 
 
+                        <div className="pt-2 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <div>
+                              <label htmlFor="newLowStockThreshold" className="block text-xs font-semibold text-[#252525]">
+                                Alert Threshold
+                              </label>
+                              <p className="text-[10px] text-[#666666]">
+                                Works only when Inventory Stock Mode is set to Stock
+                              </p>
+                            </div>
+                            <input
+                              id="newLowStockThreshold"
+                              type="number"
+                              min="0"
+                              value={lowStockThreshold}
+                              onChange={(e) => setLowStockThreshold(Math.max(0, parseInt(e.target.value || '0', 10)))}
+                              className="w-20 rounded-xl border border-[#EEEEEE] bg-white px-2.5 py-1.5 font-mono text-center text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
                         <div className="pt-4 flex items-center justify-end gap-2">
                           <button
                             type="button"
@@ -1183,11 +1213,18 @@ export default function AdminMenuPage() {
                                       {item.description}
                                     </p>
                                   )}
-                                  {item.is_archived && (
-                                    <span className="inline-block rounded-full bg-red-50 border border-red-200 text-[#D94A43] text-[10px] font-bold px-2 py-0.5 mt-1">
-                                      Hidden
-                                    </span>
-                                  )}
+                                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                    {item.is_archived && (
+                                      <span className="inline-block rounded-full bg-red-50 border border-red-200 text-[#D94A43] text-[10px] font-bold px-2 py-0.5">
+                                        Hidden
+                                      </span>
+                                    )}
+                                    {item.track_inventory && (
+                                      <span className="inline-block rounded-full bg-amber-50 border border-amber-200 text-[#B45309] text-[10px] font-bold px-2 py-0.5">
+                                        Alert ≤ {item.low_stock_threshold ?? 5}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
                             </td>
@@ -1608,6 +1645,27 @@ export default function AdminMenuPage() {
                               Hide
                             </span>
                           </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-2 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <div>
+                            <label htmlFor="editLowStockThreshold" className="block text-xs font-medium text-[#252525]">
+                              Alert Threshold
+                            </label>
+                            <p className="text-[10px] text-[#666666]">
+                              Low-stock alert triggers when Inventory Stock Mode is set to Stock
+                            </p>
+                          </div>
+                          <input
+                            id="editLowStockThreshold"
+                            type="number"
+                            min="0"
+                            value={editLowStockThreshold}
+                            onChange={(e) => setEditLowStockThreshold(Math.max(0, parseInt(e.target.value || '0', 10)))}
+                            className="w-20 rounded-lg border border-[#EEEEEE] bg-white px-2.5 py-1.5 font-mono text-center text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                          />
                         </div>
                       </div>
 

@@ -91,6 +91,7 @@ export default function PrinterKioskPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [settings, setSettings] = useState<PrinterSettingsConfig>(loadPrinterSettings);
   const [receiptPngUrl, setReceiptPngUrl] = useState<string | null>(null);
+  const [pageHeightMm, setPageHeightMm] = useState<number>(120);
   const [pairedPrinters, setPairedPrinters] = useState<PairedDirectPrinter[]>([]);
   const [preloadedLogoUrl, setPreloadedLogoUrl] = useState<string | null>(null);
 
@@ -203,10 +204,11 @@ export default function PrinterKioskPage() {
     }
 
     const thermalInput = toThermalInput(activeReceipt);
-    renderThermalReceiptPng(thermalInput, settings.printMarginMm).then(({ dataUrl, canvas }) => {
+    renderThermalReceiptPng(thermalInput, settings.printMarginMm).then(({ dataUrl, canvas, heightMm }) => {
       if (!cancelled) {
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
+        setPageHeightMm(heightMm);
       }
     });
 
@@ -333,12 +335,13 @@ export default function PrinterKioskPage() {
         setStatusMessage(`Order #${resolvedReceipt.order_number} verified and collected successfully`);
 
         const inputPayload = toThermalInput(resolvedReceipt);
-        const { dataUrl, canvas } = await renderThermalReceiptPng(
+        const { dataUrl, canvas, heightMm } = await renderThermalReceiptPng(
           inputPayload,
           settings.printMarginMm
         );
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
+        setPageHeightMm(heightMm);
 
         if (settings.autoPrint) {
           const textPayload = buildThermalPlainTextLines(inputPayload);
@@ -361,17 +364,23 @@ export default function PrinterKioskPage() {
 
   const thermalInput = activeReceipt ? toThermalInput(activeReceipt) : null;
   const plainTextReceipt = thermalInput ? buildThermalPlainTextLines(thermalInput) : '';
+  const effectiveHeightMm =
+    settings.printMode === 'text'
+      ? Math.max(85, Math.ceil((plainTextReceipt.split('\n').length || 12) * 4.5 + settings.printMarginMm * 2 + 12))
+      : pageHeightMm;
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
         @page {
-          size: 80mm auto;
+          size: 80mm ${effectiveHeightMm}mm;
           margin: 0mm;
         }
         @media print {
           html, body {
             width: 80mm !important;
+            min-width: 80mm !important;
+            max-width: 80mm !important;
             height: auto !important;
             margin: 0 !important;
             padding: 0 !important;

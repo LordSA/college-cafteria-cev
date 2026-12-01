@@ -62,6 +62,7 @@ export default function PrinterSettingsPage() {
   const [scannerTestValue, setScannerTestValue] = useState('');
   const [hidBurstInfo, setHidBurstInfo] = useState<string | null>(null);
   const [testPngUrl, setTestPngUrl] = useState<string | null>(null);
+  const [testHeightMm, setTestHeightMm] = useState<number>(115);
   const [testPrintError, setTestPrintError] = useState<string | null>(null);
 
   const keyTimestampsRef = useRef<number[]>([]);
@@ -319,8 +320,9 @@ export default function PrinterSettingsPage() {
   const handlePrintTestSlip = async () => {
     setTestPrintError(null);
     savePrinterSettings(config);
-    const { dataUrl, canvas } = await renderThermalReceiptPng(testSlipInput, config.printMarginMm);
+    const { dataUrl, canvas, heightMm } = await renderThermalReceiptPng(testSlipInput, config.printMarginMm);
     setTestPngUrl(dataUrl);
+    setTestHeightMm(heightMm);
 
     const isSystemDriver =
       !config.selectedPrinterId ||
@@ -377,12 +379,14 @@ export default function PrinterSettingsPage() {
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
         @page {
-          size: 80mm auto;
+          size: 80mm ${testHeightMm}mm;
           margin: 0mm;
         }
         @media print {
           html, body {
             width: 80mm !important;
+            min-width: 80mm !important;
+            max-width: 80mm !important;
             height: auto !important;
             margin: 0 !important;
             padding: 0 !important;

@@ -147,16 +147,20 @@ function AdminReceiptContent() {
     );
   }
 
+  const thermalPageHeightMm = Math.max(150, Math.ceil(135 + (receipt.items?.length || 1) * 12 + 12));
+
   return (
     <div className="mx-auto max-w-2xl print:max-w-[80mm] print:w-[80mm] print:mx-0 print:ml-0 space-y-6 print:space-y-0">
       <style>{`
         @page {
-          size: 80mm auto;
+          size: 80mm ${thermalPageHeightMm}mm;
           margin: 0mm;
         }
         @media print {
           html, body {
             width: 80mm !important;
+            min-width: 80mm !important;
+            max-width: 80mm !important;
             height: auto !important;
             margin: 0 !important;
             padding: 0 !important;

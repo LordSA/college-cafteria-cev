@@ -47,7 +47,6 @@ export default function AdminInventoryPage() {
   const [lowStockFilter, setLowStockFilter] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const [editStock, setEditStock] = useState<number>(0);
-  const [editThreshold, setEditThreshold] = useState<number>(5);
   const [editTrack, setEditTrack] = useState<boolean>(true);
   const [editAvailable, setEditAvailable] = useState<boolean>(true);
   const [saving, setSaving] = useState(false);
@@ -107,7 +106,6 @@ export default function AdminInventoryPage() {
   const openEditModal = (item: InventoryItem) => {
     setEditingItem(item);
     setEditStock(item.stock_quantity);
-    setEditThreshold(item.low_stock_threshold);
     setEditTrack(item.track_inventory);
     setEditAvailable(item.is_available);
   };
@@ -146,7 +144,6 @@ export default function AdminInventoryPage() {
         },
         body: JSON.stringify({
           stock_quantity: editStock,
-          low_stock_threshold: editThreshold,
           track_inventory: editTrack,
           is_available: resolvedAvailable,
         }),
@@ -165,10 +162,10 @@ export default function AdminInventoryPage() {
             ? {
               ...i,
               stock_quantity: editStock,
-              low_stock_threshold: editThreshold,
+              low_stock_threshold: i.low_stock_threshold,
               track_inventory: editTrack,
               is_available: finalAvailable,
-              is_low_stock: editTrack && editStock <= editThreshold,
+              is_low_stock: editTrack && editStock <= i.low_stock_threshold,
             }
             : i
         )
@@ -446,22 +443,6 @@ export default function AdminInventoryPage() {
                               <Plus className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-[#666666] mb-1.5 font-semibold">
-                            Alert Threshold
-                          </label>
-                          <input
-                            type="number"
-                            min="0"
-                            value={editThreshold}
-                            onChange={(e) => setEditThreshold(Math.max(0, parseInt(e.target.value || '0', 10)))}
-                            className="w-24 rounded-full border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-center text-sm font-bold text-[#252525] focus:outline-none focus:border-[#F47721]"
-                          />
-                          <p className="text-[11px] text-[#666666] mt-1">
-                            Shows low-stock alert when portions reach or fall below threshold
-                          </p>
                         </div>
                       </>
                     )}

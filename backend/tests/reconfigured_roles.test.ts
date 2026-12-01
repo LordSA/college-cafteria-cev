@@ -778,4 +778,86 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     expect(ledgerBody.data.summary.pay_later_unpaid_paise).toBe(7500);
     expect(ledgerBody.data.orders).toHaveLength(1);
   });
+
+  it('Persists track_inventory and low_stock_threshold via POST and PATCH /api/v1/admin/menu', async () => {
+    const adminUser = createMockUser('admin-menu-1', 'admin@campus.edu');
+    const adminProfile = createMockProfile('admin-menu-1', 'admin');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: adminUser,
+      profile: adminProfile,
+    });
+
+    const insertPayloads: any[] = [];
+    const updatePayloads: any[] = [];
+    const mockMenuDb = {
+      from: vi.fn(() => ({
+        insert: vi.fn((payload: any) => {
+          insertPayloads.push(payload);
+          return {
+            select: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({
+                data: { id: 'menu-1', ...payload },
+                error: null,
+              }),
+            }),
+          };
+        }),
+        update: vi.fn((payload: any) => {
+          updatePayloads.push(payload);
+          return {
+            eq: vi.fn().mockReturnValue({
+              select: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: { id: 'menu-1', ...payload },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }),
+      })),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockMenuDb as any);
+
+    const createRes = await app.request('/api/v1/admin/menu', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer admin-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        category_id: 'a0000000-0000-0000-0000-000000000001',
+        name: 'Masala Dosa',
+        price: 5500,
+        track_inventory: true,
+        low_stock_threshold: 8,
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    expect(insertPayloads[0].track_inventory).toBe(true);
+    expect(insertPayloads[0].low_stock_threshold).toBe(8);
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: adminUser,
+      profile: adminProfile,
+    });
+
+    const patchRes = await app.request('/api/v1/admin/menu/menu-1', {
+      method: 'PATCH',
+      headers: {
+        Authorization: 'Bearer admin-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        track_inventory: false,
+        low_stock_threshold: 4,
+      }),
+    });
+    expect(patchRes.status).toBe(200);
+    expect(updatePayloads[0].track_inventory).toBe(false);
+    expect(updatePayloads[0].low_stock_threshold).toBe(4);
+  });
 });
