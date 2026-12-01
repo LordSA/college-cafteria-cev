@@ -116,7 +116,7 @@ All API endpoints return JSON conforming to standard response envelopes:
 - `POST /api/v1/admin/orders/verify-qr`: Non-mutating QR/Order ID pre-flight check validating developer-configured QR expiry policy and payment/faculty `pay_later` eligibility.
 - `POST /api/v1/admin/orders/collect-qr`: Direct atomic counter collection by QR/Order ID (allows `paid` and unpaid `pay_later` teacher orders; rejects other unpaid orders with `ORDER_UNPAID` and expired tokens with `QR_EXPIRED`).
 - `POST /api/v1/admin/orders/:id/collect`: Confirms order collection (allows `paid` and unpaid `pay_later` teacher orders) and expires QR pass.
-- `GET /api/v1/admin/orders/:id/receipt`: Operational 3-inch (`76.2mm`) POS thermal and register receipt data snapshot.
+- `GET /api/v1/admin/orders/:id/receipt`: Operational `80mm` POS thermal and register receipt data snapshot.
 
 ### 3.8 Pantry Inventory (`/api/v1/admin/inventory`)
 - `GET /api/v1/admin/inventory`: Current stock levels, low-stock alerts, tracking status, and resolved `image_key` / `image_url` thumbnails.
@@ -139,7 +139,8 @@ All API endpoints return JSON conforming to standard response envelopes:
 - `GET /api/v1/admin/reports/funds`: Fund distribution and flow summary.
 - `GET /api/v1/admin/reports/razorpay-settlements`: Bank payout batches from Razorpay settlements API.
 - `GET /api/v1/admin/reports/pay-later-logs`: Live faculty Pay Later ledger with settlement status.
-- `GET /api/v1/admin/reports/export`: Downloads 3-column simplified Excel workbook (`.xlsx`).
+- `GET /api/v1/admin/reports/teachers/:id/ledger`: Complete individual faculty expense ledger (`teacher`, `summary`, itemized `orders`, `payments` / settlements).
+- `GET /api/v1/admin/reports/export`: Downloads 6-column Excel workbook (`.xlsx`) (`Order No`, `Payment Date`, `Customer Name`, `Order Items`, `Total Bill Amount`, `Payment Status`) with a trailing `Total Amount` sum row.
 
 ### 3.11 Storage Presigning (`/api/v1/uploads`)
 - `POST /api/v1/uploads/presign`: Generates direct presigned upload URL for food images or avatars.
@@ -158,5 +159,5 @@ All API endpoints return JSON conforming to standard response envelopes:
 
 ### 3.14 Store Status & Daily Reset (`/api/v1/store-status`, `/api/v1/admin/store-status`)
 - `GET /api/v1/store-status`: Public endpoint returning store status (`is_open`, `message`, `last_daily_reset_date`) and active `qr_expiry_config`, performing automatic midnight IST daily stock reset catch-up.
-- `PATCH /api/v1/admin/store-status`: Admin endpoint to toggle open/closed status (`is_open: boolean`, `message?: string`). Restricted to `developer` and `admin`.
+- `PATCH /api/v1/admin/store-status`: Admin/Staff endpoint to toggle open/closed status (`is_open: boolean`, `message?: string`). Accessible to `developer`, `admin`, and `staff`.
 - `POST /api/v1/admin/inventory/daily-reset`: Admin endpoint to invoke `public.reset_daily_category_stock()` on-demand.

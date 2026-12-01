@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import * as XLSX from 'xlsx';
 import app from '../src/index';
 import * as supabaseLib from '../src/lib/supabase';
 import type { AuthenticatedUser, UserProfile } from '../src/types/env';
@@ -678,15 +679,18 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
       headers: { Authorization: 'Bearer admin-token' },
     });
     expect(exportRes.status).toBe(200);
-    const csvText = await exportRes.text();
-    const csvLines = csvText.trim().split('\n');
-    expect(csvLines[0]).toBe('Order No,Payment Date,Customer Name,Order Items,Total Bill Amount,Payment Status');
-    expect(csvLines[1]).toContain('CAF-261201-0001');
-    expect(csvLines[1]).toContain('paid');
-    expect(csvLines[2]).toContain('CAF-261201-0002');
-    expect(csvLines[2]).toContain('paylater');
-    expect(csvLines[csvLines.length - 1]).toContain('Total Amount');
-    expect(csvLines[csvLines.length - 1]).toContain('125.00');
+    const buffer = new Uint8Array(await exportRes.arrayBuffer());
+    const wb = XLSX.read(buffer, { type: 'array' });
+    const firstSheetName = wb.SheetNames[0]!;
+    const rows = XLSX.utils.sheet_to_json<any[]>(wb.Sheets[firstSheetName]!, { header: 1 });
+    expect(rows[0]).toEqual(['Order No', 'Payment Date', 'Customer Name', 'Order Items', 'Total Bill Amount', 'Payment Status']);
+    expect(rows[1]![0]).toBe('CAF-261201-0001');
+    expect(rows[1]![5]).toBe('paid');
+    expect(rows[2]![0]).toBe('CAF-261201-0002');
+    expect(rows[2]![5]).toBe('paylater');
+    const summaryRow = rows[rows.length - 1]!;
+    expect(summaryRow[0]).toBe('Total Amount');
+    expect(summaryRow[4]).toBe(125);
 
     vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
       success: true,
@@ -771,7 +775,7 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     const ledgerBody = await ledgerRes.json();
     expect(ledgerBody.success).toBe(true);
     expect(ledgerBody.data.teacher.display_name).toBe('Prof. Asha');
-    expect(ledgerBody.data.summary.outstanding_due_paise).toBe(7500);
+    expect(ledgerBody.data.summary.pay_later_unpaid_paise).toBe(7500);
     expect(ledgerBody.data.orders).toHaveLength(1);
   });
 });

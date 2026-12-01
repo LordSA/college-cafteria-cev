@@ -9,6 +9,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added & Changed
+- **80mm Thermal Printing, Dual Dispatch Mode, High-DPI Rendering & Logo Fix (`admin/src/lib/printerSettings.ts`, `admin/src/lib/thermalReceipt.ts`, `admin/src/app/printer/page.tsx`, `admin/src/app/printer/settings/page.tsx`, `admin/src/app/orders/receipt/page.tsx`, `customer/src/app/orders/receipt/page.tsx`)**:
+  - Updated thermal roll paper width to `80mm` across printer settings, previews, and all receipt pages, replacing `@page` rules with `@page { size: 80mm auto; margin: 0mm; }`, constraining `@media print` `html, body` to top-left `80mm` width, fitting receipt containers inside `74mm`, and adding `11mm` bottom padding (`print:pb-[11mm]`) to feed receipts cleanly past the cutter blade.
+  - Added inline Printer Selector on `/printer` and **Direct Print Dispatch Method** selection (`Auto`, `Direct Hardware Only (ESC/POS Silent)`, `OS System Spooler`) in `/printer/settings`, ensuring immediate silent scan-to-print without interrupting dialogs.
+  - Pre-fetched & rasterized `/logo/logo_bl.svg` into cached monochrome PNG data URLs (`getPreloadedLogoDataUrl`) and upgraded canvas synthesis to 2x supersampled (`1152px`) pure black-and-white (`#000000`/`#FFFFFF`) rendering downsampled cleanly for crisp 203-DPI ESC/POS `GS v 0` output.
+- **Customer Branded Loading Screen & Post-Animation Refresh Redirect (`customer/src/components/CustomerLoadingScreen.tsx`, `customer/src/app/loading.tsx`, `customer/src/components/StoreStatusGuard.tsx`, `customer/src/app/checkout/success/page.tsx`)**:
+  - Added `CustomerLoadingScreen` with `/logo/logo_clr.svg` branding and Next.js root `loading.tsx`, integrating it into `StoreStatusGuard` and `/checkout/success`.
+  - Updated `/checkout/success` with a React StrictMode-safe `sessionStorage` flag recorded on `ReceiptPrinterAnimation` completion (`onComplete`) so refreshing after the animation redirects cleanly to `/orders/track/?id=<orderId>`.
+- **Teachers Expense Tab, Teacher Ledger ID Page & Excel Export (`backend/src/routes/reports.ts`, `admin/src/app/staff-requests/page.tsx`, `admin/src/app/staff-requests/teacher/page.tsx`, `admin/src/app/financial/page.tsx`, `admin/src/app/page.tsx`)**:
+  - Added `GET /api/v1/admin/reports/teachers/:id/ledger` returning complete per-faculty order, Pay Later, and settlement history; created `/staff-requests/teacher/?id=<teacherId>` ledger page; added the `Teacher Expense` tab to `/staff-requests` and `Teachers Pay Later` tab to `/financial`, linking Pay Later rows across Dashboard, Teachers, and Payments directly to each teacher's ledger page.
+  - Updated `/api/v1/admin/reports/export` workbook to 6 columns (`Order No`, `Payment Date`, `Customer Name`, `Order Items`, `Total Bill Amount`, `Payment Status` as `paid`/`paylater`) plus a trailing `Total Amount` sum row.
+- **Inventory Auto-Availability, Menu Show/Hide Toggle, Staff Store Toggle & Scanner Polish (`backend/src/routes/adminInventory.ts`, `admin/src/app/inventory/page.tsx`, `admin/src/app/menu/page.tsx`, `admin/src/app/scan/page.tsx`, `admin/src/app/staff/page.tsx`)**:
+  - Updated inventory stock saves (`0 -> >0` auto-switches `is_available = true`, `>0 -> 0` auto-switches to Sold Out) in both frontend modal and backend `handleInventoryUpdate`.
+  - Removed `"Mark available for immediate ordering"` checkboxes in `/menu` forms and converted dish archiving into a **Show / Hide** sliding pill toggle with `"Hidden"` badges.
+  - Added the Open/Closed canteen sliding toggle to the `/staff` header, hid scanned items list when an order is already `COLLECTED`, and removed check icons/checkboxes from `/scan`.
+
 ### Added
 - **Staff-Only Home Page & Scoped Navigation (`admin/src/app/staff/page.tsx`, `admin/src/components/AdminSidebar.tsx`, `admin/src/app/page.tsx`, `admin/src/app/login/page.tsx`)**:
   - Created dedicated Staff Home Page at `/staff` (`admin/src/app/staff/page.tsx`) restricted exclusively to authenticated `staff` accounts, matching the pure-white & warm-orange Dashboard UI and assets (`/logo/logo_clr.svg`, `/lg_title_blk.svg`, `/icons/cafe ico 1.png`).

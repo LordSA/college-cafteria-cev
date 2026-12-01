@@ -92,7 +92,7 @@ For full color scales, component anatomy, layout grids, and interactive states:
   - Inventory clickable full-bleed photo cards (`image_url` background with dark scrim) and slidable **Stock Mode** (`Unlimited`/`Stock`) & **Item Availability** (`Available`/`Not Available`) switches
   - GPay-style continuous optical camera QR scanner (`/scan`, `/staff`) with modal invalid QR popup and `Order Completed` / `Expired` states
   - Order State Machine badges (`ORDER_PLACED`, `READY_TO_PICK`, `COLLECTED`, Pay Later Due)
-  - Hardware Thermal Printer Kiosk (`/printer`) & Printer/Scanner Auto-Detection Settings (`/printer/settings`) formatted for 3-inch (`76.2mm`) rolls (without terminal sound feedback)
+  - Hardware Thermal Printer Kiosk (`/printer`) & Printer/Scanner Auto-Detection Settings (`/printer/settings`) formatted for `80mm` thermal rolls with selectable Direct USB/Serial vs OS System Spooler dispatch (without terminal sound feedback)
 
 ---
 
@@ -109,8 +109,8 @@ For full color scales, component anatomy, layout grids, and interactive states:
 - **Service Day Cutoff:** Enforces configurable QR expiration policy (default 10:00 PM IST daily service cutoff, customizable from the Developer Console), after which uncollected orders display expired badges and reject verification.
 
 ### 4.3 Printable Receipts (`@media print`)
-- **Monochrome & High Contrast:** Pure black-on-white typography (`#000000` text on `#ffffff` background) designed for standard 3-inch (`76.2mm`) POS thermal printers.
-- **CSS Print Media Queries:** Strict `@media print` and top-level `@page` rules hiding headers, footers, breadcrumbs, action buttons, and navigation elements (`print:hidden`), ensuring exact 3-inch thermal output (`@page { size: 76.2mm <computed-height>mm; margin: 2mm; }`).
+- **Monochrome & High Contrast:** Pure black-on-white typography (`#000000` text on `#ffffff` background) designed for standard `80mm` POS thermal roll printers (`576px` 203-DPI printhead width).
+- **CSS Print Media Queries:** Strict `@media print` and top-level `@page` rules hiding headers, footers, breadcrumbs, action buttons, and navigation elements (`print:hidden`), setting `@page { size: 80mm auto; margin: 0mm; }`, constraining `html, body` to `width: 80mm` top-left aligned, fitting receipt containers within `74mm`, and appending `11mm` bottom padding (`print:pb-[11mm]`) to feed cleanly past the thermal cutter blade before auto-cutting.
 
 ### 4.4 Canonical Order Lifecycles & Collection UX
 - **Canonical Stages:**
