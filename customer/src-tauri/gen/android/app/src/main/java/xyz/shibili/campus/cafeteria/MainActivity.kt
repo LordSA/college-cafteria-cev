@@ -34,6 +34,7 @@
     @SuppressLint("SetJavaScriptEnabled")
     override fun onWebViewCreate(webView: WebView) {
       super.onWebViewCreate(webView)
+      WebView.setWebContentsDebuggingEnabled(true)
 
       webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
 
@@ -142,7 +143,7 @@
     private fun launchExternalIntent(uri: Uri): Boolean {
       return try {
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
-          addFlags(Intent.ACTION_ACTIVITY_NEW_TASK)
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         startActivity(intent)
         true
