@@ -40,9 +40,14 @@ college-canteen-cev/
 * **Stack:** Next.js 16.4.6 (App Router), React 19, TypeScript (Strict), Tailwind CSS, Lucide React, `@supabase/supabase-js`, `qrcode`.
 * **Target:** Cloudflare Pages (Static export via `output: 'export'`).
 * **Dev Port:** `3000` (`http://localhost:3000`).
-* **Environment:** `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. (Razorpay key is delivered dynamically by backend API responses).
+* **Environment:** `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_APP_URL`. (Razorpay key is delivered dynamically by backend API responses).
 * **Key Files:**
-  - `src/app/layout.tsx`: Root HTML shell with `ThemeProvider`, `StoreStatusProvider`, `AuthProvider`, `CartProvider`, `StoreStatusGuard`, and `MobileBottomNav` wrappers, plus OpenGraph and Twitter card metadata using `banner.png`.
+  - `src/lib/siteConfig.ts`: Canonical `SITE_URL`, Google Search Console verification token (`GOOGLE_SITE_VERIFICATION`), and `createPublicPageMetadata` helper for SEO sub-pages.
+  - `src/app/robots.ts`: Static export crawler rules (`export const dynamic = 'force-static'`) using default-deny (`Disallow: /`) with strict allowlist for `/$`, `/privacy`, `/terms`, `/payment-faq`, `/support`, `/_next/static/`, and branding/sitemap/manifest assets.
+  - `src/app/sitemap.ts`: Static `sitemap.xml` generator indexing strictly the public routes (`/`, `/payment-faq/`, `/support/`, `/terms/`, `/privacy/`).
+  - `src/app/manifest.ts`: Static PWA web app manifest (`manifest.webmanifest`) defining app branding, theme color (`#ff5e3a`), and SVG/PNG icons.
+  - `src/app/layout.tsx`: Root HTML shell with `ThemeProvider`, `StoreStatusProvider`, `AuthProvider`, `CartProvider`, `StoreStatusGuard`, and `MobileBottomNav` wrappers, plus Google site verification (`metadata.verification.google`), canonical URL, `robots` directive, `manifest`, icons, OpenGraph, Twitter card metadata (`banner.png`), and JSON-LD `WebSite` + `CafeOrCoffeeShop` structured data.
+  - `src/app/privacy/layout.tsx`, `src/app/terms/layout.tsx`, `src/app/payment-faq/layout.tsx`, `src/app/support/layout.tsx`: Route-level SEO metadata layouts providing per-page titles, descriptions, canonicals, and OpenGraph cards for public indexed routes.
   - `src/context/ThemeContext.tsx`: Client-side theme provider supporting 3 modes (`device` | `dark` | `light`), live OS media query tracking (`prefers-color-scheme: dark`), and local storage persistence.
   - `src/app/globals.css`: Base Tailwind directives, `.dark` color variables, glassmorphic surfaces (`.glass-surface`), safe-area positioning (`.safe-area-bottom`), responsive elevated cart bar positioning (`.floating-cart-bottom`), and custom scrollbar resets.
   - `src/components/WelcomeLanding.tsx`: Welcome splash screen for unauthenticated users featuring hero visual, "Welcome to Cafeteria CEV", "Start with email", Google OAuth button, and "Sign In" link.

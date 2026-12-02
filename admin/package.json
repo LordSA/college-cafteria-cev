@@ -2,7 +2,7 @@
   "name": "cafteria-admin",
   "version": "1.0.0",
   "private": true,
-  "description": "Cafteria - Management & Operations Dashboard",
+  "description": "Cafteria CEV Admin",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build --webpack",
