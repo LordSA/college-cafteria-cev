@@ -1,0 +1,81 @@
+import { supabase } from '@/lib/supabase';
+
+const TAURI_REDIRECT_URL = 'cafeteria://auth/callback';
+
+export function isTauriApp(): boolean {
+    return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+
+export async function loginWithGoogle() {
+    if (!isTauriApp()) {
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}/auth/callback`,
+            },
+        });
+        if (error) throw error;
+        return;
+    }
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+            redirectTo: TAURI_REDIRECT_URL,
+            skipBrowserRedirect: true,
+        },
+    });
+
+    if (error) throw error;
+    if (!data?.url) throw new Error('No OAuth URL returned from Supabase');
+
+    const { openUrl } = await import('@tauri-apps/plugin-opener');
+    await openUrl(data.url);
+}
+
+async function handleDeepLinkUrl(rawUrl: string) {
+    if (!rawUrl.startsWith(TAURI_REDIRECT_URL)) return;
+
+    const url = new URL(rawUrl);
+
+    const code = url.searchParams.get('code');
+    if (code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (error) console.error('Supabase exchangeCodeForSession failed:', error);
+        return;
+    }
+    const hash = url.hash.startsWith('#') ? url.hash.slice(1) : url.hash;
+    const hashParams = new URLSearchParams(hash);
+    const access_token = hashParams.get('access_token');
+    const refresh_token = hashParams.get('refresh_token');
+
+    if (access_token && refresh_token) {
+        const { error } = await supabase.auth.setSession({
+            access_token,
+            refresh_token,
+        });
+        if (error) console.error('Supabase setSession failed:', error);
+    }
+}
+
+export async function setupTauriDeepLinkListener(): Promise<(() => void) | undefined> {
+    if (!isTauriApp()) return;
+
+    const { getCurrent, onOpenUrl } = await import('@tauri-apps/plugin-deep-link');
+
+    const initialUrls = await getCurrent();
+    if (initialUrls?.length) {
+        for (const url of initialUrls) {
+            await handleDeepLinkUrl(url);
+        }
+    }
+
+    const unlisten = await onOpenUrl(async (urls) => {
+        for (const url of urls) {
+            await handleDeepLinkUrl(url);
+        }
+    });
+
+    return unlisten;
+}

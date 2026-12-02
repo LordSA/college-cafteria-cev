@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { loginWithGoogle, setupTauriDeepLinkListener } from '@/lib/tauriAuth';
 
 export type AccountType = 'student' | 'staff_t';
 export type StaffApprovalStatus = 'not_requested' | 'pending' | 'approved' | 'rejected';
@@ -53,9 +54,25 @@ interface AuthContextType {
   refreshProfile: () => Promise<void>;
 }
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function TauriAuthListener() {
+  useEffect(() => {
+    let cleanup: (() => void) | undefined;
+
+    setupTauriDeepLinkListener().then((unlisten) => {
+      cleanup = unlisten;
+    });
+
+    return () => {
+      if (cleanup) cleanup();
+    };
+  }, []);
+
+  return null;
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -99,7 +116,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               return;
             }
           }
-        } catch {}
+        } catch { }
       }
 
       const { data, error: profileErr } = await supabase
@@ -222,6 +239,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
     });
 
+    let unlistenDeepLink: (() => void) | undefined;
+    setupTauriDeepLinkListener().then((unlisten) => {
+      if (mounted) {
+        unlistenDeepLink = unlisten;
+      } else if (unlisten) {
+        unlisten();
+      }
+    });
+
     return () => {
       mounted = false;
       subscription.unsubscribe();
@@ -291,6 +317,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithGoogle = async () => {
     setError(null);
     try {
+      const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+      if (isTauri) {
+        await loginWithGoogle();
+        return { success: true };
+      }
+
       const { error: oAuthError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -365,7 +398,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .from('profiles')
           .update(updateData)
           .eq('id', user.id);
-      } catch {}
+      } catch { }
 
       await supabase.auth.updateUser({
         data: {
@@ -419,15 +452,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await supabase.auth.updateUser({
           data: { avatar_key: persistedAvatarKey },
         });
-      } catch {}
+      } catch { }
 
       setProfile((prev) =>
         prev
           ? {
-              ...prev,
-              avatar_key: persistedAvatarKey,
-              updated_at: new Date().toISOString(),
-            }
+            ...prev,
+            avatar_key: persistedAvatarKey,
+            updated_at: new Date().toISOString(),
+          }
           : prev
       );
 
