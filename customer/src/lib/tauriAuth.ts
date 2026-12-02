@@ -1,24 +1,13 @@
 import { supabase } from '@/lib/supabase';
 
 const TAURI_REDIRECT_URL = 'cafeteria://auth/callback';
+const GOOGLE_WEB_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 
 export function isTauriApp(): boolean {
     return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 }
 
-
-export async function loginWithGoogle() {
-    if (!isTauriApp()) {
-        const { error } = await supabase.auth.signInWithOAuth({
-            provider: 'google',
-            options: {
-                redirectTo: `${window.location.origin}/auth/callback`,
-            },
-        });
-        if (error) throw error;
-        return;
-    }
-
+async function signInWithChromeCustomTab() {
     const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -32,6 +21,63 @@ export async function loginWithGoogle() {
 
     const { openUrl } = await import('@tauri-apps/plugin-opener');
     await openUrl(data.url);
+}
+
+export async function loginWithGoogle() {
+    if (!isTauriApp()) {
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}/auth/callback`,
+            },
+        });
+        if (error) throw error;
+        return;
+    }
+
+    const androidBridge = (window as any).AndroidGoogleAuth;
+    if (!androidBridge || !GOOGLE_WEB_CLIENT_ID) {
+        return signInWithChromeCustomTab();
+    }
+
+    const rawNonce = crypto.randomUUID();
+    const hashBuffer = await crypto.subtle.digest(
+        'SHA-256',
+        new TextEncoder().encode(rawNonce)
+    );
+    const hashedNonce = Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+
+    return new Promise<void>((resolve, reject) => {
+        (window as any).__onNativeGoogleToken = async (
+            idToken: string | null,
+            err: string | null
+        ) => {
+            delete (window as any).__onNativeGoogleToken;
+
+            if (err || !idToken) {
+                try {
+                    await signInWithChromeCustomTab();
+                    resolve();
+                } catch (fallbackErr) {
+                    reject(fallbackErr);
+                }
+                return;
+            }
+
+            const { error } = await supabase.auth.signInWithIdToken({
+                provider: 'google',
+                token: idToken,
+                nonce: rawNonce,
+            });
+
+            if (error) reject(error);
+            else resolve();
+        };
+
+        androidBridge.signIn(GOOGLE_WEB_CLIENT_ID, hashedNonce);
+    });
 }
 
 async function handleDeepLinkUrl(rawUrl: string) {

@@ -243,14 +243,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setupTauriDeepLinkListener().then((unlisten) => {
       if (mounted) {
         unlistenDeepLink = unlisten;
-      } else if (unlisten) {
-        unlisten();
+      } else {
+        unlisten?.();
       }
     });
 
     return () => {
       mounted = false;
       subscription.unsubscribe();
+      unlistenDeepLink?.();
     };
   }, [fetchProfile]);
 
