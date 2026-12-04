@@ -21,8 +21,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.lifecycleScope
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -186,40 +190,77 @@ class MainActivity : TauriActivity() {
   }
 
   inner class GoogleAuthBridge(private val webView: WebView) {
+    private fun deliverResult(token: String?, err: String?) {
+      val safeToken = if (token != null) JSONObject.quote(token) else "null"
+      val safeErr = if (err != null) JSONObject.quote(err) else "null"
+      webView.post {
+        webView.evaluateJavascript(
+          "window.__onNativeGoogleToken && window.__onNativeGoogleToken($safeToken, $safeErr);",
+          null
+        )
+      }
+    }
+
     @JavascriptInterface
     fun signIn(webClientId: String, hashedNonce: String) {
-      val credentialManager = CredentialManager.create(this@MainActivity)
-      val googleIdOption = GetGoogleIdOption.Builder()
-        .setFilterByAuthorizedAccounts(false)
-        .setServerClientId(webClientId)
-        .setNonce(hashedNonce)
-        .build()
+      if (webClientId.isBlank()) {
+        deliverResult(null, "NATIVE_UNAVAILABLE: Missing Google Web Client ID")
+        return
+      }
 
-      val request = GetCredentialRequest.Builder()
-        .addCredentialOption(googleIdOption)
-        .build()
+      val credentialManager = CredentialManager.create(this@MainActivity)
 
       lifecycleScope.launch {
         try {
+          val googleIdOption = GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(false)
+            .setServerClientId(webClientId)
+            .setAutoSelectEnabled(false)
+            .setNonce(hashedNonce)
+            .build()
+
+          val request = GetCredentialRequest.Builder()
+            .addCredentialOption(googleIdOption)
+            .build()
+
           val result = credentialManager.getCredential(
             request = request,
             context = this@MainActivity
           )
           val credential = GoogleIdTokenCredential.createFrom(result.credential.data)
-          val safeToken = JSONObject.quote(credential.idToken)
-          webView.post {
-            webView.evaluateJavascript(
-              "window.__onNativeGoogleToken && window.__onNativeGoogleToken($safeToken, null);",
-              null
+          deliverResult(credential.idToken, null)
+        } catch (cancelEx: GetCredentialCancellationException) {
+          Log.d("GoogleAuthBridge", "User cancelled One-Tap sheet: ${cancelEx.message}")
+          deliverResult(null, "CANCELLED")
+        } catch (primaryEx: Exception) {
+          Log.w("GoogleAuthBridge", "GetGoogleIdOption failed (${primaryEx::class.java.simpleName}): ${primaryEx.message}. Falling back to SignInWithGoogle.")
+          try {
+            val signInWithGoogleOption = GetSignInWithGoogleOption.Builder(webClientId)
+              .setNonce(hashedNonce)
+              .build()
+
+            val fallbackRequest = GetCredentialRequest.Builder()
+              .addCredentialOption(signInWithGoogleOption)
+              .build()
+
+            val fallbackResult = credentialManager.getCredential(
+              request = fallbackRequest,
+              context = this@MainActivity
             )
-          }
-        } catch (e: Exception) {
-          val safeErr = JSONObject.quote(e.message ?: "Native Google auth failed")
-          webView.post {
-            webView.evaluateJavascript(
-              "window.__onNativeGoogleToken && window.__onNativeGoogleToken(null, $safeErr);",
-              null
-            )
+            val credential = GoogleIdTokenCredential.createFrom(fallbackResult.credential.data)
+            deliverResult(credential.idToken, null)
+          } catch (cancelEx: GetCredentialCancellationException) {
+            Log.d("GoogleAuthBridge", "User cancelled SignInWithGoogle: ${cancelEx.message}")
+            deliverResult(null, "CANCELLED")
+          } catch (fallbackEx: NoCredentialException) {
+            Log.e("GoogleAuthBridge", "NoCredentialException: ${fallbackEx.message}")
+            deliverResult(null, "NATIVE_UNAVAILABLE: ${fallbackEx.message ?: "No Google account available"}")
+          } catch (fallbackEx: GetCredentialException) {
+            Log.e("GoogleAuthBridge", "GetCredentialException (${fallbackEx.type}): ${fallbackEx.message}")
+            deliverResult(null, "NATIVE_UNAVAILABLE: ${fallbackEx.type}: ${fallbackEx.message ?: "Credential error"}")
+          } catch (fallbackEx: Exception) {
+            Log.e("GoogleAuthBridge", "Fallback native auth failed: ${fallbackEx.message}")
+            deliverResult(null, "NATIVE_UNAVAILABLE: ${fallbackEx.message ?: "Native Google auth failed"}")
           }
         }
       }

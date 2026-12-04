@@ -300,4 +300,18 @@ describe('Tauri External Browser Razorpay Callback & Settlement Suite', () => {
     expect(body.data.settled).toBe(true);
     expect(body.data.remaining_pending).toBe(0);
   });
+
+  it('POST /api/v1/auth/google-id-token bypasses requireAuth and validates token schema', async () => {
+    const res = await app.request(
+      '/api/v1/auth/google-id-token',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_token: 'short' }),
+      },
+      baseEnv
+    );
+
+    expect(res.status).toBe(400);
+  });
 });

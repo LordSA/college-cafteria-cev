@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Tauri Native Android Google Auth Bridge, R8 ProGuard Rules & Profile DNS Resilience (`customer/src-tauri/`, `customer/src/lib/tauriAuth.ts`, `customer/src/context/AuthContext.tsx`, `backend/src/routes/auth.ts`)**:
+  - Added ProGuard/R8 keep rules in `customer/src-tauri/gen/android/app/proguard-rules.pro` for `MainActivity$GoogleAuthBridge` (`@JavascriptInterface`), `androidx.credentials.**`, and `com.google.android.libraries.identity.googleid.**` so release APK optimization does not strip the native Google bridge.
+  - Upgraded `GoogleAuthBridge` in `MainActivity.kt` with explicit `GetCredentialCancellationException` handling (`CANCELLED`) and in-app fallback from `GetGoogleIdOption` to `GetSignInWithGoogleOption` when `NoCredentialException` / credential errors occur, avoiding unnecessary external Chrome redirects.
+  - Hardened `customer/src/lib/tauriAuth.ts` (avoiding browser jump on user cancel, synchronous invoke guards, and Worker proxy fallback via `POST /api/v1/auth/google-id-token` when direct `*.supabase.co` DNS fails) and updated `customer/src/context/AuthContext.tsx` `signIn` / `signUp` to pass `data.session?.access_token` to `fetchProfile` so `/api/v1/auth/me` runs instead of direct `supabase.co/rest/v1/profiles` queries.
 - **Tauri Android Browser Razorpay Checkout, Faculty Pay Later Handoff & Server Callback (`backend/`, `customer/`)**:
   - Extracted shared idempotent Razorpay verification & DB completion helpers (`completeRazorpayOrderPayment` and `applyPayLaterSettlementOrders`) in `backend/src/lib/razorpayOrderPayment.ts` and added `CUSTOMER_APP_URL = "https://cafeteria.cev.ac.in"` in `backend/wrangler.toml`.
   - Added unauthenticated, signature-verified `POST /api/v1/orders/razorpay-callback` (for both regular checkouts and Faculty Pay Later dues settlements), `GET /api/v1/orders/pay-later/settlement-status`, persisted `created` rows in `payments` on `/pay-later/initiate-settlement`, and added `pay_later_settlement` fallback support inside `backend/src/routes/webhooks.ts`.

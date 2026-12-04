@@ -34,6 +34,26 @@ async function signInWithChromeCustomTab() {
     await openUrl(data.url);
 }
 
+async function exchangeGoogleIdTokenViaWorker(idToken: string, nonce: string): Promise<boolean> {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL;
+    if (!apiBase) return false;
+    const proxyRes = await fetch(`${apiBase}/api/v1/auth/google-id-token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_token: idToken, nonce }),
+    });
+    const proxyJson = await proxyRes.json();
+    if (proxyRes.ok && proxyJson?.success && proxyJson?.data?.session?.access_token) {
+        const { error: setErr } = await supabase.auth.setSession({
+            access_token: proxyJson.data.session.access_token,
+            refresh_token: proxyJson.data.session.refresh_token,
+        });
+        if (!setErr) return true;
+        throw setErr;
+    }
+    return false;
+}
+
 export async function loginWithGoogle() {
     if (!isTauriApp()) {
         const { error } = await supabase.auth.signInWithOAuth({
@@ -47,7 +67,7 @@ export async function loginWithGoogle() {
     }
 
     const androidBridge = (window as any).AndroidGoogleAuth;
-    if (!androidBridge || !GOOGLE_WEB_CLIENT_ID) {
+    if (!androidBridge || typeof androidBridge.signIn !== 'function' || !GOOGLE_WEB_CLIENT_ID) {
         return signInWithChromeCustomTab();
     }
 
@@ -67,6 +87,11 @@ export async function loginWithGoogle() {
         ) => {
             delete (window as any).__onNativeGoogleToken;
 
+            if (err === 'CANCELLED') {
+                reject(new Error('Google sign-in was cancelled.'));
+                return;
+            }
+
             if (err || !idToken) {
                 try {
                     await signInWithChromeCustomTab();
@@ -77,17 +102,42 @@ export async function loginWithGoogle() {
                 return;
             }
 
-            const { error } = await supabase.auth.signInWithIdToken({
-                provider: 'google',
-                token: idToken,
-                nonce: rawNonce,
-            });
+            try {
+                const { error } = await supabase.auth.signInWithIdToken({
+                    provider: 'google',
+                    token: idToken,
+                    nonce: rawNonce,
+                });
 
-            if (error) reject(error);
-            else resolve();
+                if (!error) {
+                    resolve();
+                    return;
+                }
+
+                const isNetworkErr = /fetch|network|resolve|load failed|timeout/i.test(error.message || '');
+                if (isNetworkErr && (await exchangeGoogleIdTokenViaWorker(idToken, rawNonce))) {
+                    resolve();
+                    return;
+                }
+
+                reject(error);
+            } catch (signInErr) {
+                try {
+                    if (await exchangeGoogleIdTokenViaWorker(idToken, rawNonce)) {
+                        resolve();
+                        return;
+                    }
+                } catch {}
+                reject(signInErr);
+            }
         };
 
-        androidBridge.signIn(GOOGLE_WEB_CLIENT_ID, hashedNonce);
+        try {
+            androidBridge.signIn(GOOGLE_WEB_CLIENT_ID, hashedNonce);
+        } catch {
+            delete (window as any).__onNativeGoogleToken;
+            signInWithChromeCustomTab().then(resolve).catch(reject);
+        }
     });
 }
 

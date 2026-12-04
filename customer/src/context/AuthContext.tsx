@@ -277,7 +277,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (data.user) {
         setUser(data.user);
         setSession(data.session);
-        await fetchProfile(data.user.id, { display_name: displayName, account_type: accountType || 'student' }, email);
+        await fetchProfile(
+          data.user.id,
+          { display_name: displayName, account_type: accountType || 'student' },
+          email,
+          data.session?.access_token
+        );
       }
 
       return { success: true };
@@ -304,7 +309,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (data.user) {
         setUser(data.user);
         setSession(data.session);
-        await fetchProfile(data.user.id, data.user.user_metadata, data.user.email);
+        await fetchProfile(
+          data.user.id,
+          data.user.user_metadata,
+          data.user.email,
+          data.session?.access_token
+        );
       }
 
       return { success: true };

@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { createClient } from '@supabase/supabase-js';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import type { Env, AuthContextVariables } from '../types/env';
@@ -10,12 +11,76 @@ const ProfileUpdateSchema = z.object({
   avatar_key: z.string().max(300).optional().nullable(),
 });
 
+const GoogleIdTokenSchema = z.object({
+  id_token: z.string().min(10, 'Google ID token is required'),
+  nonce: z.string().max(256).optional(),
+});
+
 export const authRouter = new Hono<{
   Bindings: Env;
   Variables: AuthContextVariables;
 }>();
 
-authRouter.use('*', requireAuth);
+authRouter.use('*', async (c, next) => {
+  if (c.req.method === 'POST' && c.req.path === '/api/v1/auth/google-id-token') {
+    await next();
+    return;
+  }
+  return requireAuth(c, next);
+});
+
+authRouter.post('/google-id-token', zValidator('json', GoogleIdTokenSchema), async (c) => {
+  const { id_token, nonce } = c.req.valid('json');
+  const supabaseUrl = c.env?.SUPABASE_URL;
+  const supabaseKey = c.env?.SUPABASE_ANON_KEY || c.env?.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    return c.json(
+      { success: false, error: { code: 'AUTH_CONFIG_MISSING', message: 'Auth service unconfigured' } },
+      500
+    );
+  }
+
+  const authClient = createClient(supabaseUrl, supabaseKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+
+  const { data, error } = await authClient.auth.signInWithIdToken({
+    provider: 'google',
+    token: id_token,
+    ...(nonce ? { nonce } : {}),
+  });
+
+  if (error || !data.session) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'GOOGLE_AUTH_FAILED',
+          message: error?.message || 'Unable to verify Google token with Supabase',
+        },
+      },
+      401
+    );
+  }
+
+  return c.json(
+    {
+      success: true,
+      data: {
+        session: {
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        },
+        user: data.user,
+      },
+    },
+    200
+  );
+});
 
 authRouter.get('/me', (c) => {
   const user = c.get('user');
