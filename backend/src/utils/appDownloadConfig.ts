@@ -1,4 +1,4 @@
-export type AppReleaseChannel = 'stable' | 'pre_release' | 'beta';
+export type AppReleaseChannel = 'stable' | 'pre_release' | 'beta' | 'unstable';
 
 export interface AppReleaseEntry {
   id: string;
@@ -33,7 +33,7 @@ export const DEFAULT_APP_DOWNLOAD_CONFIG: AppDownloadConfig = {
 };
 
 function normalizeChannel(val: unknown): AppReleaseChannel {
-  if (val === 'stable' || val === 'beta' || val === 'pre_release') {
+  if (val === 'stable' || val === 'beta' || val === 'pre_release' || val === 'unstable') {
     return val;
   }
   return 'stable';

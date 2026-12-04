@@ -14,7 +14,6 @@ import {
   Share,
   PlusSquare,
   ChevronDown,
-  CheckCircle2,
   AlertCircle,
   ExternalLink,
   Copy,
@@ -24,7 +23,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
-type ReleaseChannel = 'stable' | 'pre_release' | 'beta';
+type ReleaseChannel = 'stable' | 'pre_release' | 'beta' | 'unstable';
 
 interface ReleaseEntry {
   id: string;
@@ -72,6 +71,13 @@ function getChannelBadge(channel: ReleaseChannel) {
       label: 'Beta',
       classes:
         'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300',
+    };
+  }
+  if (channel === 'unstable') {
+    return {
+      label: 'Unstable',
+      classes:
+        'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300',
     };
   }
   return {
@@ -522,17 +528,6 @@ export default function DownloadPage() {
                   </h1>
                 </div>
               </div>
-
-              {/* <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full bg-white/20 backdrop-blur-md border border-white/25 px-3.5 py-1.5 text-xs font-bold text-white">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>
-                  {deviceType === 'android'
-                    ? 'Android Device Detected'
-                    : deviceType === 'ios'
-                      ? 'iPhone / iPad Detected'
-                      : 'Desktop View'}
-                </span>
-              </div> */}
             </div>
           </div>
         </section>

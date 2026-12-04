@@ -72,13 +72,96 @@ interface PaymentTelemetryData {
   webhook_events: any[];
 }
 
+type ReleaseChannel = 'stable' | 'pre_release' | 'beta' | 'unstable';
+
 interface AppReleaseFormRow {
   id: string;
   version: string;
   apk_url: string;
-  channel: 'stable' | 'pre_release' | 'beta';
+  channel: ReleaseChannel;
   file_size: string;
   notes: string;
+}
+
+const RELEASE_CHANNELS: Array<{
+  id: ReleaseChannel;
+  label: string;
+  activePillClass: string;
+  badgeClass: string;
+}> = [
+  {
+    id: 'stable',
+    label: 'Stable',
+    activePillClass: 'bg-[#269B62]',
+    badgeClass: 'bg-green-50 border-green-200 text-[#269B62]',
+  },
+  {
+    id: 'pre_release',
+    label: 'Pre-Release',
+    activePillClass: 'bg-[#F47721]',
+    badgeClass: 'bg-[#FFF7F0] border-[#F47721]/30 text-[#F47721]',
+  },
+  {
+    id: 'beta',
+    label: 'Beta',
+    activePillClass: 'bg-blue-600',
+    badgeClass: 'bg-blue-50 border-blue-200 text-blue-700',
+  },
+  {
+    id: 'unstable',
+    label: 'Unstable',
+    activePillClass: 'bg-[#D94A43]',
+    badgeClass: 'bg-red-50 border-red-200 text-[#D94A43]',
+  },
+];
+
+function getChannelMeta(channel: ReleaseChannel) {
+  return RELEASE_CHANNELS.find((c) => c.id === channel) ?? RELEASE_CHANNELS[0]!;
+}
+
+function ReleaseChannelToggle({
+  value,
+  onChange,
+  compact = false,
+}: {
+  value: ReleaseChannel;
+  onChange: (next: ReleaseChannel) => void;
+  compact?: boolean;
+}) {
+  const activeIdx = Math.max(
+    0,
+    RELEASE_CHANNELS.findIndex((c) => c.id === value)
+  );
+  const activeMeta = RELEASE_CHANNELS[activeIdx] ?? RELEASE_CHANNELS[0]!;
+
+  return (
+    <div
+      className={`relative grid grid-cols-4 items-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] p-1 select-none ${
+        compact ? 'h-8' : 'h-10'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-full shadow-sm transition-transform duration-300 ease-out ${activeMeta.activePillClass}`}
+        style={{ transform: `translateX(${activeIdx * 100}%)` }}
+      />
+      {RELEASE_CHANNELS.map((opt) => {
+        const isActive = opt.id === value;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => onChange(opt.id)}
+            className={`relative z-10 flex items-center justify-center rounded-full font-bold transition-colors whitespace-nowrap ${
+              compact ? 'text-[10px]' : 'text-[11px]'
+            } ${isActive ? 'text-white' : 'text-[#666666] hover:text-[#252525]'}`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -139,13 +222,20 @@ export default function DeveloperPage() {
 
   const [latestVersion, setLatestVersion] = useState('1.0.0');
   const [latestApkUrl, setLatestApkUrl] = useState('');
-  const [latestChannel, setLatestChannel] = useState<'stable' | 'pre_release' | 'beta'>('pre_release');
+  const [latestChannel, setLatestChannel] = useState<ReleaseChannel>('pre_release');
   const [latestSize, setLatestSize] = useState('');
   const [latestNotes, setLatestNotes] = useState('');
   const [previousReleases, setPreviousReleases] = useState<AppReleaseFormRow[]>([]);
   const [googlePlayUrl, setGooglePlayUrl] = useState('');
   const [appStoreUrl, setAppStoreUrl] = useState('');
   const [savingDownloadConfig, setSavingDownloadConfig] = useState(false);
+
+  const [showNewReleaseModal, setShowNewReleaseModal] = useState(false);
+  const [newRelVersion, setNewRelVersion] = useState('');
+  const [newRelApkUrl, setNewRelApkUrl] = useState('');
+  const [newRelChannel, setNewRelChannel] = useState<ReleaseChannel>('stable');
+  const [newRelSize, setNewRelSize] = useState('');
+  const [newRelNotes, setNewRelNotes] = useState('');
 
   useEffect(() => {
     if (!authLoading) {
@@ -204,7 +294,9 @@ export default function DeveloperPage() {
           setLatestVersion(dJson.data.latest_version || '1.0.0');
           setLatestApkUrl(dJson.data.latest_apk_url || '');
           setLatestChannel(
-            dJson.data.latest_channel === 'stable' || dJson.data.latest_channel === 'beta'
+            dJson.data.latest_channel === 'stable' ||
+              dJson.data.latest_channel === 'beta' ||
+              dJson.data.latest_channel === 'unstable'
               ? dJson.data.latest_channel
               : 'pre_release'
           );
@@ -600,9 +692,17 @@ export default function DeveloperPage() {
     setPreviousReleases((prev) => prev.filter((row) => row.id !== id));
   };
 
-  const handleSaveDownloadConfig = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!session?.access_token) return;
+  const persistDownloadConfig = async (payload: {
+    latest_version: string;
+    latest_apk_url: string;
+    latest_channel: ReleaseChannel;
+    latest_size: string;
+    latest_notes: string;
+    previous_releases: AppReleaseFormRow[];
+    google_play_url: string;
+    app_store_url: string;
+  }, message = 'APK & Store download configuration updated successfully.') => {
+    if (!session?.access_token) return false;
 
     setSavingDownloadConfig(true);
     setErrorMessage(null);
@@ -616,12 +716,12 @@ export default function DeveloperPage() {
           Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          latest_version: latestVersion.trim() || '1.0.0',
-          latest_apk_url: latestApkUrl.trim(),
-          latest_channel: latestChannel,
-          latest_size: latestSize.trim(),
-          latest_notes: latestNotes.trim(),
-          previous_releases: previousReleases
+          latest_version: payload.latest_version.trim() || '1.0.0',
+          latest_apk_url: payload.latest_apk_url.trim(),
+          latest_channel: payload.latest_channel,
+          latest_size: payload.latest_size.trim(),
+          latest_notes: payload.latest_notes.trim(),
+          previous_releases: payload.previous_releases
             .map((r) => ({
               ...r,
               version: r.version.trim(),
@@ -630,8 +730,8 @@ export default function DeveloperPage() {
               notes: r.notes.trim(),
             }))
             .filter((r) => r.version || r.apk_url),
-          google_play_url: googlePlayUrl.trim(),
-          app_store_url: appStoreUrl.trim(),
+          google_play_url: payload.google_play_url.trim(),
+          app_store_url: payload.app_store_url.trim(),
         }),
       });
 
@@ -641,15 +741,86 @@ export default function DeveloperPage() {
       }
 
       if (body.data) {
+        setLatestVersion(body.data.latest_version || '1.0.0');
+        setLatestApkUrl(body.data.latest_apk_url || '');
+        setLatestChannel(body.data.latest_channel || 'pre_release');
+        setLatestSize(body.data.latest_size || '');
+        setLatestNotes(body.data.latest_notes || '');
         setPreviousReleases(Array.isArray(body.data.previous_releases) ? body.data.previous_releases : []);
       }
 
-      setSuccessMessage('APK & Store download configuration updated successfully.');
+      setSuccessMessage(message);
       setTimeout(() => setSuccessMessage(null), 4000);
+      return true;
     } catch (err: any) {
       setErrorMessage(err.message || 'Error saving download configuration');
+      return false;
     } finally {
       setSavingDownloadConfig(false);
+    }
+  };
+
+  const handleSaveDownloadConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await persistDownloadConfig({
+      latest_version: latestVersion,
+      latest_apk_url: latestApkUrl,
+      latest_channel: latestChannel,
+      latest_size: latestSize,
+      latest_notes: latestNotes,
+      previous_releases: previousReleases,
+      google_play_url: googlePlayUrl,
+      app_store_url: appStoreUrl,
+    });
+  };
+
+  const openNewReleaseModal = () => {
+    setNewRelVersion('');
+    setNewRelApkUrl('');
+    setNewRelChannel('stable');
+    setNewRelSize('');
+    setNewRelNotes('');
+    setShowNewReleaseModal(true);
+  };
+
+  const handlePublishNewRelease = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newRelVersion.trim()) {
+      setErrorMessage('New release version is required.');
+      return;
+    }
+
+    const shouldArchiveCurrent = Boolean(latestApkUrl.trim() || latestVersion.trim());
+    const nextPrevious: AppReleaseFormRow[] = shouldArchiveCurrent
+      ? [
+          {
+            id: `rel-${Date.now()}`,
+            version: latestVersion.trim() || '1.0.0',
+            apk_url: latestApkUrl.trim(),
+            channel: latestChannel,
+            file_size: latestSize.trim(),
+            notes: latestNotes.trim(),
+          },
+          ...previousReleases,
+        ]
+      : previousReleases;
+
+    const ok = await persistDownloadConfig(
+      {
+        latest_version: newRelVersion,
+        latest_apk_url: newRelApkUrl,
+        latest_channel: newRelChannel,
+        latest_size: newRelSize,
+        latest_notes: newRelNotes,
+        previous_releases: nextPrevious,
+        google_play_url: googlePlayUrl,
+        app_store_url: appStoreUrl,
+      },
+      `Published v${newRelVersion.trim()} as Latest Release and moved previous release into Older APK Versions.`
+    );
+
+    if (ok) {
+      setShowNewReleaseModal(false);
     }
   };
 
@@ -1579,14 +1750,25 @@ export default function DeveloperPage() {
                 <form onSubmit={handleSaveDownloadConfig} className="grid gap-6 lg:grid-cols-2 items-start">
                   <div className="space-y-5">
                     <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-5">
-                      <div className="flex items-center gap-3 border-b border-[#EEEEEE] pb-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/20">
-                          <Download className="h-5 w-5" />
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEEEEE] pb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/20">
+                            <Download className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <h2 className="text-sm font-bold text-[#252525]">Latest Android APK Release</h2>
+                            <p className="text-xs text-[#666666]">Serve direct APK downloads on the customer /download page</p>
+                          </div>
                         </div>
-                        <div>
-                          <h2 className="text-sm font-bold text-[#252525]">Latest Android APK Release</h2>
-                          <p className="text-xs text-[#666666]">Serve direct APK downloads on the customer /download page</p>
-                        </div>
+
+                        <button
+                          type="button"
+                          onClick={openNewReleaseModal}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>New Release</span>
+                        </button>
                       </div>
 
                       <div className="grid gap-3 sm:grid-cols-2">
@@ -1624,26 +1806,7 @@ export default function DeveloperPage() {
                         <span className="block text-xs font-semibold text-[#252525] mb-1.5">
                           Release Stability
                         </span>
-                        <div className="grid grid-cols-3 gap-2">
-                          {([
-                            { id: 'stable', label: 'Stable' },
-                            { id: 'pre_release', label: 'Pre-Release' },
-                            { id: 'beta', label: 'Beta' },
-                          ] as const).map((opt) => (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => setLatestChannel(opt.id)}
-                              className={`rounded-xl py-2 px-3 text-xs font-bold border transition ${
-                                latestChannel === opt.id
-                                  ? 'bg-[#F47721] border-[#F47721] text-white shadow-xs'
-                                  : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666] hover:border-gray-300'
-                              }`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
+                        <ReleaseChannelToggle value={latestChannel} onChange={setLatestChannel} />
                       </div>
 
                       <div>
@@ -1703,24 +1866,13 @@ export default function DeveloperPage() {
                           {previousReleases.map((rel) => (
                             <div key={rel.id} className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-4 space-y-3">
                               <div className="flex items-center justify-between gap-2">
-                                <div className="grid grid-cols-2 gap-2.5 flex-1">
-                                  <input
-                                    type="text"
-                                    value={rel.version}
-                                    onChange={(e) => handleUpdatePreviousRelease(rel.id, 'version', e.target.value)}
-                                    placeholder="Version (e.g. 0.9.5)"
-                                    className="rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
-                                  />
-                                  <select
-                                    value={rel.channel}
-                                    onChange={(e) => handleUpdatePreviousRelease(rel.id, 'channel', e.target.value)}
-                                    className="rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
-                                  >
-                                    <option value="stable">Stable</option>
-                                    <option value="pre_release">Pre-Release</option>
-                                    <option value="beta">Beta</option>
-                                  </select>
-                                </div>
+                                <input
+                                  type="text"
+                                  value={rel.version}
+                                  onChange={(e) => handleUpdatePreviousRelease(rel.id, 'version', e.target.value)}
+                                  placeholder="Version (e.g. 0.9.5)"
+                                  className="flex-1 rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                                />
                                 <button
                                   type="button"
                                   onClick={() => handleRemovePreviousRelease(rel.id)}
@@ -1730,6 +1882,12 @@ export default function DeveloperPage() {
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
+
+                              <ReleaseChannelToggle
+                                compact
+                                value={rel.channel}
+                                onChange={(next) => handleUpdatePreviousRelease(rel.id, 'channel', next)}
+                              />
 
                               <input
                                 type="url"
@@ -1828,15 +1986,9 @@ export default function DeveloperPage() {
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono font-bold text-[#252525]">v{latestVersion || '1.0.0'}</span>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${
-                              latestChannel === 'stable'
-                                ? 'bg-green-50 border-green-200 text-[#269B62]'
-                                : latestChannel === 'beta'
-                                  ? 'bg-blue-50 border-blue-200 text-blue-700'
-                                  : 'bg-[#FFF7F0] border-[#F47721]/30 text-[#F47721]'
-                            }`}
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${getChannelMeta(latestChannel).badgeClass}`}
                           >
-                            {latestChannel === 'pre_release' ? 'Pre-Release' : latestChannel === 'beta' ? 'Beta' : 'Stable'}
+                            {getChannelMeta(latestChannel).label}
                           </span>
                         </div>
                       </div>
@@ -1875,6 +2027,105 @@ export default function DeveloperPage() {
                     </p>
                   </div>
                 </form>
+              </div>
+            )}
+
+            {showNewReleaseModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
+                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
+                      <Download className="h-4 w-4 text-[#F47721]" />
+                      <span>Publish New APK Release</span>
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setShowNewReleaseModal(false)}
+                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {(latestVersion.trim() || latestApkUrl.trim()) && (
+                    <div className="rounded-xl bg-[#FFF7F0] border border-[#F47721]/30 p-3 text-[11px] text-[#252525]">
+                      Current <span className="font-mono font-bold">v{latestVersion || '1.0.0'}</span> will automatically move into{' '}
+                      <span className="font-bold">Older APK Versions</span> (editable).
+                    </div>
+                  )}
+
+                  <form onSubmit={handlePublishNewRelease} className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#252525] mb-1">Version Tag</label>
+                        <input
+                          type="text"
+                          required
+                          value={newRelVersion}
+                          onChange={(e) => setNewRelVersion(e.target.value)}
+                          placeholder="1.1.0"
+                          className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#252525] mb-1">File Size (Optional)</label>
+                        <input
+                          type="text"
+                          value={newRelSize}
+                          onChange={(e) => setNewRelSize(e.target.value)}
+                          placeholder="24 MB"
+                          className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="block text-xs font-semibold text-[#252525] mb-1.5">Release Stability</span>
+                      <ReleaseChannelToggle value={newRelChannel} onChange={setNewRelChannel} />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#252525] mb-1">Direct .APK Download URL</label>
+                      <input
+                        type="url"
+                        required
+                        value={newRelApkUrl}
+                        onChange={(e) => setNewRelApkUrl(e.target.value)}
+                        placeholder="https://github.com/.../releases/download/v1.1.0/cafeteria.apk"
+                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#252525] mb-1">Release Note (Optional)</label>
+                      <input
+                        type="text"
+                        value={newRelNotes}
+                        onChange={(e) => setNewRelNotes(e.target.value)}
+                        placeholder="Bug fixes and performance updates"
+                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="pt-3 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                      <button
+                        type="button"
+                        onClick={() => setShowNewReleaseModal(false)}
+                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={savingDownloadConfig}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
+                      >
+                        {savingDownloadConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                        <span>Publish New Release</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
               </div>
             )}
 

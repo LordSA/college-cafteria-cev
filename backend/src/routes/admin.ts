@@ -24,7 +24,7 @@ const PreviousReleaseSchema = z.object({
   id: z.string().max(80).optional().default(''),
   version: z.string().max(60),
   apk_url: OptionalHttpUrlSchema,
-  channel: z.enum(['stable', 'pre_release', 'beta']).default('stable'),
+  channel: z.enum(['stable', 'pre_release', 'beta', 'unstable']).default('stable'),
   file_size: z.string().max(40).optional().default(''),
   notes: z.string().max(500).optional().default(''),
 });
@@ -32,7 +32,7 @@ const PreviousReleaseSchema = z.object({
 const AppDownloadConfigSchema = z.object({
   latest_version: z.string().min(1, 'Latest version is required').max(60),
   latest_apk_url: OptionalHttpUrlSchema.optional().default(''),
-  latest_channel: z.enum(['stable', 'pre_release', 'beta']).default('stable'),
+  latest_channel: z.enum(['stable', 'pre_release', 'beta', 'unstable']).default('stable'),
   latest_size: z.string().max(40).optional().default(''),
   latest_notes: z.string().max(500).optional().default(''),
   previous_releases: z.array(PreviousReleaseSchema).max(20).optional().default([]),

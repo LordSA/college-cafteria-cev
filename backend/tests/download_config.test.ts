@@ -129,9 +129,9 @@ describe('App Download Config Endpoints Suite', () => {
               id: 'old-1',
               version: '1.0.0',
               apk_url: 'https://r2.cafeteria.cev.ac.in/app-v1.0.0.apk',
-              channel: 'stable',
+              channel: 'unstable',
               file_size: '23 MB',
-              notes: 'First stable build',
+              notes: 'Experimental build',
             },
           ],
           google_play_url: '',
@@ -146,7 +146,7 @@ describe('App Download Config Endpoints Suite', () => {
     expect(body.success).toBe(true);
     expect(body.data.latest_version).toBe('1.3.0');
     expect(body.data.latest_channel).toBe('pre_release');
-    expect(body.data.previous_releases[0].channel).toBe('stable');
+    expect(body.data.previous_releases[0].channel).toBe('unstable');
     expect(body.data.app_store_url).toBe('https://apps.apple.com/app/cafeteria-cev');
     expect(upsertMock).toHaveBeenCalledOnce();
   });
