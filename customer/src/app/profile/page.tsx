@@ -13,6 +13,7 @@ import {
   clearPendingTauriPayment,
   loadPendingTauriPayment,
   openExternalPaymentUrl,
+  openNativeRazorpayInApp,
   savePendingTauriPayment,
   subscribeTauriPaymentResume,
   type PendingTauriSettlement,
@@ -250,6 +251,48 @@ export default function ProfilePage() {
     setShowSettleModal(true);
   };
 
+  const completeServerSettlementVerification = useCallback(
+    async (
+      amountPaise: number,
+      paymentPayload: {
+        razorpay_order_id: string;
+        razorpay_payment_id: string;
+        razorpay_signature: string;
+      }
+    ) => {
+      if (!session?.access_token) return;
+      const verifyRes = await fetch(`${API_BASE_URL}/api/v1/orders/pay-later/verify-settlement`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          razorpay_order_id: paymentPayload.razorpay_order_id,
+          razorpay_payment_id: paymentPayload.razorpay_payment_id,
+          razorpay_signature: paymentPayload.razorpay_signature,
+          amount: amountPaise,
+        }),
+      });
+
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok || !verifyData.success) {
+        throw new Error(verifyData.error?.message || 'Payment verification failed');
+      }
+
+      clearPendingTauriPayment('settlement');
+      setSettleSuccess(
+        `Payment of ₹${(amountPaise / 100).toFixed(2)} received! Remaining dues: ₹${(verifyData.data.remaining_pending / 100).toFixed(2)}`
+      );
+      await loadPayLaterData();
+      setTimeout(() => {
+        setShowSettleModal(false);
+        setSettleSuccess(null);
+      }, 2000);
+    },
+    [session?.access_token, loadPayLaterData]
+  );
+
   const handleSettleDues = async () => {
     if (!isPayAmountValid || !session?.access_token) return;
     setSettling(true);
@@ -283,31 +326,11 @@ export default function ProfilePage() {
       const orderData = initData.data;
 
       if (orderData.razorpay_order_id && orderData.razorpay_order_id.startsWith('order_sim_')) {
-        const verifyRes = await fetch(`${API_BASE_URL}/api/v1/orders/pay-later/verify-settlement`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({
-            razorpay_order_id: orderData.razorpay_order_id,
-            razorpay_payment_id: `pay_sim_${Date.now()}`,
-            razorpay_signature: 'simulated_signature',
-            amount: amountPaise,
-          }),
+        await completeServerSettlementVerification(amountPaise, {
+          razorpay_order_id: orderData.razorpay_order_id,
+          razorpay_payment_id: `pay_sim_${Date.now()}`,
+          razorpay_signature: 'simulated_signature',
         });
-
-        const verifyData = await verifyRes.json();
-        if (!verifyRes.ok || !verifyData.success) {
-          throw new Error(verifyData.error?.message || 'Payment settlement failed');
-        }
-
-        setSettleSuccess(`Payment of ₹${(amountPaise / 100).toFixed(2)} received! Remaining dues: ₹${(verifyData.data.remaining_pending / 100).toFixed(2)}`);
-        await loadPayLaterData();
-        setTimeout(() => {
-          setShowSettleModal(false);
-          setSettleSuccess(null);
-        }, 2000);
         return;
       }
 
@@ -318,16 +341,56 @@ export default function ProfilePage() {
       }
 
       if (isTauriApp()) {
+        const prefill = {
+          name: orderData.customer?.name || profile?.display_name || user?.email?.split('@')[0] || '',
+          email: orderData.customer?.email || user?.email || '',
+          contact: orderData.customer?.phone || phoneNumber || '',
+        };
+
+        const nativeResult = await openNativeRazorpayInApp({
+          key: razorpayKey,
+          order_id: orderData.razorpay_order_id,
+          amount: amountPaise,
+          currency: orderData.currency || 'INR',
+          name: 'Cafteria CEV',
+          description: 'Pay Later Faculty Dues Settlement',
+          prefill,
+          theme: { color: '#ff5e3a' },
+        });
+
+        if (nativeResult.status === 'success') {
+          try {
+            await completeServerSettlementVerification(amountPaise, {
+              razorpay_order_id: nativeResult.razorpay_order_id,
+              razorpay_payment_id: nativeResult.razorpay_payment_id,
+              razorpay_signature: nativeResult.razorpay_signature,
+            });
+          } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : 'Settlement verification failed';
+            setSettleError(msg);
+          } finally {
+            setSettling(false);
+          }
+          return;
+        }
+
+        if (nativeResult.status === 'cancelled' || nativeResult.status === 'failed') {
+          setSettleError(
+            nativeResult.message ||
+              (nativeResult.status === 'cancelled'
+                ? 'Settlement payment was cancelled.'
+                : 'Payment was cancelled or declined by your bank')
+          );
+          setSettling(false);
+          return;
+        }
+
         const payUrl = buildTauriPayUrl({
           key: razorpayKey,
           razorpayOrderId: orderData.razorpay_order_id,
           amountPaise,
           type: 'settlement',
-          prefill: {
-            name: orderData.customer?.name || profile?.display_name || user?.email?.split('@')[0] || '',
-            email: orderData.customer?.email || user?.email || '',
-            contact: orderData.customer?.phone || phoneNumber || '',
-          },
+          prefill,
         });
 
         const pendingEntry: PendingTauriSettlement = {
@@ -359,31 +422,11 @@ export default function ProfilePage() {
         theme: { color: '#ff5e3a' },
         handler: async (resp: any) => {
           try {
-            const verifyRes = await fetch(`${API_BASE_URL}/api/v1/orders/pay-later/verify-settlement`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${session.access_token}`,
-              },
-              body: JSON.stringify({
-                razorpay_order_id: resp.razorpay_order_id,
-                razorpay_payment_id: resp.razorpay_payment_id,
-                razorpay_signature: resp.razorpay_signature,
-                amount: amountPaise,
-              }),
+            await completeServerSettlementVerification(amountPaise, {
+              razorpay_order_id: resp.razorpay_order_id,
+              razorpay_payment_id: resp.razorpay_payment_id,
+              razorpay_signature: resp.razorpay_signature,
             });
-
-            const verifyData = await verifyRes.json();
-            if (!verifyRes.ok || !verifyData.success) {
-              throw new Error(verifyData.error?.message || 'Payment verification failed');
-            }
-
-            setSettleSuccess(`Payment of ₹${(amountPaise / 100).toFixed(2)} received! Remaining dues: ₹${(verifyData.data.remaining_pending / 100).toFixed(2)}`);
-            await loadPayLaterData();
-            setTimeout(() => {
-              setShowSettleModal(false);
-              setSettleSuccess(null);
-            }, 2000);
           } catch (err: unknown) {
             const msg = err instanceof Error ? err.message : 'Settlement verification failed';
             setSettleError(msg);

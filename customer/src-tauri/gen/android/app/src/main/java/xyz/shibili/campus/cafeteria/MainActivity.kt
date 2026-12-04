@@ -28,15 +28,26 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.razorpay.Checkout
+import com.razorpay.PaymentData
+import com.razorpay.PaymentResultWithDataListener
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-class MainActivity : TauriActivity() {
+class MainActivity : TauriActivity(), PaymentResultWithDataListener {
   private var popupWebView: WebView? = null
+  private var mainWebView: WebView? = null
+  private var activeRazorpayOrderId: String? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+
+    try {
+      Checkout.preload(applicationContext)
+    } catch (e: Exception) {
+      Log.w("RazorpayBridge", "Checkout preload skipped: ${e.message}")
+    }
 
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
@@ -69,7 +80,9 @@ class MainActivity : TauriActivity() {
       setAcceptThirdPartyCookies(webView, true)
     }
 
+    mainWebView = webView
     webView.addJavascriptInterface(GoogleAuthBridge(webView), "AndroidGoogleAuth")
+    webView.addJavascriptInterface(RazorpayBridge(), "AndroidRazorpay")
 
     // Wrap Tauri's WebViewClient to support UPI links without breaking tauri.localhost
     val baseWebViewClient = webView.webViewClient
@@ -186,6 +199,115 @@ class MainActivity : TauriActivity() {
     } catch (e: ActivityNotFoundException) {
       Toast.makeText(this, "No app found to handle this payment method", Toast.LENGTH_SHORT).show()
       true
+    }
+  }
+
+  private fun deliverRazorpayResult(payload: JSONObject) {
+    val targetWebView = mainWebView ?: return
+    val encoded = JSONObject.quote(payload.toString())
+    targetWebView.post {
+      targetWebView.evaluateJavascript(
+        "window.__onNativeRazorpayResult && window.__onNativeRazorpayResult(JSON.parse($encoded));",
+        null
+      )
+    }
+  }
+
+  override fun onPaymentSuccess(razorpayPaymentId: String?, paymentData: PaymentData?) {
+    val resolvedPaymentId = paymentData?.paymentId?.takeIf { it.isNotBlank() } ?: (razorpayPaymentId ?: "")
+    val resolvedOrderId = paymentData?.orderId?.takeIf { it.isNotBlank() } ?: (activeRazorpayOrderId ?: "")
+    val resolvedSignature = paymentData?.signature?.takeIf { it.isNotBlank() } ?: ""
+    activeRazorpayOrderId = null
+
+    deliverRazorpayResult(
+      JSONObject()
+        .put("status", "success")
+        .put("razorpay_payment_id", resolvedPaymentId)
+        .put("razorpay_order_id", resolvedOrderId)
+        .put("razorpay_signature", resolvedSignature)
+    )
+  }
+
+  override fun onPaymentError(code: Int, response: String?, paymentData: PaymentData?) {
+    activeRazorpayOrderId = null
+    val isCancelled = (code == Checkout.PAYMENT_CANCELED || code == 0)
+    var friendlyMessage = response?.takeIf { it.isNotBlank() }
+      ?: if (isCancelled) "Payment was cancelled. You can retry anytime." else "Payment could not be completed. Please try again."
+
+    if (friendlyMessage.trim().startsWith("{")) {
+      try {
+        val errJson = JSONObject(friendlyMessage)
+        val nested = errJson.optJSONObject("error")?.optString("description")
+        if (!nested.isNullOrBlank()) {
+          friendlyMessage = nested
+        }
+      } catch (_: Exception) {}
+    }
+
+    deliverRazorpayResult(
+      JSONObject()
+        .put("status", if (isCancelled) "cancelled" else "failed")
+        .put("code", code)
+        .put("message", friendlyMessage)
+    )
+  }
+
+  inner class RazorpayBridge {
+    @JavascriptInterface
+    fun open(optionsJsonString: String) {
+      val parsed = try {
+        JSONObject(optionsJsonString)
+      } catch (e: Exception) {
+        deliverRazorpayResult(
+          JSONObject()
+            .put("status", "unavailable")
+            .put("message", e.message ?: "Invalid payment payload")
+        )
+        return
+      }
+
+      val key = parsed.optString("key", "").trim()
+      val orderId = parsed.optString("order_id", "").trim()
+      if (key.isEmpty() || orderId.isEmpty()) {
+        deliverRazorpayResult(
+          JSONObject()
+            .put("status", "unavailable")
+            .put("message", "Missing Razorpay key or order_id")
+        )
+        return
+      }
+
+      runOnUiThread {
+        try {
+          activeRazorpayOrderId = orderId
+          val checkout = Checkout()
+          checkout.setKeyID(key)
+
+          val rzpOptions = JSONObject().apply {
+            put("name", parsed.optString("name", "Cafeteria CEV"))
+            val desc = parsed.optString("description", "")
+            if (desc.isNotEmpty()) put("description", desc)
+            put("currency", parsed.optString("currency", "INR"))
+            val amountVal = parsed.optLong("amount", 0L)
+            if (amountVal > 0L) put("amount", amountVal.toString())
+            put("order_id", orderId)
+            val prefillObj = parsed.optJSONObject("prefill")
+            if (prefillObj != null) put("prefill", prefillObj)
+            val themeObj = parsed.optJSONObject("theme")
+            if (themeObj != null) put("theme", themeObj)
+          }
+
+          checkout.open(this@MainActivity, rzpOptions)
+        } catch (e: Exception) {
+          Log.e("RazorpayBridge", "Native Checkout.open failed: ${e.message}", e)
+          activeRazorpayOrderId = null
+          deliverRazorpayResult(
+            JSONObject()
+              .put("status", "unavailable")
+              .put("message", e.message ?: "Unable to launch native payment sheet")
+          )
+        }
+      }
     }
   }
 

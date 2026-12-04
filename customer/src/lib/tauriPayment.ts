@@ -51,6 +51,91 @@ export function buildTauriPayUrl(params: {
   return `${SITE_URL}/pay/?${q.toString()}`;
 }
 
+export interface NativeRazorpayOptions {
+  key: string;
+  order_id: string;
+  amount: number;
+  currency?: string;
+  name?: string;
+  description?: string;
+  prefill?: { name?: string; email?: string; contact?: string };
+  theme?: { color?: string };
+}
+
+export type NativeRazorpayResult =
+  | {
+      status: 'success';
+      razorpay_payment_id: string;
+      razorpay_order_id: string;
+      razorpay_signature: string;
+    }
+  | { status: 'cancelled' | 'failed' | 'unavailable'; code?: number; message?: string };
+
+export async function openNativeRazorpayInApp(
+  options: NativeRazorpayOptions
+): Promise<NativeRazorpayResult> {
+  if (typeof window === 'undefined') {
+    return { status: 'unavailable', message: 'Window unavailable' };
+  }
+
+  const bridge = (window as any).AndroidRazorpay;
+  if (!bridge || typeof bridge.open !== 'function') {
+    return { status: 'unavailable', message: 'Native payment bridge unavailable' };
+  }
+
+  return new Promise<NativeRazorpayResult>((resolve) => {
+    (window as any).__onNativeRazorpayResult = (res: any) => {
+      delete (window as any).__onNativeRazorpayResult;
+      if (
+        res &&
+        res.status === 'success' &&
+        res.razorpay_payment_id &&
+        res.razorpay_order_id &&
+        res.razorpay_signature
+      ) {
+        resolve({
+          status: 'success',
+          razorpay_payment_id: String(res.razorpay_payment_id),
+          razorpay_order_id: String(res.razorpay_order_id),
+          razorpay_signature: String(res.razorpay_signature),
+        });
+        return;
+      }
+
+      const rawStatus = res?.status;
+      const status: 'cancelled' | 'failed' | 'unavailable' =
+        rawStatus === 'cancelled' || rawStatus === 'unavailable' ? rawStatus : 'failed';
+
+      resolve({
+        status,
+        code: typeof res?.code === 'number' ? res.code : undefined,
+        message: typeof res?.message === 'string' ? res.message : undefined,
+      });
+    };
+
+    try {
+      bridge.open(
+        JSON.stringify({
+          key: options.key,
+          order_id: options.order_id,
+          amount: options.amount,
+          currency: options.currency || 'INR',
+          name: options.name || 'Cafeteria CEV',
+          description: options.description || '',
+          prefill: options.prefill || {},
+          theme: options.theme || { color: '#ff5e3a' },
+        })
+      );
+    } catch (err: any) {
+      delete (window as any).__onNativeRazorpayResult;
+      resolve({
+        status: 'unavailable',
+        message: err?.message || 'Unable to invoke native Razorpay bridge',
+      });
+    }
+  });
+}
+
 export async function openExternalPaymentUrl(url: string): Promise<void> {
   const { openUrl } = await import('@tauri-apps/plugin-opener');
   await openUrl(url);

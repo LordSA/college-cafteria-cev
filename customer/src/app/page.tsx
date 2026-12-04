@@ -290,7 +290,7 @@ export default function CustomerHomePage() {
         <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-white">
+              <h1 className="text-2xl pt-1.5 font-black tracking-tight text-white">
                 Hi {displayName}
               </h1>
               <div className="mt-1 flex items-center gap-1.5 text-xs font-bold text-orange-100">
@@ -325,11 +325,10 @@ export default function CustomerHomePage() {
               type="button"
               onClick={() => setShowFilterModal(true)}
               title="Filter"
-              className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
-                selectedCategory !== 'all'
-                  ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
-                  : 'text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10'
-              }`}
+              className={`flex h-8 w-8 items-center justify-center rounded-full transition ${selectedCategory !== 'all'
+                ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
+                : 'text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10'
+                }`}
             >
               <SlidersHorizontal className="h-4 w-4" />
             </button>
@@ -648,16 +647,14 @@ export default function CustomerHomePage() {
                   onClick={() => setSelectedCategory('all')}
                   className="flex flex-col items-center gap-2 flex-shrink-0 group focus:outline-none"
                 >
-                  <div className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-95 ${
-                    selectedCategory === 'all'
-                      ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
-                      : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-orange-400 dark:hover:border-orange-500/50 hover:bg-orange-50/50 dark:hover:bg-orange-950/20 hover:text-[#ff5e3a]'
-                  }`}>
+                  <div className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-95 ${selectedCategory === 'all'
+                    ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
+                    : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-orange-400 dark:hover:border-orange-500/50 hover:bg-orange-50/50 dark:hover:bg-orange-950/20 hover:text-[#ff5e3a]'
+                    }`}>
                     <Grid className="h-6 w-6 sm:h-7 sm:w-7" />
                   </div>
-                  <span className={`text-xs font-semibold transition-colors ${
-                    selectedCategory === 'all' ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400 group-hover:text-[#ff5e3a]'
-                  }`}>
+                  <span className={`text-xs font-semibold transition-colors ${selectedCategory === 'all' ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400 group-hover:text-[#ff5e3a]'
+                    }`}>
                     All
                   </span>
                 </button>
@@ -673,16 +670,14 @@ export default function CustomerHomePage() {
                       onClick={() => setSelectedCategory(isSelected ? 'all' : cat.id)}
                       className="flex flex-col items-center gap-2 flex-shrink-0 group focus:outline-none"
                     >
-                      <div className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-95 ${
-                        isSelected
-                          ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
-                          : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-orange-400 dark:hover:border-orange-500/50 hover:bg-orange-50/50 dark:hover:bg-orange-950/20 hover:text-[#ff5e3a]'
-                      }`}>
+                      <div className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-95 ${isSelected
+                        ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
+                        : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-orange-400 dark:hover:border-orange-500/50 hover:bg-orange-50/50 dark:hover:bg-orange-950/20 hover:text-[#ff5e3a]'
+                        }`}>
                         <IconComp className="h-6 w-6 sm:h-7 sm:w-7" />
                       </div>
-                      <span className={`text-xs font-semibold transition-colors ${
-                        isSelected ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400 group-hover:text-[#ff5e3a]'
-                      }`}>
+                      <span className={`text-xs font-semibold transition-colors ${isSelected ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400 group-hover:text-[#ff5e3a]'
+                        }`}>
                         {cat.name}
                       </span>
                     </button>
@@ -951,11 +946,10 @@ export default function CustomerHomePage() {
                                               updateQuantity(product.id, inCartQty + 1);
                                             }
                                           }}
-                                          className={`flex h-5 w-5 items-center justify-center rounded-md shadow-xs ${
-                                            cannotIncrement
-                                              ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60'
-                                              : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white'
-                                          }`}
+                                          className={`flex h-5 w-5 items-center justify-center rounded-md shadow-xs ${cannotIncrement
+                                            ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60'
+                                            : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white'
+                                            }`}
                                           title={cannotIncrement ? 'Max stock reached' : 'Increase'}
                                         >
                                           <Plus className="h-2.5 w-2.5" />
@@ -1032,11 +1026,10 @@ export default function CustomerHomePage() {
                   setSelectedCategory('all');
                   setShowFilterModal(false);
                 }}
-                className={`w-full text-left px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-between ${
-                  selectedCategory === 'all'
-                    ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
-                    : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
-                }`}
+                className={`w-full text-left px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-between ${selectedCategory === 'all'
+                  ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
+                  : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
+                  }`}
               >
                 <div className="flex items-center gap-2.5">
                   <Grid className="h-4 w-4" />
@@ -1058,11 +1051,10 @@ export default function CustomerHomePage() {
                       setSelectedCategory(cat.id);
                       setShowFilterModal(false);
                     }}
-                    className={`w-full text-left px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-between ${
-                      isSelected
-                        ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
-                        : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
-                    }`}
+                    className={`w-full text-left px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-between ${isSelected
+                      ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
+                      : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
+                      }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <IconComp className="h-4 w-4" />

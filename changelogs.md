@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Native In-App Razorpay Android SDK Checkout with Safeguarded Fallback (`customer/src-tauri/`, `customer/src/lib/tauriPayment.ts`, `customer/src/app/checkout/page.tsx`, `customer/src/app/profile/page.tsx`)**:
+  - Added `com.razorpay:checkout:1.6.41` in `customer/src-tauri/gen/android/app/build.gradle.kts`, added explicit R8/ProGuard keep rules (`com.razorpay.**`, `onPayment*`, `@JavascriptInterface`, `MainActivity$RazorpayBridge`) in `proguard-rules.pro`, and implemented `RazorpayBridge` + `PaymentResultWithDataListener` with UI-thread execution and `Checkout.preload` in `MainActivity.kt`.
+  - Added `openNativeRazorpayInApp` in `customer/src/lib/tauriPayment.ts` and updated `isTauriApp()` paths in `checkout/page.tsx` and `profile/page.tsx` (`handleSettleDues`) to complete Razorpay payments 100% inside the APK using the existing server verification routes; cancels and bank failures display inline for instant retry, while `/pay/` Chrome handoff triggers strictly when the native SDK bridge is unavailable.
 - **Tauri Native Android Google Auth Bridge, R8 ProGuard Rules & Profile DNS Resilience (`customer/src-tauri/`, `customer/src/lib/tauriAuth.ts`, `customer/src/context/AuthContext.tsx`, `backend/src/routes/auth.ts`)**:
   - Added ProGuard/R8 keep rules in `customer/src-tauri/gen/android/app/proguard-rules.pro` for `MainActivity$GoogleAuthBridge` (`@JavascriptInterface`), `androidx.credentials.**`, and `com.google.android.libraries.identity.googleid.**` so release APK optimization does not strip the native Google bridge.
   - Upgraded `GoogleAuthBridge` in `MainActivity.kt` with explicit `GetCredentialCancellationException` handling (`CANCELLED`) and in-app fallback from `GetGoogleIdOption` to `GetSignInWithGoogleOption` when `NoCredentialException` / credential errors occur, avoiding unnecessary external Chrome redirects.
