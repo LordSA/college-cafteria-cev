@@ -21,6 +21,7 @@ import {
   X,
   QrCode,
   ShieldCheck,
+  Loader2,
 } from 'lucide-react';
 
 type ReleaseChannel = 'stable' | 'pre_release' | 'beta' | 'unstable';
@@ -95,6 +96,8 @@ export default function DownloadPage() {
   const [iosNonSafariBrowser, setIosNonSafariBrowser] = useState(false);
   const [showIosModal, setShowIosModal] = useState(false);
   const [showOldBuilds, setShowOldBuilds] = useState(false);
+  const [showTooOldBuilds, setShowTooOldBuilds] = useState(false);
+  const [loadingTooOldBuilds, setLoadingTooOldBuilds] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [shareUrl, setShareUrl] = useState(`${SITE_URL}/download/`);
@@ -172,6 +175,15 @@ export default function DownloadPage() {
     }
   };
 
+  const handleLoadTooOldBuilds = () => {
+    if (loadingTooOldBuilds) return;
+    setLoadingTooOldBuilds(true);
+    setTimeout(() => {
+      setShowTooOldBuilds(true);
+      setLoadingTooOldBuilds(false);
+    }, 320);
+  };
+
   const androidCard = (
     <section
       className={`rounded-3xl bg-white dark:bg-[#161822] p-6 sm:p-7 shadow-xs transition flex flex-col justify-between space-y-5 border ${deviceType === 'android'
@@ -234,7 +246,7 @@ export default function DownloadPage() {
             className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-orange-500/25 hover:opacity-95 active:scale-[0.98] transition"
           >
             <Download className="h-4 w-4" />
-            <span>Download Android APK (v{config.latest_version})</span>
+            <span>Download (v{config.latest_version})</span>
           </a>
         ) : (
           <button
@@ -256,7 +268,12 @@ export default function DownloadPage() {
           <div className="pt-2 border-t border-stone-100 dark:border-white/10">
             <button
               type="button"
-              onClick={() => setShowOldBuilds((prev) => !prev)}
+              onClick={() => {
+                setShowOldBuilds((prev) => {
+                  if (prev) setShowTooOldBuilds(false);
+                  return !prev;
+                });
+              }}
               className="w-full flex items-center justify-between text-xs font-bold text-stone-600 dark:text-stone-300 hover:text-[#ff5e3a] transition py-1"
             >
               <span>Older APK Versions ({publishedPreviousReleases.length})</span>
@@ -267,43 +284,73 @@ export default function DownloadPage() {
 
             {showOldBuilds && (
               <div className="mt-2.5 space-y-2">
-                {publishedPreviousReleases.map((rel) => {
+                {(showTooOldBuilds
+                  ? publishedPreviousReleases
+                  : publishedPreviousReleases.slice(0, 3)
+                ).map((rel, idx) => {
                   const badge = getChannelBadge(rel.channel);
                   return (
-                    <div
-                      key={rel.id}
-                      className="rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50 dark:bg-white/[0.03] p-3 flex items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono text-xs font-bold text-stone-900 dark:text-white">
-                            v{rel.version || 'Previous'}
+                    <div key={rel.id} className="space-y-2">
+                      {idx === 3 && (
+                        <div className="flex items-center gap-2 pt-1">
+                          <span className="h-px flex-1 bg-stone-200 dark:bg-white/10" />
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                            Too old versions
                           </span>
-                          <span className={`rounded-full border px-2 py-0.5 text-[9px] font-bold ${badge.classes}`}>
-                            {badge.label}
-                          </span>
-                          {rel.file_size && (
-                            <span className="font-mono text-[10px] text-stone-400">{rel.file_size}</span>
+                          <span className="h-px flex-1 bg-stone-200 dark:bg-white/10" />
+                        </div>
+                      )}
+                      <div className="rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50 dark:bg-white/[0.03] p-3 flex items-center justify-between gap-3">
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono text-xs font-bold text-stone-900 dark:text-white">
+                              v{rel.version || 'Previous'}
+                            </span>
+                            <span className={`rounded-full border px-2 py-0.5 text-[9px] font-bold ${badge.classes}`}>
+                              {badge.label}
+                            </span>
+                            {rel.file_size && (
+                              <span className="font-mono text-[10px] text-stone-400">{rel.file_size}</span>
+                            )}
+                          </div>
+                          {rel.notes && (
+                            <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                              {rel.notes}
+                            </p>
                           )}
                         </div>
-                        {rel.notes && (
-                          <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
-                            {rel.notes}
-                          </p>
-                        )}
-                      </div>
 
-                      <a
-                        href={rel.apk_url}
-                        download
-                        className="inline-flex items-center gap-1 rounded-xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#161822] px-3 py-1.5 text-[11px] font-bold text-stone-700 dark:text-stone-200 hover:border-[#ff5e3a] hover:text-[#ff5e3a] transition flex-shrink-0"
-                      >
-                        <Download className="h-3 w-3" />
-                        <span>Get APK</span>
-                      </a>
+                        <a
+                          href={rel.apk_url}
+                          download
+                          className="inline-flex items-center gap-1 rounded-xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#161822] px-3 py-1.5 text-[11px] font-bold text-stone-700 dark:text-stone-200 hover:border-[#ff5e3a] hover:text-[#ff5e3a] transition flex-shrink-0"
+                        >
+                          <Download className="h-3 w-3" />
+                          <span>Get APK</span>
+                        </a>
+                      </div>
                     </div>
                   );
                 })}
+
+                {publishedPreviousReleases.length > 3 && !showTooOldBuilds && (
+                  <button
+                    type="button"
+                    onClick={handleLoadTooOldBuilds}
+                    disabled={loadingTooOldBuilds}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-stone-200 dark:border-white/15 bg-stone-50/80 dark:bg-white/[0.02] hover:border-[#ff5e3a]/50 hover:text-[#ff5e3a] py-2.5 px-3 text-[11px] font-bold text-stone-500 dark:text-stone-400 transition disabled:opacity-70"
+                  >
+                    <Loader2
+                      className={`h-3.5 w-3.5 text-[#ff5e3a] ${loadingTooOldBuilds ? 'animate-spin' : ''
+                        }`}
+                    />
+                    <span>
+                      {loadingTooOldBuilds
+                        ? 'Loading older versions...'
+                        : `Load too old versions (${publishedPreviousReleases.length - 3} more)`}
+                    </span>
+                  </button>
+                )}
               </div>
             )}
           </div>

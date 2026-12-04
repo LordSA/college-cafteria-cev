@@ -25,10 +25,9 @@ import {
   Database,
   HardDrive,
   QrCode,
-  Clock,
-  Smartphone,
   Download,
   ExternalLink,
+  ChevronDown,
 } from 'lucide-react';
 
 interface ManagedUser {
@@ -89,31 +88,31 @@ const RELEASE_CHANNELS: Array<{
   activePillClass: string;
   badgeClass: string;
 }> = [
-  {
-    id: 'stable',
-    label: 'Stable',
-    activePillClass: 'bg-[#269B62]',
-    badgeClass: 'bg-green-50 border-green-200 text-[#269B62]',
-  },
-  {
-    id: 'pre_release',
-    label: 'Pre-Release',
-    activePillClass: 'bg-[#F47721]',
-    badgeClass: 'bg-[#FFF7F0] border-[#F47721]/30 text-[#F47721]',
-  },
-  {
-    id: 'beta',
-    label: 'Beta',
-    activePillClass: 'bg-blue-600',
-    badgeClass: 'bg-blue-50 border-blue-200 text-blue-700',
-  },
-  {
-    id: 'unstable',
-    label: 'Unstable',
-    activePillClass: 'bg-[#D94A43]',
-    badgeClass: 'bg-red-50 border-red-200 text-[#D94A43]',
-  },
-];
+    {
+      id: 'stable',
+      label: 'Stable',
+      activePillClass: 'bg-[#269B62]',
+      badgeClass: 'bg-green-50 border-green-200 text-[#269B62]',
+    },
+    {
+      id: 'pre_release',
+      label: 'Pre-Release',
+      activePillClass: 'bg-[#F47721]',
+      badgeClass: 'bg-[#FFF7F0] border-[#F47721]/30 text-[#F47721]',
+    },
+    {
+      id: 'beta',
+      label: 'Beta',
+      activePillClass: 'bg-blue-600',
+      badgeClass: 'bg-blue-50 border-blue-200 text-blue-700',
+    },
+    {
+      id: 'unstable',
+      label: 'Unstable',
+      activePillClass: 'bg-[#D94A43]',
+      badgeClass: 'bg-red-50 border-red-200 text-[#D94A43]',
+    },
+  ];
 
 function getChannelMeta(channel: ReleaseChannel) {
   return RELEASE_CHANNELS.find((c) => c.id === channel) ?? RELEASE_CHANNELS[0]!;
@@ -136,9 +135,8 @@ function ReleaseChannelToggle({
 
   return (
     <div
-      className={`relative grid grid-cols-4 items-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] p-1 select-none ${
-        compact ? 'h-8' : 'h-10'
-      }`}
+      className={`relative grid grid-cols-4 items-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] p-1 select-none ${compact ? 'h-8' : 'h-10'
+        }`}
     >
       <span
         aria-hidden="true"
@@ -152,9 +150,8 @@ function ReleaseChannelToggle({
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`relative z-10 flex items-center justify-center rounded-full font-bold transition-colors whitespace-nowrap ${
-              compact ? 'text-[10px]' : 'text-[11px]'
-            } ${isActive ? 'text-white' : 'text-[#666666] hover:text-[#252525]'}`}
+            className={`relative z-10 flex items-center justify-center rounded-full font-bold transition-colors whitespace-nowrap ${compact ? 'text-[10px]' : 'text-[11px]'
+              } ${isActive ? 'text-white' : 'text-[#666666] hover:text-[#252525]'}`}
           >
             {opt.label}
           </button>
@@ -231,6 +228,10 @@ export default function DeveloperPage() {
   const [savingDownloadConfig, setSavingDownloadConfig] = useState(false);
 
   const [showNewReleaseModal, setShowNewReleaseModal] = useState(false);
+  const [showRemoveLatestModal, setShowRemoveLatestModal] = useState(false);
+  const [expandedOldReleaseId, setExpandedOldReleaseId] = useState<string | null>(null);
+  const [showTooOldAdminBuilds, setShowTooOldAdminBuilds] = useState(false);
+  const [loadingTooOldAdminBuilds, setLoadingTooOldAdminBuilds] = useState(false);
   const [newRelVersion, setNewRelVersion] = useState('');
   const [newRelApkUrl, setNewRelApkUrl] = useState('');
   const [newRelChannel, setNewRelChannel] = useState<ReleaseChannel>('stable');
@@ -665,10 +666,11 @@ export default function DeveloperPage() {
   };
 
   const handleAddPreviousRelease = () => {
+    const nextId = `rel-${Date.now()}`;
     setPreviousReleases((prev) => [
       ...prev,
       {
-        id: `rel-${Date.now()}`,
+        id: nextId,
         version: '',
         apk_url: '',
         channel: 'stable',
@@ -676,6 +678,8 @@ export default function DeveloperPage() {
         notes: '',
       },
     ]);
+    setShowTooOldAdminBuilds(true);
+    setExpandedOldReleaseId(nextId);
   };
 
   const handleUpdatePreviousRelease = (
@@ -690,6 +694,16 @@ export default function DeveloperPage() {
 
   const handleRemovePreviousRelease = (id: string) => {
     setPreviousReleases((prev) => prev.filter((row) => row.id !== id));
+    setExpandedOldReleaseId((curr) => (curr === id ? null : curr));
+  };
+
+  const handleLoadTooOldAdminBuilds = () => {
+    if (loadingTooOldAdminBuilds) return;
+    setLoadingTooOldAdminBuilds(true);
+    setTimeout(() => {
+      setShowTooOldAdminBuilds(true);
+      setLoadingTooOldAdminBuilds(false);
+    }, 320);
   };
 
   const persistDownloadConfig = async (payload: {
@@ -793,16 +807,16 @@ export default function DeveloperPage() {
     const shouldArchiveCurrent = Boolean(latestApkUrl.trim() || latestVersion.trim());
     const nextPrevious: AppReleaseFormRow[] = shouldArchiveCurrent
       ? [
-          {
-            id: `rel-${Date.now()}`,
-            version: latestVersion.trim() || '1.0.0',
-            apk_url: latestApkUrl.trim(),
-            channel: latestChannel,
-            file_size: latestSize.trim(),
-            notes: latestNotes.trim(),
-          },
-          ...previousReleases,
-        ]
+        {
+          id: `rel-${Date.now()}`,
+          version: latestVersion.trim() || '1.0.0',
+          apk_url: latestApkUrl.trim(),
+          channel: latestChannel,
+          file_size: latestSize.trim(),
+          notes: latestNotes.trim(),
+        },
+        ...previousReleases,
+      ]
       : previousReleases;
 
     const ok = await persistDownloadConfig(
@@ -821,6 +835,44 @@ export default function DeveloperPage() {
 
     if (ok) {
       setShowNewReleaseModal(false);
+    }
+  };
+
+  const handleRemoveCurrentRelease = async () => {
+    const removedVersion = latestVersion.trim() || '1.0.0';
+    const promoted = previousReleases[0];
+    const nextPrevious = promoted ? previousReleases.slice(1) : [];
+
+    const ok = await persistDownloadConfig(
+      promoted
+        ? {
+          latest_version: promoted.version || '1.0.0',
+          latest_apk_url: promoted.apk_url,
+          latest_channel: promoted.channel,
+          latest_size: promoted.file_size,
+          latest_notes: promoted.notes,
+          previous_releases: nextPrevious,
+          google_play_url: googlePlayUrl,
+          app_store_url: appStoreUrl,
+        }
+        : {
+          latest_version: '1.0.0',
+          latest_apk_url: '',
+          latest_channel: 'pre_release',
+          latest_size: '',
+          latest_notes: '',
+          previous_releases: [],
+          google_play_url: googlePlayUrl,
+          app_store_url: appStoreUrl,
+        },
+      promoted
+        ? `Removed v${removedVersion} and promoted v${promoted.version || '1.0.0'} to Latest Release.`
+        : `Removed v${removedVersion}. Latest APK release slot cleared.`
+    );
+
+    if (ok) {
+      setShowRemoveLatestModal(false);
+      setExpandedOldReleaseId(null);
     }
   };
 
@@ -947,7 +999,6 @@ export default function DeveloperPage() {
                   : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
                   }`}
               >
-                <Clock className="h-3.5 w-3.5" />
                 <span>QR Expiry</span>
               </button>
 
@@ -958,7 +1009,6 @@ export default function DeveloperPage() {
                   : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
                   }`}
               >
-                <Smartphone className="h-3.5 w-3.5" />
                 <span>APK Configure</span>
               </button>
             </div>
@@ -1581,11 +1631,10 @@ export default function DeveloperPage() {
                         className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
                       >
                         <span
-                          className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
-                            qrEnabled
-                              ? 'translate-x-0 bg-[#269B62]'
-                              : 'translate-x-full bg-stone-600'
-                          }`}
+                          className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${qrEnabled
+                            ? 'translate-x-0 bg-[#269B62]'
+                            : 'translate-x-full bg-stone-600'
+                            }`}
                         />
                         <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrEnabled ? 'text-white' : 'text-[#666666]'}`}>
                           Enforced
@@ -1608,11 +1657,10 @@ export default function DeveloperPage() {
                             className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
                           >
                             <span
-                              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
-                                qrMode === 'daily_cutoff'
-                                  ? 'translate-x-0 bg-[#F47721]'
-                                  : 'translate-x-full bg-[#F47721]'
-                              }`}
+                              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${qrMode === 'daily_cutoff'
+                                ? 'translate-x-0 bg-[#F47721]'
+                                : 'translate-x-full bg-[#F47721]'
+                                }`}
                             />
                             <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrMode === 'daily_cutoff' ? 'text-white' : 'text-[#666666]'}`}>
                               Daily Cutoff Time
@@ -1648,11 +1696,10 @@ export default function DeveloperPage() {
                                   key={preset.val}
                                   type="button"
                                   onClick={() => setQrCutoffTime(preset.val)}
-                                  className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${
-                                    qrCutoffTime === preset.val
-                                      ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
-                                      : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666] hover:border-gray-300'
-                                  }`}
+                                  className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${qrCutoffTime === preset.val
+                                    ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                                    : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666] hover:border-gray-300'
+                                    }`}
                                 >
                                   {preset.label}
                                 </button>
@@ -1680,11 +1727,10 @@ export default function DeveloperPage() {
                                   key={hrs}
                                   type="button"
                                   onClick={() => setQrDurationHours(hrs)}
-                                  className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${
-                                    qrDurationHours === hrs
-                                      ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
-                                      : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666] hover:border-gray-300'
-                                  }`}
+                                  className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${qrDurationHours === hrs
+                                    ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                                    : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666] hover:border-gray-300'
+                                    }`}
                                 >
                                   {hrs} hr{hrs > 1 ? 's' : ''}
                                 </button>
@@ -1752,29 +1798,42 @@ export default function DeveloperPage() {
                     <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEEEEE] pb-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/20">
-                            <Download className="h-5 w-5" />
-                          </div>
                           <div>
-                            <h2 className="text-sm font-bold text-[#252525]">Latest Android APK Release</h2>
-                            <p className="text-xs text-[#666666]">Serve direct APK downloads on the customer /download page</p>
+                            <h2 className="text-sm font-bold text-[#252525]">Latest Release</h2>
                           </div>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={openNewReleaseModal}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          <span>New Release</span>
-                        </button>
+                        <div className="flex items-center gap-2">
+                          {(latestApkUrl.trim() ||
+                            latestNotes.trim() ||
+                            latestSize.trim() ||
+                            previousReleases.length > 0 ||
+                            (latestVersion.trim() && latestVersion.trim() !== '1.0.0')) && (
+                              <button
+                                type="button"
+                                onClick={() => setShowRemoveLatestModal(true)}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 px-3 py-2 text-xs font-bold text-[#D94A43] transition active:scale-95"
+                                title="Remove current release"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>Remove</span>
+                              </button>
+                            )}
+                          <button
+                            type="button"
+                            onClick={openNewReleaseModal}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            <span>New Release</span>
+                          </button>
+                        </div>
                       </div>
 
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div>
                           <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="latestVersionInput">
-                            Version Tag
+                            Version
                           </label>
                           <input
                             id="latestVersionInput"
@@ -1789,7 +1848,7 @@ export default function DeveloperPage() {
 
                         <div>
                           <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="latestSizeInput">
-                            APK File Size (Optional)
+                            APK File Size
                           </label>
                           <input
                             id="latestSizeInput"
@@ -1811,7 +1870,7 @@ export default function DeveloperPage() {
 
                       <div>
                         <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="latestApkUrlInput">
-                          Direct .APK Download URL (GitHub Release / R2)
+                          Download URL
                         </label>
                         <input
                           id="latestApkUrlInput"
@@ -1828,7 +1887,7 @@ export default function DeveloperPage() {
 
                       <div>
                         <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="latestNotesInput">
-                          Short Release Summary (Optional)
+                          Release Summary
                         </label>
                         <input
                           id="latestNotesInput"
@@ -1844,13 +1903,12 @@ export default function DeveloperPage() {
                     <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
                       <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
                         <div>
-                          <h3 className="text-sm font-bold text-[#252525]">Older APK Versions</h3>
-                          <p className="text-xs text-[#666666]">Optional previous releases if someone needs an older APK</p>
+                          <h3 className="text-sm font-bold text-[#252525]">Older Versions</h3>
                         </div>
                         <button
                           type="button"
                           onClick={handleAddPreviousRelease}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:bg-[#FFF7F0] px-3 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] transition"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] hover:bg-[#FFF7F0] px-3 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] transition"
                         >
                           <Plus className="h-3.5 w-3.5 text-[#F47721]" />
                           <span>Add Old Version</span>
@@ -1862,72 +1920,176 @@ export default function DeveloperPage() {
                           No older releases added. Click &quot;Add Old Version&quot; to publish a fallback APK build.
                         </div>
                       ) : (
-                        <div className="space-y-3">
-                          {previousReleases.map((rel) => (
-                            <div key={rel.id} className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-4 space-y-3">
-                              <div className="flex items-center justify-between gap-2">
-                                <input
-                                  type="text"
-                                  value={rel.version}
-                                  onChange={(e) => handleUpdatePreviousRelease(rel.id, 'version', e.target.value)}
-                                  placeholder="Version (e.g. 0.9.5)"
-                                  className="flex-1 rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemovePreviousRelease(rel.id)}
-                                  className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-[#D94A43] transition"
-                                  title="Remove version"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
+                        <div className="space-y-2.5">
+                          {(showTooOldAdminBuilds ? previousReleases : previousReleases.slice(0, 3)).map((rel, idx) => {
+                            const isExpanded = expandedOldReleaseId === rel.id;
+                            const channelMeta = getChannelMeta(rel.channel);
+                            return (
+                              <div
+                                key={rel.id}
+                                className={`rounded-xl border transition-colors ${isExpanded
+                                  ? 'border-[#F47721]/50 bg-[#FAFAFA]'
+                                  : 'border-[#EEEEEE] bg-[#FAFAFA] hover:border-gray-300'
+                                  }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 px-3.5 py-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpandedOldReleaseId(isExpanded ? null : rel.id)}
+                                    className="flex-1 flex items-center justify-between gap-2 text-left min-w-0"
+                                  >
+                                    <div className="min-w-0 flex flex-wrap items-center gap-2">
+                                      <span className="font-mono text-xs font-bold text-[#252525]">
+                                        {rel.version.trim() ? `v${rel.version.trim()}` : 'Untitled Version'}
+                                      </span>
+                                      <span
+                                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${channelMeta.badgeClass}`}
+                                      >
+                                        {channelMeta.label}
+                                      </span>
+                                      {rel.file_size.trim() && (
+                                        <span className="font-mono text-[10px] text-[#888888]">
+                                          {rel.file_size.trim()}
+                                        </span>
+                                      )}
+                                      {idx >= 3 && (
+                                        <span className="rounded-full bg-gray-100 border border-[#EEEEEE] px-2 py-0.5 text-[9px] font-semibold text-[#888888]">
+                                          Too old
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#666666] flex-shrink-0">
+                                      <Pencil className="h-3 w-3 text-[#F47721]" />
+                                      <span>{isExpanded ? 'Editing' : 'Edit'}</span>
+                                      <ChevronDown
+                                        className={`h-3.5 w-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-[#F47721]' : ''
+                                          }`}
+                                      />
+                                    </div>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemovePreviousRelease(rel.id)}
+                                    className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-[#D94A43] transition flex-shrink-0"
+                                    title="Remove version"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+
+                                {isExpanded && (
+                                  <div className="border-t border-[#EEEEEE] px-3.5 pb-3.5 pt-3 space-y-3">
+                                    <div>
+                                      <label className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                        Version Tag
+                                      </label>
+                                      <input
+                                        type="text"
+                                        value={rel.version}
+                                        onChange={(e) => handleUpdatePreviousRelease(rel.id, 'version', e.target.value)}
+                                        placeholder="Version (e.g. 0.9.5)"
+                                        className="w-full rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                                      />
+                                    </div>
+
+                                    <div>
+                                      <span className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                        Release Stability
+                                      </span>
+                                      <ReleaseChannelToggle
+                                        compact
+                                        value={rel.channel}
+                                        onChange={(next) => handleUpdatePreviousRelease(rel.id, 'channel', next)}
+                                      />
+                                    </div>
+
+                                    <div>
+                                      <label className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                        Download URL
+                                      </label>
+                                      <input
+                                        type="url"
+                                        value={rel.apk_url}
+                                        onChange={(e) => handleUpdatePreviousRelease(rel.id, 'apk_url', e.target.value)}
+                                        placeholder="https://.../cafeteria-v0.9.5.apk"
+                                        className="w-full rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                                      />
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2.5">
+                                      <div>
+                                        <label className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                          File Size
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={rel.file_size}
+                                          onChange={(e) => handleUpdatePreviousRelease(rel.id, 'file_size', e.target.value)}
+                                          placeholder="Size (e.g. 22 MB)"
+                                          className="w-full rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                          Short Note
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={rel.notes}
+                                          onChange={(e) => handleUpdatePreviousRelease(rel.id, 'notes', e.target.value)}
+                                          placeholder="Short note"
+                                          className="w-full rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                                        />
+                                      </div>
+                                    </div>
+
+                                    <div className="flex justify-end">
+                                      <button
+                                        type="button"
+                                        onClick={() => setExpandedOldReleaseId(null)}
+                                        className="inline-flex items-center gap-1 rounded-lg border border-[#EEEEEE] bg-white px-3 py-1 text-[11px] font-bold text-[#666666] hover:text-[#252525] transition"
+                                      >
+                                        <Check className="h-3 w-3 text-[#269B62]" />
+                                        <span>Done Editing</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
+                            );
+                          })}
 
-                              <ReleaseChannelToggle
-                                compact
-                                value={rel.channel}
-                                onChange={(next) => handleUpdatePreviousRelease(rel.id, 'channel', next)}
+                          {previousReleases.length > 3 && !showTooOldAdminBuilds && (
+                            <button
+                              type="button"
+                              onClick={handleLoadTooOldAdminBuilds}
+                              disabled={loadingTooOldAdminBuilds}
+                              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] hover:bg-[#FFF7F0] hover:border-[#F47721]/40 px-4 py-2.5 text-xs font-bold text-[#666666] hover:text-[#F47721] transition disabled:opacity-70"
+                            >
+                              <Loader2
+                                className={`h-3.5 w-3.5 text-[#F47721] ${loadingTooOldAdminBuilds ? 'animate-spin' : ''
+                                  }`}
                               />
-
-                              <input
-                                type="url"
-                                value={rel.apk_url}
-                                onChange={(e) => handleUpdatePreviousRelease(rel.id, 'apk_url', e.target.value)}
-                                placeholder="https://.../cafeteria-v0.9.5.apk"
-                                className="w-full rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
-                              />
-
-                              <div className="grid grid-cols-2 gap-2.5">
-                                <input
-                                  type="text"
-                                  value={rel.file_size}
-                                  onChange={(e) => handleUpdatePreviousRelease(rel.id, 'file_size', e.target.value)}
-                                  placeholder="Size (e.g. 22 MB)"
-                                  className="rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
-                                />
-                                <input
-                                  type="text"
-                                  value={rel.notes}
-                                  onChange={(e) => handleUpdatePreviousRelease(rel.id, 'notes', e.target.value)}
-                                  placeholder="Short note"
-                                  className="rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
-                                />
-                              </div>
-                            </div>
-                          ))}
+                              <span>
+                                {loadingTooOldAdminBuilds
+                                  ? 'Loading too old versions...'
+                                  : `Load too old versions (${previousReleases.length - 3} more)`}
+                              </span>
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
 
                     <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
                       <div className="border-b border-[#EEEEEE] pb-3">
-                        <h3 className="text-sm font-bold text-[#252525]">Store Redirect Links</h3>
-                        <p className="text-xs text-[#666666]">Leave either link empty to mark that store badge as unavailable</p>
+                        <h3 className="text-sm font-bold text-[#252525]">Store Links</h3>
                       </div>
 
                       <div>
                         <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="googlePlayUrlInput">
-                          Google Play Store URL
+                          Google Play Store
                         </label>
                         <input
                           id="googlePlayUrlInput"
@@ -1941,7 +2103,7 @@ export default function DeveloperPage() {
 
                       <div>
                         <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="appStoreUrlInput">
-                          Apple App Store URL
+                          Apple App Store
                         </label>
                         <input
                           id="appStoreUrlInput"
@@ -1957,7 +2119,7 @@ export default function DeveloperPage() {
                         <button
                           type="submit"
                           disabled={savingDownloadConfig}
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition active:scale-95"
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition active:scale-95"
                         >
                           {savingDownloadConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                           <span>{savingDownloadConfig ? 'Saving Configuration...' : 'Save Download Configuration'}</span>
@@ -1968,7 +2130,7 @@ export default function DeveloperPage() {
 
                   <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">Live Customer Download Summary</h3>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">Download Demo</h3>
                       <a
                         href="https://cafeteria.cev.ac.in/download/"
                         target="_blank"
@@ -2125,6 +2287,64 @@ export default function DeveloperPage() {
                       </button>
                     </div>
                   </form>
+                </div>
+              </div>
+            )}
+
+            {showRemoveLatestModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
+                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
+                      <Trash2 className="h-4 w-4 text-[#D94A43]" />
+                      <span>Remove Current Release</span>
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setShowRemoveLatestModal(false)}
+                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {previousReleases.length > 0 ? (
+                    <div className="rounded-xl bg-[#FFF7F0] border border-[#F47721]/30 p-3.5 text-xs text-[#252525] space-y-1.5">
+                      <p>
+                        Removing current <span className="font-mono font-bold">v{latestVersion || '1.0.0'}</span> will immediately promote{' '}
+                        <span className="font-mono font-bold text-[#F47721]">
+                          v{previousReleases[0]?.version || '1.0.0'}
+                        </span>{' '}
+                        to the <span className="font-bold">Latest Android APK Release</span>.
+                      </p>
+                      {previousReleases[0]?.notes && (
+                        <p className="text-[11px] text-[#666666]">{previousReleases[0].notes}</p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl bg-red-50 border border-red-200 p-3.5 text-xs text-[#D94A43]">
+                      Removing current <span className="font-mono font-bold">v{latestVersion || '1.0.0'}</span> will clear the direct APK link until you publish another build.
+                    </div>
+                  )}
+
+                  <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <button
+                      type="button"
+                      onClick={() => setShowRemoveLatestModal(false)}
+                      className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingDownloadConfig}
+                      onClick={handleRemoveCurrentRelease}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#D94A43] hover:bg-red-700 px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
+                    >
+                      {savingDownloadConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                      <span>{previousReleases.length > 0 ? 'Remove & Promote Previous' : 'Remove Current Release'}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
