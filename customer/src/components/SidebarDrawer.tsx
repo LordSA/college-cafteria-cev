@@ -13,9 +13,11 @@ import {
   ChevronRight,
   Settings,
   LifeBuoy,
+  Smartphone,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useIsTauriApp } from '../lib/tauriAuth';
 
 interface SidebarDrawerProps {
   isOpen: boolean;
@@ -25,6 +27,7 @@ interface SidebarDrawerProps {
 export function SidebarDrawer({ isOpen, onClose }: SidebarDrawerProps) {
   const { user, profile, signOut } = useAuth();
   const { activeTheme } = useTheme();
+  const inTauri = useIsTauriApp();
   const displayName = profile?.display_name || user?.email?.split('@')[0] || 'User';
 
   useEffect(() => {
@@ -161,6 +164,20 @@ export function SidebarDrawer({ isOpen, onClose }: SidebarDrawerProps) {
               </div>
               <ChevronRight className="h-4 w-4 text-stone-300 dark:text-stone-600" />
             </Link>
+
+            {!inTauri && (
+              <Link
+                href="/download"
+                onClick={onClose}
+                className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-orange-50 dark:hover:bg-white/[0.04] hover:text-[#ff5e3a] transition"
+              >
+                <div className="flex items-center gap-3">
+                  <Smartphone className="h-4 w-4 text-[#ff5e3a]" />
+                  <span>Download App</span>
+                </div>
+                <ChevronRight className="h-4 w-4 text-stone-300 dark:text-stone-600" />
+              </Link>
+            )}
           </div>
         </div>
 

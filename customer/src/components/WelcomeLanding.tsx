@@ -4,11 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { Loader2, AlertCircle } from 'lucide-react';
+import { useIsTauriApp } from '../lib/tauriAuth';
+import { Loader2, AlertCircle, Smartphone } from 'lucide-react';
 
 export function WelcomeLanding() {
   const { signInWithGoogle } = useAuth();
   const { activeTheme } = useTheme();
+  const inTauri = useIsTauriApp();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -118,7 +120,7 @@ export function WelcomeLanding() {
           </button>
         </div>
 
-        <div className="text-center pt-2">
+        <div className="text-center pt-2 space-y-2.5">
           <p className="text-xs text-stone-600 dark:text-stone-400 font-medium">
             Already have an account?{' '}
             <Link
@@ -128,6 +130,17 @@ export function WelcomeLanding() {
               Sign In
             </Link>
           </p>
+          {!inTauri && (
+            <div>
+              <Link
+                href="/download"
+                className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-white/15 bg-white/80 dark:bg-white/[0.06] px-4 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:border-[#ff5e3a] hover:text-[#ff5e3a] transition"
+              >
+                <Smartphone className="h-3.5 w-3.5 text-[#ff5e3a]" />
+                <span>Download Android / iOS App</span>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </main>

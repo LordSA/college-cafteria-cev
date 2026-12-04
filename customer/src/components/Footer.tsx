@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { HelpCircle, FileText, Lock } from 'lucide-react';
+import { HelpCircle, FileText, Lock, Smartphone } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 
@@ -39,6 +39,12 @@ export function Footer() {
               <li>
                 <Link href="/cart" className="hover:text-[#ff5e3a] transition">
                   Active Food Cart
+                </Link>
+              </li>
+              <li>
+                <Link href="/download" className="hover:text-[#ff5e3a] transition inline-flex items-center gap-1.5 font-semibold text-[#ff5e3a]">
+                  <Smartphone className="h-3.5 w-3.5" />
+                  <span>Download Mobile App</span>
                 </Link>
               </li>
             </ul>

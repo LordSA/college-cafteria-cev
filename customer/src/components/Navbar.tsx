@@ -7,6 +7,7 @@ import { ShoppingBag, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useTheme } from '../context/ThemeContext';
+import { useIsTauriApp } from '../lib/tauriAuth';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -56,10 +57,14 @@ export function Navbar() {
 
   const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   const isCartActive = normalizedPath === '/cart' || normalizedPath.startsWith('/cart/');
+  const inTauri = useIsTauriApp();
 
   const navLinks = [
     { label: 'Home', href: '/', isActive: normalizedPath === '/' },
     { label: 'Menu', href: '/menu', isActive: normalizedPath === '/menu' || normalizedPath.startsWith('/menu/') },
+    ...(!inTauri
+      ? [{ label: 'Download App', href: '/download', isActive: normalizedPath === '/download' || normalizedPath.startsWith('/download/') }]
+      : []),
   ];
 
   return (

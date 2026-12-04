@@ -6,6 +6,39 @@ import { requireAuth, requireDeveloper, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
 import { sendEmail } from '../lib/mailer';
 import { getQrExpiryConfig, normalizeQrExpiryConfig } from '../utils/orderExpiry';
+import { getAppDownloadConfig, normalizeAppDownloadConfig } from '../utils/appDownloadConfig';
+
+const OptionalHttpUrlSchema = z
+  .string()
+  .max(1000)
+  .refine(
+    (val) => {
+      const trimmed = val.trim();
+      if (!trimmed) return true;
+      return trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/');
+    },
+    'URL must be empty or start with https://, http://, or /'
+  );
+
+const PreviousReleaseSchema = z.object({
+  id: z.string().max(80).optional().default(''),
+  version: z.string().max(60),
+  apk_url: OptionalHttpUrlSchema,
+  channel: z.enum(['stable', 'pre_release', 'beta']).default('stable'),
+  file_size: z.string().max(40).optional().default(''),
+  notes: z.string().max(500).optional().default(''),
+});
+
+const AppDownloadConfigSchema = z.object({
+  latest_version: z.string().min(1, 'Latest version is required').max(60),
+  latest_apk_url: OptionalHttpUrlSchema.optional().default(''),
+  latest_channel: z.enum(['stable', 'pre_release', 'beta']).default('stable'),
+  latest_size: z.string().max(40).optional().default(''),
+  latest_notes: z.string().max(500).optional().default(''),
+  previous_releases: z.array(PreviousReleaseSchema).max(20).optional().default([]),
+  google_play_url: OptionalHttpUrlSchema.optional().default(''),
+  app_store_url: OptionalHttpUrlSchema.optional().default(''),
+});
 
 const QrExpiryConfigSchema = z.object({
   enabled: z.boolean(),
@@ -721,5 +754,54 @@ adminRouter.patch('/system/qr-expiry', requireDeveloper, zValidator('json', QrEx
     success: true,
     data: nextConfig,
     message: 'QR expiration configuration updated',
+  });
+});
+
+adminRouter.get('/system/download-config', requireDeveloper, async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  const config = await getAppDownloadConfig(adminClient);
+  return c.json({
+    success: true,
+    data: config,
+  });
+});
+
+adminRouter.patch('/system/download-config', requireDeveloper, zValidator('json', AppDownloadConfigSchema), async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  const user = c.get('user');
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const payload = c.req.valid('json');
+  const now = new Date().toISOString();
+  const nextConfig = normalizeAppDownloadConfig({
+    ...payload,
+    updated_at: now,
+  });
+
+  const { error } = await adminClient
+    .from('store_settings')
+    .upsert({
+      key: 'app_download_config',
+      value: nextConfig,
+      updated_at: now,
+      updated_by: user.id,
+    });
+
+  if (error) {
+    return c.json(
+      { success: false, error: { code: 'UPDATE_FAILED', message: error.message } },
+      500
+    );
+  }
+
+  return c.json({
+    success: true,
+    data: nextConfig,
+    message: 'App download configuration updated',
   });
 });

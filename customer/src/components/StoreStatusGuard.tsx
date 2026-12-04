@@ -7,6 +7,7 @@ import { CanteenClosedView } from './CanteenClosedView';
 import { CustomerLoadingScreen } from './CustomerLoadingScreen';
 
 const EXEMPT_PATHS = [
+  '/download',
   '/support',
   '/settings',
   '/login',
@@ -21,7 +22,7 @@ export function StoreStatusGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { isOpen, loading } = useStoreStatus();
 
-  if (pathname.startsWith('/pay')) {
+  if (pathname.startsWith('/pay') || pathname.startsWith('/download')) {
     return <>{children}</>;
   }
 

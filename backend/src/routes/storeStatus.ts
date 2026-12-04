@@ -5,6 +5,7 @@ import type { Env, AuthContextVariables } from '../types/env';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
 import { getQrExpiryConfig } from '../utils/orderExpiry';
+import { DEFAULT_APP_DOWNLOAD_CONFIG, getAppDownloadConfig } from '../utils/appDownloadConfig';
 
 const StoreStatusUpdateSchema = z.object({
   is_open: z.boolean(),
@@ -73,6 +74,24 @@ publicStoreStatusRouter.get('/', async (c) => {
       qr_expiry_config: qrExpiryConfig,
       updated_at: data?.updated_at || new Date().toISOString(),
     },
+  });
+});
+
+publicStoreStatusRouter.get('/download-config', async (c) => {
+  c.header('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  const adminClient = getSupabaseAdminClient(c.env);
+
+  if (!adminClient) {
+    return c.json({
+      success: true,
+      data: DEFAULT_APP_DOWNLOAD_CONFIG,
+    });
+  }
+
+  const config = await getAppDownloadConfig(adminClient);
+  return c.json({
+    success: true,
+    data: config,
   });
 });
 

@@ -56,6 +56,11 @@ export const metadata: Metadata = {
     apple: '/icons/cafe%20ico%201.png',
   },
   manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'Cafeteria CEV',
+    statusBarStyle: 'default',
+  },
   openGraph: {
     title: 'Cafeteria CEV',
     description: DEFAULT_DESCRIPTION,

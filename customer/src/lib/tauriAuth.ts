@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 const TAURI_REDIRECT_URL = 'cafeteria://auth/callback';
@@ -16,6 +17,14 @@ export interface TauriPaymentDeepLinkDetail {
 
 export function isTauriApp(): boolean {
     return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+export function useIsTauriApp(): boolean {
+    const [inTauri, setInTauri] = useState(false);
+    useEffect(() => {
+        setInTauri(isTauriApp());
+    }, []);
+    return inTauri;
 }
 
 async function signInWithChromeCustomTab() {
