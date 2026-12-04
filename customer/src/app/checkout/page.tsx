@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '../../components/Header';
@@ -15,9 +15,21 @@ import {
   AlertTriangle,
   CreditCard,
   Building2,
+  ExternalLink,
+  RefreshCw,
 } from 'lucide-react';
 
 import { loadRazorpayScript } from '../../lib/razorpay';
+import { isTauriApp, type TauriPaymentDeepLinkDetail } from '../../lib/tauriAuth';
+import {
+  buildTauriPayUrl,
+  clearPendingTauriPayment,
+  loadPendingTauriPayment,
+  openExternalPaymentUrl,
+  savePendingTauriPayment,
+  subscribeTauriPaymentResume,
+  type PendingTauriCheckoutOrder,
+} from '../../lib/tauriPayment';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -32,14 +44,80 @@ export default function CheckoutPage() {
   const [unavailableItems, setUnavailableItems] = useState<string[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'pay_later'>('razorpay');
   const [pendingPayLater, setPendingPayLater] = useState<number>(0);
+  const [pendingTauriOrder, setPendingTauriOrder] = useState<PendingTauriCheckoutOrder | null>(null);
+  const [checkingTauriPayment, setCheckingTauriPayment] = useState(false);
+  const verifyingTauriRef = useRef(false);
 
   const isFacultyOrStaff = ['faculty', 'staff', 'staff_t'].includes(
     profile?.approved_account_type || profile?.account_type || ''
   );
 
   useEffect(() => {
-    loadRazorpayScript();
+    if (!isTauriApp()) {
+      loadRazorpayScript();
+    } else {
+      const existing = loadPendingTauriPayment<PendingTauriCheckoutOrder>('order');
+      if (existing) {
+        setPendingTauriOrder(existing);
+      }
+    }
   }, []);
+
+  const verifyPendingTauriOrder = useCallback(
+    async (
+      target: PendingTauriCheckoutOrder,
+      deepLinkDetail?: TauriPaymentDeepLinkDetail,
+      manualCheck = false
+    ) => {
+      if (!session?.access_token || verifyingTauriRef.current) return;
+      verifyingTauriRef.current = true;
+      if (manualCheck) setCheckingTauriPayment(true);
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/orders/${target.orderId}`, {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          cache: 'no-store',
+        });
+
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data?.payment_status === 'paid') {
+            clearPendingTauriPayment('order');
+            setPendingTauriOrder(null);
+            clearCart();
+            router.push(`/checkout/success/?order_id=${target.orderId}`);
+            return;
+          }
+        }
+
+        if (deepLinkDetail?.status === 'failed') {
+          clearPendingTauriPayment('order');
+          setPendingTauriOrder(null);
+          setError(deepLinkDetail.reason || 'Online payment was not completed. Please try again.');
+        } else if (manualCheck) {
+          setError('Payment is still pending confirmation. If paid, wait a moment and tap Check Status again.');
+        }
+      } catch {
+        if (manualCheck) {
+          setError('Unable to check payment status right now. Please try again.');
+        }
+      } finally {
+        verifyingTauriRef.current = false;
+        if (manualCheck) setCheckingTauriPayment(false);
+      }
+    },
+    [session?.access_token, clearCart, router]
+  );
+
+  useEffect(() => {
+    if (!pendingTauriOrder || !session?.access_token) return;
+    verifyPendingTauriOrder(pendingTauriOrder);
+    return subscribeTauriPaymentResume('order', (detail) => {
+      verifyPendingTauriOrder(pendingTauriOrder, detail);
+    });
+  }, [pendingTauriOrder, session?.access_token, verifyPendingTauriOrder]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -154,12 +232,70 @@ export default function CheckoutPage() {
       const orderId = data.data.id || data.data.order_id;
 
       if (paymentMethod === 'razorpay') {
+        const razorpayKeyId = data.data.razorpay_key_id || data.data.key_id;
+
+        if (isTauriApp()) {
+          if (data.data.razorpay_order_id && String(data.data.razorpay_order_id).startsWith('order_sim_')) {
+            const verifyRes = await fetch(`${API_BASE_URL}/api/v1/orders/verify-payment`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${session.access_token}`,
+              },
+              body: JSON.stringify({
+                order_id: orderId,
+                razorpay_order_id: data.data.razorpay_order_id,
+                razorpay_payment_id: `pay_sim_${Date.now()}`,
+                razorpay_signature: 'simulated_signature',
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData.success) {
+              throw new Error(verifyData.error?.message || 'Payment verification failed on server');
+            }
+            clearCart();
+            router.push(`/checkout/success/?order_id=${orderId}`);
+            return;
+          }
+
+          if (!razorpayKeyId || !data.data.razorpay_order_id) {
+            throw new Error('Payment gateway authentication key was not provided by the server. Please verify backend gateway configuration.');
+          }
+
+          const payUrl = buildTauriPayUrl({
+            key: razorpayKeyId,
+            razorpayOrderId: data.data.razorpay_order_id,
+            orderId,
+            amountPaise: data.data.total,
+            orderNumber: data.data.order_number,
+            type: 'order',
+            prefill: {
+              name: profile?.display_name || user?.user_metadata?.full_name || '',
+              email: user?.email || '',
+              contact: profile?.phone || user?.phone || '',
+            },
+          });
+
+          const pendingEntry: PendingTauriCheckoutOrder = {
+            kind: 'order',
+            orderId,
+            orderNumber: data.data.order_number,
+            razorpayOrderId: data.data.razorpay_order_id,
+            payUrl,
+            createdAt: Date.now(),
+          };
+          savePendingTauriPayment(pendingEntry);
+          setPendingTauriOrder(pendingEntry);
+          await openExternalPaymentUrl(payUrl);
+          setSubmitting(false);
+          return;
+        }
+
         const scriptReady = await loadRazorpayScript();
         if (!scriptReady || !(window as any).Razorpay) {
           throw new Error('Payment gateway failed to load. Please check your network connection.');
         }
 
-        const razorpayKeyId = data.data.razorpay_key_id || data.data.key_id;
         if (!razorpayKeyId) {
           throw new Error('Payment gateway authentication key was not provided by the server. Please verify backend gateway configuration.');
         }
@@ -237,7 +373,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (items.length === 0 && !submitting) {
+  if (items.length === 0 && !submitting && !pendingTauriOrder) {
     return (
       <>
         <Header />
@@ -426,9 +562,54 @@ export default function CheckoutPage() {
               )}
             </div>
           </div>
+          {pendingTauriOrder && (
+            <div className="rounded-3xl border border-orange-200 dark:border-orange-500/30 bg-orange-50/90 dark:bg-orange-950/30 p-5 space-y-3 shadow-xs">
+              <div className="flex items-start gap-3">
+                <Loader2 className="h-5 w-5 animate-spin text-[#ff5e3a] mt-0.5 flex-shrink-0" />
+                <div className="space-y-1">
+                  <h2 className="text-sm font-bold text-stone-900 dark:text-white">
+                    Waiting for Browser Payment Confirmation
+                  </h2>
+                  <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                    Complete payment{pendingTauriOrder.orderNumber ? ` for Order #${pendingTauriOrder.orderNumber}` : ''} in your system browser. This page updates automatically once verified.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => verifyPendingTauriOrder(pendingTauriOrder, undefined, true)}
+                  disabled={checkingTauriPayment}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#ff5e3a] hover:bg-[#ff4b4b] px-4 py-2 text-xs font-bold text-white transition disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${checkingTauriPayment ? 'animate-spin' : ''}`} />
+                  <span>{checkingTauriPayment ? 'Checking...' : 'Check Payment Status'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openExternalPaymentUrl(pendingTauriOrder.payUrl)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 transition"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>Re-open Payment</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearPendingTauriPayment('order');
+                    setPendingTauriOrder(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-stone-500 hover:text-rose-600 transition"
+                >
+                  <span>Cancel</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           <button
             onClick={handlePlaceOrder}
-            disabled={submitting || validating || unavailableItems.length > 0}
+            disabled={submitting || validating || unavailableItems.length > 0 || Boolean(pendingTauriOrder)}
             className="w-full inline-flex items-center justify-center gap-2 rounded-full py-4 text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95 disabled:opacity-50 disabled:pointer-events-none bg-[#ff5e3a] hover:bg-[#ff4b4b] shadow-orange-500/25"
           >
             {submitting ? (

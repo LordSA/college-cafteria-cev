@@ -9,6 +9,10 @@ import {
   fetchRazorpayPayment,
   verifyRazorpayCheckoutSignature,
 } from '../lib/razorpay';
+import {
+  applyPayLaterSettlementOrders,
+  completeRazorpayOrderPayment,
+} from '../lib/razorpayOrderPayment';
 
 const OrderItemInputSchema = z.object({
   menu_item_id: z.string().uuid('Invalid menu item ID format'),
@@ -34,7 +38,166 @@ export const customerOrdersRouter = new Hono<{
   Variables: AuthContextVariables;
 }>();
 
-customerOrdersRouter.use('*', requireAuth);
+customerOrdersRouter.use('*', async (c, next) => {
+  if (c.req.method === 'POST' && c.req.path === '/api/v1/orders/razorpay-callback') {
+    await next();
+    return;
+  }
+  return requireAuth(c, next);
+});
+
+customerOrdersRouter.post('/razorpay-callback', async (c) => {
+  const webBaseUrl = (c.env?.CUSTOMER_APP_URL || 'https://cafeteria.cev.ac.in').replace(/\/+$/, '');
+  const orderId = c.req.query('order_id')?.trim() || '';
+  const paymentType = c.req.query('type') === 'settlement' ? 'settlement' : 'order';
+  const source = c.req.query('source') === 'app' ? 'app' : 'web';
+
+  let body: Record<string, any> = {};
+  try {
+    body = await c.req.parseBody();
+  } catch {}
+
+  const rzpOrderId =
+    typeof body.razorpay_order_id === 'string'
+      ? body.razorpay_order_id.trim()
+      : c.req.query('rzp_order')?.trim() || '';
+  const rzpPaymentId =
+    typeof body.razorpay_payment_id === 'string' ? body.razorpay_payment_id.trim() : '';
+  const rzpSignature =
+    typeof body.razorpay_signature === 'string' ? body.razorpay_signature.trim() : '';
+  const errorDesc =
+    typeof body['error[description]'] === 'string' ? body['error[description]'].trim() : '';
+
+  const redirectFailure = (reason: string) => {
+    if (source === 'app') {
+      return c.redirect(
+        `${webBaseUrl}/pay/?status=failed&type=${encodeURIComponent(paymentType)}&order=${encodeURIComponent(orderId)}&rzp_order=${encodeURIComponent(rzpOrderId)}&reason=${encodeURIComponent(reason)}`,
+        303
+      );
+    }
+    if (paymentType === 'settlement') {
+      return c.redirect(
+        `${webBaseUrl}/profile/?settlement=failed&reason=${encodeURIComponent(reason)}`,
+        303
+      );
+    }
+    return c.redirect(
+      `${webBaseUrl}/checkout/?payment=failed&reason=${encodeURIComponent(reason)}`,
+      303
+    );
+  };
+
+  if (!rzpOrderId || !rzpPaymentId || !rzpSignature) {
+    return redirectFailure(errorDesc || 'Payment could not be completed');
+  }
+
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return redirectFailure('Database unavailable');
+  }
+
+  if (paymentType === 'settlement') {
+    const keySecret = c.env?.RAZORPAY_KEY_SECRET;
+    if (!keySecret) {
+      return redirectFailure('Payment configuration error');
+    }
+
+    const isSignatureValid = await verifyRazorpayCheckoutSignature(
+      keySecret,
+      rzpOrderId,
+      rzpPaymentId,
+      rzpSignature
+    );
+    if (!isSignatureValid) {
+      return redirectFailure('Invalid payment signature');
+    }
+
+    let paymentDetails: any;
+    try {
+      paymentDetails = await fetchRazorpayPayment(c.env, rzpPaymentId);
+    } catch {
+      return redirectFailure('Unable to confirm payment with gateway');
+    }
+
+    if (
+      paymentDetails.order_id !== rzpOrderId ||
+      !['captured', 'authorized'].includes(paymentDetails.status)
+    ) {
+      return redirectFailure(`Payment not captured (${paymentDetails.status || 'unknown'})`);
+    }
+
+    let resolvedCustomerId =
+      paymentDetails.notes?.type === 'pay_later_settlement'
+        ? String(paymentDetails.notes?.customer_id || '')
+        : '';
+    let resolvedAmount = Number(paymentDetails.amount || 0);
+
+    try {
+      const { data: paymentRow } = await adminClient
+        .from('payments')
+        .select('customer_id, amount')
+        .eq('razorpay_order_id', rzpOrderId)
+        .maybeSingle();
+
+      if (paymentRow?.customer_id) {
+        resolvedCustomerId = paymentRow.customer_id;
+      }
+      if (paymentRow?.amount && paymentRow.amount > 0) {
+        resolvedAmount = paymentRow.amount;
+      }
+    } catch {}
+
+    if (!resolvedCustomerId || resolvedAmount <= 0) {
+      return redirectFailure('Unable to match Pay Later settlement record');
+    }
+
+    const settleResult = await applyPayLaterSettlementOrders({
+      adminClient,
+      customerId: resolvedCustomerId,
+      amount: resolvedAmount,
+      razorpayOrderId: rzpOrderId,
+      razorpayPaymentId: rzpPaymentId,
+      razorpaySignature: rzpSignature,
+    });
+
+    if (!settleResult.ok) {
+      return redirectFailure(settleResult.message);
+    }
+
+    if (source === 'app') {
+      return c.redirect(
+        `${webBaseUrl}/pay/?status=success&type=settlement&rzp_order=${encodeURIComponent(rzpOrderId)}`,
+        303
+      );
+    }
+    return c.redirect(`${webBaseUrl}/profile/?settlement=success`, 303);
+  }
+
+  const orderResult = await completeRazorpayOrderPayment({
+    env: c.env,
+    adminClient,
+    orderId: orderId || null,
+    razorpayOrderId: rzpOrderId,
+    razorpayPaymentId: rzpPaymentId,
+    razorpaySignature: rzpSignature,
+  });
+
+  if (!orderResult.ok) {
+    return redirectFailure(orderResult.message);
+  }
+
+  const resolvedOrderId = orderResult.order?.id || orderId;
+  if (source === 'app') {
+    return c.redirect(
+      `${webBaseUrl}/pay/?status=success&type=order&order=${encodeURIComponent(resolvedOrderId)}&rzp_order=${encodeURIComponent(rzpOrderId)}`,
+      303
+    );
+  }
+  return c.redirect(
+    `${webBaseUrl}/checkout/success/?order_id=${encodeURIComponent(resolvedOrderId)}`,
+    303
+  );
+});
 
 customerOrdersRouter.post(
   '/',
@@ -409,6 +572,7 @@ customerOrdersRouter.post(
         if (paymentsTable && typeof paymentsTable.insert === 'function') {
           await paymentsTable.insert({
             order_id: createdOrder.id,
+            customer_id: user.id,
             provider: 'razorpay',
             amount: calculatedTotal,
             currency: 'INR',
@@ -455,136 +619,29 @@ customerOrdersRouter.post(
       );
     }
 
-    let orderQuery = adminClient.from('orders').select('*, order_items(*)');
-    if (order_id) {
-      orderQuery = orderQuery.eq('id', order_id);
-    } else {
-      orderQuery = orderQuery.eq('razorpay_order_id', razorpay_order_id);
-    }
+    const result = await completeRazorpayOrderPayment({
+      env: c.env,
+      adminClient,
+      orderId: order_id || null,
+      customerId: user.id,
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
+      razorpaySignature: razorpay_signature,
+    });
 
-    const { data: order, error: orderErr } = await orderQuery.maybeSingle();
-
-    if (orderErr || !order) {
+    if (!result.ok) {
       return c.json(
-        { success: false, error: { code: 'ORDER_NOT_FOUND', message: 'Order not found' } },
-        404
+        { success: false, error: { code: result.code, message: result.message } },
+        result.status as 400 | 403 | 404 | 500 | 502
       );
     }
-
-    if (order.customer_id !== user.id) {
-      return c.json(
-        { success: false, error: { code: 'FORBIDDEN', message: 'Access denied: You do not own this order' } },
-        403
-      );
-    }
-
-    if (order.razorpay_order_id && order.razorpay_order_id !== razorpay_order_id) {
-      return c.json(
-        { success: false, error: { code: 'INVALID_ORDER_LINKAGE', message: 'Payment does not correspond to this order' } },
-        400
-      );
-    }
-
-    if (order.payment_status === 'paid') {
-      return c.json({
-        success: true,
-        data: {
-          ...order,
-          items: order.order_items || [],
-          is_already_paid: true,
-        },
-      });
-    }
-
-    const keySecret = c.env.RAZORPAY_KEY_SECRET;
-    if (!keySecret) {
-      return c.json(
-        { success: false, error: { code: 'CONFIGURATION_ERROR', message: 'Payment secret unconfigured' } },
-        500
-      );
-    }
-
-    const isSignatureValid = await verifyRazorpayCheckoutSignature(
-      keySecret,
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature
-    );
-
-    if (!isSignatureValid) {
-      return c.json(
-        { success: false, error: { code: 'INVALID_SIGNATURE', message: 'Payment signature verification failed' } },
-        400
-      );
-    }
-
-    let paymentDetails: any;
-    try {
-      paymentDetails = await fetchRazorpayPayment(c.env, razorpay_payment_id);
-    } catch (err: any) {
-      return c.json(
-        { success: false, error: { code: 'PAYMENT_FETCH_FAILED', message: err?.message || 'Failed to verify payment status' } },
-        502
-      );
-    }
-
-    if (paymentDetails.order_id !== razorpay_order_id) {
-      return c.json(
-        { success: false, error: { code: 'ORDER_MISMATCH', message: 'Payment details mismatch with order' } },
-        400
-      );
-    }
-
-    if (!['captured', 'authorized'].includes(paymentDetails.status)) {
-      return c.json(
-        { success: false, error: { code: 'PAYMENT_NOT_CAPTURED', message: `Payment state is ${paymentDetails.status}` } },
-        400
-      );
-    }
-
-    const qrToken = order.order_number || order.qr_verification_token || `CAF-${Date.now()}`;
-
-    const now = new Date().toISOString();
-
-    const { data: updatedOrder, error: updateErr } = await adminClient
-      .from('orders')
-      .update({
-        payment_status: 'paid',
-        order_stage: 'ORDER_PLACED',
-        order_status: 'ORDER_PLACED',
-        paid_at: now,
-        confirmed_at: now,
-        razorpay_order_id,
-        razorpay_payment_id,
-        qr_verification_token: qrToken,
-        updated_at: now,
-      })
-      .eq('id', order.id)
-      .select('*, order_items(*)')
-      .single();
-
-    if (updateErr) {
-      return c.json(
-        { success: false, error: { code: 'UPDATE_FAILED', message: updateErr.message } },
-        500
-      );
-    }
-
-    await adminClient
-      .from('payments')
-      .update({
-        status: 'captured',
-        razorpay_payment_id,
-        payload: paymentDetails,
-        updated_at: now,
-      })
-      .eq('razorpay_order_id', razorpay_order_id);
 
     return c.json({
       success: true,
       data: {
-        ...updatedOrder,
-        items: updatedOrder.order_items || [],
+        ...result.order,
+        items: result.order.order_items || [],
+        ...(result.alreadyPaid ? { is_already_paid: true } : {}),
       },
     });
   }
@@ -762,7 +819,8 @@ customerOrdersRouter.post(
       .select('id, total')
       .eq('customer_id', user.id)
       .eq('payment_method', 'pay_later')
-      .in('payment_status', ['unpaid', 'pending']);
+      .in('payment_status', ['unpaid', 'pending'])
+      .order('created_at', { ascending: true });
 
     if (fetchErr) {
       return c.json(
@@ -809,6 +867,24 @@ customerOrdersRouter.post(
     } else {
       razorpayOrderId = `order_sim_${Date.now()}`;
     }
+
+    try {
+      const firstPendingOrderId = pendingOrders[0]?.id;
+      if (firstPendingOrderId) {
+        const paymentsTable = adminClient.from('payments');
+        if (paymentsTable && typeof paymentsTable.insert === 'function') {
+          await paymentsTable.insert({
+            order_id: firstPendingOrderId,
+            customer_id: user.id,
+            razorpay_order_id: razorpayOrderId,
+            amount,
+            currency: 'INR',
+            status: 'created',
+            payment_method: 'razorpay',
+          });
+        }
+      }
+    } catch {}
 
     let customerName = userProfile?.display_name || user.email?.split('@')[0] || 'Faculty Member';
     let customerPhone = userProfile?.phone || '';
@@ -868,95 +944,98 @@ customerOrdersRouter.post(
       }
     }
 
-    const { data: pendingOrders, error: fetchErr } = await adminClient
-      .from('orders')
-      .select('id, total, order_number')
-      .eq('customer_id', user.id)
-      .eq('payment_method', 'pay_later')
-      .in('payment_status', ['unpaid', 'pending'])
-      .order('created_at', { ascending: true });
+    const settleResult = await applyPayLaterSettlementOrders({
+      adminClient,
+      customerId: user.id,
+      amount,
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
+      razorpaySignature: razorpay_signature,
+    });
 
-    if (fetchErr) {
+    if (!settleResult.ok) {
       return c.json(
-        { success: false, error: { code: 'QUERY_FAILED', message: fetchErr.message } },
-        500
+        { success: false, error: { code: settleResult.code, message: settleResult.message } },
+        settleResult.status as 400 | 500
       );
     }
-
-    if (!pendingOrders || pendingOrders.length === 0) {
-      return c.json(
-        { success: false, error: { code: 'NO_PENDING_DUES', message: 'No outstanding Pay Later dues found' } },
-        400
-      );
-    }
-
-    let remainingPayment = amount;
-    const now = new Date().toISOString();
-    const fullyPaidOrderIds: string[] = [];
-    let partialOrder: { id: string; original_total: number; new_total: number } | null = null;
-
-    for (const order of pendingOrders) {
-      if (remainingPayment <= 0) break;
-      const orderTotal = order.total || 0;
-
-      if (remainingPayment >= orderTotal) {
-        fullyPaidOrderIds.push(order.id);
-        remainingPayment -= orderTotal;
-      } else {
-        const newTotal = orderTotal - remainingPayment;
-        partialOrder = { id: order.id, original_total: orderTotal, new_total: newTotal };
-        remainingPayment = 0;
-        await adminClient
-          .from('orders')
-          .update({
-            total: newTotal,
-            pay_later_settled_via: `razorpay_partial:${razorpay_payment_id}`,
-            updated_at: now,
-          })
-          .eq('id', order.id);
-      }
-    }
-
-    if (fullyPaidOrderIds.length > 0) {
-      await adminClient
-        .from('orders')
-        .update({
-          payment_status: 'paid',
-          paid_at: now,
-          pay_later_settled_at: now,
-          pay_later_settled_via: `razorpay:${razorpay_payment_id}`,
-          updated_at: now,
-        })
-        .in('id', fullyPaidOrderIds);
-    }
-
-    try {
-      const primaryOrderId = fullyPaidOrderIds[0] || (partialOrder ? partialOrder.id : (pendingOrders && pendingOrders[0] ? pendingOrders[0].id : null));
-      await adminClient.from('payments').insert({
-        order_id: primaryOrderId,
-        customer_id: user.id,
-        razorpay_order_id,
-        razorpay_payment_id,
-        razorpay_signature,
-        amount,
-        currency: 'INR',
-        status: 'captured',
-        payment_method: 'razorpay',
-        captured_at: now,
-      });
-    } catch {}
 
     return c.json({
       success: true,
       data: {
-        amount_settled: amount,
-        fully_settled_count: fullyPaidOrderIds.length,
-        partially_settled: partialOrder,
-        settled_at: now,
+        amount_settled: settleResult.amountSettled,
+        fully_settled_count: settleResult.fullySettledCount,
+        partially_settled: settleResult.partiallySettled,
+        remaining_pending: settleResult.remainingPending,
+        settled_at: settleResult.settledAt,
       },
     });
   }
 );
+
+customerOrdersRouter.get('/pay-later/settlement-status', async (c) => {
+  const user = c.get('user');
+  const razorpayOrderId = c.req.query('razorpay_order_id')?.trim();
+  const adminClient = getSupabaseAdminClient(c.env);
+
+  if (!razorpayOrderId) {
+    return c.json(
+      { success: false, error: { code: 'MISSING_ORDER_ID', message: 'razorpay_order_id is required' } },
+      400
+    );
+  }
+
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const { data: paymentRow, error: payErr } = await adminClient
+    .from('payments')
+    .select('id, status, amount, customer_id, captured_at')
+    .eq('razorpay_order_id', razorpayOrderId)
+    .maybeSingle();
+
+  if (payErr || !paymentRow) {
+    return c.json(
+      { success: false, error: { code: 'PAYMENT_NOT_FOUND', message: 'Settlement record not found' } },
+      404
+    );
+  }
+
+  if (paymentRow.customer_id !== user.id) {
+    return c.json(
+      { success: false, error: { code: 'FORBIDDEN', message: 'Access denied' } },
+      403
+    );
+  }
+
+  const { data: pendingOrders } = await adminClient
+    .from('orders')
+    .select('total')
+    .eq('customer_id', user.id)
+    .eq('payment_method', 'pay_later')
+    .in('payment_status', ['unpaid', 'pending']);
+
+  const remainingPending = (pendingOrders || []).reduce(
+    (sum: number, o: any) => sum + (o.total || 0),
+    0
+  );
+
+  return c.json({
+    success: true,
+    data: {
+      razorpay_order_id: razorpayOrderId,
+      status: paymentRow.status,
+      settled: paymentRow.status === 'captured',
+      amount: paymentRow.amount,
+      remaining_pending: remainingPending,
+      settled_at: paymentRow.captured_at || null,
+    },
+  });
+});
 
 customerOrdersRouter.get('/:id', async (c) => {
   const user = c.get('user');

@@ -1,7 +1,18 @@
 import { supabase } from '@/lib/supabase';
 
 const TAURI_REDIRECT_URL = 'cafeteria://auth/callback';
+const TAURI_PAYMENT_PREFIX = 'cafeteria://payment';
+export const TAURI_PAYMENT_EVENT = 'cafteria:tauri-payment';
+export const TAURI_LAST_PAYMENT_SESSION_KEY = 'cafteria_last_tauri_payment_deeplink';
 const GOOGLE_WEB_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+
+export interface TauriPaymentDeepLinkDetail {
+  status: 'success' | 'failed';
+  type: 'order' | 'settlement';
+  orderId?: string;
+  razorpayOrderId?: string;
+  reason?: string;
+}
 
 export function isTauriApp(): boolean {
     return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -81,6 +92,29 @@ export async function loginWithGoogle() {
 }
 
 async function handleDeepLinkUrl(rawUrl: string) {
+    if (rawUrl.startsWith(TAURI_PAYMENT_PREFIX)) {
+        try {
+            const url = new URL(rawUrl);
+            const detail: TauriPaymentDeepLinkDetail = {
+                status: url.searchParams.get('status') === 'success' ? 'success' : 'failed',
+                type: url.searchParams.get('type') === 'settlement' ? 'settlement' : 'order',
+                orderId: url.searchParams.get('order_id') || url.searchParams.get('order') || undefined,
+                razorpayOrderId: url.searchParams.get('rzp_order') || undefined,
+                reason: url.searchParams.get('reason') || undefined,
+            };
+            try {
+                window.sessionStorage.setItem(TAURI_LAST_PAYMENT_SESSION_KEY, JSON.stringify(detail));
+            } catch {}
+            window.dispatchEvent(new CustomEvent<TauriPaymentDeepLinkDetail>(TAURI_PAYMENT_EVENT, { detail }));
+            if (detail.type === 'order' && !window.location.pathname.startsWith('/checkout')) {
+                window.location.assign('/checkout/');
+            } else if (detail.type === 'settlement' && !window.location.pathname.startsWith('/profile')) {
+                window.location.assign('/profile/');
+            }
+        } catch {}
+        return;
+    }
+
     if (!rawUrl.startsWith(TAURI_REDIRECT_URL)) return;
 
     const url = new URL(rawUrl);

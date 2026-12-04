@@ -54,6 +54,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="cafeteria" />
                 <data android:host="auth" />
+                <data android:host="payment" />
 
 
             </intent-filter>

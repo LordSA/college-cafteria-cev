@@ -1,12 +1,22 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useCallback, useRef, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
 import { useAuth } from '../../context/AuthContext';
 import { loadRazorpayScript } from '../../lib/razorpay';
+import { isTauriApp, type TauriPaymentDeepLinkDetail } from '../../lib/tauriAuth';
+import {
+  buildTauriPayUrl,
+  clearPendingTauriPayment,
+  loadPendingTauriPayment,
+  openExternalPaymentUrl,
+  savePendingTauriPayment,
+  subscribeTauriPaymentResume,
+  type PendingTauriSettlement,
+} from '../../lib/tauriPayment';
 import {
   User,
   Save,
@@ -18,6 +28,8 @@ import {
   X,
   CreditCard,
   Pen,
+  ExternalLink,
+  RefreshCw,
 } from 'lucide-react';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -55,6 +67,9 @@ export default function ProfilePage() {
   const [settling, setSettling] = useState(false);
   const [settleError, setSettleError] = useState<string | null>(null);
   const [settleSuccess, setSettleSuccess] = useState<string | null>(null);
+  const [pendingTauriSettlement, setPendingTauriSettlement] = useState<PendingTauriSettlement | null>(null);
+  const [checkingSettlementStatus, setCheckingSettlementStatus] = useState(false);
+  const verifyingSettlementRef = useRef(false);
 
   const isFacultyOrStaff = ['faculty', 'staff', 'staff_t'].includes(
     profile?.approved_account_type || profile?.account_type || ''
@@ -77,7 +92,7 @@ export default function ProfilePage() {
     }
   }, [profile, user]);
 
-  const loadPayLaterData = async () => {
+  const loadPayLaterData = useCallback(async () => {
     if (!session?.access_token || !isFacultyOrStaff) return;
     try {
       const plRes = await fetch(`${API_BASE_URL}/api/v1/orders/pay-later/pending`, {
@@ -90,11 +105,87 @@ export default function ProfilePage() {
         }
       }
     } catch { }
-  };
+  }, [session?.access_token, isFacultyOrStaff]);
 
   useEffect(() => {
     loadPayLaterData();
-  }, [session, isFacultyOrStaff]);
+  }, [loadPayLaterData]);
+
+  useEffect(() => {
+    if (!isTauriApp()) return;
+    const saved = loadPendingTauriPayment<PendingTauriSettlement>('settlement');
+    if (saved) {
+      setPendingTauriSettlement(saved);
+      setPayAmountInput((saved.amountPaise / 100).toFixed(2));
+      setShowSettleModal(true);
+    }
+  }, []);
+
+  const verifyPendingSettlement = useCallback(
+    async (
+      target: PendingTauriSettlement,
+      deepLinkDetail?: TauriPaymentDeepLinkDetail,
+      manualCheck = false
+    ) => {
+      if (!session?.access_token || verifyingSettlementRef.current) return;
+      verifyingSettlementRef.current = true;
+      if (manualCheck) setCheckingSettlementStatus(true);
+
+      try {
+        const statusRes = await fetch(
+          `${API_BASE_URL}/api/v1/orders/pay-later/settlement-status?razorpay_order_id=${encodeURIComponent(target.razorpayOrderId)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            cache: 'no-store',
+          }
+        );
+
+        if (statusRes.ok) {
+          const statusJson = await statusRes.json();
+          if (statusJson.success && statusJson.data?.settled) {
+            clearPendingTauriPayment('settlement');
+            setPendingTauriSettlement(null);
+            const remaining = Number(statusJson.data.remaining_pending || 0);
+            setSettleSuccess(
+              `Payment of ₹${(target.amountPaise / 100).toFixed(2)} received! Remaining dues: ₹${(remaining / 100).toFixed(2)}`
+            );
+            await loadPayLaterData();
+            setTimeout(() => {
+              setShowSettleModal(false);
+              setSettleSuccess(null);
+            }, 2000);
+            return;
+          }
+        }
+
+        if (deepLinkDetail?.status === 'failed') {
+          clearPendingTauriPayment('settlement');
+          setPendingTauriSettlement(null);
+          setSettleError(deepLinkDetail.reason || 'Settlement payment was not completed. Please try again.');
+        } else if (manualCheck) {
+          setSettleError('Settlement is still awaiting confirmation. Wait a moment and tap Check Status again.');
+        }
+      } catch {
+        if (manualCheck) {
+          setSettleError('Unable to check settlement status right now. Please try again.');
+        }
+      } finally {
+        verifyingSettlementRef.current = false;
+        if (manualCheck) setCheckingSettlementStatus(false);
+      }
+    },
+    [session?.access_token, loadPayLaterData]
+  );
+
+  useEffect(() => {
+    if (!pendingTauriSettlement || !session?.access_token) return;
+    verifyPendingSettlement(pendingTauriSettlement);
+    return subscribeTauriPaymentResume('settlement', (detail) => {
+      verifyPendingSettlement(pendingTauriSettlement, detail);
+    });
+  }, [pendingTauriSettlement, session?.access_token, verifyPendingSettlement]);
 
   const handleSelectPresetAvatar = async (avatarPath: string) => {
     setUpdatingAvatar(true);
@@ -168,9 +259,11 @@ export default function ProfilePage() {
     const amountPaise = Math.round(parsedPayAmount * 100);
 
     try {
-      const scriptLoaded = await loadRazorpayScript();
-      if (!scriptLoaded && typeof (window as any).Razorpay === 'undefined') {
-        throw new Error('Payment gateway failed to load. Please check your internet connection.');
+      if (!isTauriApp()) {
+        const scriptLoaded = await loadRazorpayScript();
+        if (!scriptLoaded && typeof (window as any).Razorpay === 'undefined') {
+          throw new Error('Payment gateway failed to load. Please check your internet connection.');
+        }
       }
 
       const initRes = await fetch(`${API_BASE_URL}/api/v1/orders/pay-later/initiate-settlement`, {
@@ -222,6 +315,33 @@ export default function ProfilePage() {
 
       if (!razorpayKey) {
         throw new Error('Payment gateway authentication key was not provided by the server. Please verify backend gateway configuration.');
+      }
+
+      if (isTauriApp()) {
+        const payUrl = buildTauriPayUrl({
+          key: razorpayKey,
+          razorpayOrderId: orderData.razorpay_order_id,
+          amountPaise,
+          type: 'settlement',
+          prefill: {
+            name: orderData.customer?.name || profile?.display_name || user?.email?.split('@')[0] || '',
+            email: orderData.customer?.email || user?.email || '',
+            contact: orderData.customer?.phone || phoneNumber || '',
+          },
+        });
+
+        const pendingEntry: PendingTauriSettlement = {
+          kind: 'settlement',
+          razorpayOrderId: orderData.razorpay_order_id,
+          amountPaise,
+          payUrl,
+          createdAt: Date.now(),
+        };
+        savePendingTauriPayment(pendingEntry);
+        setPendingTauriSettlement(pendingEntry);
+        await openExternalPaymentUrl(payUrl);
+        setSettling(false);
+        return;
       }
 
       const options = {
@@ -687,11 +807,56 @@ export default function ProfilePage() {
                 </div>
               </div>
 
+              {pendingTauriSettlement && (
+                <div className="rounded-2xl border border-orange-200 dark:border-orange-500/30 bg-orange-50/90 dark:bg-orange-950/30 p-4 space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#ff5e3a] mt-0.5 flex-shrink-0" />
+                    <div className="space-y-1">
+                      <p className="text-xs font-bold text-stone-900 dark:text-white">
+                        Complete settlement of ₹{(pendingTauriSettlement.amountPaise / 100).toFixed(2)} in browser
+                      </p>
+                      <p className="text-[11px] text-stone-600 dark:text-stone-300">
+                        This window updates automatically once payment confirms.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => verifyPendingSettlement(pendingTauriSettlement, undefined, true)}
+                      disabled={checkingSettlementStatus}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#ff5e3a] hover:bg-[#ff4b4b] px-3.5 py-1.5 text-[11px] font-bold text-white transition disabled:opacity-50"
+                    >
+                      <RefreshCw className={`h-3 w-3 ${checkingSettlementStatus ? 'animate-spin' : ''}`} />
+                      <span>{checkingSettlementStatus ? 'Checking...' : 'Check Status'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openExternalPaymentUrl(pendingTauriSettlement.payUrl)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-white/15 bg-white dark:bg-white/5 px-3.5 py-1.5 text-[11px] font-bold text-stone-700 dark:text-stone-200 transition"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      <span>Re-open Payment</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearPendingTauriPayment('settlement');
+                        setPendingTauriSettlement(null);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-stone-500 hover:text-rose-600 transition"
+                    >
+                      <span>Cancel</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center gap-2 pt-2">
                 <button
                   type="button"
                   onClick={handleSettleDues}
-                  disabled={settling || !isPayAmountValid}
+                  disabled={settling || !isPayAmountValid || Boolean(pendingTauriSettlement)}
                   className="flex-1 rounded-2xl bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] py-3.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 active:scale-95 transition disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {settling ? (

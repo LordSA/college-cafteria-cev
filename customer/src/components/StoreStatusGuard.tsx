@@ -21,6 +21,10 @@ export function StoreStatusGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { isOpen, loading } = useStoreStatus();
 
+  if (pathname.startsWith('/pay')) {
+    return <>{children}</>;
+  }
+
   if (loading) {
     return <CustomerLoadingScreen message="Checking kitchen status..." />;
   }

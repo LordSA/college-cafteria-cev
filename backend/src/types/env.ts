@@ -1,5 +1,6 @@
 export interface Env {
   ENVIRONMENT?: string;
+  CUSTOMER_APP_URL?: string;
   ALLOWED_ORIGINS?: string;
   STORAGE_PROVIDER?: 'supabase' | 'r2';
   SUPABASE_URL?: string;
