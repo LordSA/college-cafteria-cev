@@ -28,9 +28,9 @@ export function WelcomeLanding() {
     <main className="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#fafaf9] dark:bg-[#0d0e12] transition-colors duration-200">
       <div className="absolute inset-x-0 top-0 h-[52%] overflow-hidden">
         <img
-          src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80&fit=crop"
-          alt="Campus Canteen Food"
-          className="w-full h-full object-cover opacity-85 dark:opacity-40 scale-105"
+          src="/welcome-hero.jpg"
+          alt="Freshly prepared canteen puffs and lime juice"
+          className="w-full h-full object-cover object-center opacity-90 dark:opacity-55 scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-[#fafaf9] dark:to-[#0d0e12]" />
       </div>

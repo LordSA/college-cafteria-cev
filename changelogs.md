@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+  - Replaced the external Unsplash food banner in `customer/src/components/WelcomeLanding.tsx`, `customer/src/app/login/page.tsx`, and `customer/src/app/signup/page.tsx` with the local canteen hero asset `customer/public/welcome-hero.jpg`.
 - **Admin Favicon, App Icon, Manifest & Non-Indexing Rules (`admin/src/app/layout.tsx`, `admin/src/app/manifest.ts`, `admin/src/app/robots.ts`)**:
   - Configured Admin browser/Apple/shortcut icons (`/logo/logo_clr.svg`, `/icons/cafe ico 1.png`), `manifest.ts` (`/manifest.webmanifest` with `#F47721` theme & `#FFFFFF` background), `appleWebApp`, and explicit crawler blocking (`robots: noindex, nofollow` metadata + `Disallow: /` in `robots.ts` with zero sitemap or SEO indexing metadata).
 - **Customer Dark Theme Contrast Audit & Tracked Balance Stock Display (`customer/`)**:

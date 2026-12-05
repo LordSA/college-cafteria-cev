@@ -296,9 +296,9 @@ export default function SignUpPage() {
 
       <div className="hidden lg:flex lg:w-[55%] xl:w-[60%] h-full relative overflow-hidden bg-stone-100 dark:bg-[#0d0e12]">
         <img
-          src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2070&auto=format&fit=crop"
-          alt="Freshly prepared canteen meals"
-          className="absolute inset-0 w-full h-full object-cover"
+          src="/welcome-hero.jpg"
+          alt="Freshly prepared canteen puffs and lime juice"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
       </div>
