@@ -69,6 +69,24 @@ function getCategoryIcon(name: string) {
   return UtensilsCrossed;
 }
 
+function renderStockBalancePill(stockQuantity?: number, inCartQty = 0, compact = false) {
+  if (stockQuantity === undefined) return null;
+  const balanceStock = Math.max(0, stockQuantity - inCartQty);
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border font-mono font-bold ${
+        compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-0.5 text-[10px]'
+      } ${
+        balanceStock <= 5
+          ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+          : 'border-stone-200/80 dark:border-white/15 bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200'
+      }`}
+    >
+      {balanceStock} left
+    </span>
+  );
+}
+
 export default function CustomerHomePage() {
   const router = useRouter();
   const { user, profile, session, loading: authLoading } = useAuth();
@@ -439,8 +457,8 @@ export default function CustomerHomePage() {
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 flex-1 w-full">
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
-            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+          <div className="mt-4 flex items-center gap-2 rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-4 text-xs text-rose-700 dark:text-rose-300">
+            <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 dark:text-rose-400" />
             <span>{error}</span>
           </div>
         )}
@@ -557,8 +575,12 @@ export default function CustomerHomePage() {
                               {product.description}
                             </p>
                           )}
-                          <div className="mt-2 font-mono text-sm sm:text-base font-black text-stone-900 dark:text-white tabular-nums">
-                            ₹{(product.price / 100).toFixed(0)}
+                          <div className="mt-2 flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-sm sm:text-base font-black text-stone-900 dark:text-white tabular-nums">
+                              ₹{(product.price / 100).toFixed(0)}
+                            </span>
+                            {isTracked && (!isOutOfStock || inCartQty > 0) &&
+                              renderStockBalancePill(product.stock_quantity, inCartQty)}
                           </div>
                         </div>
                       </div>
@@ -770,10 +792,14 @@ export default function CustomerHomePage() {
                                 )}
                               </div>
 
-                              <div className="mt-4 flex items-center justify-between border-t border-stone-100 dark:border-white/10 pt-3">
-                                <span className="font-mono text-base font-black text-stone-900 dark:text-white tabular-nums">
-                                  ₹{(product.price / 100).toFixed(0)}
-                                </span>
+                              <div className="mt-4 flex items-center justify-between gap-2 border-t border-stone-100 dark:border-white/10 pt-3">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-mono text-base font-black text-stone-900 dark:text-white tabular-nums">
+                                    ₹{(product.price / 100).toFixed(0)}
+                                  </span>
+                                  {Boolean(product.track_inventory) &&
+                                    renderStockBalancePill(product.stock_quantity, inCartQty)}
+                                </div>
 
                                 {(() => {
                                   const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
@@ -896,10 +922,16 @@ export default function CustomerHomePage() {
 
                             <div className="flex flex-1 flex-col justify-between">
                               <div>
-                                {product.category_name && (
-                                  <span className="text-[10px] font-bold text-[#ff5e3a] uppercase tracking-wider">
-                                    {product.category_name}
-                                  </span>
+                                {(product.category_name || (Boolean(product.track_inventory) && product.stock_quantity !== undefined)) && (
+                                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                                    {product.category_name ? (
+                                      <span className="text-[10px] font-bold text-[#ff5e3a] uppercase tracking-wider">
+                                        {product.category_name}
+                                      </span>
+                                    ) : <span />}
+                                    {Boolean(product.track_inventory) &&
+                                      renderStockBalancePill(product.stock_quantity, inCartQty, true)}
+                                  </div>
                                 )}
                                 <h3 className="mt-0.5 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 line-clamp-1">
                                   {product.name}

@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
 import { QRCodeSvg } from '../../components/QRCodeSvg';
-import { useTheme } from '../../context/ThemeContext';
 import { SITE_URL } from '../../lib/siteConfig';
 import {
   ArrowLeft,
@@ -89,7 +88,6 @@ function getChannelBadge(channel: ReleaseChannel) {
 }
 
 export default function DownloadPage() {
-  const { activeTheme } = useTheme();
   const [config, setConfig] = useState<DownloadConfigData>(DEFAULT_CONFIG);
   const [loadingConfig, setLoadingConfig] = useState(true);
   const [deviceType, setDeviceType] = useState<'android' | 'ios' | 'desktop'>('desktop');
@@ -562,13 +560,6 @@ export default function DownloadPage() {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                {/* <div className="flex h-16 w-16 items-center justify-center">
-                  <img
-                    src={activeTheme === 'dark' ? '/icons/cafe ico 2.png' : '/icons/cafe ico 1.png'}
-                    alt="Cafeteria CEV"
-                    className="h-full w-full object-contain rounded-full"
-                  />
-                </div> */}
                 <div>
                   <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
                     Get Cafeteria CEV App

@@ -317,15 +317,15 @@ export default function MenuPage() {
           )}
 
           {actionError && (
-            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600" />
+            <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-4 text-xs text-rose-800 dark:text-rose-300 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 dark:text-rose-400" />
               <span>{actionError}</span>
             </div>
           )}
 
           {error && (
-            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+            <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-4 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 dark:text-rose-400" />
               <span>{error}</span>
             </div>
           )}
@@ -397,7 +397,7 @@ export default function MenuPage() {
                           </p>
                         )}
 
-                        <div className="mt-1 flex items-center gap-2">
+                        <div className="mt-1 flex items-center gap-2 flex-wrap">
                           <span
                             className={`inline-flex items-center gap-1 text-[11px] font-semibold ${isAvailable ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                               }`}
@@ -415,11 +415,20 @@ export default function MenuPage() {
                             )}
                           </span>
 
-                          {item.track_inventory && isAvailable && item.stock_quantity !== undefined && (
-                            <span className="text-[10px] text-stone-400 dark:text-stone-500 font-medium">
-                              ({Math.max(0, item.stock_quantity - inCartQuantity)} left)
-                            </span>
-                          )}
+                          {Boolean(item.track_inventory) && isAvailable && item.stock_quantity !== undefined && (() => {
+                            const balanceStock = Math.max(0, item.stock_quantity - inCartQuantity);
+                            return (
+                              <span
+                                className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${
+                                  balanceStock <= 5
+                                    ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+                                    : 'border-stone-200/80 dark:border-white/15 bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200'
+                                }`}
+                              >
+                                {balanceStock} left
+                              </span>
+                            );
+                          })()}
                         </div>
                       </div>
                     </div>
@@ -472,7 +481,7 @@ export default function MenuPage() {
                           </button>
                         )
                       ) : (
-                        <span className="rounded-lg bg-stone-100 dark:bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-stone-400 dark:text-stone-500">
+                        <span className="rounded-lg bg-stone-100 dark:bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-stone-500 dark:text-stone-300">
                           Unavailable
                         </span>
                       )}

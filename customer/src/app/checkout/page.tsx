@@ -500,14 +500,14 @@ export default function CheckoutPage() {
 
             <div className="grid gap-3 sm:grid-cols-2 text-xs">
               <div>
-                <span className="text-stone-400 dark:text-stone-500 font-medium">Customer Name</span>
+                <span className="text-stone-400 dark:text-stone-400 font-medium">Customer Name</span>
                 <p className="font-bold text-stone-900 dark:text-white mt-0.5">
                   {profile?.display_name || user?.user_metadata?.full_name || user?.email?.split('@')[0]}
                 </p>
               </div>
 
               <div>
-                <span className="text-stone-400 dark:text-stone-500 font-medium">Contact Email</span>
+                <span className="text-stone-400 dark:text-stone-400 font-medium">Contact Email</span>
                 <p className="font-bold text-stone-900 dark:text-white mt-0.5">{user?.email}</p>
               </div>
             </div>
@@ -646,7 +646,7 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => openExternalPaymentUrl(pendingTauriOrder.payUrl)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 transition"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/10 transition"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>Re-open Payment</span>
@@ -657,7 +657,7 @@ export default function CheckoutPage() {
                     clearPendingTauriPayment('order');
                     setPendingTauriOrder(null);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-stone-500 hover:text-rose-600 transition"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition"
                 >
                   <span>Cancel</span>
                 </button>

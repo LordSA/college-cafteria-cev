@@ -103,15 +103,15 @@ function OrderTrackerContent() {
 
   if (error || !order) {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center space-y-4">
-        <ShieldAlert className="mx-auto h-8 w-8 text-rose-600" />
+      <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-8 text-center space-y-4">
+        <ShieldAlert className="mx-auto h-8 w-8 text-rose-600 dark:text-rose-400" />
         <div>
-          <h2 className="text-base font-bold text-rose-900">Unable to load order</h2>
-          <p className="mt-1 text-xs text-rose-700">{error || 'Order not found or access denied'}</p>
+          <h2 className="text-base font-bold text-rose-900 dark:text-rose-200">Unable to load order</h2>
+          <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">{error || 'Order not found or access denied'}</p>
         </div>
         <Link
           href="/orders"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-bold text-white hover:bg-stone-800 transition"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 dark:bg-white px-4 py-2 text-xs font-bold text-white dark:text-stone-900 hover:bg-stone-800 dark:hover:bg-stone-100 transition"
         >
           Return to Orders
         </Link>
@@ -125,21 +125,21 @@ function OrderTrackerContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-stone-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-stone-200 dark:border-white/10 pb-5">
         <div>
           <Link
             href="/orders"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-800 transition mb-2"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 transition mb-2"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>All Orders</span>
           </Link>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black tracking-tight text-stone-900">
+            <h1 className="text-2xl font-black tracking-tight text-stone-900 dark:text-white">
               Order #{order.order_number}
             </h1>
           </div>
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
             Placed on {new Date(order.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
           </p>
         </div>
@@ -254,7 +254,7 @@ function OrderTrackerContent() {
                   {item.quantity}×
                 </span>
                 <span className="font-semibold text-stone-900 dark:text-stone-100">{item.item_name}</span>
-                <span className="text-stone-400 dark:text-stone-500 text-[11px]">
+                <span className="text-stone-400 dark:text-stone-400 text-[11px]">
                   (₹{(item.unit_price / 100).toFixed(2)} each)
                 </span>
               </div>

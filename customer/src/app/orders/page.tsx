@@ -98,14 +98,14 @@ export default function CustomerOrdersPage() {
     switch (stage) {
       case 'ORDER_PLACED':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
             <Clock className="h-3 w-3" />
             <span>Order Placed</span>
           </span>
         );
       case 'COLLECTED':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-bold text-stone-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 dark:bg-white/10 border border-stone-200/80 dark:border-white/15 px-2.5 py-0.5 text-[11px] font-bold text-stone-700 dark:text-stone-200">
             <CheckCircle2 className="h-3 w-3" />
             <span>Collected</span>
           </span>
@@ -222,7 +222,7 @@ export default function CustomerOrdersPage() {
 
                     <div className="flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100 dark:border-white/10">
                       <div className="text-right">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 block">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-400 block">
                           Total
                         </span>
                         <span className="font-mono text-base font-extrabold text-[#ff5e3a] tabular-nums">

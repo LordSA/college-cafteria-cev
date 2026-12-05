@@ -170,8 +170,8 @@ function ReceiptContent() {
 
       <div className="rounded-3xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822] p-8 shadow-sm print:border-none print:shadow-none print:p-2 print:pb-[12mm] print:bg-white print:text-black print:w-[74mm] print:max-w-[74mm] print:mx-0 print:space-y-3 space-y-6 text-stone-900 dark:text-stone-100 font-sans">
         <div className="border-b border-stone-200 dark:border-white/10 pb-6 print:pb-3 text-center space-y-2 print:space-y-1">
-          <img src="/logo/logo_bl.svg" alt="icon" loading="eager" decoding="sync" className="h-16 print:h-10 w-full object-contain" />
-          <h1 className="text-xl print:text-sm font-extrabold tracking-tight text-[#252525] uppercase">
+          <img src="/logo/logo_bl.svg" alt="icon" loading="eager" decoding="sync" className="h-16 print:h-10 w-full object-contain dark:invert print:invert-0" />
+          <h1 className="text-xl print:text-sm font-extrabold tracking-tight text-[#252525] dark:text-white print:text-black uppercase">
             Cafeteria CEV
           </h1>
           <div className="inline-block rounded-full bg-emerald-100 dark:bg-emerald-950/40 px-3 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider print:border print:border-emerald-800">
@@ -184,7 +184,7 @@ function ReceiptContent() {
             <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
               Token No.
             </span>
-            <span className="font-mono text-base font-extrabold text-[#000000]">
+            <span className="font-mono text-base font-extrabold text-[#000000] dark:text-white print:text-black">
               {receipt.order_number}
             </span>
           </div>
@@ -216,7 +216,7 @@ function ReceiptContent() {
               {receipt.payment_status} • {receipt.order_stage || receipt.order_status || 'ORDER_PLACED'}
             </p>
             {receipt.paid_at && (
-              <p className="text-[10px] text-stone-400 dark:text-stone-500">
+              <p className="text-[10px] text-stone-400 dark:text-stone-400">
                 Paid: {new Date(receipt.paid_at).toLocaleTimeString('en-IN')}
               </p>
             )}

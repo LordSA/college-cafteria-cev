@@ -100,36 +100,36 @@ function VerifyEmailContent() {
   };
 
   return (
-    <div className="w-full max-w-md space-y-6 bg-white p-8 rounded-3xl border border-stone-200 shadow-sm">
+    <div className="w-full max-w-md space-y-6 bg-white dark:bg-[#161822] p-8 rounded-3xl border border-stone-200 dark:border-white/10 shadow-sm">
       <div className="text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/20">
           <Mail className="h-7 w-7" />
         </div>
-        <h1 className="mt-4 text-2xl font-black tracking-tight text-stone-900">
+        <h1 className="mt-4 text-2xl font-black tracking-tight text-stone-900 dark:text-white">
           Verify Your Email
         </h1>
-        <p className="mt-1 text-xs text-stone-500">
+        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
           Enter the 6-digit verification code sent to your college inbox
         </p>
       </div>
 
       {success && (
-        <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 p-3.5 text-xs text-emerald-800 dark:text-emerald-300">
+          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
           <span>Email successfully verified! Redirecting to home...</span>
         </div>
       )}
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
-          <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3.5 text-xs text-rose-800 dark:text-rose-300">
+          <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       <form className="space-y-4" onSubmit={handleVerify}>
         <div>
-          <label className="block text-xs font-bold text-stone-700 mb-1" htmlFor="email">
+          <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1" htmlFor="email">
             Email Address
           </label>
           <input
@@ -139,12 +139,12 @@ function VerifyEmailContent() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="student@college.edu"
-            className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-xs font-medium text-stone-900 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
+            className="w-full rounded-xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#12131a] px-3.5 py-2.5 text-xs font-medium text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-stone-700 mb-1" htmlFor="token">
+          <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1" htmlFor="token">
             6-Digit Verification Code (OTP)
           </label>
           <input
@@ -155,7 +155,7 @@ function VerifyEmailContent() {
             value={token}
             onChange={(e) => setToken(e.target.value)}
             placeholder="123456"
-            className="w-full tracking-widest text-center font-mono text-lg rounded-xl border border-stone-300 px-3.5 py-2.5 text-stone-900 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
+            className="w-full tracking-widest text-center font-mono text-lg rounded-xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#12131a] px-3.5 py-2.5 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
           />
         </div>
 
@@ -178,7 +178,7 @@ function VerifyEmailContent() {
         </button>
       </form>
 
-      <div className="flex items-center justify-between pt-4 border-t border-stone-100 text-xs">
+      <div className="flex items-center justify-between pt-4 border-t border-stone-100 dark:border-white/10 text-xs">
         <button
           type="button"
           onClick={handleResend}
@@ -189,7 +189,7 @@ function VerifyEmailContent() {
           <span>{cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend Code'}</span>
         </button>
 
-        <Link href="/login" className="font-semibold text-stone-500 hover:text-stone-700 transition">
+        <Link href="/login" className="font-semibold text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition">
           Back to Sign In
         </Link>
       </div>
@@ -201,10 +201,10 @@ export default function VerifyEmailPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12 bg-[#fafaf9]">
+      <main className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12 bg-[#fafaf9] dark:bg-[#0d0e12] transition-colors duration-200">
         <Suspense
           fallback={
-            <div className="flex items-center gap-2 text-stone-500 text-xs font-medium">
+            <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 text-xs font-medium">
               <Loader2 className="h-4 w-4 animate-spin text-[#ff5e3a]" />
               <span>Loading verification...</span>
             </div>

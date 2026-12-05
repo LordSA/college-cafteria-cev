@@ -459,7 +459,7 @@ export default function ProfilePage() {
       <>
         <Header />
         <main className="flex-1 flex items-center justify-center py-20 pb-28 md:pb-16">
-          <div className="flex flex-col items-center gap-3 text-stone-500">
+          <div className="flex flex-col items-center gap-3 text-stone-500 dark:text-stone-400">
             <Loader2 className="h-8 w-8 animate-spin text-[#ff5e3a]" />
             <p className="text-xs font-semibold">Loading profile...</p>
           </div>
@@ -538,8 +538,8 @@ export default function ProfilePage() {
 
         {avatarError && (
           <div className="mx-auto max-w-4xl px-4 sm:px-6 pt-4">
-            <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-              <AlertCircle className="h-4 w-4 text-rose-600 flex-shrink-0" />
+            <div className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-800 dark:text-rose-300">
+              <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
               <span>{avatarError}</span>
             </div>
           </div>
@@ -797,7 +797,7 @@ export default function ProfilePage() {
                 </label>
 
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-base font-bold text-stone-500">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-base font-bold text-stone-500 dark:text-stone-400">
                     ₹
                   </span>
                   <input
@@ -887,7 +887,7 @@ export default function ProfilePage() {
                         clearPendingTauriPayment('settlement');
                         setPendingTauriSettlement(null);
                       }}
-                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-stone-500 hover:text-rose-600 transition"
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition"
                     >
                       <span>Cancel</span>
                     </button>
