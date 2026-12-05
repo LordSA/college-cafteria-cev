@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Admin Favicon, App Icon, Manifest & Non-Indexing Rules (`admin/src/app/layout.tsx`, `admin/src/app/manifest.ts`, `admin/src/app/robots.ts`)**:
+  - Configured Admin browser/Apple/shortcut icons (`/logo/logo_clr.svg`, `/icons/cafe ico 1.png`), `manifest.ts` (`/manifest.webmanifest` with `#F47721` theme & `#FFFFFF` background), `appleWebApp`, and explicit crawler blocking (`robots: noindex, nofollow` metadata + `Disallow: /` in `robots.ts` with zero sitemap or SEO indexing metadata).
 - **Customer Dark Theme Contrast Audit & Tracked Balance Stock Display (`customer/`)**:
   - Audited and fixed unreadable dark-mode text, backgrounds, borders, and SVG logos across `orders/track/page.tsx` (`Order #...` heading, back link, timestamp, and error view), `orders/receipt/page.tsx` (`CAFETERIA CEV` title, `Token No.`, and dark-mode `logo_bl.svg` inversion preserving monochrome print output), `orders/page.tsx` (status badges), `forgot-password/page.tsx`, `reset-password/page.tsx`, `verify-email/page.tsx`, `not-found.tsx`, `profile/page.tsx`, `checkout/page.tsx`, `menu/page.tsx`, and `page.tsx`.
   - Redesigned `customer/src/app/not-found.tsx` and `customer/src/components/CanteenClosedView.tsx` around a shared theme-adaptive `RainyMascotIllustration` (`customer/src/components/RainyMascotIllustration.tsx`) featuring a sad cat umbrella mascot, warm coral/orange color system, headerless 404 split layout (3 live available dish/destination recommendation cards, `or` divider, primary CTA), and arranged closed screen preserving Cafeteria CEV branding, operating hours, and **Check If Open** action.

@@ -103,7 +103,8 @@ college-canteen-cev/
 * **Dev Port:** `3001` (`http://localhost:3001`).
 * **Environment:** `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 * **Key Files:**
-  - `src/app/layout.tsx`: Root HTML shell with `AdminAuthProvider` and clean white background.
+  - `src/app/layout.tsx`: Root HTML shell with `AdminAuthProvider`, clean white background, browser/Apple/PWA icons (`/logo/logo_clr.svg`, `/icons/cafe ico 1.png`), `manifest.webmanifest`, and strict non-indexing `robots` (`noindex, nofollow`).
+  - `src/app/manifest.ts` & `src/app/robots.ts`: Static admin web app manifest (`/manifest.webmanifest`) with warm orange `#F47721` / white `#FFFFFF` branding and strict `Disallow: /` crawler exclusion (`/robots.txt`).
   - `src/app/globals.css`: Brand theme variables, Inter typography, `.btn-glazed-orange`, `.focus-ring`, and safe area spacing.
   - `src/components/AdminSidebar.tsx`: Pure white responsive navigation rail on desktop (`hidden md:flex md:w-20`) with Cafeteria.cev branding, brand logo, role-gated icon navigation, and active `#F47721` orange pill highlight on `#FFF7F0`. Filtered dynamically according to 5 operational roles (`developer`, `admin`, `staff`, `retail`, `printer`). For `staff` accounts, renders strictly **Home** (`/staff`), **Scan** (`/scan`), and **Inventory** (`/inventory`) with no sidebar Sign Out; for `printer` accounts, renders **Printer** (`/printer`) and **Settings** (`/printer/settings`).
   - `src/components/Header.tsx`: Content area top header featuring Cafeteria.cev identity, role badges (`DEVELOPER`, `ADMIN`, `RETAIL`, `STAFF`, `PRINTER`), user profile avatar, and sign out control.
