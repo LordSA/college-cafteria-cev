@@ -801,12 +801,6 @@ export default function PrinterKioskPage() {
                             <span>{thermalInput.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):'}</span>
                             <span>₹{(thermalInput.total / 100).toFixed(2)}</span>
                           </div>
-                          <div className="flex justify-between text-[9px]">
-                            <span>Payment Method:</span>
-                            <span className="uppercase font-bold">
-                              {thermalInput.paymentMethod === 'pay_later' ? 'PAY LATER (STAFF)' : thermalInput.paymentMethod}
-                            </span>
-                          </div>
                         </div>
 
                         <div className="text-center pt-2 text-[9px] text-black border-t border-dashed border-black">

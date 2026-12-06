@@ -259,7 +259,7 @@ export async function renderThermalReceiptPng(
   for (const row of prewrappedItems) {
     estimatedHeight += Math.max(1, row.nameLines.length) * 28 * S + 8 * S;
   }
-  estimatedHeight += 135 * S;
+  estimatedHeight += 105 * S;
   estimatedHeight += Math.max(1, footerLines.length) * 28 * S;
   estimatedHeight += 48 * S;
 
@@ -347,19 +347,6 @@ export async function renderThermalReceiptPng(
   ctx.textAlign = 'right';
   ctx.fillText(`₹${(input.total / 100).toFixed(2)}`, rightX, y);
   y += 31 * S;
-
-  const methodLabel =
-    input.paymentMethod === 'pay_later'
-      ? 'PAY LATER (STAFF)'
-      : input.paymentMethod.toUpperCase();
-
-  ctx.font = `400 ${22 * S}px ${RECEIPT_MONO_FONT}`;
-  ctx.textAlign = 'left';
-  ctx.fillText('Payment Method:', sidePad, y);
-  ctx.textAlign = 'right';
-  ctx.font = `400 ${22 * S}px ${RECEIPT_MONO_FONT}`;
-  ctx.fillText(methodLabel, rightX, y);
-  y += 30 * S;
 
   drawDashedLine(ctx, sidePad, rightX, y);
   y += 14 * S;
@@ -450,11 +437,6 @@ export function buildThermalPlainTextLines(input: ThermalReceiptRenderInput): st
     }
   });
 
-  const methodLabel =
-    input.paymentMethod === 'pay_later'
-      ? 'PAY LATER (STAFF)'
-      : input.paymentMethod.toUpperCase();
-
   lines.push(divider);
   lines.push(
     kvLine(
@@ -462,7 +444,6 @@ export function buildThermalPlainTextLines(input: ThermalReceiptRenderInput): st
       `Rs.${(input.total / 100).toFixed(2)}`
     )
   );
-  lines.push(kvLine('Payment Method:', methodLabel));
   lines.push(divider);
 
   const footerText = input.footerNotice || 'Thank you for dining at College Cafeteria!';

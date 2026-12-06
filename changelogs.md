@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Printer Mode Receipt Payment Method Removal (`admin/src/lib/thermalReceipt.ts`, `admin/src/app/printer/page.tsx`)**:
+  - Removed the `Payment Method:` line from thermal PNG raster generation (`renderThermalReceiptPng`), 42-column plain-text ESC/POS formatting (`buildThermalPlainTextLines`), and the Printer Mode HTML fallback preview.
 - **Background Tab Thermal Printing Speed Fix (`admin/src/lib/thermalReceipt.ts`, `admin/src/app/printer/page.tsx`)**:
   - Replaced `setTimeout`-based `delayMs(12)` band pacing when `document.hidden` is true with `MessageChannel`-driven `delayUnthrottledMs` (`thermalReceipt.ts`), eliminating Chromium's 1,000ms background-tab timer clamping across 24-row ESC/POS bands (which previously stretched minimized receipt prints to 35–45+ seconds).
   - Removed the pre-print `setTimeout(..., 120)` wrapper around `triggerThermalPrint` in `admin/src/app/printer/page.tsx` so direct WebUSB/Web Serial printing dispatches immediately when minimized.
