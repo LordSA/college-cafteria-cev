@@ -2,6 +2,22 @@ import type { SerialBaudRate } from './printerSettings';
 
 export type SerialScannerStatus = 'disconnected' | 'connecting' | 'connected' | 'error';
 
+let serialOperationQueue: Promise<void> = Promise.resolve();
+let lastCloseTimestamp = 0;
+
+function enqueueSerialOperation<T>(task: () => Promise<T>): Promise<T> {
+  const run = serialOperationQueue.then(task, task);
+  serialOperationQueue = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
+}
+
+function waitMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export function isWebSerialSupported(): boolean {
   return typeof navigator !== 'undefined' && 'serial' in navigator && Boolean((navigator as any).serial?.getPorts);
 }
@@ -69,6 +85,60 @@ export function findMatchingScannerPort(
   return null;
 }
 
+async function openSerialPortWithRetry(
+  port: any,
+  baudRate: SerialBaudRate,
+  isCancelled: () => boolean
+): Promise<void> {
+  const openOpts = {
+    baudRate: baudRate || 9600,
+    dataBits: 8,
+    stopBits: 1,
+    parity: 'none',
+  };
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (isCancelled()) return;
+
+    const sinceClose = Date.now() - lastCloseTimestamp;
+    if (sinceClose >= 0 && sinceClose < 100) {
+      await waitMs(100 - sinceClose);
+    }
+    if (isCancelled()) return;
+
+    if (port.readable && !port.readable.locked) {
+      return;
+    }
+
+    try {
+      await port.open(openOpts);
+      return;
+    } catch (err: any) {
+      const msg = String(err?.message || err || '');
+      const name = String(err?.name || '');
+      const isAlreadyOpen = name === 'InvalidStateError' || /already open/i.test(msg);
+
+      if (isAlreadyOpen) {
+        if (port.readable && !port.readable.locked) {
+          return;
+        }
+        await waitMs(120);
+        try {
+          if (port.readable && !port.readable.locked) {
+            await port.close();
+            lastCloseTimestamp = Date.now();
+          }
+        } catch {}
+      }
+
+      if (attempt === 3) {
+        throw err;
+      }
+      await waitMs(140 * (attempt + 1));
+    }
+  }
+}
+
 export async function connectSerialScanner({
   scannerId,
   usbVendorId,
@@ -101,7 +171,7 @@ export async function connectSerialScanner({
   let flushTimer: ReturnType<typeof setTimeout> | null = null;
   let cleanupPromise: Promise<void> | null = null;
 
-  const cleanupStreamAndPort = async (closePort = true) => {
+  const releaseStreamsAndPort = async (closePort = true) => {
     if (cleanupPromise) return cleanupPromise;
     cleanupPromise = (async () => {
       const portRef = activePort;
@@ -129,10 +199,12 @@ export async function connectSerialScanner({
       if (closePort && portRef) {
         try {
           await portRef.close();
+          lastCloseTimestamp = Date.now();
         } catch {}
       }
       activePort = null;
     })();
+
     try {
       await cleanupPromise;
     } finally {
@@ -143,7 +215,7 @@ export async function connectSerialScanner({
   const handleSerialDisconnect = (event: any) => {
     if (closed) return;
     if (!activePort || event?.target === activePort) {
-      void cleanupStreamAndPort(false).then(() => {
+      void enqueueSerialOperation(() => releaseStreamsAndPort(false)).then(() => {
         if (!closed) {
           onStatus?.('disconnected', 'QR scanner USB cable unplugged.');
         }
@@ -175,51 +247,55 @@ export async function connectSerialScanner({
       navSerial.removeEventListener('disconnect', handleSerialDisconnect);
       navSerial.removeEventListener('connect', handleSerialConnect);
     }
-    await cleanupStreamAndPort(true);
+    await enqueueSerialOperation(() => releaseStreamsAndPort(true));
     onStatus?.('disconnected');
   };
 
   const start = async () => {
     try {
       onStatus?.('connecting');
-      const ports: any[] = await navSerial.getPorts();
-      const matched = findMatchingScannerPort(ports, {
-        scannerId,
-        usbVendorId,
-        usbProductId,
-        printerId,
+
+      const opened = await enqueueSerialOperation(async () => {
+        if (closed) return false;
+
+        const ports: any[] = await navSerial.getPorts();
+        const matched = findMatchingScannerPort(ports, {
+          scannerId,
+          usbVendorId,
+          usbProductId,
+          printerId,
+        });
+
+        if (!matched) {
+          if (!closed) {
+            onStatus?.('disconnected', 'Configured QR scanner COM port is not connected.');
+          }
+          return false;
+        }
+
+        const port = matched.port;
+        activePort = port;
+
+        await openSerialPortWithRetry(port, baudRate, () => closed);
+        if (closed) {
+          await releaseStreamsAndPort(true);
+          return false;
+        }
+
+        if (!port.readable) {
+          onStatus?.('error', 'COM scanner port opened without a readable stream.');
+          return false;
+        }
+
+        const textDecoder = new TextDecoderStream();
+        readableStreamClosed = port.readable.pipeTo(textDecoder.writable);
+        reader = textDecoder.readable.getReader();
+        return true;
       });
 
-      if (!matched) {
-        onStatus?.('disconnected', 'Configured QR scanner COM port is not connected.');
+      if (!opened || closed || !reader) {
         return;
       }
-
-      const port = matched.port;
-      activePort = port;
-
-      if (!port.readable) {
-        await port.open({
-          baudRate: baudRate || 9600,
-          dataBits: 8,
-          stopBits: 1,
-          parity: 'none',
-        });
-      }
-
-      if (closed) {
-        await cleanupStreamAndPort(true);
-        return;
-      }
-
-      if (!port.readable) {
-        onStatus?.('error', 'COM scanner port opened without a readable stream.');
-        return;
-      }
-
-      const textDecoder = new TextDecoderStream();
-      readableStreamClosed = port.readable.pipeTo(textDecoder.writable);
-      reader = textDecoder.readable.getReader();
 
       onStatus?.('connected');
       let buffer = '';
@@ -272,7 +348,7 @@ export async function connectSerialScanner({
       }
     } finally {
       if (!closed) {
-        await cleanupStreamAndPort(true);
+        await enqueueSerialOperation(() => releaseStreamsAndPort(true));
       }
     }
   };

@@ -13,6 +13,7 @@ import {
   printTextViaEscPosIfPaired,
   getPairedDirectPrinters,
   getPreloadedLogoDataUrl,
+  delayUnthrottledMs,
   type PairedDirectPrinter,
   type ThermalReceiptRenderInput,
 } from '../../lib/thermalReceipt';
@@ -195,6 +196,7 @@ export default function PrinterKioskPage() {
       }
 
       if (currentSettings.printDispatchMode === 'system_spooler') {
+        await delayUnthrottledMs(60);
         window.print();
         return;
       }
@@ -212,6 +214,7 @@ export default function PrinterKioskPage() {
         }
       }
 
+      await delayUnthrottledMs(60);
       window.print();
     },
     [activeReceipt, pairedPrinters.length, toThermalInput]
@@ -365,9 +368,7 @@ export default function PrinterKioskPage() {
 
         if (settingsRef.current.autoPrint) {
           const textPayload = buildThermalPlainTextLines(inputPayload);
-          setTimeout(() => {
-            triggerThermalPrint(canvas, textPayload);
-          }, 120);
+          await triggerThermalPrint(canvas, textPayload);
         }
       }
     } catch (err: any) {
@@ -411,7 +412,9 @@ export default function PrinterKioskPage() {
       onStatus: (status, message) => {
         if (cancelled) return;
         setSerialScannerStatus(status);
-        if ((status === 'error' || status === 'disconnected') && message) {
+        if (status === 'connected') {
+          setErrorMessage(null);
+        } else if ((status === 'error' || status === 'disconnected') && message) {
           setErrorMessage(message);
         }
       },

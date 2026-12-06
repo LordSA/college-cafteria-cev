@@ -497,8 +497,33 @@ function downsampleForThermalHead(sourceCanvas: HTMLCanvasElement): HTMLCanvasEl
 const RASTER_BAND_ROWS = 24;
 const BAND_DELAY_MS = 12;
 
-function delayMs(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+export async function delayUnthrottledMs(ms: number): Promise<void> {
+  if (ms <= 0) return;
+  if (typeof document === 'undefined' || !document.hidden) {
+    await new Promise<void>((resolve) => setTimeout(resolve, ms));
+    return;
+  }
+  if (typeof MessageChannel === 'undefined') {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    return;
+  }
+  const deadline = performance.now() + ms;
+  const channel = new MessageChannel();
+  try {
+    while (performance.now() < deadline) {
+      await new Promise<void>((resolve) => {
+        channel.port1.onmessage = () => resolve();
+        channel.port2.postMessage(undefined);
+      });
+    }
+  } finally {
+    channel.port1.close();
+    channel.port2.close();
+  }
+}
+
+async function delayMs(ms: number): Promise<void> {
+  await delayUnthrottledMs(ms);
 }
 
 function canvasToEscPosRasterChunks(sourceCanvas: HTMLCanvasElement, copies: number): Uint8Array[] {
