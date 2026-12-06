@@ -355,11 +355,10 @@ export default function PrinterKioskPage() {
           }, 120);
         }
       }
-
-      setScanToken('');
     } catch (err: any) {
       setErrorMessage(err.message || 'Error communicating with collection terminal');
     } finally {
+      setScanToken('');
       setProcessing(false);
       if (settings.autoFocusScanner && inputRef.current) {
         inputRef.current.focus();
