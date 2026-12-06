@@ -1,3 +1,6 @@
+import { loadPrinterSettings } from './printerSettings';
+import { extractSerialPortUsbIds, parseSerialPortIndex } from './serialScanner';
+
 export interface ThermalReceiptItemInput {
   name: string;
   quantity: number;
@@ -716,7 +719,24 @@ async function sendChunksOverSerial(
       return { ok: false, error: 'No Serial/COM printer port is currently paired.' };
     }
 
-    let targetPort = ports[0];
+    const savedSettings = loadPrinterSettings();
+    const scannerPortIndex = parseSerialPortIndex(savedSettings.selectedScannerId, 'serial-scan:');
+    const isPortAssignedToScanner = (port: any, idx: number) => {
+      if (scannerPortIndex !== null && idx === scannerPortIndex) return true;
+      if (savedSettings.scannerUsbVendorId !== null) {
+        const ids = extractSerialPortUsbIds(port);
+        if (
+          ids.usbVendorId === savedSettings.scannerUsbVendorId &&
+          (savedSettings.scannerUsbProductId === null || ids.usbProductId === savedSettings.scannerUsbProductId)
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+    let targetPort =
+      ports.find((port, idx) => !isPortAssignedToScanner(port, idx)) ||
+      (preferredPrinterId?.startsWith('serial:') ? ports[0] : null);
     if (preferredPrinterId?.startsWith('serial:')) {
       const matched = ports.find((port, idx) => {
         const info = typeof port.getInfo === 'function' ? port.getInfo() : {};
@@ -726,6 +746,9 @@ async function sendChunksOverSerial(
         );
       });
       if (matched) targetPort = matched;
+    }
+    if (!targetPort) {
+      return { ok: false, error: 'No separate Serial/COM printer port available (configured COM port is assigned to scanner).' };
     }
 
     if (!targetPort.readable && !targetPort.writable) {

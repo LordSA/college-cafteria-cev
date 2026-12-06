@@ -23,7 +23,15 @@ import {
   Loader2,
   Receipt,
   Check,
+  QrCode,
 } from 'lucide-react';
+import {
+  connectSerialScanner,
+  extractSerialPortUsbIds,
+  formatSerialPortLabel,
+  isWebSerialSupported,
+  type SerialScannerStatus,
+} from '../../lib/serialScanner';
 
 interface PrintedBill {
   id: string;
@@ -93,16 +101,23 @@ export default function PrinterKioskPage() {
   const [receiptPngUrl, setReceiptPngUrl] = useState<string | null>(null);
   const [pairedPrinters, setPairedPrinters] = useState<PairedDirectPrinter[]>([]);
   const [preloadedLogoUrl, setPreloadedLogoUrl] = useState<string | null>(null);
+  const [serialSupported, setSerialSupported] = useState(true);
+  const [serialScannerStatus, setSerialScannerStatus] = useState<SerialScannerStatus>('disconnected');
+  const [serialScannerReconnectKey, setSerialScannerReconnectKey] = useState(0);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const receiptCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const settingsRef = useRef<PrinterSettingsConfig>(settings);
+  const processingRef = useRef(false);
+  const processTokenRef = useRef<(rawToken: string) => Promise<void>>(async () => {});
+  const serialDisconnectRef = useRef<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
     settingsRef.current = settings;
   }, [settings]);
 
   useEffect(() => {
+    setSerialSupported(isWebSerialSupported());
     getPairedDirectPrinters().then(setPairedPrinters);
     getPreloadedLogoDataUrl().then(setPreloadedLogoUrl);
   }, []);
@@ -250,11 +265,11 @@ export default function PrinterKioskPage() {
     }
   }, [processing, activeReceipt, settings.autoFocusScanner]);
 
-  const handleScanSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const token = scanToken.trim().replace(/^#/, '');
-    if (!token || !session?.access_token || processing) return;
+  const processScannedToken = useCallback(async (rawToken: string) => {
+    const token = rawToken.trim().replace(/^#/, '');
+    if (!token || !session?.access_token || processingRef.current) return;
 
+    processingRef.current = true;
     setProcessing(true);
     setErrorMessage(null);
     setStatusMessage(null);
@@ -343,12 +358,12 @@ export default function PrinterKioskPage() {
         const inputPayload = toThermalInput(resolvedReceipt);
         const { dataUrl, canvas } = await renderThermalReceiptPng(
           inputPayload,
-          settings.printMarginMm
+          settingsRef.current.printMarginMm
         );
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
 
-        if (settings.autoPrint) {
+        if (settingsRef.current.autoPrint) {
           const textPayload = buildThermalPlainTextLines(inputPayload);
           setTimeout(() => {
             triggerThermalPrint(canvas, textPayload);
@@ -358,12 +373,126 @@ export default function PrinterKioskPage() {
     } catch (err: any) {
       setErrorMessage(err.message || 'Error communicating with collection terminal');
     } finally {
+      processingRef.current = false;
       setScanToken('');
       setProcessing(false);
-      if (settings.autoFocusScanner && inputRef.current) {
+      if (settingsRef.current.autoFocusScanner && inputRef.current) {
         inputRef.current.focus();
       }
     }
+  }, [session?.access_token, toThermalInput, triggerThermalPrint]);
+
+  useEffect(() => {
+    processTokenRef.current = processScannedToken;
+  }, [processScannedToken]);
+
+  useEffect(() => {
+    const isComScannerConfigured =
+      Boolean(settings.selectedScannerId?.startsWith('serial-scan:')) ||
+      settings.scannerUsbVendorId !== null;
+    if (!isComScannerConfigured || !settings.scannerAutoConnect) {
+      setSerialScannerStatus('disconnected');
+      return;
+    }
+
+    let cancelled = false;
+
+    connectSerialScanner({
+      scannerId: settings.selectedScannerId,
+      usbVendorId: settings.scannerUsbVendorId,
+      usbProductId: settings.scannerUsbProductId,
+      printerId: settings.selectedPrinterId,
+      baudRate: settings.scannerBaudRate,
+      onScan: (scanned) => {
+        if (cancelled || processingRef.current) return;
+        setScanToken(scanned);
+        void processTokenRef.current(scanned);
+      },
+      onStatus: (status, message) => {
+        if (cancelled) return;
+        setSerialScannerStatus(status);
+        if ((status === 'error' || status === 'disconnected') && message) {
+          setErrorMessage(message);
+        }
+      },
+      onCableReconnect: () => {
+        if (!cancelled) {
+          setSerialScannerReconnectKey((k) => k + 1);
+        }
+      },
+    }).then((stop) => {
+      if (cancelled) {
+        void stop();
+      } else {
+        serialDisconnectRef.current = stop;
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      const stopFn = serialDisconnectRef.current;
+      serialDisconnectRef.current = null;
+      if (stopFn) {
+        void stopFn();
+      }
+    };
+  }, [
+    settings.selectedScannerId,
+    settings.scannerUsbVendorId,
+    settings.scannerUsbProductId,
+    settings.selectedPrinterId,
+    settings.scannerBaudRate,
+    settings.scannerAutoConnect,
+    serialScannerReconnectKey,
+  ]);
+
+  const handlePairComScanner = async () => {
+    if (!isWebSerialSupported()) {
+      setErrorMessage('Web Serial API (navigator.serial) is not supported in this browser or WebView.');
+      return;
+    }
+    const nav = navigator as any;
+    try {
+      const chosenPort = await nav.serial.requestPort();
+      const ports: any[] = await nav.serial.getPorts();
+      const idx = Math.max(0, ports.findIndex((p) => p === chosenPort));
+      const { usbVendorId, usbProductId } = extractSerialPortUsbIds(chosenPort);
+      const scannerId = `serial-scan:${idx}`;
+      const scannerName = formatSerialPortLabel(chosenPort, idx, 'QR Scanner');
+      const next: PrinterSettingsConfig = {
+        ...settingsRef.current,
+        detectedScannerName: scannerName,
+        selectedScannerId: scannerId,
+        selectedScannerName: scannerName,
+        scannerUsbVendorId: usbVendorId,
+        scannerUsbProductId: usbProductId,
+        scannerAutoConnect: true,
+      };
+      setSettings(next);
+      savePrinterSettings(next);
+      setSerialScannerReconnectKey((k) => k + 1);
+      setErrorMessage(null);
+    } catch {}
+  };
+
+  const handleDisconnectComScanner = async () => {
+    const stopFn = serialDisconnectRef.current;
+    serialDisconnectRef.current = null;
+    if (stopFn) {
+      await stopFn();
+    }
+    const next: PrinterSettingsConfig = {
+      ...settingsRef.current,
+      scannerAutoConnect: false,
+    };
+    setSettings(next);
+    savePrinterSettings(next);
+    setSerialScannerStatus('disconnected');
+  };
+
+  const handleScanSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    await processScannedToken(scanToken);
   };
 
   const thermalInput = activeReceipt ? toThermalInput(activeReceipt) : null;
@@ -463,11 +592,53 @@ export default function PrinterKioskPage() {
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 print:mt-0 print:block">
             <div className="lg:col-span-7 space-y-6 print:hidden">
               <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs">
-                <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE]">
-                  <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                    <span>Manual Printer</span>
-                  </h2>
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EEEEEE]">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-sm font-bold text-[#252525]">
+                      Manual Printer
+                    </h2>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                        serialScannerStatus === 'connected'
+                          ? 'bg-green-50 border-green-200 text-[#269B62]'
+                          : 'bg-stone-100 border-[#EEEEEE] text-[#666666]'
+                      }`}
+                    >
+                      {serialScannerStatus === 'connected'
+                        ? `Connected (${settings.scannerBaudRate})`
+                        : serialScannerStatus === 'connecting'
+                          ? 'Connecting...'
+                          : 'Disconnected'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {serialScannerStatus === 'connected' ? (
+                      <button
+                        type="button"
+                        onClick={handleDisconnectComScanner}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 px-3 py-1 text-[11px] font-bold text-[#D94A43] transition"
+                      >
+                        <span>Disconnect</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handlePairComScanner}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-3 py-1 text-[11px] font-bold text-white shadow-xs transition"
+                      >
+                        <QrCode className="h-3 w-3" />
+                        <span>Connect QR Scanner</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                {!serialSupported && (
+                  <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] font-semibold text-amber-800">
+                    Web Serial API (`navigator.serial`) is not supported in this browser or WebView. Use desktop Chrome or Edge over HTTPS / localhost for background USB-COM scanner capture.
+                  </div>
+                )}
 
                 <form onSubmit={handleScanSubmit} className="mt-6 space-y-4">
                   <div>

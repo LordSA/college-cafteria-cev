@@ -18,6 +18,13 @@ import {
   type ThermalReceiptRenderInput,
 } from '../../../lib/thermalReceipt';
 import {
+  connectSerialScanner,
+  extractSerialPortUsbIds,
+  formatSerialPortLabel,
+  isWebSerialSupported,
+  type SerialScannerStatus,
+} from '../../../lib/serialScanner';
+import {
   Printer,
   RefreshCw,
   Usb,
@@ -61,11 +68,14 @@ export default function PrinterSettingsPage() {
   const [savedBanner, setSavedBanner] = useState(false);
   const [scannerTestValue, setScannerTestValue] = useState('');
   const [hidBurstInfo, setHidBurstInfo] = useState<string | null>(null);
+  const [serialSupported, setSerialSupported] = useState(true);
+  const [serialScannerStatus, setSerialScannerStatus] = useState<SerialScannerStatus>('disconnected');
+  const [serialScannerError, setSerialScannerError] = useState<string | null>(null);
+  const [serialReconnectKey, setSerialReconnectKey] = useState(0);
   const [testPngUrl, setTestPngUrl] = useState<string | null>(null);
   const [testPrintError, setTestPrintError] = useState<string | null>(null);
 
-  const keyTimestampsRef = useRef<number[]>([]);
-  const lastDetectedBufferRef = useRef<string>('');
+  const serialDisconnectRef = useRef<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
     if (!authLoading) {
@@ -129,6 +139,12 @@ export default function PrinterSettingsPage() {
             transport: 'serial',
             detail: 'Serial/COM thermal link',
           });
+          detectedScanners.push({
+            id: `serial-scan:${index}`,
+            name: formatSerialPortLabel(port, index, 'Serial Scanner'),
+            transport: 'serial',
+            detail: 'Serial/COM barcode & QR input',
+          });
         });
       } catch { }
     }
@@ -179,63 +195,69 @@ export default function PrinterSettingsPage() {
   }, []);
 
   useEffect(() => {
+    setSerialSupported(isWebSerialSupported());
     setConfig(loadPrinterSettings());
     detectDevices();
   }, [detectDevices]);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const now = performance.now();
-      if (e.key === 'Enter') {
-        const times = keyTimestampsRef.current;
-        if (times.length >= 4 && lastDetectedBufferRef.current.length >= 4) {
-          let totalDelta = 0;
-          for (let i = 1; i < times.length; i++) {
-            totalDelta += times[i]! - times[i - 1]!;
-          }
-          const avgMs = Math.round(totalDelta / (times.length - 1));
-          if (avgMs <= 75) {
-            const scannerLabel = `HID Barcode/QR Scanner (${avgMs}ms/char)`;
-            setHidBurstInfo(`Detected ${scannerLabel} — payload "${lastDetectedBufferRef.current}"`);
-            setConfig((prev) => {
-              const next = { ...prev, detectedScannerName: scannerLabel };
-              savePrinterSettings(next);
-              return next;
-            });
-            setScanners((prev) => {
-              const withoutOld = prev.filter((s) => s.id !== 'keyboard-wedge-hid');
-              return [
-                {
-                  id: 'keyboard-wedge-hid',
-                  name: scannerLabel,
-                  transport: 'keyboard_wedge',
-                  detail: 'Auto-detected HID hardware burst input',
-                },
-                ...withoutOld,
-              ];
-            });
-          }
-        }
-        keyTimestampsRef.current = [];
-        lastDetectedBufferRef.current = '';
-        return;
-      }
+    const isComSelected =
+      Boolean(config.selectedScannerId?.startsWith('serial-scan:')) ||
+      config.scannerUsbVendorId !== null;
+    if (!isComSelected || !config.scannerAutoConnect) {
+      setSerialScannerStatus('disconnected');
+      return;
+    }
 
-      if (e.key.length === 1) {
-        const times = keyTimestampsRef.current;
-        if (times.length > 0 && now - times[times.length - 1]! > 150) {
-          keyTimestampsRef.current = [now];
-          lastDetectedBufferRef.current = e.key;
-        } else {
-          keyTimestampsRef.current.push(now);
-          lastDetectedBufferRef.current += e.key;
+    let cancelled = false;
+
+    connectSerialScanner({
+      scannerId: config.selectedScannerId,
+      usbVendorId: config.scannerUsbVendorId,
+      usbProductId: config.scannerUsbProductId,
+      printerId: config.selectedPrinterId,
+      baudRate: config.scannerBaudRate,
+      onScan: (token) => {
+        if (cancelled) return;
+        setScannerTestValue(token);
+        setHidBurstInfo(`COM Serial Scan (${config.scannerBaudRate} baud, 8N1) — "${token}"`);
+        setSerialScannerError(null);
+      },
+      onStatus: (status, message) => {
+        if (cancelled) return;
+        setSerialScannerStatus(status);
+        setSerialScannerError(status === 'error' || (status === 'disconnected' && message) ? message || null : null);
+      },
+      onCableReconnect: () => {
+        if (!cancelled) {
+          setSerialReconnectKey((k) => k + 1);
         }
+      },
+    }).then((stop) => {
+      if (cancelled) {
+        void stop();
+      } else {
+        serialDisconnectRef.current = stop;
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      const stopFn = serialDisconnectRef.current;
+      serialDisconnectRef.current = null;
+      if (stopFn) {
+        void stopFn();
       }
     };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [
+    config.selectedScannerId,
+    config.scannerUsbVendorId,
+    config.scannerUsbProductId,
+    config.selectedPrinterId,
+    config.scannerBaudRate,
+    config.scannerAutoConnect,
+    serialReconnectKey,
+  ]);
 
   const handlePairUsbPrinter = async () => {
     const nav = navigator as any;
@@ -277,7 +299,14 @@ export default function PrinterSettingsPage() {
         const devices = await nav.hid.requestDevice({ filters: [] });
         if (devices && devices.length > 0) {
           const scannerName = devices[0].productName || 'USB HID QR Scanner';
-          setConfig((prev) => ({ ...prev, detectedScannerName: scannerName }));
+          const next = {
+            ...config,
+            detectedScannerName: scannerName,
+            selectedScannerId: `hid:${devices[0].vendorId}:${devices[0].productId}`,
+            selectedScannerName: scannerName,
+          };
+          setConfig(next);
+          savePrinterSettings(next);
           await detectDevices();
           return;
         }
@@ -288,11 +317,63 @@ export default function PrinterSettingsPage() {
         const dev = await nav.usb.requestDevice({ filters: [] });
         if (dev) {
           const scannerName = dev.productName || 'USB QR Scanner';
-          setConfig((prev) => ({ ...prev, detectedScannerName: scannerName }));
+          const next = {
+            ...config,
+            detectedScannerName: scannerName,
+            selectedScannerId: `usb-scan:${dev.vendorId}:${dev.productId}`,
+            selectedScannerName: scannerName,
+          };
+          setConfig(next);
+          savePrinterSettings(next);
           await detectDevices();
         }
       } catch { }
     }
+  };
+
+  const handleConnectSerialScanner = async () => {
+    if (!isWebSerialSupported()) {
+      setSerialScannerError('Web Serial API (navigator.serial) is not supported in this browser or WebView.');
+      return;
+    }
+    const nav = navigator as any;
+    try {
+      const chosenPort = await nav.serial.requestPort();
+      const ports: any[] = await nav.serial.getPorts();
+      const idx = Math.max(0, ports.findIndex((p) => p === chosenPort));
+      const { usbVendorId, usbProductId } = extractSerialPortUsbIds(chosenPort);
+      const scannerId = `serial-scan:${idx}`;
+      const scannerName = formatSerialPortLabel(chosenPort, idx, 'QR Scanner');
+      const next: PrinterSettingsConfig = {
+        ...config,
+        detectedScannerName: scannerName,
+        selectedScannerId: scannerId,
+        selectedScannerName: scannerName,
+        scannerUsbVendorId: usbVendorId,
+        scannerUsbProductId: usbProductId,
+        scannerAutoConnect: true,
+      };
+      setConfig(next);
+      savePrinterSettings(next);
+      setSerialScannerError(null);
+      setSerialReconnectKey((k) => k + 1);
+      await detectDevices();
+    } catch { }
+  };
+
+  const handleDisconnectSerialScanner = async () => {
+    const stopFn = serialDisconnectRef.current;
+    serialDisconnectRef.current = null;
+    if (stopFn) {
+      await stopFn();
+    }
+    const next: PrinterSettingsConfig = {
+      ...config,
+      scannerAutoConnect: false,
+    };
+    setConfig(next);
+    savePrinterSettings(next);
+    setSerialScannerStatus('disconnected');
   };
 
   const handleSave = () => {
@@ -510,51 +591,152 @@ export default function PrinterSettingsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEEEEE] pb-4">
                   <div className="flex items-center gap-2">
                     <h2 className="text-sm font-bold text-[#252525]">Scanner Devices</h2>
+                    {(config.selectedScannerId?.startsWith('serial-scan:') || config.scannerUsbVendorId !== null) && (
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                          serialScannerStatus === 'connected'
+                            ? 'bg-green-50 border-green-200 text-[#269B62]'
+                            : 'bg-red-50 border-red-200 text-[#D94A43]'
+                        }`}
+                      >
+                        {serialScannerStatus === 'connected' ? 'Connected' : 'Disconnected'}
+                      </span>
+                    )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handlePairHidScanner}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
-                  >
-                    <Usb className="h-3 w-3" />
-                    <span>USB</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handlePairHidScanner}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721] px-2.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
+                    >
+                      <Usb className="h-3 w-3" />
+                      <span>USB</span>
+                    </button>
+                    {serialScannerStatus === 'connected' ? (
+                      <button
+                        type="button"
+                        onClick={handleDisconnectSerialScanner}
+                        className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 px-3 py-1.5 text-[11px] font-bold text-[#D94A43] transition"
+                      >
+                        <span>Disconnect</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleConnectSerialScanner}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#F47721] hover:bg-[#E06310] px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition"
+                      >
+                        <QrCode className="h-3 w-3" />
+                        <span>Connect QR Scanner</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                {!serialSupported && (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] font-semibold text-amber-800">
+                    Web Serial API (`navigator.serial`) is not supported in this browser/WebView. Open this console in desktop Chrome or Edge over HTTPS / localhost to lock a USB-COM scanner.
+                  </div>
+                )}
 
                 {scanners.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-4 text-center space-y-1.5">
                     <Keyboard className="h-6 w-6 text-[#888888] mx-auto" />
                     <p className="text-xs font-semibold text-[#666666]">
-                      No USB/HID scanner yet.
+                      No USB/HID or Serial COM scanner yet.
                     </p>
                     <p className="text-[11px] text-[#888888]">
-                      Scan any barcode/QR code into the test box below to auto-detect your keyboard-wedge scanner.
+                      Click &quot;Connect QR Scanner&quot; above to lock your USB-COM scanner exclusively to this terminal.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {scanners.map((sc) => (
-                      <div
-                        key={sc.id}
-                        className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3 flex items-center justify-between text-xs"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          {sc.transport === 'camera' ? (
-                            <Camera className="h-4 w-4 text-[#269B62]" />
-                          ) : (
-                            <QrCode className="h-4 w-4 text-[#269B62]" />
-                          )}
-                          <div>
-                            <div className="font-bold text-[#252525]">{sc.name}</div>
-                            <div className="text-[10px] text-[#666666]">{sc.detail}</div>
+                    {scanners.map((sc) => {
+                      const isSelected = config.selectedScannerId === sc.id;
+                      return (
+                        <button
+                          key={sc.id}
+                          type="button"
+                          onClick={async () => {
+                            if (isSelected) {
+                              await handleDisconnectSerialScanner();
+                              const next: PrinterSettingsConfig = {
+                                ...config,
+                                selectedScannerId: null,
+                                selectedScannerName: null,
+                                scannerUsbVendorId: null,
+                                scannerUsbProductId: null,
+                              };
+                              setConfig(next);
+                              savePrinterSettings(next);
+                            } else {
+                              let usbVendorId: number | null = null;
+                              let usbProductId: number | null = null;
+                              if (sc.transport === 'serial' && isWebSerialSupported()) {
+                                try {
+                                  const ports: any[] = await (navigator as any).serial.getPorts();
+                                  const idx = Number(sc.id.replace('serial-scan:', ''));
+                                  if (Number.isInteger(idx) && ports[idx]) {
+                                    const ids = extractSerialPortUsbIds(ports[idx]);
+                                    usbVendorId = ids.usbVendorId;
+                                    usbProductId = ids.usbProductId;
+                                  }
+                                } catch {}
+                              }
+                              const next: PrinterSettingsConfig = {
+                                ...config,
+                                selectedScannerId: sc.id,
+                                selectedScannerName: sc.name,
+                                scannerUsbVendorId: usbVendorId,
+                                scannerUsbProductId: usbProductId,
+                                scannerAutoConnect: true,
+                              };
+                              setConfig(next);
+                              savePrinterSettings(next);
+                              setSerialReconnectKey((k) => k + 1);
+                            }
+                          }}
+                          className={`w-full rounded-2xl border p-3 flex items-center justify-between text-xs text-left transition ${
+                            isSelected
+                              ? 'bg-[#FFF7F0] border-[#F47721] shadow-xs'
+                              : 'border-emerald-200 bg-emerald-50/60 hover:border-[#F47721]/60'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            {sc.transport === 'camera' ? (
+                              <Camera className="h-4 w-4 text-[#269B62]" />
+                            ) : (
+                              <QrCode className="h-4 w-4 text-[#269B62]" />
+                            )}
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-[#252525]">{sc.name}</span>
+                                <span className="rounded-full bg-white border border-[#EEEEEE] px-2 py-0.5 text-[9px] font-bold uppercase text-[#666666]">
+                                  {sc.transport}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-[#666666]">{sc.detail}</div>
+                            </div>
                           </div>
-                        </div>
-                        <span className="rounded-full bg-white border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-[#269B62]">
-                          Detected
-                        </span>
-                      </div>
-                    ))}
+                          {isSelected ? (
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F47721] text-white">
+                              <Check className="h-3.5 w-3.5" />
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-white border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-[#269B62]">
+                              Detected
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {serialScannerError && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-[#D94A43]">
+                    {serialScannerError}
                   </div>
                 )}
 
@@ -566,7 +748,7 @@ export default function PrinterSettingsPage() {
                     type="text"
                     value={scannerTestValue}
                     onChange={(e) => setScannerTestValue(e.target.value)}
-                    placeholder="Focus here and scan any QR/barcode to detect hardware scanner..."
+                    placeholder="Scan any QR/barcode on your COM scanner (works even when unfocused/minimized)..."
                     className="w-full rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-2.5 font-mono text-xs text-[#252525] focus:bg-white focus:border-[#F47721] focus:outline-none"
                   />
                   {hidBurstInfo && (
@@ -813,6 +995,117 @@ export default function PrinterSettingsPage() {
                   )}
                 </div>
               </div>
+
+              {(config.selectedScannerId?.startsWith('serial-scan:') || config.scannerUsbVendorId !== null) && (
+                <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-5">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#EEEEEE] pb-3">
+                    <h2 className="text-sm font-bold text-[#252525]">Scanner Settings (COM)</h2>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
+                        serialScannerStatus === 'connected'
+                          ? 'bg-green-50 border-green-200 text-[#269B62]'
+                          : 'bg-red-50 border-red-200 text-[#D94A43]'
+                      }`}
+                    >
+                      {serialScannerStatus === 'connected' ? 'Connected' : 'Disconnected'}
+                    </span>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#FFF7F0] border border-[#F47721]/30 p-3.5 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <span className="font-bold text-[#252525] block truncate">
+                        {config.selectedScannerName || 'Serial QR Scanner'}
+                      </span>
+                      <span className="text-[11px] text-[#666666]">
+                        8N1 • Web Serial exclusive lock
+                      </span>
+                    </div>
+                    <span className="font-mono font-black text-xs text-[#F47721] flex-shrink-0">
+                      {config.scannerBaudRate} baud
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                      Scanner COM Baud Rate
+                    </span>
+                    <div className="grid grid-cols-3 gap-2">
+                      {([9600, 38400, 115200] as const).map((baud) => (
+                        <button
+                          key={baud}
+                          type="button"
+                          onClick={() => {
+                            const next = { ...config, scannerBaudRate: baud };
+                            setConfig(next);
+                            savePrinterSettings(next);
+                            setSerialReconnectKey((k) => k + 1);
+                          }}
+                          className={`rounded-full py-2 text-xs font-bold border transition ${
+                            config.scannerBaudRate === baud
+                              ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
+                              : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                          }`}
+                        >
+                          {baud}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                      Auto-Reconnect on Startup
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = { ...config, scannerAutoConnect: !config.scannerAutoConnect };
+                        setConfig(next);
+                        savePrinterSettings(next);
+                        if (next.scannerAutoConnect) {
+                          setSerialReconnectKey((k) => k + 1);
+                        }
+                      }}
+                      className="relative grid grid-cols-2 items-center w-full h-10 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                    >
+                      <span
+                        className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
+                          config.scannerAutoConnect
+                            ? 'translate-x-0 bg-[#269B62]'
+                            : 'translate-x-full bg-stone-500'
+                        }`}
+                      />
+                      <span className={`relative z-10 text-center text-xs font-bold ${config.scannerAutoConnect ? 'text-white' : 'text-[#666666]'}`}>
+                        Enabled
+                      </span>
+                      <span className={`relative z-10 text-center text-xs font-bold ${!config.scannerAutoConnect ? 'text-white' : 'text-[#666666]'}`}>
+                        Manual
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#EEEEEE] flex flex-col gap-2">
+                    {serialScannerStatus === 'connected' ? (
+                      <button
+                        type="button"
+                        onClick={handleDisconnectSerialScanner}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 py-2.5 text-xs font-bold text-[#D94A43] transition"
+                      >
+                        <span>Disconnect COM Scanner</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleConnectSerialScanner}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
+                      >
+                        <QrCode className="h-3.5 w-3.5" />
+                        <span>Connect QR Scanner</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </main>

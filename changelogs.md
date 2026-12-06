@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Serial/COM Port Support for BOXP BPS700P QR Scanner (`admin/src/lib/serialScanner.ts`, `admin/src/lib/printerSettings.ts`, `admin/src/lib/thermalReceipt.ts`, `admin/src/app/printer/page.tsx`, `admin/src/app/printer/settings/page.tsx`)**:
+  - Upgraded `PrinterSettingsConfig` (`printerSettings.ts`) with `scannerUsbVendorId`, `scannerUsbProductId`, `scannerAutoConnect` (default `true`), `selectedScannerId`, `selectedScannerName`, and `scannerBaudRate` (`9600` | `38400` | `115200`, default `9600`) while keeping all existing printer & scanner settings intact.
+  - Upgraded `connectSerialScanner` (`admin/src/lib/serialScanner.ts`) to open 8N1 serial streams via `TextDecoderStream()` (preserving multi-line JSON/URL payloads cleanly while trimming line terminators), reconnect silently via saved USB VID/PID without colliding with thermal printer COM ports, handle `disconnect` / `connect` USB cable events, and cleanly release via `reader.cancel()` + `port.close()`.
+  - Added **Connect QR Scanner**, live **Connected** / **Disconnected** status badges, explicit **Disconnect**, and unsupported `navigator.serial` warnings in `admin/src/app/printer/page.tsx` and `admin/src/app/printer/settings/page.tsx`, removed global `keydown` listeners from `/printer/settings`, and added a dedicated **Scanner Settings (COM)** card matching **Print Settings**.
 - **Printer Mode Invalid QR Input Auto-Clear (`admin/src/app/printer/page.tsx`)**:
   - Updated `handleScanSubmit` so `scanToken` clears in `finally`, ensuring invalid or failed QR scans automatically clear the Order ID input box and refocus for the next scan.
 - **Customer Auth Hero Asset (`customer/`)**:

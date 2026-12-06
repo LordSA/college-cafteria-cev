@@ -10,6 +10,12 @@ export interface PrinterSettingsConfig {
   copies: 1 | 2;
   autoFocusScanner: boolean;
   detectedScannerName: string | null;
+  selectedScannerId: string | null;
+  selectedScannerName: string | null;
+  scannerBaudRate: SerialBaudRate;
+  scannerAutoConnect: boolean;
+  scannerUsbVendorId: number | null;
+  scannerUsbProductId: number | null;
   footerNotice: string;
   printMode: 'image' | 'text';
   printDispatchMode: PrintDispatchMode;
@@ -27,6 +33,12 @@ export const DEFAULT_PRINTER_SETTINGS: PrinterSettingsConfig = {
   copies: 1,
   autoFocusScanner: true,
   detectedScannerName: null,
+  selectedScannerId: null,
+  selectedScannerName: null,
+  scannerBaudRate: 9600,
+  scannerAutoConnect: true,
+  scannerUsbVendorId: null,
+  scannerUsbProductId: null,
   footerNotice: 'Thank you for dining at College Cafeteria!',
   printMode: 'image',
   printDispatchMode: 'auto',
@@ -53,6 +65,12 @@ export function loadPrinterSettings(): PrinterSettingsConfig {
       parsed.serialBaudRate === 115200
         ? parsed.serialBaudRate
         : 115200;
+    const scannerBaudRate: SerialBaudRate =
+      parsed.scannerBaudRate === 9600 ||
+      parsed.scannerBaudRate === 38400 ||
+      parsed.scannerBaudRate === 115200
+        ? parsed.scannerBaudRate
+        : 9600;
     return {
       ...DEFAULT_PRINTER_SETTINGS,
       ...parsed,
@@ -60,6 +78,12 @@ export function loadPrinterSettings(): PrinterSettingsConfig {
       printMarginMm: typeof parsed.printMarginMm === 'number' ? parsed.printMarginMm : 0,
       printDispatchMode: dispatchMode,
       serialBaudRate,
+      scannerBaudRate,
+      selectedScannerId: typeof parsed.selectedScannerId === 'string' ? parsed.selectedScannerId : null,
+      selectedScannerName: typeof parsed.selectedScannerName === 'string' ? parsed.selectedScannerName : null,
+      scannerAutoConnect: parsed.scannerAutoConnect !== undefined ? Boolean(parsed.scannerAutoConnect) : true,
+      scannerUsbVendorId: typeof parsed.scannerUsbVendorId === 'number' ? parsed.scannerUsbVendorId : null,
+      scannerUsbProductId: typeof parsed.scannerUsbProductId === 'number' ? parsed.scannerUsbProductId : null,
     };
   } catch {
     return { ...DEFAULT_PRINTER_SETTINGS };
