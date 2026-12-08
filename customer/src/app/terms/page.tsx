@@ -3,98 +3,137 @@
 import Link from 'next/link';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
-import { FileText, CheckCircle2, Clock, ShieldAlert, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { AlertTriangle, FileText, QrCode, Clock, Wallet, ArrowLeft, HelpCircle } from 'lucide-react';
 
-export default function TermsAndConditionsPage() {
+export default function TermsPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 pb-28 md:pb-16 bg-[#fafafa] dark:bg-[#0b0c0e]">
-        <section className="bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] py-12 text-white">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <main className="min-h-screen bg-[#fafaf9] dark:bg-[#0d0e12] pb-32 md:pb-16 transition-colors duration-200">
+        <div className="bg-gradient-to-br from-[#ff5e3a] via-[#ff7043] to-[#ffa040] pt-8 pb-12 sm:pt-10 sm:pb-14 px-4 sm:px-6 lg:px-8 text-white rounded-b-[2rem] shadow-lg shadow-orange-500/15">
+          <div className="mx-auto max-w-4xl">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-100 hover:text-white transition mb-4"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white/30 transition mb-5"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Canteen</span>
             </Link>
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md text-white shadow-sm">
-                <FileText className="h-6 w-6" />
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-white/90">
+              <FileText className="h-4 w-4" />
+              <span>Terms & Conditions</span>
+            </div>
+            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Terms of Use & No-Refund Policy
+            </h1>
+            <p className="mt-2 text-sm text-white/90 max-w-2xl">
+              Rules governing digital food reservations, payments, and QR pickup at Cafeteria CEV. Effective: December 2026.
+            </p>
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 -mt-5 space-y-4">
+          <section className="rounded-3xl border-2 border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-6 sm:p-7 shadow-sm">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex-shrink-0">
+                <AlertTriangle className="h-5 w-5" />
               </div>
-              <div>
-                <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
-                  Terms & Conditions
-                </h1>
-                <p className="mt-1 text-xs text-orange-100 font-medium">
-                  Effective: November 2026 &bull; Cafeteria CEV Service & Ordering Rules
+              <div className="space-y-1.5">
+                <h2 className="text-base sm:text-lg font-extrabold text-rose-950 dark:text-rose-200">
+                  Strict No-Refund & No-Cancellation Policy
+                </h2>
+                <p className="text-sm text-rose-900/90 dark:text-rose-200/80 leading-relaxed">
+                  All orders placed on Cafeteria CEV are <strong>final</strong>. Once online payment is verified or a Faculty Pay Later order is confirmed, stock is permanently deducted and no cancellations, modifications, or refunds will be issued for change of mind or uncollected tokens.
                 </p>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-          <div className="space-y-6 text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-            <div className="rounded-2xl border border-stone-200 dark:border-[#22242e] bg-white dark:bg-[#121316] p-5 shadow-xs">
-              <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100">1. Acceptance of Terms</h3>
-              <p className="mt-2 text-stone-600 dark:text-stone-300">
-                By accessing or placing orders through the Cafeteria CEV platform, you agree to comply with these terms, college canteen operating guidelines, and general campus regulations. This platform is provided exclusively for students, faculty, and authorized staff of College of Engineering Vadakara.
+          <section className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 sm:p-7 shadow-sm space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10 text-[#ff5e3a]">
+                <Clock className="h-4 w-4" />
+              </div>
+              <h2 className="text-base sm:text-lg font-extrabold text-stone-900 dark:text-white">
+                1. Cart Reservation & Live Inventory
+              </h2>
+            </div>
+            <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+              Adding tracked menu items to your cart reserves stock for <strong>5 minutes</strong>. If checkout is not completed before the countdown expires, locked items are automatically released back to live canteen inventory for other campus buyers.
+            </p>
+          </section>
+
+          <section className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 sm:p-7 shadow-sm space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10 text-[#ff5e3a]">
+                <QrCode className="h-4 w-4" />
+              </div>
+              <h2 className="text-base sm:text-lg font-extrabold text-stone-900 dark:text-white">
+                2. Order Pickup & QR Pass Validity
+              </h2>
+            </div>
+            <ul className="space-y-2.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+              <li className="flex items-start gap-2.5">
+                <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#ff5e3a] flex-shrink-0" />
+                <span>
+                  Orders progress from <strong className="text-stone-900 dark:text-stone-100">Order Placed</strong> to <strong className="text-stone-900 dark:text-stone-100">Collected</strong> upon scanning at Counter #1.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#ff5e3a] flex-shrink-0" />
+                <span>
+                  Each QR Collection Pass is single-use and subject to configured canteen expiration windows. Expired or already-scanned passes cannot be redeemed.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#ff5e3a] flex-shrink-0" />
+                <span>
+                  Please verify your packed items at Counter #1 before leaving. Keep your digital QR pass confidential until scanned by canteen staff.
+                </span>
+              </li>
+            </ul>
+          </section>
+
+          <section className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 sm:p-7 shadow-sm space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10 text-[#ff5e3a]">
+                <Wallet className="h-4 w-4" />
+              </div>
+              <h2 className="text-base sm:text-lg font-extrabold text-stone-900 dark:text-white">
+                3. Pricing & Payment Modes
+              </h2>
+            </div>
+            <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+              All menu prices are listed in Indian Rupees (₹). Online orders are paid immediately via Razorpay (UPI, cards, netbanking, and wallets). Eligible faculty accounts may place orders under Faculty Pay Later and remain responsible for settling accrued dues as scheduled by canteen management.
+            </p>
+          </section>
+
+          <section className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-stone-100/80 dark:bg-white/[0.04] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-extrabold text-stone-900 dark:text-white">
+                Questions About Payments or Orders?
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                Review our Payment FAQs or reach out through the Support & Feedback Desk.
               </p>
             </div>
-
-            <div className="rounded-2xl border border-stone-200 dark:border-[#22242e] bg-white dark:bg-[#121316] p-5 shadow-xs">
-              <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <Clock className="h-4 w-4 text-[#ff5e3a]" />
-                <span>2. Ordering & Kitchen Preparation</span>
-              </h3>
-              <ul className="mt-3 list-disc list-inside space-y-1 pl-1 text-stone-600 dark:text-stone-300">
-                <li>Orders placed online are transmitted directly into the live kitchen preparation display queue.</li>
-                <li>Preparation times (typically 5 to 15 minutes) vary depending on rush hour volume between lectures.</li>
-                <li>Menu items and pricing are subject to daily availability and pantry stock. Sold-out dishes are locked immediately.</li>
-              </ul>
+            <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+              <Link
+                href="/payment-faq"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition"
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                <span>Payment FAQs</span>
+              </Link>
+              <Link
+                href="/privacy"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#161822] px-4 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/10 transition"
+              >
+                <span>Privacy Policy</span>
+              </Link>
             </div>
-
-            <div className="rounded-2xl border border-stone-200 dark:border-[#22242e] bg-white dark:bg-[#121316] p-5 shadow-xs">
-              <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                <span>3. Order Collection & Pickup</span>
-              </h3>
-              <ul className="mt-3 list-disc list-inside space-y-1 pl-1 text-stone-600 dark:text-stone-300">
-                <li>Customers must present their active digital order token or high-contrast QR pass at the collection desk to pick up prepared food.</li>
-                <li>When an order transitions to <strong>READY TO PICK</strong>, collect your meal promptly so it remains fresh and hot.</li>
-                <li>Once scanned and validated by canteen counter staff, the QR token is permanently consumed and marked as <strong>COLLECTED</strong>.</li>
-              </ul>
-            </div>
-
-            <div className="rounded-2xl border border-rose-300 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-950/20 p-5 shadow-xs">
-              <h3 className="font-bold text-sm text-rose-900 dark:text-rose-200 flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-rose-600 dark:text-rose-400" />
-                <span>4. Strict No-Refund & No-Cancellation Policy</span>
-              </h3>
-              <p className="mt-2 text-rose-900 dark:text-rose-300">
-                All takeaway food orders placed through Cafeteria CEV are final, non-cancellable, and non-refundable:
-              </p>
-              <ul className="mt-3 list-disc list-inside space-y-1 pl-1 text-rose-900 dark:text-rose-300">
-                <li><strong>Fresh Preparation:</strong> Because all cafeteria meals are prepared freshly to order for immediate consumption, kitchen operations begin right after order confirmation.</li>
-                <li><strong>No Cancellations:</strong> Orders cannot be cancelled or modified once placed.</li>
-                <li><strong>No Refunds or Exchanges:</strong> No monetary refunds, partial refunds, or item exchanges are granted under any circumstances, including late pickups or uncollected meals.</li>
-                <li><strong>Verification:</strong> Please review your item selections, special instructions, and totals before confirming payment or placing your order.</li>
-              </ul>
-            </div>
-
-            <div className="rounded-2xl border border-stone-200 dark:border-[#22242e] bg-white dark:bg-[#121316] p-5 shadow-xs">
-              <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#ff5e3a]" />
-                <span>5. Campus Dining Etiquette</span>
-              </h3>
-              <p className="mt-2 text-stone-600 dark:text-stone-300">
-                Please maintain decorum in the campus dining hall, return trays and recyclable food packaging to designated bins, and follow staff guidance during peak rush periods.
-              </p>
-            </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
       <Footer />
     </>

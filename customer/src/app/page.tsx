@@ -53,6 +53,7 @@ interface ApiMenuItem {
   is_archived: boolean;
   track_inventory?: boolean;
   stock_quantity?: number;
+  other_locked_quantity?: number;
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -69,9 +70,15 @@ function getCategoryIcon(name: string) {
   return UtensilsCrossed;
 }
 
-function renderStockBalancePill(stockQuantity?: number, inCartQty = 0, compact = false) {
+function renderStockBalancePill(
+  stockQuantity?: number,
+  inCartQty = 0,
+  compact = false,
+  otherLocked = 0
+) {
   if (stockQuantity === undefined) return null;
-  const balanceStock = Math.max(0, stockQuantity - inCartQty);
+  const availableToCaller = Math.max(0, stockQuantity - otherLocked);
+  const balanceStock = Math.max(0, availableToCaller - inCartQty);
   return (
     <span
       className={`inline-flex items-center rounded-full border font-mono font-bold ${
@@ -90,7 +97,7 @@ function renderStockBalancePill(stockQuantity?: number, inCartQty = 0, compact =
 export default function CustomerHomePage() {
   const router = useRouter();
   const { user, profile, session, loading: authLoading } = useAuth();
-  const { items: cartItems, addItem, updateQuantity, itemCount, subtotal, remainingSeconds } = useCart();
+  const { items: cartItems, addItem, updateQuantity, itemCount, subtotal, remainingSeconds, sessionId } = useCart();
 
   const formatTimer = (totalSeconds: number) => {
     const mins = Math.floor(totalSeconds / 60);
@@ -131,39 +138,74 @@ export default function CustomerHomePage() {
     });
   };
 
-  useEffect(() => {
-    async function loadCatalog() {
+  const loadCatalog = useCallback(async (silent = false) => {
+    if (!silent) {
       setLoading(true);
       setError(null);
-      try {
-        const [catRes, menuRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/api/v1/categories?t=${Date.now()}`, { cache: 'no-store' }),
-          fetch(`${API_BASE_URL}/api/v1/menu?t=${Date.now()}`, { cache: 'no-store' }),
-        ]);
+    }
+    try {
+      const menuHeaders: Record<string, string> = {};
+      if (session?.access_token) {
+        menuHeaders['Authorization'] = `Bearer ${session.access_token}`;
+      }
+      if (sessionId) {
+        menuHeaders['x-session-id'] = sessionId;
+      }
 
-        if (catRes.ok) {
-          const catJson = await catRes.json();
-          if (catJson.success && Array.isArray(catJson.data)) {
-            setCategories(catJson.data.filter((c: ApiCategory) => c.is_active));
-          }
-        }
+      const [catRes, menuRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/v1/categories?t=${Date.now()}`, { cache: 'no-store' }),
+        fetch(`${API_BASE_URL}/api/v1/menu?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: menuHeaders,
+        }),
+      ]);
 
-        if (menuRes.ok) {
-          const menuJson = await menuRes.json();
-          if (menuJson.success && Array.isArray(menuJson.data)) {
-            setMenuItems(menuJson.data.filter((m: ApiMenuItem) => !m.is_archived));
-          }
+      if (catRes.ok) {
+        const catJson = await catRes.json();
+        if (catJson.success && Array.isArray(catJson.data)) {
+          setCategories(catJson.data.filter((c: ApiCategory) => c.is_active));
         }
-      } catch (err: unknown) {
+      }
+
+      if (menuRes.ok) {
+        const menuJson = await menuRes.json();
+        if (menuJson.success && Array.isArray(menuJson.data)) {
+          setMenuItems(menuJson.data.filter((m: ApiMenuItem) => !m.is_archived));
+        }
+      }
+    } catch (err: unknown) {
+      if (!silent) {
         const msg = err instanceof Error ? err.message : 'Unable to load menu';
         setError(msg);
-      } finally {
+      }
+    } finally {
+      if (!silent) {
         setLoading(false);
       }
     }
+  }, [session?.access_token, sessionId]);
 
-    loadCatalog();
-  }, []);
+  useEffect(() => {
+    loadCatalog(false);
+    const intervalId = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        loadCatalog(true);
+      }
+    }, 5000);
+    const handleFocus = () => loadCatalog(true);
+    const handleVisibility = () => {
+      if (typeof document !== 'undefined' && !document.hidden) {
+        loadCatalog(true);
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [loadCatalog]);
 
   useEffect(() => {
     async function loadPurchases() {
@@ -206,7 +248,8 @@ export default function CustomerHomePage() {
   const isItemInStock = useCallback((item: ApiMenuItem) => {
     if (!item.is_available) return false;
     const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
-    if (isTracked && (item.stock_quantity ?? 0) <= 0) return false;
+    const maxStock = Math.max(0, (item.stock_quantity ?? 0) - (item.other_locked_quantity ?? 0));
+    if (isTracked && maxStock <= 0) return false;
     return true;
   }, []);
 
@@ -249,7 +292,7 @@ export default function CustomerHomePage() {
       .slice(0, 6);
   }, [menuItems, itemClicks, userPurchases, isItemInStock]);
 
-  const handleAddToCart = (item: {
+  const handleAddToCart = async (item: {
     id: string;
     name: string;
     price: number;
@@ -261,6 +304,7 @@ export default function CustomerHomePage() {
     track_inventory?: boolean;
     stockQuantity?: number;
     stock_quantity?: number;
+    other_locked_quantity?: number;
   }) => {
     recordItemClick(item.id);
     if (!user) {
@@ -268,15 +312,24 @@ export default function CustomerHomePage() {
       return;
     }
 
-    addItem({
+    const rawStock = item.stock_quantity ?? item.stockQuantity;
+    const otherLocked = item.other_locked_quantity ?? 0;
+
+    await addItem({
       id: item.id,
       name: item.name,
       price: item.price,
       image_url: item.image_url ?? item.imageUrl ?? null,
       category_name: item.category_name ?? item.categoryName,
       track_inventory: item.track_inventory ?? item.trackInventory ?? true,
-      stock_quantity: item.stock_quantity ?? item.stockQuantity,
+      stock_quantity: rawStock !== undefined ? Math.max(0, rawStock - otherLocked) : undefined,
     });
+    await loadCatalog(true);
+  };
+
+  const handleUpdateQty = async (id: string, qty: number) => {
+    await updateQuantity(id, qty);
+    await loadCatalog(true);
   };
 
   const currentCategoryLabel =
@@ -537,7 +590,7 @@ export default function CustomerHomePage() {
                 {searchResults.map((product) => {
                   const inCartQty = cartQuantityMap.get(product.id) || 0;
                   const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
-                  const maxStock = isTracked ? (product.stock_quantity ?? 0) : 999;
+                  const maxStock = isTracked ? Math.max(0, (product.stock_quantity ?? 0) - (product.other_locked_quantity ?? 0)) : 999;
                   const isOutOfStock = !product.is_available || (isTracked && maxStock <= 0);
                   const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
 
@@ -580,7 +633,7 @@ export default function CustomerHomePage() {
                               ₹{(product.price / 100).toFixed(0)}
                             </span>
                             {isTracked && (!isOutOfStock || inCartQty > 0) &&
-                              renderStockBalancePill(product.stock_quantity, inCartQty)}
+                              renderStockBalancePill(product.stock_quantity, inCartQty, false, product.other_locked_quantity ?? 0)}
                           </div>
                         </div>
                       </div>
@@ -593,7 +646,7 @@ export default function CustomerHomePage() {
                           >
                             <button
                               type="button"
-                              onClick={() => updateQuantity(product.id, inCartQty - 1)}
+                              onClick={() => handleUpdateQty(product.id, inCartQty - 1)}
                               className="flex h-7 w-7 items-center justify-center rounded-lg bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10 shadow-xs active:scale-95 transition"
                             >
                               <Minus className="h-3.5 w-3.5" />
@@ -606,7 +659,7 @@ export default function CustomerHomePage() {
                               disabled={cannotIncrement}
                               onClick={() => {
                                 if (!cannotIncrement) {
-                                  updateQuantity(product.id, inCartQty + 1);
+                                  handleUpdateQty(product.id, inCartQty + 1);
                                 }
                               }}
                               className={`flex h-7 w-7 items-center justify-center rounded-lg active:scale-95 transition ${cannotIncrement ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs hover:opacity-90'}`}
@@ -632,6 +685,7 @@ export default function CustomerHomePage() {
                                 categoryName: product.category_name,
                                 trackInventory: product.track_inventory,
                                 stockQuantity: product.stock_quantity,
+                                other_locked_quantity: product.other_locked_quantity,
                               });
                             }}
                             className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition active:scale-95"
@@ -798,12 +852,12 @@ export default function CustomerHomePage() {
                                     ₹{(product.price / 100).toFixed(0)}
                                   </span>
                                   {Boolean(product.track_inventory) &&
-                                    renderStockBalancePill(product.stock_quantity, inCartQty)}
+                                    renderStockBalancePill(product.stock_quantity, inCartQty, false, product.other_locked_quantity ?? 0)}
                                 </div>
 
                                 {(() => {
                                   const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
-                                  const maxStock = isTracked ? (product.stock_quantity ?? 0) : 999;
+                                  const maxStock = isTracked ? Math.max(0, (product.stock_quantity ?? 0) - (product.other_locked_quantity ?? 0)) : 999;
                                   const isOutOfStock = isTracked && maxStock <= 0;
                                   const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
 
@@ -815,7 +869,7 @@ export default function CustomerHomePage() {
                                       >
                                         <button
                                           type="button"
-                                          onClick={() => updateQuantity(product.id, inCartQty - 1)}
+                                          onClick={() => handleUpdateQty(product.id, inCartQty - 1)}
                                           className="flex h-6 w-6 items-center justify-center rounded-lg bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10 shadow-xs active:scale-95 transition"
                                         >
                                           <Minus className="h-3 w-3" />
@@ -828,7 +882,7 @@ export default function CustomerHomePage() {
                                           disabled={cannotIncrement}
                                           onClick={() => {
                                             if (!cannotIncrement) {
-                                              updateQuantity(product.id, inCartQty + 1);
+                                              handleUpdateQty(product.id, inCartQty + 1);
                                             }
                                           }}
                                           className={`flex h-6 w-6 items-center justify-center rounded-lg active:scale-95 transition ${cannotIncrement ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs hover:opacity-90'}`}
@@ -930,7 +984,7 @@ export default function CustomerHomePage() {
                                       </span>
                                     ) : <span />}
                                     {Boolean(product.track_inventory) &&
-                                      renderStockBalancePill(product.stock_quantity, inCartQty, true)}
+                                      renderStockBalancePill(product.stock_quantity, inCartQty, true, product.other_locked_quantity ?? 0)}
                                   </div>
                                 )}
                                 <h3 className="mt-0.5 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 line-clamp-1">
@@ -950,7 +1004,7 @@ export default function CustomerHomePage() {
 
                                 {(() => {
                                   const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
-                                  const maxStock = isTracked ? (product.stock_quantity ?? 0) : 999;
+                                  const maxStock = isTracked ? Math.max(0, (product.stock_quantity ?? 0) - (product.other_locked_quantity ?? 0)) : 999;
                                   const isOutOfStock = isTracked && maxStock <= 0;
                                   const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
 
@@ -962,7 +1016,7 @@ export default function CustomerHomePage() {
                                       >
                                         <button
                                           type="button"
-                                          onClick={() => updateQuantity(product.id, inCartQty - 1)}
+                                          onClick={() => handleUpdateQty(product.id, inCartQty - 1)}
                                           className="flex h-5 w-5 items-center justify-center rounded-md bg-white dark:bg-[#202230] text-stone-700 dark:text-white shadow-xs"
                                         >
                                           <Minus className="h-2.5 w-2.5" />
@@ -975,7 +1029,7 @@ export default function CustomerHomePage() {
                                           disabled={cannotIncrement}
                                           onClick={() => {
                                             if (!cannotIncrement) {
-                                              updateQuantity(product.id, inCartQty + 1);
+                                              handleUpdateQty(product.id, inCartQty + 1);
                                             }
                                           }}
                                           className={`flex h-5 w-5 items-center justify-center rounded-md shadow-xs ${cannotIncrement

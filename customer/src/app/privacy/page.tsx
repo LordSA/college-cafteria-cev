@@ -3,108 +3,153 @@
 import Link from 'next/link';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
-import { ShieldCheck, Lock, Eye, Database, HelpCircle, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, Lock, Database, ArrowLeft, HelpCircle, FileText } from 'lucide-react';
+
+const SECTIONS = [
+  {
+    icon: ShieldCheck,
+    title: '1. Information We Collect',
+    items: [
+      {
+        label: 'Account Details:',
+        text: 'Name, campus email address, authentication identifier (Email or Google Sign-In), user role (Student, Faculty, or Guest), optional phone number, and selected preset avatar.',
+      },
+      {
+        label: 'Order & Cart Records:',
+        text: 'Items ordered, quantities, live 5-minute cart lock session identifiers, payment status, digital collection tokens, and QR scan timestamps.',
+      },
+      {
+        label: 'Support Submissions:',
+        text: 'Feedback or payment issue reports submitted through the Support & Feedback Desk.',
+      },
+    ],
+  },
+  {
+    icon: Lock,
+    title: '2. Payment Security',
+    body: 'All online UPI, card, wallet, and netbanking payments are handled exclusively by Razorpay over encrypted PCI-DSS compliant channels. Cafeteria CEV never sees or stores your card numbers, CVV codes, or UPI PINs—only payment verification references and order totals.',
+  },
+  {
+    icon: Database,
+    title: '3. How Your Data Is Used',
+    items: [
+      {
+        label: 'Order Fulfillment:',
+        text: 'Reserving stock during the 5-minute checkout window, generating your Counter #1 QR collection pass, and verifying handover.',
+      },
+      {
+        label: 'Faculty Pay Later Ledger:',
+        text: 'Tracking unpaid and settled monthly dues for verified faculty accounts.',
+      },
+      {
+        label: 'Account Integrity & Support:',
+        text: 'Resolving payment verification discrepancies and preventing unauthorized order claims.',
+      },
+    ],
+  },
+];
 
 export default function PrivacyPolicyPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 pb-28 md:pb-16 bg-[#fafafa] dark:bg-[#0b0c0e]">
-        <section className="bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] py-12 text-white">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <main className="min-h-screen bg-[#fafaf9] dark:bg-[#0d0e12] pb-32 md:pb-16 transition-colors duration-200">
+        <div className="bg-gradient-to-br from-[#ff5e3a] via-[#ff7043] to-[#ffa040] pt-8 pb-12 sm:pt-10 sm:pb-14 px-4 sm:px-6 lg:px-8 text-white rounded-b-[2rem] shadow-lg shadow-orange-500/15">
+          <div className="mx-auto max-w-4xl">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-100 hover:text-white transition mb-4"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white/30 transition mb-5"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Canteen</span>
             </Link>
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md text-white shadow-sm">
-                <Lock className="h-6 w-6" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
-                  Privacy Policy
-                </h1>
-                <p className="mt-1 text-xs text-orange-100 font-medium">
-                  Last updated: November 2026 &bull; Cafeteria CEV Platform
-                </p>
-              </div>
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-white/90">
+              <ShieldCheck className="h-4 w-4" />
+              <span>Privacy & Data Protection</span>
             </div>
+            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Privacy Policy
+            </h1>
+            <p className="mt-2 text-sm text-white/90 max-w-2xl">
+              How Cafeteria CEV handles your account, payment verification, and order data. Last updated: December 2026.
+            </p>
           </div>
-        </section>
+        </div>
 
-        <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-          <div className="space-y-6 text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-            <div className="rounded-2xl border border-orange-200 dark:border-orange-500/30 bg-orange-50/70 dark:bg-orange-950/20 p-5 text-orange-950 dark:text-orange-200">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="h-5 w-5 text-[#ff5e3a] flex-shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="font-bold text-sm">Campus Privacy Commitment</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-orange-900/90 dark:text-orange-300">
-                    Cafeteria CEV is built exclusively for our campus community. We do not sell, rent, or monetize your personal data. All data collected is strictly utilized to prepare and fulfill your daily meals at the college canteen.
-                  </p>
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 -mt-5 space-y-4">
+          {SECTIONS.map((section) => {
+            const Icon = section.icon;
+            return (
+              <section
+                key={section.title}
+                className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 sm:p-7 shadow-sm space-y-3"
+              >
+                <div className="flex items-center gap-2.5 text-stone-900 dark:text-white">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10 text-[#ff5e3a]">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <h2 className="text-base sm:text-lg font-extrabold tracking-tight">{section.title}</h2>
                 </div>
-              </div>
-            </div>
 
-            <div className="rounded-2xl border border-stone-200 dark:border-[#22242e] bg-white dark:bg-[#121316] p-5 shadow-xs">
-              <h2 className="text-base font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <Eye className="h-4 w-4 text-[#ff5e3a]" />
-                <span>1. Information We Collect</span>
-              </h2>
-              <p className="mt-2 text-stone-600 dark:text-stone-300">
-                When you create an account or place an order at the campus canteen, we collect:
-              </p>
-              <ul className="mt-2 list-disc list-inside space-y-1 pl-2 text-stone-700 dark:text-stone-300">
-                <li><strong>Account Credentials:</strong> Your campus email address and chosen display name.</li>
-                <li><strong>Role Classification:</strong> Student or faculty classification to apply staff approval workflows where requested.</li>
-                <li><strong>Order History:</strong> Dish selections, order timestamps, quantities, and unique pickup token identifiers.</li>
-              </ul>
-            </div>
+                {section.body && (
+                  <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                    {section.body}
+                  </p>
+                )}
 
-            <div className="rounded-2xl border border-stone-200 dark:border-[#22242e] bg-white dark:bg-[#121316] p-5 shadow-xs">
-              <h2 className="text-base font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <Database className="h-4 w-4 text-[#ff5e3a]" />
-                <span>2. Payment & Transaction Security</span>
-              </h2>
-              <p className="mt-2 text-stone-600 dark:text-stone-300">
-                Online payments are securely processed by standard payment gateways (such as Razorpay):
-              </p>
-              <ul className="mt-2 list-disc list-inside space-y-1 pl-2 text-stone-700 dark:text-stone-300">
-                <li>We do not store or process raw credit cards, debit card CVVs, or net banking passwords on our servers.</li>
-                <li>Transactions are end-to-end encrypted and tokenized according to RBI compliance guidelines.</li>
-                <li>Faculty credit transactions are recorded against verified teacher profiles and settled with canteen administration.</li>
-              </ul>
-            </div>
+                {section.items && (
+                  <ul className="space-y-2.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                    {section.items.map((item) => (
+                      <li key={item.label} className="flex items-start gap-2.5">
+                        <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#ff5e3a] flex-shrink-0" />
+                        <span>
+                          <strong className="text-stone-900 dark:text-stone-100">{item.label}</strong>{' '}
+                          {item.text}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
 
-            <div className="rounded-2xl border border-stone-200 dark:border-[#22242e] bg-white dark:bg-[#121316] p-5 shadow-xs">
-              <h2 className="text-base font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <Lock className="h-4 w-4 text-[#ff5e3a]" />
-                <span>3. How We Use and Protect Your Data</span>
-              </h2>
-              <p className="mt-2 text-stone-600 dark:text-stone-300">
-                Your data is strictly restricted to authorized canteen operations:
-              </p>
-              <ul className="mt-2 list-disc list-inside space-y-1 pl-2 text-stone-700 dark:text-stone-300">
-                <li><strong>Kitchen Dispatch:</strong> Showing chef queue tickets with ordered dishes and order numbers.</li>
-                <li><strong>Collection:</strong> Verifying order tokens and QR passes at the pickup point.</li>
-                <li><strong>Access Control:</strong> Enforcing Row Level Security (RLS) on PostgreSQL so students cannot view other users' personal profiles or order history.</li>
-              </ul>
-            </div>
+          <section className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 sm:p-7 shadow-sm space-y-2.5">
+            <h2 className="text-base sm:text-lg font-extrabold text-stone-900 dark:text-white">
+              4. Data Sharing & Retention
+            </h2>
+            <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+              We never sell or rent personal information to third parties. Data is shared only with authorized infrastructure providers (Supabase for authentication/storage and Razorpay for payment verification) and CEV Canteen staff for order fulfillment. Order logs are retained for campus accounting and dispute audits.
+            </p>
+          </section>
 
-            <div className="rounded-2xl border border-stone-200 dark:border-[#22242e] bg-white dark:bg-[#121316] p-5 shadow-xs">
-              <h2 className="text-base font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <HelpCircle className="h-4 w-4 text-[#ff5e3a]" />
-                <span>4. Contact & Inquiries</span>
+          <section className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-stone-100/80 dark:bg-white/[0.04] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-extrabold text-stone-900 dark:text-white">
+                5. Privacy Inquiries & Support
               </h2>
-              <p className="mt-2 text-stone-600 dark:text-stone-300">
-                For questions regarding your account or order privacy, contact the cafeteria management team in person at College of Engineering Vadakara.
+              <p className="mt-1 text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                For account deletion requests or data inquiries, submit a ticket via our Support Desk or speak with Canteen Counter #1 management.
               </p>
             </div>
-          </div>
-        </section>
+            <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+              <Link
+                href="/support"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition"
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                <span>Support Desk</span>
+              </Link>
+              <Link
+                href="/terms"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#161822] px-4 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/10 transition"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>Terms & Policy</span>
+              </Link>
+            </div>
+          </section>
+        </div>
       </main>
       <Footer />
     </>
