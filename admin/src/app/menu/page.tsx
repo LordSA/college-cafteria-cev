@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { useAdminAuth } from '../../context/AdminAuthContext';
+import { uploadOptimizedFoodImage } from '../../lib/imageUpload';
 import {
   Utensils,
   Plus,
@@ -186,60 +187,21 @@ export default function AdminMenuPage() {
       return;
     }
 
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type)) {
-      setImageUploadError('Allowed image formats: JPEG, PNG, WebP, AVIF');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setImageUploadError('Maximum file size is 5MB');
-      return;
-    }
-
     setUploadingImage(true);
     setImageUploadError(null);
 
     try {
-      const presignRes = await fetch(`${API_BASE_URL}/api/v1/uploads/presign`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          file_type: 'food_image',
-          content_type: file.type,
-          file_size: file.size,
-          type: 'food',
-          contentType: file.type,
-        }),
-      });
-
-      const presignBody = await presignRes.json();
-      if (!presignRes.ok || !presignBody.success) {
-        throw new Error(presignBody.error?.message || 'Failed to get upload authorization');
-      }
-
-      const uploadUrl = presignBody.data?.uploadUrl || presignBody.data?.upload_url;
-      const key = presignBody.data?.key || presignBody.data?.object_key;
-      const publicUrl = presignBody.data?.publicUrl || presignBody.data?.public_url;
-
-      const uploadRes = await fetch(uploadUrl, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': file.type,
-        },
-        body: file,
-      });
-
-      if (!uploadRes.ok) {
-        throw new Error(`Upload to storage bucket failed (HTTP ${uploadRes.status})`);
-      }
-
-      setUploadedImageKey(publicUrl || key);
-      setPreviewImageUrl(URL.createObjectURL(file));
+      const { imageKey, previewUrl } = await uploadOptimizedFoodImage(
+        file,
+        session.access_token,
+        API_BASE_URL || ''
+      );
+      setUploadedImageKey(imageKey);
+      setPreviewImageUrl(previewUrl);
     } catch (err: any) {
       setImageUploadError(err.message || 'Image upload failed');
     } finally {
+      e.target.value = '';
       setUploadingImage(false);
     }
   };
@@ -351,60 +313,21 @@ export default function AdminMenuPage() {
       return;
     }
 
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type)) {
-      setEditImageUploadError('Allowed image formats: JPEG, PNG, WebP, AVIF');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setEditImageUploadError('Maximum file size is 5MB');
-      return;
-    }
-
     setEditUploadingImage(true);
     setEditImageUploadError(null);
 
     try {
-      const presignRes = await fetch(`${API_BASE_URL}/api/v1/uploads/presign`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          file_type: 'food_image',
-          content_type: file.type,
-          file_size: file.size,
-          type: 'food',
-          contentType: file.type,
-        }),
-      });
-
-      const presignBody = await presignRes.json();
-      if (!presignRes.ok || !presignBody.success) {
-        throw new Error(presignBody.error?.message || 'Failed to get upload authorization');
-      }
-
-      const uploadUrl = presignBody.data?.uploadUrl || presignBody.data?.upload_url;
-      const key = presignBody.data?.key || presignBody.data?.object_key;
-      const publicUrl = presignBody.data?.publicUrl || presignBody.data?.public_url;
-
-      const uploadRes = await fetch(uploadUrl, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': file.type,
-        },
-        body: file,
-      });
-
-      if (!uploadRes.ok) {
-        throw new Error(`Upload to storage bucket failed (HTTP ${uploadRes.status})`);
-      }
-
-      setEditUploadedImageKey(publicUrl || key);
-      setEditPreviewImageUrl(URL.createObjectURL(file));
+      const { imageKey, previewUrl } = await uploadOptimizedFoodImage(
+        file,
+        session.access_token,
+        API_BASE_URL || ''
+      );
+      setEditUploadedImageKey(imageKey);
+      setEditPreviewImageUrl(previewUrl);
     } catch (err: any) {
       setEditImageUploadError(err.message || 'Image upload failed');
     } finally {
+      e.target.value = '';
       setEditUploadingImage(false);
     }
   };
@@ -887,7 +810,7 @@ export default function AdminMenuPage() {
                                 <span>{previewImageUrl ? 'Replace Image' : 'Select Food Image'}</span>
                               </button>
                               <p className="text-[11px] text-[#666666] leading-tight">
-                                JPEG, PNG, WebP or AVIF (Max 5MB).
+                                Any image format (auto-converted to optimized WebP).
                               </p>
                               {uploadedImageKey && (
                                 <p className="text-[10px] text-[#269B62] font-mono truncate max-w-[200px]">
@@ -897,7 +820,7 @@ export default function AdminMenuPage() {
                               <input
                                 ref={fileInputRef}
                                 type="file"
-                                accept="image/jpeg,image/png,image/webp,image/avif"
+                                accept="image/*"
                                 onChange={handleImageFileChange}
                                 className="hidden"
                               />
@@ -1597,12 +1520,12 @@ export default function AdminMenuPage() {
                               </div>
                             )}
                             <p className="text-[11px] text-[#666666] leading-tight">
-                              JPEG, PNG, WebP or AVIF (Max 5MB).
+                              Any image format (auto-converted to optimized WebP).
                             </p>
                             <input
                               ref={editFileInputRef}
                               type="file"
-                              accept="image/jpeg,image/png,image/webp,image/avif"
+                              accept="image/*"
                               onChange={handleEditImageFileChange}
                               className="hidden"
                             />
