@@ -3,32 +3,31 @@
 import Link from 'next/link';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
-import { HelpCircle, ShieldAlert, CreditCard, QrCode, Clock, ArrowLeft, ChevronRight } from 'lucide-react';
 
 const FAQS = [
   {
     q: 'What payment methods are accepted?',
-    a: 'You can pay online using UPI (GPay, PhonePe, Paytm), debit/credit cards, netbanking, or wallets via Razorpay. Verified Faculty accounts also have the option to place orders using Faculty Pay Later.',
+    a: 'You can pay online via Razorpay using UPI, debit/credit cards, netbanking, or wallets. Registered Faculty accounts also have access to the Faculty Pay Later option.',
   },
   {
-    q: 'Can I cancel my order or get a refund after paying?',
-    a: 'No. Once an order is paid or confirmed via Faculty Pay Later, stock is immediately committed for Counter #1 pickup. Strictly no cancellations or refunds are supported.',
+    q: 'Can I cancel a completed order or request a refund?',
+    a: 'No. Completed and confirmed orders cannot be cancelled or refunded once payment is verified or a Faculty Pay Later order is placed.',
+  },
+  {
+    q: 'What happens if money was debited, but my order was not confirmed?',
+    a: 'Uncaptured or failed Razorpay payments where an order was not created are automatically reversed by Razorpay and your bank within 5 to 7 business days. If you still need help, submit a ticket on the Support Desk or email cafeteriacev@gmail.com with your payment ID.',
   },
   {
     q: 'Why does my cart have a 5-minute countdown?',
-    a: 'Live items added to your cart are temporarily reserved for 5 minutes so another user does not buy the same portion while you check out. If the timer ends, items automatically return to stock.',
+    a: 'Tracked items added to your cart are reserved for 5 minutes while you complete checkout so other users do not purchase the same remaining stock. When the timer expires, reserved items return to live stock automatically.',
   },
   {
-    q: 'My bank account was debited, but the order did not appear. What should I do?',
-    a: 'Do not place a duplicate payment right away. Check your Orders page after a minute for signature verification, and if it still has not appeared, submit your Razorpay payment ID through the Support & Feedback Desk or visit Counter #1.',
+    q: 'How do I collect my order and when does it expire?',
+    a: 'Present your digital QR pickup pass from your active order at the canteen counter to mark it as Collected. Orders must be collected on the same day they are placed; uncollected orders expire at the end of that day.',
   },
   {
-    q: 'How do I collect my order at the canteen?',
-    a: 'Open your active order receipt and show the QR Collection Pass at Counter #1. Staff or the kiosk terminal will scan the QR code and mark your order as Collected.',
-  },
-  {
-    q: 'Do QR Collection Passes expire?',
-    a: 'Yes. QR passes are single-use and valid only until the canteen operating validity / expiration window configured for that order. Collect your items promptly once your order is placed.',
+    q: 'How does Faculty Pay Later work?',
+    a: 'Verified Faculty accounts can choose Pay Later at checkout and settle their accumulated balance periodically from their Profile or with canteen management.',
   },
 ];
 
@@ -36,100 +35,65 @@ export default function PaymentFaqPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-[#fafaf9] dark:bg-[#0d0e12] pb-32 md:pb-16 transition-colors duration-200">
-        <div className="bg-gradient-to-br from-[#ff5e3a] via-[#ff7043] to-[#ffa040] pt-8 pb-12 sm:pt-10 sm:pb-14 px-4 sm:px-6 lg:px-8 text-white rounded-b-[2rem] shadow-lg shadow-orange-500/15">
-          <div className="mx-auto max-w-4xl">
+      <main className="min-h-screen bg-[#fafaf9] dark:bg-[#0d0e12] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 pb-32 md:pb-16 transition-colors duration-200">
+        <div className="mx-auto max-w-3xl space-y-6">
+          <div className="space-y-2 border-b border-stone-200 dark:border-white/10 pb-6">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white/30 transition mb-5"
+              className="inline-block text-xs font-semibold text-[#ff5e3a] hover:underline"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Canteen</span>
+              Back to Cafeteria CEV
             </Link>
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-white/90">
-              <HelpCircle className="h-4 w-4" />
-              <span>Help & Billing Center</span>
-            </div>
-            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">
-              Payment & Ordering FAQs
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-white">
+              Payment FAQs
             </h1>
-            <p className="mt-2 text-sm text-white/90 max-w-2xl">
-              Quick answers on Razorpay checkout, live stock reservations, QR pickup passes, and our No-Refund policy.
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+              Answers on Razorpay payments, Faculty Pay Later, cart locks, and same-day pickup rules.
             </p>
           </div>
-        </div>
 
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 -mt-5 space-y-6">
-          <div className="rounded-3xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-5 sm:p-6 flex items-start gap-3.5 shadow-sm">
-            <ShieldAlert className="h-6 w-6 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <h2 className="text-sm font-extrabold text-rose-950 dark:text-rose-200 uppercase tracking-wider">
-                Strict No-Refund & No-Cancellation Policy
-              </h2>
-              <p className="mt-1 text-xs sm:text-sm text-rose-900/90 dark:text-rose-200/80 leading-relaxed">
-                Please double-check your items before paying. Confirmed orders cannot be cancelled, altered, or refunded under any circumstances.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div className="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-4 shadow-xs">
-              <CreditCard className="h-5 w-5 text-[#ff5e3a]" />
-              <p className="mt-2 text-xs font-extrabold text-stone-900 dark:text-white">Razorpay & Pay Later</p>
-              <p className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">UPI, cards, wallets, plus Faculty Pay Later.</p>
-            </div>
-            <div className="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-4 shadow-xs">
-              <Clock className="h-5 w-5 text-[#ff5e3a]" />
-              <p className="mt-2 text-xs font-extrabold text-stone-900 dark:text-white">5-Minute Cart Lock</p>
-              <p className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">Stock holds live for 5 minutes during checkout.</p>
-            </div>
-            <div className="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-4 shadow-xs">
-              <QrCode className="h-5 w-5 text-[#ff5e3a]" />
-              <p className="mt-2 text-xs font-extrabold text-stone-900 dark:text-white">Counter #1 QR Scan</p>
-              <p className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">Instant collection scan moves Order Placed to Collected.</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
+          <div className="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] divide-y divide-stone-200/80 dark:divide-white/10 shadow-xs">
             {FAQS.map((item) => (
-              <div
-                key={item.q}
-                className="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 sm:p-6 shadow-xs"
-              >
-                <h3 className="text-sm sm:text-base font-extrabold text-stone-900 dark:text-white">
+              <section key={item.q} className="p-6 sm:p-7 space-y-2">
+                <h2 className="text-sm sm:text-base font-bold text-stone-900 dark:text-white">
                   {item.q}
-                </h3>
-                <p className="mt-2 text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                </h2>
+                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
                   {item.a}
                 </p>
-              </div>
+              </section>
             ))}
           </div>
 
-          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-stone-100/80 dark:bg-white/[0.04] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-base font-extrabold text-stone-900 dark:text-white">
-                Still Need Help With an Order?
+          <div className="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+            <div className="space-y-1">
+              <h2 className="text-sm font-bold text-stone-900 dark:text-white">
+                Need help with an order or payment?
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-stone-600 dark:text-stone-400">
-                Contact us via the Support Desk or inspect your active order tokens.
+              <p className="text-xs text-stone-500 dark:text-stone-400">
+                Contact{' '}
+                <a href="mailto:cafeteriacev@gmail.com" className="font-semibold text-[#ff5e3a] hover:underline">
+                  cafeteriacev@gmail.com
+                </a>{' '}
+                or open a ticket in Support.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
-              <Link
-                href="/support"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition"
-              >
-                <span>Support Desk</span>
-                <ChevronRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/terms"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#161822] px-4 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/10 transition"
-              >
-                <span>Terms & Policy</span>
-              </Link>
-            </div>
+            <Link
+              href="/support"
+              className="inline-flex items-center justify-center rounded-xl bg-[#ff5e3a] px-4 py-2 text-xs font-bold text-white hover:opacity-95 transition flex-shrink-0"
+            >
+              Open Support Desk
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-stone-600 dark:text-stone-400">
+            <Link href="/terms" className="hover:text-[#ff5e3a] transition">
+              Terms &amp; Conditions
+            </Link>
+            <span>&middot;</span>
+            <Link href="/privacy" className="hover:text-[#ff5e3a] transition">
+              Privacy Policy
+            </Link>
           </div>
         </div>
       </main>

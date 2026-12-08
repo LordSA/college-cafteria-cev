@@ -58,13 +58,13 @@ export function Footer() {
               <li>
                 <Link href="/payment-faq" className="hover:text-[#ff5e3a] transition flex items-center gap-1.5">
                   <HelpCircle className="h-3.5 w-3.5 text-[#ff5e3a]" />
-                  <span>Payment FAQs & No Refund Policy</span>
+                  <span>Payment FAQs</span>
                 </Link>
               </li>
               <li>
                 <Link href="/terms" className="hover:text-[#ff5e3a] transition flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5 text-stone-400" />
-                  <span>Terms & Strict No Refund</span>
+                  <span>Terms &amp; Conditions</span>
                 </Link>
               </li>
               <li>

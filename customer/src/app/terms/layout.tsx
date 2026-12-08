@@ -4,7 +4,7 @@ import { createPublicPageMetadata } from '../../lib/siteConfig';
 export const metadata: Metadata = createPublicPageMetadata({
   title: 'Terms & Conditions',
   description:
-    'Read Cafeteria CEV service rules, Counter #1 takeaway pickup policies, operating hours, and strict no-refund & no-cancellation terms.',
+    'Read Cafeteria CEV Terms & Conditions covering campus ordering, payments, same-day collection rules, and refund policies.',
   path: '/terms/',
 });
 

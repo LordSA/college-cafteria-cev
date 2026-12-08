@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { createPublicPageMetadata } from '../../lib/siteConfig';
 
 export const metadata: Metadata = createPublicPageMetadata({
-  title: 'Payment FAQs & No-Refund Policy',
+  title: 'Payment FAQs',
   description:
-    'Answers on Razorpay online payments, Counter #1 pickup, faculty pay later accounts, QR pickup passes, and Cafeteria CEV no-refund policy.',
+    'Answers on Razorpay online payments, Faculty Pay Later, same-day QR pickup passes, and failed or completed order refund rules.',
   path: '/payment-faq/',
 });
 
