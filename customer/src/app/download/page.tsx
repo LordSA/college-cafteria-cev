@@ -19,7 +19,6 @@ import {
   Check,
   X,
   QrCode,
-  ShieldCheck,
   Loader2,
 } from 'lucide-react';
 
@@ -199,7 +198,6 @@ export default function DownloadPage() {
             </div>
             <div>
               <h2 className="text-base font-black text-stone-900 dark:text-white">Android APK</h2>
-              <p className="text-xs text-stone-500 dark:text-stone-400">Direct one-tap package download</p>
             </div>
           </div>
 
@@ -257,9 +255,8 @@ export default function DownloadPage() {
           </button>
         )}
 
-        <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed flex items-start gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#ff5e3a] flex-shrink-0 mt-0.5" />
-          <span>If Android asks about unknown apps, tap Allow from this source → Install anyway.</span>
+        <p className="text-[11px] text-stone-500 dark:text-stone-400">
+          Allow unknown apps in Android settings if prompted.
         </p>
 
         {publishedPreviousReleases.length > 0 && (
@@ -374,7 +371,7 @@ export default function DownloadPage() {
             </div>
             <div>
               <h2 className="text-base font-black text-stone-900 dark:text-white">iPhone &amp; iPad (iOS)</h2>
-              <p className="text-xs text-stone-500 dark:text-stone-400">Install via Safari Home Screen app</p>
+              <p className="text-xs text-stone-500 dark:text-stone-400">Add to Home Screen via Safari</p>
             </div>
           </div>
 
@@ -385,17 +382,10 @@ export default function DownloadPage() {
           )}
         </div>
 
-        <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-          Apple blocks direct website `.ipa` installs, so Cafeteria CEV installs directly through Safari as a fast full-screen web app with zero App Store wait.
-        </p>
-
         {iosNonSafariBrowser && (
           <div className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-3.5 space-y-2">
             <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
-              Open this page in Safari first
-            </p>
-            <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
-              In-app browsers (WhatsApp, Instagram, or Chrome on iOS) cannot install Home Screen apps. Copy this link and open it in Safari.
+              Open in Safari to install
             </p>
             <button
               type="button"
@@ -419,12 +409,8 @@ export default function DownloadPage() {
             }`}
         >
           <PlusSquare className="h-4 w-4" />
-          <span>Install for iOS (2-Step Guide)</span>
+          <span>Install for iOS</span>
         </button>
-
-        <p className="text-[11px] text-stone-500 dark:text-stone-400">
-          Works seamlessly on iOS 16+ in Safari without touching device security settings.
-        </p>
       </div>
     </section>
   );
@@ -437,8 +423,7 @@ export default function DownloadPage() {
             <Smartphone className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-base font-black text-stone-900 dark:text-white">Official App Stores</h2>
-            <p className="text-xs text-stone-500 dark:text-stone-400">Store distribution links</p>
+            <h2 className="text-base font-black text-stone-900 dark:text-white">App Stores</h2>
           </div>
         </div>
 
@@ -468,7 +453,7 @@ export default function DownloadPage() {
             <button
               type="button"
               onClick={() =>
-                showToast('Play Store release is currently in review — use Direct Android Download in the meantime.')
+                showToast('Play Store release coming soon — use Android APK.')
               }
               className="w-full flex items-center justify-between rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100/90 dark:bg-white/[0.04] px-4 py-3 text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/[0.07] transition text-left"
             >
@@ -512,7 +497,7 @@ export default function DownloadPage() {
             <button
               type="button"
               onClick={() =>
-                showToast('App Store version is currently unavailable — use Install for iOS via Safari instead.')
+                showToast('App Store version unavailable — use Install for iOS in Safari.')
               }
               className="w-full flex items-center justify-between rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100/90 dark:bg-white/[0.04] px-4 py-3 text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/[0.07] transition text-left"
             >
@@ -532,10 +517,6 @@ export default function DownloadPage() {
           )}
         </div>
       </div>
-
-      <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
-        Direct APK and iOS Safari web installation always receive the latest campus menu and payment updates immediately.
-      </p>
     </section>
   );
 
@@ -581,18 +562,15 @@ export default function DownloadPage() {
 
           {deviceType === 'desktop' && (
             <section className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 sm:p-7 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div className="space-y-2 text-center sm:text-left">
-                <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 dark:bg-orange-950/30 border border-orange-200/80 dark:border-orange-500/20 px-3 py-1 text-[11px] font-bold text-[#ff5e3a]">
-                  <QrCode className="h-3.5 w-3.5" />
-                  <span>Open Directly on Your Phone</span>
+              <div className="space-y-3 text-center sm:text-left">
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#ff5e3a]">
+                  <QrCode className="h-4 w-4" />
+                  <span>Open on Phone</span>
                 </div>
                 <h2 className="text-lg font-black text-stone-900 dark:text-white">
-                  Scan QR Code with Phone Camera
+                  Scan QR Code to Download
                 </h2>
-                <p className="text-xs text-stone-600 dark:text-stone-300 max-w-md leading-relaxed">
-                  Point your Android or iPhone camera at this QR code to open the download page directly on mobile for 1-tap APK download or Safari installation.
-                </p>
-                <div className="pt-1">
+                <div>
                   <button
                     type="button"
                     onClick={handleCopyDownloadUrl}
@@ -605,8 +583,7 @@ export default function DownloadPage() {
               </div>
 
               <div className="flex flex-col items-center gap-2 flex-shrink-0">
-                <QRCodeSvg value={shareUrl} size={148} />
-                <span className="font-mono text-[10px] text-stone-400">cafeteria.cev.ac.in/download</span>
+                <QRCodeSvg value={shareUrl} size={140} />
               </div>
             </section>
           )}
@@ -663,10 +640,7 @@ export default function DownloadPage() {
                       Step 1
                     </span>
                     <p className="text-xs font-bold text-stone-900 dark:text-white mt-0.5">
-                      Tap the Share icon at the bottom of Safari
-                    </p>
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                      Look for the square icon with an upward arrow in Safari&apos;s toolbar.
+                      Tap Share in Safari
                     </p>
                   </div>
                 </li>
@@ -680,10 +654,7 @@ export default function DownloadPage() {
                       Step 2
                     </span>
                     <p className="text-xs font-bold text-stone-900 dark:text-white mt-0.5">
-                      Scroll down and tap &quot;Add to Home Screen&quot;
-                    </p>
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                      Tap <strong>Add</strong> in the top-right corner to place Cafeteria CEV on your Home Screen.
+                      Tap &quot;Add to Home Screen&quot; &rarr; Add
                     </p>
                   </div>
                 </li>
