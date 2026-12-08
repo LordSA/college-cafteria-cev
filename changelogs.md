@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Full-Bleed Image Overlay Cards for Home Hot Products (`customer/src/app/page.tsx`)**:
+  - Updated the **Hot Products** cards in `customer/src/app/page.tsx` to match the full-bleed background card aesthetic of Admin Inventory Management (`image_url` filling the entire card with hover zoom, dark gradient scrim `from-black/90 via-black/45 to-black/25`, frosted top category & live stock pills, and bottom white dish title, description, ₹ price, and frosted stepper / Add controls).
 - **Automatic WebP Conversion & Optimization for Image Uploads (`admin/src/lib/imageUpload.ts`, `admin/src/app/menu/page.tsx`)**:
   - Added `convertAndOptimizeToWebp` and `uploadOptimizedFoodImage` utilities in `admin/src/lib/imageUpload.ts`, accepting any browser-decodable image (`accept="image/*"` up to 25 MB raw), resizing oversized images cleanly to max `1200px` with high-quality smoothing, and stepping WebP encoding quality (`0.86` down to `0.68`) toward a `350 KB` target to deliver crisp visuals at small file sizes.
   - Updated both Create Dish (`handleImageFileChange`) and Edit Dish (`handleEditImageFileChange`) flows in `admin/src/app/menu/page.tsx` to use `uploadOptimizedFoodImage` before presigned `PUT` upload.

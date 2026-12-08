@@ -805,125 +805,127 @@ export default function CustomerHomePage() {
                     <div className="mt-4 flex gap-4 overflow-x-auto pb-4 scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible">
                       {hotProducts.map((product) => {
                         const inCartQty = cartQuantityMap.get(product.id) || 0;
+                        const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
+                        const maxStock = isTracked ? Math.max(0, (product.stock_quantity ?? 0) - (product.other_locked_quantity ?? 0)) : 999;
+                        const isOutOfStock = isTracked && maxStock <= 0;
+                        const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
+                        const balanceStock = Math.max(0, maxStock - inCartQty);
 
                         return (
                           <div
                             key={product.id}
                             onClick={() => recordItemClick(product.id)}
-                            className="w-72 sm:w-auto flex-shrink-0 overflow-hidden rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-sm hover:shadow-md dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] transition flex flex-col justify-between cursor-pointer"
+                            className="group relative w-72 sm:w-auto h-64 sm:h-72 flex-shrink-0 overflow-hidden rounded-3xl border border-stone-200/80 dark:border-white/10 bg-[#1a1817] shadow-sm hover:shadow-lg hover:border-[#ff5e3a] transition-all flex flex-col justify-between p-4 cursor-pointer"
                           >
-                            <div className="relative h-44 w-full overflow-hidden bg-stone-100 dark:bg-white/5 flex items-center justify-center">
-                              {product.image_url ? (
-                                <img
-                                  src={product.image_url}
-                                  alt={product.name}
-                                  className="h-full w-full object-cover transition duration-300 hover:scale-105"
-                                  loading="lazy"
-                                />
+                            {product.image_url ? (
+                              <img
+                                src={product.image_url}
+                                alt={product.name}
+                                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <div className="absolute inset-0 bg-gradient-to-br from-[#35261e] via-[#241d1a] to-[#161413] flex items-center justify-center">
+                                <UtensilsCrossed className="h-10 w-10 text-white/15" />
+                              </div>
+                            )}
+
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25 pointer-events-none" />
+
+                            <div className="relative z-10 flex items-start justify-between gap-2">
+                              {product.category_name ? (
+                                <span className="rounded-full bg-black/50 backdrop-blur-md border border-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white/95 truncate max-w-[140px]">
+                                  {product.category_name}
+                                </span>
                               ) : (
-                                <div className="flex flex-col items-center gap-1 text-stone-400">
-                                  <UtensilsCrossed className="h-8 w-8" />
-                                  <span className="text-[10px] font-bold uppercase tracking-wider">Cafteria CEV</span>
-                                </div>
+                                <span />
                               )}
 
-                              {product.category_name && (
-                                <span className="absolute left-3 top-3 rounded-full bg-stone-900/80 dark:bg-black/70 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
-                                  {product.category_name}
+                              {Boolean(product.track_inventory) && product.stock_quantity !== undefined && (
+                                <span
+                                  className={`rounded-lg px-2 py-0.5 font-mono text-[10px] font-black tabular-nums border backdrop-blur-md ${
+                                    balanceStock <= 5
+                                      ? 'bg-amber-500/90 text-white border-amber-300/50'
+                                      : 'bg-white/20 text-white border-white/25'
+                                  }`}
+                                >
+                                  {balanceStock} left
                                 </span>
                               )}
                             </div>
 
-                            <div className="p-4 flex-1 flex flex-col justify-between">
+                            <div className="relative z-10 space-y-2.5">
                               <div>
-                                <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 line-clamp-1">
+                                <h3 className="text-base font-bold text-white line-clamp-1 leading-snug drop-shadow-xs">
                                   {product.name}
                                 </h3>
                                 {product.description && (
-                                  <p className="mt-1 text-xs text-stone-500 dark:text-stone-400 line-clamp-2 leading-relaxed">
+                                  <p className="mt-1 text-xs text-white/80 line-clamp-2 leading-relaxed">
                                     {product.description}
                                   </p>
                                 )}
                               </div>
 
-                              <div className="mt-4 flex items-center justify-between gap-2 border-t border-stone-100 dark:border-white/10 pt-3">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-mono text-base font-black text-stone-900 dark:text-white tabular-nums">
-                                    ₹{(product.price / 100).toFixed(0)}
-                                  </span>
-                                  {Boolean(product.track_inventory) &&
-                                    renderStockBalancePill(product.stock_quantity, inCartQty, false, product.other_locked_quantity ?? 0)}
-                                </div>
+                              <div className="pt-2.5 border-t border-white/15 flex items-center justify-between gap-2">
+                                <span className="font-mono text-base font-black text-white tabular-nums drop-shadow-xs">
+                                  ₹{(product.price / 100).toFixed(0)}
+                                </span>
 
-                                {(() => {
-                                  const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
-                                  const maxStock = isTracked ? Math.max(0, (product.stock_quantity ?? 0) - (product.other_locked_quantity ?? 0)) : 999;
-                                  const isOutOfStock = isTracked && maxStock <= 0;
-                                  const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
-
-                                  if (inCartQty > 0) {
-                                    return (
-                                      <div
-                                        onClick={(e) => e.stopPropagation()}
-                                        className="flex items-center gap-2 rounded-xl border border-orange-200 dark:border-orange-500/30 bg-orange-50 dark:bg-orange-950/40 px-2 py-1 shadow-xs"
-                                      >
-                                        <button
-                                          type="button"
-                                          onClick={() => handleUpdateQty(product.id, inCartQty - 1)}
-                                          className="flex h-6 w-6 items-center justify-center rounded-lg bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10 shadow-xs active:scale-95 transition"
-                                        >
-                                          <Minus className="h-3 w-3" />
-                                        </button>
-                                        <span className="min-w-[16px] text-center font-mono text-xs font-bold text-orange-950 dark:text-orange-200">
-                                          {inCartQty}
-                                        </span>
-                                        <button
-                                          type="button"
-                                          disabled={cannotIncrement}
-                                          onClick={() => {
-                                            if (!cannotIncrement) {
-                                              handleUpdateQty(product.id, inCartQty + 1);
-                                            }
-                                          }}
-                                          className={`flex h-6 w-6 items-center justify-center rounded-lg active:scale-95 transition ${cannotIncrement ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs hover:opacity-90'}`}
-                                          title={cannotIncrement ? 'Max stock reached' : 'Increase'}
-                                        >
-                                          <Plus className="h-3 w-3" />
-                                        </button>
-                                      </div>
-                                    );
-                                  }
-
-                                  if (isOutOfStock) {
-                                    return (
-                                      <span className="rounded-xl bg-stone-100 dark:bg-white/10 px-3 py-1.5 text-xs font-semibold text-stone-400 dark:text-stone-500">
-                                        Sold Out
-                                      </span>
-                                    );
-                                  }
-
-                                  return (
+                                {inCartQty > 0 ? (
+                                  <div
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="flex items-center gap-2 rounded-xl border border-white/25 bg-black/55 backdrop-blur-md px-2 py-1 shadow-xs"
+                                  >
                                     <button
                                       type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleAddToCart({
-                                          id: product.id,
-                                          name: product.name,
-                                          price: product.price,
-                                          imageUrl: product.image_url,
-                                          categoryName: product.category_name,
-                                          trackInventory: product.track_inventory,
-                                          stockQuantity: product.stock_quantity,
-                                        });
-                                      }}
-                                      className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition active:scale-95"
+                                      onClick={() => handleUpdateQty(product.id, inCartQty - 1)}
+                                      className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/15 text-white hover:bg-white/25 active:scale-95 transition"
                                     >
-                                      <Plus className="h-3.5 w-3.5" />
-                                      <span>Add</span>
+                                      <Minus className="h-3 w-3" />
                                     </button>
-                                  );
-                                })()}
+                                    <span className="min-w-[16px] text-center font-mono text-xs font-bold text-white">
+                                      {inCartQty}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      disabled={cannotIncrement}
+                                      onClick={() => {
+                                        if (!cannotIncrement) {
+                                          handleUpdateQty(product.id, inCartQty + 1);
+                                        }
+                                      }}
+                                      className={`flex h-6 w-6 items-center justify-center rounded-lg active:scale-95 transition ${cannotIncrement ? 'bg-white/10 text-white/35 cursor-not-allowed' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs hover:opacity-90'}`}
+                                      title={cannotIncrement ? 'Max stock reached' : 'Increase'}
+                                    >
+                                      <Plus className="h-3 w-3" />
+                                    </button>
+                                  </div>
+                                ) : isOutOfStock ? (
+                                  <span className="rounded-xl bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/80">
+                                    Sold Out
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleAddToCart({
+                                        id: product.id,
+                                        name: product.name,
+                                        price: product.price,
+                                        imageUrl: product.image_url,
+                                        categoryName: product.category_name,
+                                        trackInventory: product.track_inventory,
+                                        stockQuantity: product.stock_quantity,
+                                        other_locked_quantity: product.other_locked_quantity,
+                                      });
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" />
+                                    <span>Add</span>
+                                  </button>
+                                )}
                               </div>
                             </div>
                           </div>
