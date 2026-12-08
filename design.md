@@ -69,7 +69,7 @@ Exclusively powered by `lucide-react` across both applications:
   - **Profile & Settings Experience:**
     - 5 local preset avatars (`/avatars/avatar-X.svg`) replacing file uploads.
     - User classification role prominently displayed beneath name.
-    - 3-Way Appearance Switcher (`Device`, `Dark`, `Light`) defaulting to `Device` with live OS media query tracking.
+    - 3-Way Appearance Switcher (`Device`, `Dark`, `Light`) defaulting to `Light` with optional OS `Device` media query tracking.
     - Modal popup card for password changes.
     - Prominent red Sign Out button positioned at the bottom.
   - **Upgraded Campus Footer (`hidden md:block`):**

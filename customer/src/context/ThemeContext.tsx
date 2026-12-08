@@ -14,7 +14,7 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeMode, setThemeModeState] = useState<ThemeMode>('device');
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('light');
   const [systemIsDark, setSystemIsDark] = useState<boolean>(false);
   const [mounted, setMounted] = useState<boolean>(false);
 
@@ -78,7 +78,7 @@ export function useTheme() {
   const context = useContext(ThemeContext);
   if (!context) {
     return {
-      themeMode: 'device' as ThemeMode,
+      themeMode: 'light' as ThemeMode,
       activeTheme: 'light' as ActiveTheme,
       setThemeMode: () => {},
     };

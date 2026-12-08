@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Customer Default Light Theme (`customer/src/context/ThemeContext.tsx`)**:
+  - Changed the initial default `themeMode` and fallback context value in `ThemeProvider` / `useTheme` from `'device'` to `'light'` so new customer sessions launch in Light Mode while still supporting `Device`, `Dark`, and `Light` overrides in `/settings`.
 - **Simple Icon-Free Terms & Conditions, Privacy Policy, Payment FAQs & Download Page Cleanup (`customer/`)**:
   - Redesigned `customer/src/app/terms/page.tsx`, `customer/src/app/privacy/page.tsx`, and `customer/src/app/payment-faq/page.tsx` in a clean, standard, icon-free editorial layout (`max-w-3xl`) removing all Guest mode and `Counter #1` references, separating uncaptured Razorpay auto-refunds (5–7 business days) from completed non-refundable orders, adding special-Saturday hours (`9:00 AM–4:00 PM` on designated campus working Saturdays), stating same-day collection and end-of-day expiry rules, Faculty Pay Later terms, and official support contact (`cafeteriacev@gmail.com` + `/support`).
   - Renamed footer and metadata titles from `Terms & Strict No Refund` / `Payment FAQs & No Refund Policy` to **Terms & Conditions** and **Payment FAQs** (`customer/src/components/Footer.tsx`, `terms/layout.tsx`, `payment-faq/layout.tsx`).
