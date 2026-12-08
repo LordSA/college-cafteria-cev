@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '../../components/Header';
@@ -45,14 +45,15 @@ interface MenuItem {
   is_archived: boolean;
   track_inventory?: boolean;
   stock_quantity?: number;
+  other_locked_quantity?: number;
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function MenuPage() {
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
-  const { items: cartItems, addItem, updateQuantity, itemCount, subtotal, remainingSeconds } = useCart();
+  const { user, session, loading: authLoading } = useAuth();
+  const { items: cartItems, addItem, updateQuantity, itemCount, subtotal, remainingSeconds, sessionId } = useCart();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -79,46 +80,82 @@ export default function MenuPage() {
     }
   }, [user, authLoading, router]);
 
-  useEffect(() => {
-    async function loadMenuData() {
+  const loadMenuData = useCallback(async (silent = false) => {
+    if (!silent) {
       setLoading(true);
       setError(null);
-      try {
-        const [catRes, menuRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/api/v1/categories?t=${Date.now()}`, { cache: 'no-store' }),
-          fetch(`${API_BASE_URL}/api/v1/menu?t=${Date.now()}`, { cache: 'no-store' }),
-        ]);
+    }
+    try {
+      const menuHeaders: Record<string, string> = {};
+      if (session?.access_token) {
+        menuHeaders['Authorization'] = `Bearer ${session.access_token}`;
+      }
+      if (sessionId) {
+        menuHeaders['x-session-id'] = sessionId;
+      }
 
-        if (!catRes.ok || !menuRes.ok) {
-          throw new Error('Unable to connect to canteen catalog service');
-        }
+      const [catRes, menuRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/v1/categories?t=${Date.now()}`, { cache: 'no-store' }),
+        fetch(`${API_BASE_URL}/api/v1/menu?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: menuHeaders,
+        }),
+      ]);
 
-        const catData = await catRes.json();
-        const menuData = await menuRes.json();
+      if (!catRes.ok || !menuRes.ok) {
+        throw new Error('Unable to connect to canteen catalog service');
+      }
 
-        if (catData.success) {
-          setCategories(catData.data || []);
-        }
-        if (menuData.success) {
-          setMenuItems(menuData.data || []);
-        }
-      } catch (err: unknown) {
+      const catData = await catRes.json();
+      const menuData = await menuRes.json();
+
+      if (catData.success) {
+        setCategories(catData.data || []);
+      }
+      if (menuData.success) {
+        setMenuItems(menuData.data || []);
+      }
+    } catch (err: unknown) {
+      if (!silent) {
         const msg = err instanceof Error ? err.message : 'Failed to load canteen menu';
         setError(msg);
-      } finally {
+      }
+    } finally {
+      if (!silent) {
         setLoading(false);
       }
     }
+  }, [session?.access_token, sessionId]);
 
-    loadMenuData();
-  }, []);
+  useEffect(() => {
+    loadMenuData(false);
+    const intervalId = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        loadMenuData(true);
+      }
+    }, 5000);
+    const handleFocus = () => loadMenuData(true);
+    const handleVisibility = () => {
+      if (typeof document !== 'undefined' && !document.hidden) {
+        loadMenuData(true);
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [loadMenuData]);
 
   const cartQuantityMap = new Map(cartItems.map((i) => [i.id, i.quantity]));
 
   const isItemInStock = (item: MenuItem) => {
     if (!item.is_available) return false;
     const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
-    if (isTracked && (item.stock_quantity ?? 0) <= 0) return false;
+    const maxStock = Math.max(0, (item.stock_quantity ?? 0) - (item.other_locked_quantity ?? 0));
+    if (isTracked && maxStock <= 0) return false;
     return true;
   };
 
@@ -143,6 +180,7 @@ export default function MenuPage() {
     }
 
     setActionError(null);
+    const otherLocked = item.other_locked_quantity ?? 0;
     const res = await addItem({
       id: item.id,
       name: item.name,
@@ -150,8 +188,10 @@ export default function MenuPage() {
       image_url: item.image_url,
       category_name: item.category_name,
       track_inventory: item.track_inventory,
-      stock_quantity: item.stock_quantity,
+      stock_quantity: item.stock_quantity !== undefined ? Math.max(0, item.stock_quantity - otherLocked) : undefined,
     });
+
+    await loadMenuData(true);
 
     if (!res.success) {
       setActionError(res.error || 'Unable to reserve item. It may be out of stock.');
@@ -162,6 +202,7 @@ export default function MenuPage() {
   const handleUpdateQty = async (itemId: string, qty: number) => {
     setActionError(null);
     const res = await updateQuantity(itemId, qty);
+    await loadMenuData(true);
     if (!res.success) {
       setActionError(res.error || 'Failed to update item reservation quantity.');
       setTimeout(() => setActionError(null), 4000);
@@ -355,7 +396,7 @@ export default function MenuPage() {
               {filteredItems.map((item) => {
                 const inCartQuantity = cartQuantityMap.get(item.id) || 0;
                 const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
-                const maxStock = isTracked ? (item.stock_quantity ?? 0) : 999;
+                const maxStock = isTracked ? Math.max(0, (item.stock_quantity ?? 0) - (item.other_locked_quantity ?? 0)) : 999;
                 const isOutOfStock = !item.is_available || (isTracked && maxStock <= 0);
                 const isAvailable = !isOutOfStock || inCartQuantity > 0;
                 const cannotIncrement = !item.is_available || isOutOfStock || (isTracked && inCartQuantity >= maxStock);
@@ -416,7 +457,8 @@ export default function MenuPage() {
                           </span>
 
                           {Boolean(item.track_inventory) && isAvailable && item.stock_quantity !== undefined && (() => {
-                            const balanceStock = Math.max(0, item.stock_quantity - inCartQuantity);
+                            const availableToCaller = Math.max(0, item.stock_quantity - (item.other_locked_quantity ?? 0));
+                            const balanceStock = Math.max(0, availableToCaller - inCartQuantity);
                             return (
                               <span
                                 className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${

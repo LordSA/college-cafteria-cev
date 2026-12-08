@@ -3,7 +3,7 @@ import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import type { Env, AuthContextVariables } from '../types/env';
 import { requireAuth, requireRole } from '../middleware/auth';
-import { getSupabaseAdminClient } from '../lib/supabase';
+import { getSupabaseAdminClient, verifySupabaseToken } from '../lib/supabase';
 import { getPublicImageUrl } from '../lib/storage';
 
 const MenuItemCreateSchema = z.object({
@@ -39,6 +39,24 @@ export const adminMenuRouter = new Hono<{
   Variables: AuthContextVariables;
 }>();
 
+async function resolveCallerIdentity(c: any): Promise<{ userId: string | null; sessionId: string | null }> {
+  let userId: string | null = null;
+  const authHeader = c.req.header('Authorization');
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.substring(7).trim();
+    if (token) {
+      try {
+        const verifyRes = await verifySupabaseToken(token, c.env);
+        if (verifyRes.success && verifyRes.user) {
+          userId = verifyRes.user.id;
+        }
+      } catch {}
+    }
+  }
+  const sessionId = c.req.header('x-session-id')?.trim() || c.req.query('session_id')?.trim() || null;
+  return { userId, sessionId };
+}
+
 publicMenuRouter.get('/', async (c) => {
   c.header('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   const adminClient = getSupabaseAdminClient(c.env);
@@ -54,6 +72,13 @@ publicMenuRouter.get('/', async (c) => {
 
   const categoryId = c.req.query('category_id');
   const search = c.req.query('search');
+  const { userId, sessionId } = await resolveCallerIdentity(c);
+
+  try {
+    if (typeof adminClient.rpc === 'function') {
+      await adminClient.rpc('cleanup_expired_cart_locks');
+    }
+  } catch {}
 
   let query = adminClient
     .from('menu_items')
@@ -78,11 +103,44 @@ publicMenuRouter.get('/', async (c) => {
     );
   }
 
-  const enriched = (data || []).map((item: any) => ({
-    ...item,
-    category_name: item.categories?.name,
-    image_url: item.image_key ? getPublicImageUrl(item.image_key, c.env) : null,
-  }));
+  const otherLockedByItem: Record<string, number> = {};
+  const totalLockedByItem: Record<string, number> = {};
+
+  try {
+    const { data: lockRows } = await adminClient
+      .from('cart_item_locks')
+      .select('menu_item_id, user_id, session_id, quantity')
+      .gt('expires_at', new Date().toISOString());
+
+    if (Array.isArray(lockRows)) {
+      for (const lock of lockRows as any[]) {
+        const itemId = lock?.menu_item_id;
+        const qty = Number(lock?.quantity || 0);
+        if (!itemId || qty <= 0) continue;
+        totalLockedByItem[itemId] = (totalLockedByItem[itemId] || 0) + qty;
+        const isCallerLock =
+          Boolean(userId && lock.user_id === userId) ||
+          Boolean(sessionId && lock.session_id === sessionId);
+        if (!isCallerLock) {
+          otherLockedByItem[itemId] = (otherLockedByItem[itemId] || 0) + qty;
+        }
+      }
+    }
+  } catch {}
+
+  const enriched = (data || []).map((item: any) => {
+    const rawStock = Number(item.stock_quantity ?? 0);
+    const otherLocked = otherLockedByItem[item.id] || 0;
+    const totalLocked = totalLockedByItem[item.id] || 0;
+    return {
+      ...item,
+      category_name: item.categories?.name,
+      image_url: item.image_key ? getPublicImageUrl(item.image_key, c.env) : null,
+      other_locked_quantity: otherLocked,
+      locked_quantity: totalLocked,
+      available_stock: item.track_inventory ? Math.max(0, rawStock - totalLocked) : rawStock,
+    };
+  });
 
   return c.json({ success: true, data: enriched });
 });
