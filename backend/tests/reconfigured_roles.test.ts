@@ -1045,4 +1045,84 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     expect(rows[1]![0]).toBe('CAF-PREV-10');
     expect(rows[rows.length - 1]![4]).toBe(40);
   });
+
+  it('Prevents staff from changing track_inventory or editing stock on Unlimited items while allowing stock edits in Stock mode', async () => {
+    const staffUser = createMockUser('staff-inv-1', 'staff-inv@campus.edu');
+    const staffProfile = createMockProfile('staff-inv-1', 'staff');
+
+    const mockUnlimitedItemDb = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            maybeSingle: vi.fn().mockResolvedValue({
+              data: { id: 'item-unlim', stock_quantity: 0, track_inventory: false, low_stock_threshold: 5, is_available: true },
+              error: null,
+            }),
+          }),
+        }),
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValue({
+      success: true,
+      user: staffUser,
+      profile: staffProfile,
+    });
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockUnlimitedItemDb as any);
+
+    const toggleModeRes = await app.request('/api/v1/admin/inventory/item-unlim', {
+      method: 'PATCH',
+      headers: {
+        Authorization: 'Bearer staff-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ track_inventory: true }),
+    });
+    expect(toggleModeRes.status).toBe(403);
+
+    const editUnlimitedStockRes = await app.request('/api/v1/admin/inventory/item-unlim', {
+      method: 'PATCH',
+      headers: {
+        Authorization: 'Bearer staff-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ stock_quantity: 20 }),
+    });
+    expect(editUnlimitedStockRes.status).toBe(403);
+
+    const mockStockItemDb = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            maybeSingle: vi.fn().mockResolvedValue({
+              data: { id: 'item-stock', stock_quantity: 5, track_inventory: true, low_stock_threshold: 5, is_available: true },
+              error: null,
+            }),
+          }),
+        }),
+        update: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            select: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({
+                data: { id: 'item-stock', name: 'Dosa', price: 45, stock_quantity: 12, low_stock_threshold: 5, track_inventory: true, is_available: true },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+        insert: vi.fn().mockResolvedValue({ error: null }),
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockStockItemDb as any);
+
+    const editTrackedStockRes = await app.request('/api/v1/admin/inventory/item-stock', {
+      method: 'PATCH',
+      headers: {
+        Authorization: 'Bearer staff-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ stock_quantity: 12 }),
+    });
+    expect(editTrackedStockRes.status).toBe(200);
+  });
 });

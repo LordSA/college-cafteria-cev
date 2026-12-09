@@ -38,7 +38,8 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787'
 
 export default function AdminInventoryPage() {
   const router = useRouter();
-  const { adminUser, isUnauthorized, loading: authLoading, session } = useAdminAuth();
+  const { adminUser, isUnauthorized, loading: authLoading, session, isAdmin, isDeveloper } = useAdminAuth();
+  const canChangeStockMode = isAdmin || isDeveloper;
 
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -127,12 +128,25 @@ export default function AdminInventoryPage() {
   const handleSaveInventory = async () => {
     if (!editingItem || !session?.access_token) return;
 
+    const effectiveTrack = canChangeStockMode ? editTrack : editingItem.track_inventory;
+    const effectiveStock = effectiveTrack ? editStock : editingItem.stock_quantity;
+
     const resolvedAvailable =
-      editTrack && editStock === 0
+      effectiveTrack && effectiveStock === 0
         ? false
-        : editTrack && editingItem.stock_quantity === 0 && editStock > 0
+        : effectiveTrack && editingItem.stock_quantity === 0 && effectiveStock > 0
           ? true
           : editAvailable;
+
+    const bodyPayload: Record<string, unknown> = {
+      is_available: resolvedAvailable,
+    };
+    if (canChangeStockMode) {
+      bodyPayload.track_inventory = editTrack;
+      bodyPayload.stock_quantity = editStock;
+    } else if (effectiveTrack) {
+      bodyPayload.stock_quantity = editStock;
+    }
 
     setSaving(true);
     try {
@@ -142,11 +156,7 @@ export default function AdminInventoryPage() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({
-          stock_quantity: editStock,
-          track_inventory: editTrack,
-          is_available: resolvedAvailable,
-        }),
+        body: JSON.stringify(bodyPayload),
       });
 
       const data = await res.json();
@@ -155,17 +165,19 @@ export default function AdminInventoryPage() {
       }
 
       const finalAvailable = data.data?.is_available !== undefined ? Boolean(data.data.is_available) : resolvedAvailable;
+      const finalTrack = data.data?.track_inventory !== undefined ? Boolean(data.data.track_inventory) : effectiveTrack;
+      const finalStock = data.data?.stock_quantity !== undefined ? Number(data.data.stock_quantity) : effectiveStock;
 
       setItems((prev) =>
         prev.map((i) =>
           i.id === editingItem.id
             ? {
               ...i,
-              stock_quantity: editStock,
+              stock_quantity: finalStock,
               low_stock_threshold: i.low_stock_threshold,
-              track_inventory: editTrack,
+              track_inventory: finalTrack,
               is_available: finalAvailable,
-              is_low_stock: editTrack && editStock <= i.low_stock_threshold,
+              is_low_stock: finalTrack && finalStock <= i.low_stock_threshold,
             }
             : i
         )
@@ -192,7 +204,9 @@ export default function AdminInventoryPage() {
                   Inventory Management
                 </h1>
                 <p className="mt-1 text-xs text-[#666666]">
-                  Tap any item card to update stock mode, quantity, or availability
+                  {canChangeStockMode
+                    ? 'Tap any item card to update stock mode, quantity, or availability'
+                    : 'Tap any item card to update tracked stock count or availability'}
                 </p>
               </div>
 
@@ -384,37 +398,52 @@ export default function AdminInventoryPage() {
                   </div>
 
                   <div className="space-y-4 text-xs">
-                    <div>
-                      <span className="block text-[#666666] mb-1.5 font-semibold">
-                        Stock Mode
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setEditTrack(!editTrack)}
-                        className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
-                      >
+                    {canChangeStockMode ? (
+                      <div>
+                        <span className="block text-[#666666] mb-1.5 font-semibold">
+                          Stock Mode
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEditTrack(!editTrack)}
+                          className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                        >
+                          <span
+                            className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
+                              editTrack
+                                ? 'translate-x-full bg-[#F47721]'
+                                : 'translate-x-0 bg-emerald-600'
+                            }`}
+                          />
+                          <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!editTrack ? 'text-white' : 'text-[#666666]'}`}>
+                            Unlimited
+                          </span>
+                          <span className={`relative z-10 text-center text-xs font-bold transition-colors ${editTrack ? 'text-white' : 'text-[#666666]'}`}>
+                            Stock
+                          </span>
+                        </button>
+                        <p className="text-[11px] text-[#666666] mt-1.5">
+                          {editTrack
+                            ? 'Orders deduct stock automatically. Marks sold out when stock hits 0.'
+                            : 'Item can be ordered freely without fixed stock deduction.'}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <span className="text-[#666666] font-semibold">Stock Mode</span>
                         <span
-                          className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
-                            editTrack
-                              ? 'translate-x-full bg-[#F47721]'
-                              : 'translate-x-0 bg-emerald-600'
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            editingItem.track_inventory
+                              ? 'bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/30'
+                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           }`}
-                        />
-                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!editTrack ? 'text-white' : 'text-[#666666]'}`}>
-                          Unlimited
+                        >
+                          {editingItem.track_inventory ? 'Stock Mode' : 'Unlimited (Set by Admin)'}
                         </span>
-                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${editTrack ? 'text-white' : 'text-[#666666]'}`}>
-                          Stock
-                        </span>
-                      </button>
-                      <p className="text-[11px] text-[#666666] mt-1.5">
-                        {editTrack
-                          ? 'Orders deduct stock automatically. Marks sold out when stock hits 0.'
-                          : 'Item can be ordered freely without fixed stock deduction.'}
-                      </p>
-                    </div>
+                      </div>
+                    )}
 
-                    {editTrack && (
+                    {(canChangeStockMode ? editTrack : editingItem.track_inventory) ? (
                       <>
                         <div>
                           <label className="block text-[#666666] mb-1.5 font-semibold">
@@ -445,6 +474,10 @@ export default function AdminInventoryPage() {
                           </div>
                         </div>
                       </>
+                    ) : !canChangeStockMode && (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-[11px] text-amber-800">
+                        This product is set to Unlimited mode by Admin, so stock count cannot be edited.
+                      </div>
                     )}
 
                     <div>

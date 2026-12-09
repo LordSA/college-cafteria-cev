@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Staff Inventory Stock Mode Restriction & Backup (`admin/src/app/inventory/page.tsx`, `backend/src/routes/adminInventory.ts`, `docs/backups/inventory_stock_mode_backup.md`, `backend/tests/reconfigured_roles.test.ts`)**:
+  - Removed the `Stock Mode` (`Unlimited` vs `Stock`) toggle button for non-admin users (`staff` / `retail`) in `admin/src/app/inventory/page.tsx` while preserving full `Stock Mode` switching for `admin` and `developer`.
+  - When an item is set to `Stock` mode by an admin (`track_inventory === true`), `staff` can still edit `Stock Quantity` and availability; when set to `Unlimited` (`track_inventory === false`), `staff` see a read-only lock notice and cannot edit stock quantities.
+  - Enforced the same rules server-side in `backend/src/routes/adminInventory.ts` (`handleInventoryUpdate`), returning `403 FORBIDDEN` if a non-admin attempts to toggle `track_inventory` or edit `stock_quantity` on an `Unlimited` item, and saved a verbatim restore backup of the original functions in `docs/backups/inventory_stock_mode_backup.md`.
 - **Full-Bleed Image Overlay Cards for Home Hot Products (`customer/src/app/page.tsx`)**:
   - Updated the **Hot Products** cards in `customer/src/app/page.tsx` to match the full-bleed background card aesthetic of Admin Inventory Management (`image_url` filling the entire card with hover zoom, dark gradient scrim `from-black/90 via-black/45 to-black/25`, frosted top category & live stock pills, and bottom white dish title, description, ₹ price, and frosted stepper / Add controls).
 - **Automatic WebP Conversion & Optimization for Image Uploads (`admin/src/lib/imageUpload.ts`, `admin/src/app/menu/page.tsx`)**:

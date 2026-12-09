@@ -91,8 +91,10 @@ adminInventoryRouter.get('/', async (c) => {
 const handleInventoryUpdate = async (c: any) => {
   const adminClient = getSupabaseAdminClient(c.env);
   const user = c.get('user');
+  const profile = c.get('profile');
   const menuItemId = c.req.param('menuItemId');
   const payload = c.req.valid('json');
+  const canChangeStockMode = profile?.app_role === 'admin' || profile?.app_role === 'developer';
 
   if (!adminClient) {
     return c.json(
@@ -114,18 +116,50 @@ const handleInventoryUpdate = async (c: any) => {
     );
   }
 
-  const nextTrack = payload.track_inventory !== undefined ? payload.track_inventory : item.track_inventory;
-  const nextStock = payload.stock_quantity !== undefined ? payload.stock_quantity : item.stock_quantity;
+  const currentTrack = Boolean(item.track_inventory);
+  const currentStock = Number(item.stock_quantity ?? 0);
+
+  if (!canChangeStockMode) {
+    if (payload.track_inventory !== undefined && payload.track_inventory !== currentTrack) {
+      return c.json(
+        {
+          success: false,
+          error: { code: 'FORBIDDEN', message: 'Only administrators can change inventory stock mode' },
+        },
+        403
+      );
+    }
+
+    if (!currentTrack && payload.stock_quantity !== undefined && payload.stock_quantity !== currentStock) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'FORBIDDEN',
+            message: 'Cannot edit stock count while item is set to Unlimited mode',
+          },
+        },
+        403
+      );
+    }
+  }
+
+  const nextTrack = canChangeStockMode && payload.track_inventory !== undefined ? payload.track_inventory : currentTrack;
+  const nextStock = !canChangeStockMode && !currentTrack
+    ? currentStock
+    : payload.stock_quantity !== undefined
+      ? payload.stock_quantity
+      : currentStock;
   const nextThreshold = payload.low_stock_threshold !== undefined ? payload.low_stock_threshold : item.low_stock_threshold;
   let nextAvailable = payload.is_available !== undefined ? payload.is_available : item.is_available;
 
   if (nextTrack && nextStock === 0) {
     nextAvailable = false;
-  } else if (nextTrack && item.stock_quantity === 0 && nextStock > 0) {
+  } else if (nextTrack && currentStock === 0 && nextStock > 0) {
     nextAvailable = true;
   }
 
-  const qtyChange = nextStock - item.stock_quantity;
+  const qtyChange = nextStock - currentStock;
 
   const { data: updatedItem, error: updateErr } = await adminClient
     .from('menu_items')
