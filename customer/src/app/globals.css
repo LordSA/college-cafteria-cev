@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -53,4 +54,40 @@ body {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes mugWaveFront {
+  0% {
+    transform: translateX(0px) translateY(0px);
+  }
+  50% {
+    transform: translateX(-65px) translateY(3px);
+  }
+  100% {
+    transform: translateX(-130px) translateY(0px);
+  }
+}
+
+@keyframes mugWaveBack {
+  0% {
+    transform: translateX(-130px) translateY(2px);
+  }
+  50% {
+    transform: translateX(-65px) translateY(-2px);
+  }
+  100% {
+    transform: translateX(0px) translateY(2px);
+  }
+}
+
+.animate-mug-wave-front {
+  animation: mugWaveFront 1.8s ease-in-out infinite alternate;
+}
+
+.animate-mug-wave-back {
+  animation: mugWaveBack 1.8s ease-in-out infinite alternate;
+}
+
+.font-agile {
+  font-family: 'Agile', 'Quicksand', 'Nunito', 'Varela Round', ui-rounded, sans-serif;
 }

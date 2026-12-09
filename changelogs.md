@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Animated Coffee Mug Customer Loading Screen (`customer/src/components/CustomerLoadingScreen.tsx`, `customer/src/app/globals.css`)**:
+  - Replaced the static spinning-logo loader in `CustomerLoadingScreen` with the warm yellow (`#FFE680`, dark `#12110E`) animated coffee mug splash featuring crisp rounded vector outlines, saucer line & dash, dual opposing-phase animated amber/orange liquid waves inside a clipped white cup cavity (`animate-mug-wave-back` / `animate-mug-wave-front`), and centered `loading ...` text styled with `.font-agile` (`Agile` with rounded geometric `Quicksand`/`Nunito`/`Varela Round` fallbacks).
 - **Staff Inventory Stock Mode Restriction & Backup (`admin/src/app/inventory/page.tsx`, `backend/src/routes/adminInventory.ts`, `docs/backups/inventory_stock_mode_backup.md`, `backend/tests/reconfigured_roles.test.ts`)**:
   - Removed the `Stock Mode` (`Unlimited` vs `Stock`) toggle button for non-admin users (`staff` / `retail`) in `admin/src/app/inventory/page.tsx` while preserving full `Stock Mode` switching for `admin` and `developer`.
   - When an item is set to `Stock` mode by an admin (`track_inventory === true`), `staff` can still edit `Stock Quantity` and availability; when set to `Unlimited` (`track_inventory === false`), `staff` see a read-only lock notice and cannot edit stock quantities.
