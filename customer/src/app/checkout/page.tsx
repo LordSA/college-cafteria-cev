@@ -69,6 +69,24 @@ export default function CheckoutPage() {
     }
   }, []);
 
+  const cancelPendingPaymentIntent = useCallback(
+    async (razorpayOrderId?: string | null) => {
+      idempotencyKeyRef.current = null;
+      if (!razorpayOrderId || !session?.access_token) return;
+      try {
+        await fetch(`${API_BASE_URL}/api/v1/orders/cancel-intent`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ razorpay_order_id: razorpayOrderId }),
+        });
+      } catch {}
+    },
+    [session?.access_token]
+  );
+
   const verifyPendingTauriOrder = useCallback(
     async (
       target: PendingTauriCheckoutOrder,
@@ -80,28 +98,56 @@ export default function CheckoutPage() {
       if (manualCheck) setCheckingTauriPayment(true);
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/orders/${target.orderId}`, {
-          headers: {
-            Authorization: `Bearer ${session.access_token}`,
-          },
-          cache: 'no-store',
-        });
+        if (target.orderId) {
+          const res = await fetch(`${API_BASE_URL}/api/v1/orders/${target.orderId}`, {
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            cache: 'no-store',
+          });
 
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && json.data?.payment_status === 'paid') {
-            clearPendingTauriPayment('order');
-            setPendingTauriOrder(null);
-            clearCart();
-            router.push(`/checkout/success/?order_id=${target.orderId}`);
-            return;
+          if (res.ok) {
+            const json = await res.json();
+            if (json.success && json.data?.payment_status === 'paid') {
+              clearPendingTauriPayment('order');
+              setPendingTauriOrder(null);
+              clearCart();
+              router.push(`/checkout/success/?order_id=${target.orderId}`);
+              return;
+            }
+          }
+        } else if (target.razorpayOrderId) {
+          const res = await fetch(
+            `${API_BASE_URL}/api/v1/orders/intent-status/${encodeURIComponent(target.razorpayOrderId)}`,
+            {
+              headers: {
+                Authorization: `Bearer ${session.access_token}`,
+              },
+              cache: 'no-store',
+            }
+          );
+          if (res.ok) {
+            const json = await res.json();
+            const paidOrderId = json.data?.order?.id || json.data?.order?.order_id;
+            if (json.success && json.data?.paid && paidOrderId) {
+              clearPendingTauriPayment('order');
+              setPendingTauriOrder(null);
+              clearCart();
+              router.push(`/checkout/success/?order_id=${paidOrderId}`);
+              return;
+            }
           }
         }
 
         if (deepLinkDetail?.status === 'failed') {
+          await cancelPendingPaymentIntent(target.razorpayOrderId);
           clearPendingTauriPayment('order');
           setPendingTauriOrder(null);
-          setError(deepLinkDetail.reason || 'Online payment was not completed. Please try again.');
+          setError(
+            deepLinkDetail.reason
+              ? `${deepLinkDetail.reason} Your order was not placed.`
+              : 'Payment was not completed. Your order was not placed.'
+          );
         } else if (manualCheck) {
           setError('Payment is still pending confirmation. If paid, wait a moment and tap Check Status again.');
         }
@@ -114,7 +160,7 @@ export default function CheckoutPage() {
         if (manualCheck) setCheckingTauriPayment(false);
       }
     },
-    [session?.access_token, clearCart, router]
+    [session?.access_token, clearCart, router, cancelPendingPaymentIntent]
   );
 
   useEffect(() => {
@@ -190,7 +236,7 @@ export default function CheckoutPage() {
 
   const completeServerOrderVerification = useCallback(
     async (
-      orderId: string,
+      orderId: string | null | undefined,
       paymentPayload: {
         razorpay_order_id: string;
         razorpay_payment_id: string;
@@ -198,29 +244,38 @@ export default function CheckoutPage() {
       }
     ) => {
       if (!session?.access_token) return;
+      const bodyPayload: Record<string, any> = {
+        razorpay_order_id: paymentPayload.razorpay_order_id,
+        razorpay_payment_id: paymentPayload.razorpay_payment_id,
+        razorpay_signature: paymentPayload.razorpay_signature,
+      };
+      if (orderId) {
+        bodyPayload.order_id = orderId;
+      }
+
       const verifyRes = await fetch(`${API_BASE_URL}/api/v1/orders/verify-payment`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({
-          order_id: orderId,
-          razorpay_order_id: paymentPayload.razorpay_order_id,
-          razorpay_payment_id: paymentPayload.razorpay_payment_id,
-          razorpay_signature: paymentPayload.razorpay_signature,
-        }),
+        body: JSON.stringify(bodyPayload),
       });
 
       const verifyData = await verifyRes.json();
       if (!verifyRes.ok || !verifyData.success) {
-        throw new Error(verifyData.error?.message || 'Payment verification failed on server');
+        throw new Error(verifyData.error?.message || 'Payment verification failed on server. Order was not placed.');
+      }
+
+      const confirmedOrderId = verifyData.data?.id || verifyData.data?.order_id || orderId;
+      if (!confirmedOrderId) {
+        throw new Error('Confirmed order identifier missing. Order was not placed.');
       }
 
       clearPendingTauriPayment('order');
       idempotencyKeyRef.current = null;
       clearCart();
-      router.push(`/checkout/success/?order_id=${orderId}`);
+      router.push(`/checkout/success/?order_id=${confirmedOrderId}`);
     },
     [session?.access_token, clearCart, router]
   );
@@ -279,7 +334,7 @@ export default function CheckoutPage() {
         throw new Error(data.error?.message || 'Failed to place order');
       }
 
-      const orderId = data.data.id || data.data.order_id;
+      const orderId = data.data.id || data.data.order_id || '';
 
       if (paymentMethod === 'razorpay') {
         const razorpayKeyId = data.data.razorpay_key_id || data.data.key_id;
@@ -323,18 +378,18 @@ export default function CheckoutPage() {
                 razorpay_signature: nativeResult.razorpay_signature,
               });
             } catch (vErr: any) {
-              setError(vErr?.message || 'Payment completed but server confirmation failed. Please refresh order tracker.');
+              setError(vErr?.message || 'Payment verification failed. Your order was not placed.');
               setSubmitting(false);
             }
             return;
           }
 
           if (nativeResult.status === 'cancelled' || nativeResult.status === 'failed') {
+            await cancelPendingPaymentIntent(data.data.razorpay_order_id);
             setError(
-              nativeResult.message ||
-                (nativeResult.status === 'cancelled'
-                  ? 'Online payment cancelled. You can retry checkout anytime.'
-                  : 'Online payment failed. Please try again.')
+              nativeResult.status === 'cancelled'
+                ? 'Payment cancelled. Your order was not placed.'
+                : `${nativeResult.message || 'Payment failed at payment gateway.'} Your order was not placed.`
             );
             setSubmitting(false);
             return;
@@ -343,7 +398,7 @@ export default function CheckoutPage() {
           const payUrl = buildTauriPayUrl({
             key: razorpayKeyId,
             razorpayOrderId: data.data.razorpay_order_id,
-            orderId,
+            orderId: orderId || undefined,
             amountPaise: data.data.total,
             orderNumber: data.data.order_number,
             type: 'order',
@@ -367,11 +422,13 @@ export default function CheckoutPage() {
 
         const scriptReady = await loadRazorpayScript();
         if (!scriptReady || !(window as any).Razorpay) {
-          throw new Error('Payment gateway failed to load. Please check your network connection.');
+          await cancelPendingPaymentIntent(data.data.razorpay_order_id);
+          throw new Error('Payment gateway failed to load. Your order was not placed.');
         }
 
         if (!razorpayKeyId) {
-          throw new Error('Payment gateway authentication key was not provided by the server. Please verify backend gateway configuration.');
+          await cancelPendingPaymentIntent(data.data.razorpay_order_id);
+          throw new Error('Payment gateway authentication key was not provided. Your order was not placed.');
         }
 
         const options = {
@@ -389,7 +446,8 @@ export default function CheckoutPage() {
                 razorpay_signature: response.razorpay_signature,
               });
             } catch (vErr: any) {
-              setError(vErr?.message || 'Payment completed but server confirmation failed. Please refresh order tracker.');
+              setSubmitting(false);
+              setError(vErr?.message || 'Payment verification failed. Your order was not placed.');
             }
           },
           prefill: {
@@ -402,15 +460,18 @@ export default function CheckoutPage() {
           },
           modal: {
             ondismiss: function () {
+              cancelPendingPaymentIntent(data.data.razorpay_order_id);
               setSubmitting(false);
-              setError('Online payment window closed. You can retry checkout anytime.');
+              setError('Payment cancelled. Your order was not placed.');
             },
           },
         };
 
         const rzp = new (window as any).Razorpay(options);
         rzp.on('payment.failed', (failRes: any) => {
-          setError(failRes?.error?.description || 'Online payment failed. Please try again.');
+          cancelPendingPaymentIntent(data.data.razorpay_order_id);
+          const desc = failRes?.error?.description || 'Payment failed at payment gateway.';
+          setError(`${desc} Your order was not placed.`);
           setSubmitting(false);
         });
         rzp.open();
@@ -654,6 +715,7 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    cancelPendingPaymentIntent(pendingTauriOrder.razorpayOrderId);
                     clearPendingTauriPayment('order');
                     setPendingTauriOrder(null);
                   }}

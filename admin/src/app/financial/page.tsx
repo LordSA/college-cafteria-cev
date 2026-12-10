@@ -6,9 +6,11 @@ import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { useAdminAuth } from '../../context/AdminAuthContext';
+import { fetchAndPrintTodaySalesSheet } from '../../lib/thermalReceipt';
 import {
   Search,
   Download,
+  Printer,
   RefreshCw,
   Loader2,
   AlertCircle,
@@ -108,6 +110,7 @@ export default function AdminFinancialPage() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [printingSheet, setPrintingSheet] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -274,6 +277,18 @@ export default function AdminFinancialPage() {
     }
   };
 
+  const handlePrintTodaySheet = async () => {
+    if (!session?.access_token) return;
+    setPrintingSheet(true);
+    try {
+      await fetchAndPrintTodaySalesSheet(API_BASE_URL || '', session.access_token);
+    } catch (err: any) {
+      alert(err?.message || "Failed to print today's sales sheet");
+    } finally {
+      setPrintingSheet(false);
+    }
+  };
+
   const filteredRazorpay = razorpayPayments.filter((p) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
@@ -358,18 +373,33 @@ export default function AdminFinancialPage() {
                 </button>
 
                 {activeTab === 'database' && (
-                  <button
-                    onClick={handleExportExcel}
-                    disabled={exporting}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
-                  >
-                    {exporting ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Download className="h-3.5 w-3.5" />
-                    )}
-                    <span>Export (.xlsx)</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrintTodaySheet}
+                      disabled={printingSheet}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
+                    >
+                      {printingSheet ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#F47721]" />
+                      ) : (
+                        <Printer className="h-3.5 w-3.5 text-[#F47721]" />
+                      )}
+                      <span>Print Sheet</span>
+                    </button>
+                    <button
+                      onClick={handleExportExcel}
+                      disabled={exporting}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                    >
+                      {exporting ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Download className="h-3.5 w-3.5" />
+                      )}
+                      <span>Export (.xlsx)</span>
+                    </button>
+                  </>
                 )}
               </div>
             </div>

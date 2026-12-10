@@ -1125,4 +1125,83 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     });
     expect(editTrackedStockRes.status).toBe(200);
   });
+
+  it('GET /api/v1/admin/reports/today-sales-sheet aggregates today sold items, counts, unit rates, and total income', async () => {
+    const adminUser = createMockUser('admin-sheet-1', 'admin@campus.edu');
+    const adminProfile = createMockProfile('admin-sheet-1', 'admin');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: adminUser,
+      profile: adminProfile,
+    });
+
+    const mockSheetDb = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          gte: vi.fn().mockReturnValue({
+            lte: vi.fn().mockReturnValue({
+              order: vi.fn().mockResolvedValue({
+                data: [
+                  {
+                    id: 'o1',
+                    total: 11000,
+                    payment_status: 'paid',
+                    payment_method: 'razorpay',
+                    created_at: new Date().toISOString(),
+                    order_items: [
+                      { item_name: 'Masala Dosa', unit_price: 4500, quantity: 2, line_total: 9000 },
+                      { item_name: 'Tea', unit_price: 1000, quantity: 2, line_total: 2000 },
+                    ],
+                  },
+                  {
+                    id: 'o2',
+                    total: 4500,
+                    payment_status: 'unpaid',
+                    payment_method: 'pay_later',
+                    created_at: new Date().toISOString(),
+                    order_items: [{ item_name: 'Masala Dosa', unit_price: 4500, quantity: 1, line_total: 4500 }],
+                  },
+                  {
+                    id: 'o3',
+                    total: 5000,
+                    payment_status: 'unpaid',
+                    payment_method: 'razorpay',
+                    created_at: new Date().toISOString(),
+                    order_items: [{ item_name: 'Abandoned Item', unit_price: 5000, quantity: 1, line_total: 5000 }],
+                  },
+                ],
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockSheetDb as any);
+
+    const res = await app.request('/api/v1/admin/reports/today-sales-sheet', {
+      headers: { Authorization: 'Bearer admin-token' },
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data.orders_count).toBe(2);
+    expect(body.data.items).toHaveLength(2);
+    expect(body.data.items[0]).toEqual({
+      item_name: 'Masala Dosa',
+      count: 3,
+      unit_price: 4500,
+      total_rate: 13500,
+    });
+    expect(body.data.items[1]).toEqual({
+      item_name: 'Tea',
+      count: 2,
+      unit_price: 1000,
+      total_rate: 2000,
+    });
+    expect(body.data.total_income_paise).toBe(15500);
+  });
 });

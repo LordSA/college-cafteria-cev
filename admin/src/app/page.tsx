@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { AdminSidebar } from '../components/AdminSidebar';
+import { fetchAndPrintTodaySalesSheet } from '../lib/thermalReceipt';
 import {
   ShieldAlert,
   Loader2,
   Download,
+  Printer,
   CheckCircle2,
   ArrowRight,
   CreditCard,
@@ -125,6 +127,7 @@ export default function AdminDashboardPage() {
   const [chartError, setChartError] = useState<string | null>(null);
   const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [printingSheet, setPrintingSheet] = useState(false);
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('monthly');
   const [isCanteenOpen, setIsCanteenOpen] = useState<boolean>(true);
   const [statusLoading, setStatusLoading] = useState<boolean>(true);
@@ -416,6 +419,18 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handlePrintTodaySheet = async () => {
+    if (!session?.access_token) return;
+    setPrintingSheet(true);
+    try {
+      await fetchAndPrintTodaySalesSheet(API_BASE_URL, session.access_token);
+    } catch (err: any) {
+      alert(err?.message || "Failed to print today's sales sheet");
+    } finally {
+      setPrintingSheet(false);
+    }
+  };
+
   const maxVal = Math.max(...chartData.map((d) => d.totalRevenue), 0);
   const tickStep =
     maxVal <= 50 ? 10 : maxVal <= 250 ? 50 : maxVal <= 1000 ? 250 : maxVal <= 5000 ? 1000 : 2500;
@@ -540,7 +555,7 @@ export default function AdminDashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                     <h3 className="text-xs font-bold text-[#252525] tracking-wide">Live Orders Queue</h3>
                   </div>
                   {statsLoading ? (
@@ -565,7 +580,7 @@ export default function AdminDashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                     <h3 className="text-xs font-bold text-[#252525] tracking-wide">Pantry Inventory</h3>
                   </div>
                   <span className="rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold px-2 py-0.5 border border-amber-300">
@@ -586,7 +601,7 @@ export default function AdminDashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                     <h3 className="text-xs font-bold text-[#252525] tracking-wide">Teachers</h3>
                   </div>
                   <span className="rounded-full bg-[#FFF7F0] text-[#F47721] text-[10px] font-bold px-2 py-0.5 border border-[#F47721]/30">
@@ -619,7 +634,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <div className="flex items-center gap-3 text-xs font-medium">
                   {(
                     [
@@ -642,6 +657,20 @@ export default function AdminDashboardPage() {
                     </button>
                   ))}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handlePrintTodaySheet}
+                  disabled={printingSheet}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3.5 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition active:scale-95 shadow-xs"
+                >
+                  {printingSheet ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#F47721]" />
+                  ) : (
+                    <Printer className="h-3.5 w-3.5 text-[#F47721]" />
+                  )}
+                  <span>Print Sheet</span>
+                </button>
 
                 <button
                   type="button"

@@ -243,6 +243,12 @@ describe('Phase 4: Cart, Order Management & Inventory Control Test Suite', () =>
       idempotency_key: 'key-123',
     };
 
+    const orderInsertSpy = vi.fn().mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        single: vi.fn().mockResolvedValue({ data: createdOrderRecord, error: null }),
+      }),
+    });
+
     const mockDb = {
       from: vi.fn((table: string) => {
         if (table === 'orders') {
@@ -254,11 +260,12 @@ describe('Phase 4: Cart, Order Management & Inventory Control Test Suite', () =>
                 }),
               }),
             }),
-            insert: vi.fn().mockReturnValue({
-              select: vi.fn().mockReturnValue({
-                single: vi.fn().mockResolvedValue({ data: createdOrderRecord, error: null }),
-              }),
-            }),
+            insert: orderInsertSpy,
+          };
+        }
+        if (table === 'store_settings') {
+          return {
+            upsert: vi.fn().mockResolvedValue({ error: null }),
           };
         }
         if (table === 'menu_items') {
@@ -331,10 +338,11 @@ describe('Phase 4: Cart, Order Management & Inventory Control Test Suite', () =>
     expect(res.status).toBe(201);
     const body = await res.json();
     expect(body.success).toBe(true);
-    expect(body.data.id).toBe('ord-101');
+    expect(body.data.id).toBeNull();
+    expect(body.data.pending_payment).toBe(true);
     expect(body.data.total).toBe(9000);
-    expect(body.data.payment_status).toBe('unpaid');
-    expect(body.data.order_status).toBe('pending');
+    expect(body.data.razorpay_order_id).toContain('order_sim_');
+    expect(orderInsertSpy).not.toHaveBeenCalled();
   });
 
   it('POST /api/v1/orders handles idempotency replay cleanly', async () => {
@@ -899,5 +907,172 @@ describe('Phase 4: Cart, Order Management & Inventory Control Test Suite', () =>
     const body = await res.json();
     expect(body.success).toBe(true);
     expect(body.data.payment_status).toBe('paid');
+  });
+
+  it('POST /api/v1/orders/verify-payment materializes a paid order from intent and /cancel-intent deletes unconfirmed intent', async () => {
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValue({
+      success: true,
+      user: mockCustomerUser,
+      profile: mockCustomerProfile,
+    });
+
+    vi.spyOn(razorpayLib, 'verifyRazorpayCheckoutSignature').mockResolvedValueOnce(true);
+    vi.spyOn(razorpayLib, 'fetchRazorpayPayment').mockResolvedValueOnce({
+      id: 'pay_intent_999',
+      entity: 'payment',
+      amount: 9000,
+      currency: 'INR',
+      status: 'captured',
+      order_id: 'order_rzp_intent_1',
+      method: 'upi',
+      captured: true,
+    });
+
+    const intentData = {
+      customer_id: 'usr-001',
+      order_number: 'CAF-261210-ABCD',
+      items: [
+        {
+          menu_item_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+          item_name: 'Special Biryani',
+          unit_price: 9000,
+          quantity: 1,
+          line_total: 9000,
+        },
+      ],
+      subtotal: 9000,
+      total: 9000,
+      idempotency_key: 'idemp-intent-1',
+      session_id: 'sess-1',
+      razorpay_order_id: 'order_rzp_intent_1',
+      created_at: new Date().toISOString(),
+    };
+
+    const deleteIntentMock = vi.fn().mockReturnValue({
+      eq: vi.fn().mockResolvedValue({ error: null }),
+    });
+
+    const mockDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+              }),
+            }),
+            insert: vi.fn().mockReturnValue({
+              select: vi.fn().mockReturnValue({
+                single: vi.fn().mockResolvedValue({
+                  data: {
+                    id: 'ord-created-on-verify',
+                    customer_id: 'usr-001',
+                    order_number: 'CAF-261210-ABCD',
+                    order_stage: 'ORDER_PLACED',
+                    order_status: 'ORDER_PLACED',
+                    payment_status: 'paid',
+                    payment_method: 'razorpay',
+                    total: 9000,
+                    razorpay_order_id: 'order_rzp_intent_1',
+                    razorpay_payment_id: 'pay_intent_999',
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === 'store_settings') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({ data: { value: intentData }, error: null }),
+              }),
+            }),
+            delete: deleteIntentMock,
+          };
+        }
+        if (table === 'order_items') {
+          return {
+            insert: vi.fn().mockReturnValue({
+              select: vi.fn().mockResolvedValue({ data: intentData.items, error: null }),
+            }),
+          };
+        }
+        if (table === 'menu_items') {
+          return {
+            select: vi.fn().mockReturnValue({
+              in: vi.fn().mockResolvedValue({
+                data: [{ id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', stock_quantity: 5, track_inventory: true, is_available: true }],
+                error: null,
+              }),
+            }),
+            update: vi.fn().mockReturnValue({
+              eq: vi.fn().mockResolvedValue({ error: null }),
+            }),
+          };
+        }
+        if (table === 'inventory_logs' || table === 'payments') {
+          return { insert: vi.fn().mockResolvedValue({ error: null }) };
+        }
+        if (table === 'cart_item_locks') {
+          return {
+            delete: vi.fn().mockReturnValue({
+              eq: vi.fn().mockResolvedValue({ error: null }),
+            }),
+          };
+        }
+        return {};
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDb as any);
+
+    const cancelRes = await app.request(
+      '/api/v1/orders/cancel-intent',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer valid-customer-token',
+        },
+        body: JSON.stringify({ razorpay_order_id: 'order_rzp_intent_1' }),
+      },
+      {
+        RAZORPAY_KEY_SECRET: 'test-secret',
+        RAZORPAY_KEY_ID: 'test-id',
+        SUPABASE_URL: 'http://localhost:54321',
+        SUPABASE_SERVICE_ROLE_KEY: 'test-key',
+      }
+    );
+    expect(cancelRes.status).toBe(200);
+    expect(deleteIntentMock).toHaveBeenCalled();
+
+    const verifyRes = await app.request(
+      '/api/v1/orders/verify-payment',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer valid-customer-token',
+        },
+        body: JSON.stringify({
+          razorpay_order_id: 'order_rzp_intent_1',
+          razorpay_payment_id: 'pay_intent_999',
+          razorpay_signature: 'sig_valid',
+        }),
+      },
+      {
+        RAZORPAY_KEY_SECRET: 'test-secret',
+        RAZORPAY_KEY_ID: 'test-id',
+        SUPABASE_URL: 'http://localhost:54321',
+        SUPABASE_SERVICE_ROLE_KEY: 'test-key',
+      }
+    );
+    expect(verifyRes.status).toBe(200);
+    const verifyBody = await verifyRes.json();
+    expect(verifyBody.success).toBe(true);
+    expect(verifyBody.data.id).toBe('ord-created-on-verify');
+    expect(verifyBody.data.payment_status).toBe('paid');
   });
 });

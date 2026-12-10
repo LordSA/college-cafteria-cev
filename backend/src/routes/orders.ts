@@ -623,23 +623,6 @@ customerOrdersRouter.post(
       }
     } catch {}
 
-    if (paymentMethod === 'razorpay' && razorpayOrderId) {
-      try {
-        const paymentsTable = adminClient.from('payments');
-        if (paymentsTable && typeof paymentsTable.insert === 'function') {
-          await paymentsTable.insert({
-            order_id: createdOrder.id,
-            customer_id: user.id,
-            provider: 'razorpay',
-            amount: calculatedTotal,
-            currency: 'INR',
-            status: 'created',
-            razorpay_order_id: razorpayOrderId,
-          });
-        }
-      } catch {}
-    }
-
     return c.json(
       {
         success: true,

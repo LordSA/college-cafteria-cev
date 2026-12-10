@@ -817,6 +817,353 @@ export async function printCanvasViaEscPosIfPaired(
   };
 }
 
+export interface TodaySalesSheetRow {
+  item_name: string;
+  count: number;
+  unit_price: number;
+  total_rate: number;
+}
+
+export interface TodaySalesSheetInput {
+  dateLabel: string;
+  generatedAtLabel: string;
+  ordersCount: number;
+  items: TodaySalesSheetRow[];
+  totalIncomePaise: number;
+  logoSrc?: string;
+}
+
+export async function renderTodaySalesSheetPng(
+  input: TodaySalesSheetInput,
+  marginMm = 0
+): Promise<ThermalRenderResult> {
+  const S = RENDER_SCALE;
+  const W = CANVAS_WIDTH;
+  const sidePad = 20 * S + Math.max(0, Math.round(marginMm * 8 * S));
+  const contentWidth = W - sidePad * 2;
+  const rightX = W - sidePad;
+  const rateX = sidePad + Math.round(contentWidth * 0.77);
+  const qtyX = sidePad + Math.round(contentWidth * 0.58);
+  const nameMaxWidth = Math.max(120 * S, qtyX - sidePad - 36 * S);
+
+  const measureCanvas = document.createElement('canvas');
+  measureCanvas.width = W;
+  measureCanvas.height = 100;
+  const mCtx = measureCanvas.getContext('2d')!;
+  mCtx.font = `400 ${21 * S}px ${RECEIPT_MONO_FONT}`;
+
+  const prewrappedRows = input.items.map((row) => {
+    const wrappedName = wrapTextLines(mCtx, row.item_name, nameMaxWidth);
+    return {
+      row,
+      nameLines: wrappedName.length > 0 ? wrappedName : [row.item_name],
+    };
+  });
+
+  const logoSrc = await getPreloadedLogoDataUrl(input.logoSrc || '/logo/logo_bl.svg');
+  const logoImg = logoSrc ? await loadImageElement(logoSrc) : null;
+
+  let estimatedHeight = 20 * S;
+  estimatedHeight += logoImg ? 78 * S : 10 * S;
+  estimatedHeight += 76 * S;
+  estimatedHeight += 108 * S;
+  estimatedHeight += 42 * S;
+  if (prewrappedRows.length === 0) {
+    estimatedHeight += 42 * S;
+  } else {
+    for (const entry of prewrappedRows) {
+      estimatedHeight += Math.max(1, entry.nameLines.length) * 26 * S + 10 * S;
+    }
+  }
+  estimatedHeight += 86 * S;
+  estimatedHeight += 44 * S;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = estimatedHeight;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, estimatedHeight);
+  ctx.fillStyle = '#000000';
+  ctx.textBaseline = 'top';
+
+  let y = 18 * S;
+
+  if (logoImg) {
+    const logoSize = 68 * S;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(logoImg, (W - logoSize) / 2, y, logoSize, logoSize);
+    y += logoSize + 10 * S;
+  }
+
+  ctx.font = `700 ${26 * S}px ${RECEIPT_MONO_FONT}`;
+  drawTrackedCenteredText(ctx, 'CAFETERIA CEV', W / 2, y, 2.5 * S);
+  y += 34 * S;
+
+  ctx.textAlign = 'center';
+  ctx.font = `600 ${21 * S}px ${RECEIPT_MONO_FONT}`;
+  ctx.fillText("TODAY'S SALES SHEET", W / 2, y);
+  y += 30 * S;
+
+  drawDashedLine(ctx, sidePad, rightX, y);
+  y += 14 * S;
+
+  const drawKv = (label: string, value: string) => {
+    ctx.textAlign = 'left';
+    ctx.font = `400 ${21 * S}px ${RECEIPT_MONO_FONT}`;
+    ctx.fillText(label, sidePad, y);
+    ctx.textAlign = 'right';
+    ctx.font = `400 ${21 * S}px ${RECEIPT_MONO_FONT}`;
+    ctx.fillText(value, rightX, y);
+    y += 28 * S;
+  };
+
+  drawKv('Date:', input.dateLabel);
+  drawKv('Printed:', input.generatedAtLabel);
+  drawKv('Orders:', String(input.ordersCount));
+
+  drawDashedLine(ctx, sidePad, rightX, y + 2 * S);
+  y += 14 * S;
+
+  ctx.font = `700 ${20 * S}px ${RECEIPT_MONO_FONT}`;
+  ctx.textAlign = 'left';
+  ctx.fillText('Item', sidePad, y);
+  ctx.textAlign = 'right';
+  ctx.fillText('Qty', qtyX, y);
+  ctx.fillText('Rate', rateX, y);
+  ctx.fillText('Total', rightX, y);
+  y += 28 * S;
+
+  drawDashedLine(ctx, sidePad, rightX, y);
+  y += 10 * S;
+
+  ctx.font = `400 ${21 * S}px ${RECEIPT_MONO_FONT}`;
+  if (prewrappedRows.length === 0) {
+    ctx.textAlign = 'center';
+    ctx.fillText('No sold items recorded today', W / 2, y);
+    y += 34 * S;
+  } else {
+    for (const { row, nameLines } of prewrappedRows) {
+      ctx.textAlign = 'left';
+      ctx.fillText(nameLines[0] ?? '', sidePad, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(String(row.count), qtyX, y);
+      ctx.fillText(`₹${(row.unit_price / 100).toFixed(0)}`, rateX, y);
+      ctx.fillText(`₹${(row.total_rate / 100).toFixed(2)}`, rightX, y);
+      y += 26 * S;
+
+      for (let i = 1; i < nameLines.length; i++) {
+        ctx.textAlign = 'left';
+        ctx.fillText(nameLines[i] ?? '', sidePad, y);
+        y += 24 * S;
+      }
+      y += 8 * S;
+    }
+  }
+
+  drawDashedLine(ctx, sidePad, rightX, y + 4 * S);
+  y += 16 * S;
+
+  ctx.textAlign = 'left';
+  ctx.font = `700 ${24 * S}px ${RECEIPT_MONO_FONT}`;
+  ctx.fillText('TOTAL INCOME', sidePad, y);
+
+  ctx.textAlign = 'right';
+  ctx.font = `700 ${25 * S}px ${RECEIPT_MONO_FONT}`;
+  ctx.lineWidth = 0.8 * S;
+  ctx.strokeStyle = '#000000';
+  const incomeText = `₹${(input.totalIncomePaise / 100).toFixed(2)}`;
+  ctx.strokeText(incomeText, rightX, y);
+  ctx.fillText(incomeText, rightX, y);
+  y += 38 * S;
+
+  drawDashedLine(ctx, sidePad, rightX, y);
+
+  snapCanvasToPureMonochrome(canvas, W, estimatedHeight);
+
+  return {
+    dataUrl: canvas.toDataURL('image/png'),
+    canvas,
+    heightMm: Math.round((estimatedHeight / W) * 76),
+  };
+}
+
+export function buildTodaySalesPlainTextLines(input: TodaySalesSheetInput): string {
+  const LINE_WIDTH = 42;
+  const divider = '-'.repeat(LINE_WIDTH);
+  const centerLine = (text: string) => {
+    const clean = text.trim();
+    if (clean.length >= LINE_WIDTH) return clean.slice(0, LINE_WIDTH);
+    const pad = Math.floor((LINE_WIDTH - clean.length) / 2);
+    return `${' '.repeat(pad)}${clean}`;
+  };
+  const kvLine = (left: string, right: string) => {
+    const l = left.trim();
+    const r = right.trim();
+    const gap = Math.max(1, LINE_WIDTH - l.length - r.length);
+    return `${l}${' '.repeat(gap)}${r}`;
+  };
+
+  const lines: string[] = [
+    centerLine('CAFETERIA CEV'),
+    centerLine("TODAY'S SALES SHEET"),
+    divider,
+    kvLine('Date:', input.dateLabel),
+    kvLine('Printed:', input.generatedAtLabel),
+    kvLine('Orders:', String(input.ordersCount)),
+    divider,
+    `${'ITEM'.padEnd(16, ' ')} ${'QTY'.padStart(4, ' ')} ${'RATE'.padStart(8, ' ')} ${'TOTAL'.padStart(11, ' ')}`,
+    divider,
+  ];
+
+  if (input.items.length === 0) {
+    lines.push(centerLine('No sold items recorded today'));
+  } else {
+    for (const item of input.items) {
+      const nameChunk = item.item_name.slice(0, 16).padEnd(16, ' ');
+      const qtyStr = String(item.count).padStart(4, ' ');
+      const rateStr = `Rs.${(item.unit_price / 100).toFixed(0)}`.padStart(8, ' ');
+      const totalStr = `Rs.${(item.total_rate / 100).toFixed(2)}`.padStart(11, ' ');
+      lines.push(`${nameChunk} ${qtyStr} ${rateStr} ${totalStr}`);
+      if (item.item_name.length > 16) {
+        lines.push(item.item_name.slice(16, 42));
+      }
+    }
+  }
+
+  lines.push(divider);
+  lines.push(kvLine('TOTAL INCOME:', `Rs.${(input.totalIncomePaise / 100).toFixed(2)}`));
+  lines.push(divider);
+  lines.push('\n\n\n');
+  return lines.join('\n');
+}
+
+function printPngDataUrlInHidden80mmFrame(dataUrl: string): Promise<void> {
+  return new Promise((resolve) => {
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '80mm';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.style.opacity = '0';
+    iframe.style.pointerEvents = 'none';
+
+    const cleanup = () => {
+      setTimeout(() => {
+        try {
+          iframe.remove();
+        } catch {}
+        resolve();
+      }, 600);
+    };
+
+    iframe.onload = () => {
+      const win = iframe.contentWindow;
+      if (!win) {
+        cleanup();
+        return;
+      }
+      win.onafterprint = cleanup;
+      setTimeout(() => {
+        win.focus();
+        win.print();
+        setTimeout(cleanup, 1500);
+      }, 80);
+    };
+
+    document.body.appendChild(iframe);
+    const doc = iframe.contentDocument;
+    if (!doc) {
+      cleanup();
+      return;
+    }
+
+    doc.open();
+    doc.write(`<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @page { size: 80mm auto; margin: 0mm; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 80mm;
+    background: #FFFFFF;
+    color: #000000;
+  }
+  .sheet {
+    width: 74mm;
+    padding: 2mm 2mm 12mm 2mm;
+    background: #FFFFFF;
+  }
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: grayscale(100%) contrast(150%);
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <img src="${dataUrl}" alt="Today's Sales Sheet" />
+  </div>
+</body>
+</html>`);
+    doc.close();
+  });
+}
+
+export async function printTodaySalesSheet(input: TodaySalesSheetInput): Promise<void> {
+  const settings = loadPrinterSettings();
+  const { canvas, dataUrl } = await renderTodaySalesSheetPng(input, settings.printMarginMm);
+  const copies = Math.max(1, settings.copies || 1);
+  const preferredId = settings.selectedPrinterId || undefined;
+  const baudRate = settings.serialBaudRate || 115200;
+
+  if (settings.printDispatchMode !== 'system_spooler') {
+    const directRes =
+      settings.printMode === 'text'
+        ? await printTextViaEscPosIfPaired(buildTodaySalesPlainTextLines(input), preferredId, copies, baudRate)
+        : await printCanvasViaEscPosIfPaired(canvas, preferredId, copies, baudRate);
+
+    if (directRes.ok) {
+      return;
+    }
+  }
+
+  await printPngDataUrlInHidden80mmFrame(dataUrl);
+}
+
+export async function fetchAndPrintTodaySalesSheet(
+  apiBaseUrl: string,
+  accessToken: string
+): Promise<void> {
+  const baseUrl = apiBaseUrl.replace(/\/+$/, '');
+  const res = await fetch(`${baseUrl}/api/v1/admin/reports/today-sales-sheet?t=${Date.now()}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+    cache: 'no-store',
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success || !json.data) {
+    throw new Error(json.error?.message || "Failed to load today's sales sheet");
+  }
+
+  await printTodaySalesSheet({
+    dateLabel: json.data.date_label,
+    generatedAtLabel: json.data.generated_at_label,
+    ordersCount: Number(json.data.orders_count || 0),
+    items: Array.isArray(json.data.items) ? json.data.items : [],
+    totalIncomePaise: Number(json.data.total_income_paise || 0),
+  });
+}
+
 export async function printTextViaEscPosIfPaired(
   text: string,
   preferredPrinterId?: string,

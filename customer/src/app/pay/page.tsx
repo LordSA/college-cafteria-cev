@@ -92,7 +92,7 @@ function PayContent() {
       modal: {
         ondismiss: () => {
           setLaunching(false);
-          setLocalError('Payment window was closed before completion.');
+          setLocalError('Payment cancelled. Your order was not placed.');
         },
       },
     };
@@ -104,7 +104,8 @@ function PayContent() {
     const rzp = new (window as any).Razorpay(options);
     rzp.on('payment.failed', (failRes: any) => {
       setLaunching(false);
-      setLocalError(failRes?.error?.description || 'Payment failed or was declined.');
+      const desc = failRes?.error?.description || 'Payment failed or was declined.';
+      setLocalError(`${desc} Your order was not placed.`);
     });
     rzp.open();
   }, [key, razorpayOrderId, orderId, amount, orderNumber, paymentType, source, name, email, contact]);
