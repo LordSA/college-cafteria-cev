@@ -86,7 +86,11 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
     } catch {}
   }
 
-  const formatted = (orders || []).map((o: any) => {
+  const validOrders = (orders || []).filter(
+    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+  );
+
+  const formatted = validOrders.map((o: any) => {
     const profile = profilesMap.get(o.customer_id);
     const stage = o.order_stage === 'COLLECTED' || o.order_status === 'completed' || o.order_status === 'COLLECTED' ? 'COLLECTED' : 'ORDER_PLACED';
     return {

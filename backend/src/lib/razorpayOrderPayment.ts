@@ -18,6 +18,240 @@ export type CompleteOrderPaymentResult =
   | { ok: true; order: any; alreadyPaid: boolean }
   | { ok: false; status: number; code: string; message: string };
 
+export interface PendingOrderIntentItem {
+  menu_item_id: string;
+  item_name: string;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+}
+
+export interface PendingOrderIntent {
+  customer_id: string;
+  order_number: string;
+  items: PendingOrderIntentItem[];
+  subtotal: number;
+  total: number;
+  idempotency_key: string | null;
+  session_id: string | null;
+  razorpay_order_id: string;
+  created_at: string;
+}
+
+export function getRazorpayIntentKey(razorpayOrderId: string): string {
+  return `rzp_intent:${razorpayOrderId}`;
+}
+
+export async function readRazorpayOrderIntent(
+  adminClient: any,
+  razorpayOrderId: string
+): Promise<PendingOrderIntent | null> {
+  if (!adminClient || typeof adminClient.from !== 'function' || !razorpayOrderId) return null;
+  try {
+    const storeTable = adminClient.from('store_settings');
+    if (!storeTable || typeof storeTable.select !== 'function') return null;
+    const { data, error } = await storeTable
+      .select('value')
+      .eq('key', getRazorpayIntentKey(razorpayOrderId))
+      .maybeSingle();
+    if (error || !data?.value) return null;
+    return data.value as PendingOrderIntent;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteRazorpayOrderIntent(
+  adminClient: any,
+  razorpayOrderId: string
+): Promise<void> {
+  if (!adminClient || typeof adminClient.from !== 'function' || !razorpayOrderId) return;
+  try {
+    const storeTable = adminClient.from('store_settings');
+    if (storeTable && typeof storeTable.delete === 'function') {
+      await storeTable.delete().eq('key', getRazorpayIntentKey(razorpayOrderId));
+    }
+  } catch {}
+}
+
+export async function materializeOrderFromIntent(input: {
+  adminClient: any;
+  intent: PendingOrderIntent;
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature?: string | null;
+  paymentPayload?: any;
+}): Promise<CompleteOrderPaymentResult> {
+  const {
+    adminClient,
+    intent,
+    razorpayOrderId,
+    razorpayPaymentId,
+    razorpaySignature,
+    paymentPayload,
+  } = input;
+
+  try {
+    const { data: existingPaid } = await adminClient
+      .from('orders')
+      .select('*, order_items(*)')
+      .eq('razorpay_order_id', razorpayOrderId)
+      .maybeSingle();
+
+    if (existingPaid && existingPaid.payment_status === 'paid') {
+      await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
+      return { ok: true, order: existingPaid, alreadyPaid: true };
+    }
+  } catch {}
+
+  const now = new Date().toISOString();
+  const qrToken = intent.order_number || `CAF-${Date.now()}`;
+
+  const { data: createdOrder, error: createErr } = await adminClient
+    .from('orders')
+    .insert({
+      customer_id: intent.customer_id,
+      order_number: intent.order_number,
+      order_stage: 'ORDER_PLACED',
+      order_status: 'ORDER_PLACED',
+      payment_status: 'paid',
+      payment_method: 'razorpay',
+      paid_at: now,
+      confirmed_at: now,
+      qr_verification_token: qrToken,
+      subtotal: intent.subtotal,
+      total: intent.total,
+      idempotency_key: intent.idempotency_key || null,
+      razorpay_order_id: razorpayOrderId,
+      razorpay_payment_id: razorpayPaymentId,
+    })
+    .select('*')
+    .single();
+
+  if (createErr || !createdOrder) {
+    try {
+      const { data: racedOrder } = await adminClient
+        .from('orders')
+        .select('*, order_items(*)')
+        .eq('razorpay_order_id', razorpayOrderId)
+        .maybeSingle();
+      if (racedOrder && racedOrder.payment_status === 'paid') {
+        await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
+        return { ok: true, order: racedOrder, alreadyPaid: true };
+      }
+    } catch {}
+    return {
+      ok: false,
+      status: 500,
+      code: 'ORDER_CREATION_FAILED',
+      message: createErr?.message || 'Failed to confirm paid order',
+    };
+  }
+
+  let insertedItems: any[] = [];
+  if (Array.isArray(intent.items) && intent.items.length > 0) {
+    const itemsWithOrderId = intent.items.map((item) => ({
+      order_id: createdOrder.id,
+      menu_item_id: item.menu_item_id,
+      item_name: item.item_name,
+      unit_price: item.unit_price,
+      quantity: item.quantity,
+      line_total: item.line_total,
+    }));
+
+    const { data: itemsData, error: itemsErr } = await adminClient
+      .from('order_items')
+      .insert(itemsWithOrderId)
+      .select('*');
+
+    if (itemsErr) {
+      try {
+        await adminClient.from('orders').delete().eq('id', createdOrder.id);
+      } catch {}
+      return {
+        ok: false,
+        status: 500,
+        code: 'ORDER_ITEMS_FAILED',
+        message: 'Failed to record paid order items',
+      };
+    }
+    insertedItems = itemsData || [];
+  }
+
+  try {
+    const menuItemIds = (intent.items || []).map((i) => i.menu_item_id).filter(Boolean);
+    if (menuItemIds.length > 0) {
+      const { data: liveMenu } = await adminClient
+        .from('menu_items')
+        .select('id, stock_quantity, track_inventory, is_available')
+        .in('id', menuItemIds);
+
+      const liveMenuMap = new Map<string, any>((liveMenu || []).map((m: any) => [m.id, m]));
+      for (const reqItem of intent.items) {
+        const liveItem = liveMenuMap.get(reqItem.menu_item_id);
+        if (liveItem && liveItem.track_inventory) {
+          const nextStock = Math.max(0, Number(liveItem.stock_quantity ?? 0) - Number(reqItem.quantity || 0));
+          await adminClient
+            .from('menu_items')
+            .update({
+              stock_quantity: nextStock,
+              is_available: nextStock > 0 ? liveItem.is_available : false,
+              updated_at: now,
+            })
+            .eq('id', liveItem.id);
+
+          try {
+            await adminClient.from('inventory_logs').insert({
+              menu_item_id: liveItem.id,
+              quantity_change: -Number(reqItem.quantity || 0),
+              reason: 'order_placed',
+              order_id: createdOrder.id,
+              actor_id: intent.customer_id,
+            });
+          } catch {}
+        }
+      }
+    }
+  } catch {}
+
+  try {
+    await adminClient.from('cart_item_locks').delete().eq('user_id', intent.customer_id);
+    if (intent.session_id) {
+      await adminClient.from('cart_item_locks').delete().eq('session_id', intent.session_id);
+    }
+  } catch {}
+
+  try {
+    const paymentsTable = adminClient.from('payments');
+    if (paymentsTable && typeof paymentsTable.insert === 'function') {
+      await paymentsTable.insert({
+        order_id: createdOrder.id,
+        customer_id: intent.customer_id,
+        provider: 'razorpay',
+        amount: intent.total,
+        currency: 'INR',
+        status: 'captured',
+        razorpay_order_id: razorpayOrderId,
+        razorpay_payment_id: razorpayPaymentId,
+        razorpay_signature: razorpaySignature || null,
+        captured_at: now,
+        payload: paymentPayload || null,
+      });
+    }
+  } catch {}
+
+  await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
+
+  return {
+    ok: true,
+    order: {
+      ...createdOrder,
+      order_items: insertedItems,
+    },
+    alreadyPaid: false,
+  };
+}
+
 export async function completeRazorpayOrderPayment(
   input: CompleteOrderPaymentInput
 ): Promise<CompleteOrderPaymentResult> {
@@ -40,30 +274,46 @@ export async function completeRazorpayOrderPayment(
 
   const { data: order, error: orderErr } = await orderQuery.maybeSingle();
 
-  if (orderErr || !order) {
-    return { ok: false, status: 404, code: 'ORDER_NOT_FOUND', message: 'Order not found' };
+  if (orderErr) {
+    return { ok: false, status: 500, code: 'QUERY_FAILED', message: orderErr.message };
   }
 
-  if (customerId && order.customer_id !== customerId) {
-    return {
-      ok: false,
-      status: 403,
-      code: 'FORBIDDEN',
-      message: 'Access denied: You do not own this order',
-    };
-  }
+  let pendingIntent: PendingOrderIntent | null = null;
+  if (!order) {
+    pendingIntent = await readRazorpayOrderIntent(adminClient, razorpayOrderId);
+    if (!pendingIntent) {
+      return { ok: false, status: 404, code: 'ORDER_NOT_FOUND', message: 'Order not found' };
+    }
+    if (customerId && pendingIntent.customer_id !== customerId) {
+      return {
+        ok: false,
+        status: 403,
+        code: 'FORBIDDEN',
+        message: 'Access denied: You do not own this order',
+      };
+    }
+  } else {
+    if (customerId && order.customer_id !== customerId) {
+      return {
+        ok: false,
+        status: 403,
+        code: 'FORBIDDEN',
+        message: 'Access denied: You do not own this order',
+      };
+    }
 
-  if (order.razorpay_order_id && order.razorpay_order_id !== razorpayOrderId) {
-    return {
-      ok: false,
-      status: 400,
-      code: 'INVALID_ORDER_LINKAGE',
-      message: 'Payment does not correspond to this order',
-    };
-  }
+    if (order.razorpay_order_id && order.razorpay_order_id !== razorpayOrderId) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'INVALID_ORDER_LINKAGE',
+        message: 'Payment does not correspond to this order',
+      };
+    }
 
-  if (order.payment_status === 'paid') {
-    return { ok: true, order, alreadyPaid: true };
+    if (order.payment_status === 'paid') {
+      return { ok: true, order, alreadyPaid: true };
+    }
   }
 
   const keySecret = env.RAZORPAY_KEY_SECRET;
@@ -120,6 +370,17 @@ export async function completeRazorpayOrderPayment(
       code: 'PAYMENT_NOT_CAPTURED',
       message: `Payment state is ${paymentDetails.status}`,
     };
+  }
+
+  if (!order && pendingIntent) {
+    return materializeOrderFromIntent({
+      adminClient,
+      intent: pendingIntent,
+      razorpayOrderId,
+      razorpayPaymentId,
+      razorpaySignature,
+      paymentPayload: paymentDetails,
+    });
   }
 
   const qrToken = order.order_number || order.qr_verification_token || `CAF-${Date.now()}`;

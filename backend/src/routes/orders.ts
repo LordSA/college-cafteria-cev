@@ -12,6 +12,9 @@ import {
 import {
   applyPayLaterSettlementOrders,
   completeRazorpayOrderPayment,
+  deleteRazorpayOrderIntent,
+  getRazorpayIntentKey,
+  readRazorpayOrderIntent,
 } from '../lib/razorpayOrderPayment';
 
 const OrderItemInputSchema = z.object({
@@ -470,6 +473,60 @@ customerOrdersRouter.post(
       } else {
         razorpayOrderId = `order_sim_${Date.now()}`;
       }
+
+      const intentPayload = {
+        customer_id: user.id,
+        order_number: orderNumber,
+        items: orderItemsToInsert,
+        subtotal: calculatedTotal,
+        total: calculatedTotal,
+        idempotency_key: idempotencyKey,
+        session_id: headerSession ? String(headerSession) : null,
+        razorpay_order_id: razorpayOrderId,
+        created_at: new Date().toISOString(),
+      };
+
+      try {
+        const storeTable = adminClient.from('store_settings');
+        if (storeTable && typeof storeTable.upsert === 'function') {
+          await storeTable.upsert(
+            {
+              key: getRazorpayIntentKey(razorpayOrderId),
+              value: intentPayload,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'key' }
+          );
+        } else if (storeTable && typeof storeTable.insert === 'function') {
+          await storeTable.insert({
+            key: getRazorpayIntentKey(razorpayOrderId),
+            value: intentPayload,
+            updated_at: new Date().toISOString(),
+          });
+        }
+      } catch {}
+
+      return c.json(
+        {
+          success: true,
+          data: {
+            id: null,
+            order_id: null,
+            pending_payment: true,
+            order_number: orderNumber,
+            subtotal: calculatedTotal,
+            total: calculatedTotal,
+            items: orderItemsToInsert,
+            is_idempotent_replay: false,
+            razorpay_order_id: razorpayOrderId,
+            razorpay_key_id: c.env?.RAZORPAY_KEY_ID || null,
+            key_id: c.env?.RAZORPAY_KEY_ID || null,
+            amount: calculatedTotal,
+            currency: 'INR',
+          },
+        },
+        201
+      );
     }
 
     const isPayLater = paymentMethod === 'pay_later';
@@ -647,6 +704,64 @@ customerOrdersRouter.post(
   }
 );
 
+customerOrdersRouter.post(
+  '/cancel-intent',
+  zValidator(
+    'json',
+    z.object({
+      razorpay_order_id: z.string().min(1, 'Razorpay order ID required'),
+    })
+  ),
+  async (c) => {
+    const user = c.get('user');
+    const { razorpay_order_id } = c.req.valid('json');
+    const adminClient = getSupabaseAdminClient(c.env);
+
+    if (adminClient) {
+      const intent = await readRazorpayOrderIntent(adminClient, razorpay_order_id);
+      if (!intent || intent.customer_id === user.id) {
+        await deleteRazorpayOrderIntent(adminClient, razorpay_order_id);
+      }
+    }
+
+    return c.json({ success: true, data: { cancelled: true } });
+  }
+);
+
+customerOrdersRouter.get('/intent-status/:razorpayOrderId', async (c) => {
+  const user = c.get('user');
+  const razorpayOrderId = c.req.param('razorpayOrderId');
+  const adminClient = getSupabaseAdminClient(c.env);
+
+  if (!adminClient || !razorpayOrderId) {
+    return c.json({ success: true, data: { paid: false } });
+  }
+
+  try {
+    const { data: order } = await adminClient
+      .from('orders')
+      .select('*, order_items(*)')
+      .eq('razorpay_order_id', razorpayOrderId)
+      .eq('customer_id', user.id)
+      .maybeSingle();
+
+    if (order && order.payment_status === 'paid') {
+      return c.json({
+        success: true,
+        data: {
+          paid: true,
+          order: {
+            ...order,
+            items: order.order_items || [],
+          },
+        },
+      });
+    }
+  } catch {}
+
+  return c.json({ success: true, data: { paid: false } });
+});
+
 customerOrdersRouter.get('/me', async (c) => {
   const user = c.get('user');
   const adminClient = getSupabaseAdminClient(c.env);
@@ -671,7 +786,11 @@ customerOrdersRouter.get('/me', async (c) => {
     );
   }
 
-  const formatted = (orders || []).map((o: any) => ({
+  const validOrders = (orders || []).filter(
+    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+  );
+
+  const formatted = validOrders.map((o: any) => ({
     ...o,
     order_stage: o.order_stage === 'COLLECTED' || o.order_status === 'completed' || o.order_status === 'COLLECTED' ? 'COLLECTED' : 'ORDER_PLACED',
     items: o.order_items || [],

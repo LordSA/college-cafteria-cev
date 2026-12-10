@@ -2,7 +2,11 @@ import { Hono } from 'hono';
 import type { Env, AuthContextVariables } from '../types/env';
 import { getSupabaseAdminClient } from '../lib/supabase';
 import { verifyRazorpayWebhookSignature } from '../lib/razorpay';
-import { applyPayLaterSettlementOrders } from '../lib/razorpayOrderPayment';
+import {
+  applyPayLaterSettlementOrders,
+  materializeOrderFromIntent,
+  readRazorpayOrderIntent,
+} from '../lib/razorpayOrderPayment';
 
 export const webhooksRouter = new Hono<{
   Bindings: Env;
@@ -121,35 +125,46 @@ webhooksRouter.post('/razorpay', async (c) => {
             })
             .eq('razorpay_order_id', razorpayOrderId);
         } else {
-          let settlementCustomerId =
-            paymentEntity?.notes?.type === 'pay_later_settlement'
-              ? String(paymentEntity?.notes?.customer_id || '')
-              : '';
-          let settlementAmount = Number(paymentEntity?.amount || 0);
-
-          try {
-            const { data: paymentRow } = await adminClient
-              .from('payments')
-              .select('customer_id, amount')
-              .eq('razorpay_order_id', razorpayOrderId)
-              .maybeSingle();
-
-            if (paymentRow?.customer_id) {
-              settlementCustomerId = paymentRow.customer_id;
-            }
-            if (paymentRow?.amount && paymentRow.amount > 0) {
-              settlementAmount = paymentRow.amount;
-            }
-          } catch {}
-
-          if (settlementCustomerId && settlementAmount > 0 && razorpayPaymentId) {
-            await applyPayLaterSettlementOrders({
+          const pendingIntent = await readRazorpayOrderIntent(adminClient, razorpayOrderId);
+          if (pendingIntent && razorpayPaymentId) {
+            await materializeOrderFromIntent({
               adminClient,
-              customerId: settlementCustomerId,
-              amount: settlementAmount,
+              intent: pendingIntent,
               razorpayOrderId,
               razorpayPaymentId,
+              paymentPayload: paymentEntity || event.payload,
             });
+          } else {
+            let settlementCustomerId =
+              paymentEntity?.notes?.type === 'pay_later_settlement'
+                ? String(paymentEntity?.notes?.customer_id || '')
+                : '';
+            let settlementAmount = Number(paymentEntity?.amount || 0);
+
+            try {
+              const { data: paymentRow } = await adminClient
+                .from('payments')
+                .select('customer_id, amount')
+                .eq('razorpay_order_id', razorpayOrderId)
+                .maybeSingle();
+
+              if (paymentRow?.customer_id) {
+                settlementCustomerId = paymentRow.customer_id;
+              }
+              if (paymentRow?.amount && paymentRow.amount > 0) {
+                settlementAmount = paymentRow.amount;
+              }
+            } catch {}
+
+            if (settlementCustomerId && settlementAmount > 0 && razorpayPaymentId) {
+              await applyPayLaterSettlementOrders({
+                adminClient,
+                customerId: settlementCustomerId,
+                amount: settlementAmount,
+                razorpayOrderId,
+                razorpayPaymentId,
+              });
+            }
           }
         }
       }

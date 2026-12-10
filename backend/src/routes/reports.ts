@@ -122,7 +122,9 @@ adminReportsRouter.get('/stats', async (c) => {
     );
   }
 
-  const allFetchedOrders = ordersRes.data || [];
+  const allFetchedOrders = (ordersRes.data || []).filter(
+    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+  );
   const startMs = startDate.getTime();
   const orderList = allFetchedOrders.filter((o: any) => new Date(o.created_at).getTime() >= startMs);
   const allPaidOrders = allFetchedOrders.filter((o: any) => o.payment_status === 'paid');
@@ -628,7 +630,9 @@ adminReportsRouter.get('/teachers/:id/ledger', async (c) => {
     settlementPayments = payRows || [];
   } catch {}
 
-  const orderList = orders || [];
+  const orderList = (orders || []).filter(
+    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+  );
   const payLaterOrders = orderList.filter((o: any) => o.payment_method === 'pay_later');
   const payLaterUnpaidPaise = payLaterOrders
     .filter((o: any) => o.payment_status !== 'paid')
@@ -759,7 +763,9 @@ adminReportsRouter.get('/export', async (c) => {
     );
   }
 
-  const orderList = orders || [];
+  const orderList = (orders || []).filter(
+    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+  );
   const customerIds = Array.from(new Set(orderList.map((o: any) => o.customer_id).filter(Boolean)));
   const customerMap = new Map<string, any>();
 
@@ -848,6 +854,101 @@ adminReportsRouter.get('/export', async (c) => {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       'Content-Disposition': `attachment; filename="${filename}"`,
       'Cache-Control': 'no-cache, no-store, must-revalidate',
+    },
+  });
+});
+
+adminReportsRouter.get('/today-sales-sheet', async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const { startDate, endDate } = getDateRangeBounds('daily');
+
+  const { data: orders, error: ordersErr } = await adminClient
+    .from('orders')
+    .select('id, total, payment_status, payment_method, created_at, order_items(menu_item_id, item_name, unit_price, quantity, line_total)')
+    .gte('created_at', startDate.toISOString())
+    .lte('created_at', endDate.toISOString())
+    .order('created_at', { ascending: true });
+
+  if (ordersErr) {
+    return c.json(
+      { success: false, error: { code: 'QUERY_FAILED', message: ordersErr.message } },
+      500
+    );
+  }
+
+  const validOrders = (orders || []).filter(
+    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+  );
+
+  const grouped = new Map<
+    string,
+    {
+      item_name: string;
+      count: number;
+      unit_price: number;
+      total_rate: number;
+    }
+  >();
+
+  for (const order of validOrders) {
+    const orderItems = Array.isArray((order as any).order_items) ? (order as any).order_items : [];
+    for (const line of orderItems) {
+      const name = String(line?.item_name || 'Item').trim() || 'Item';
+      const qty = Math.max(0, Number(line?.quantity || 0));
+      if (qty <= 0) continue;
+      const lineTotal = Number(line?.line_total || 0);
+      const unitPrice = Number(line?.unit_price || (qty > 0 ? Math.round(lineTotal / qty) : 0));
+      const key = `${name.toLowerCase()}::${unitPrice}`;
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.count += qty;
+        existing.total_rate = existing.unit_price * existing.count;
+      } else {
+        grouped.set(key, {
+          item_name: name,
+          count: qty,
+          unit_price: unitPrice,
+          total_rate: unitPrice * qty,
+        });
+      }
+    }
+  }
+
+  const items = Array.from(grouped.values()).sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count;
+    return a.item_name.localeCompare(b.item_name);
+  });
+
+  const totalIncomePaise = items.reduce((sum, item) => sum + item.total_rate, 0);
+  const now = new Date();
+  const dateLabel = now.toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+  const timeLabel = now.toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  return c.json({
+    success: true,
+    data: {
+      date_label: dateLabel,
+      generated_at_label: timeLabel,
+      orders_count: validOrders.length,
+      items,
+      total_income_paise: totalIncomePaise,
     },
   });
 });
