@@ -858,31 +858,40 @@ adminReportsRouter.get('/export', async (c) => {
   });
 });
 
-adminReportsRouter.get('/today-sales-sheet', async (c) => {
-  const adminClient = getSupabaseAdminClient(c.env);
-  if (!adminClient) {
-    return c.json(
-      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
-      500
-    );
+function getIstDateBoundsFromStrings(startStr: string, endStr: string): { startDate: Date; endDate: Date } | null {
+  const sMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startStr.trim());
+  const eMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(endStr.trim());
+  if (!sMatch || !eMatch) return null;
+
+  const sy = Number(sMatch[1]);
+  const sm = Number(sMatch[2]) - 1;
+  const sd = Number(sMatch[3]);
+  const ey = Number(eMatch[1]);
+  const em = Number(eMatch[2]) - 1;
+  const ed = Number(eMatch[3]);
+
+  const startDate = getIstMidnightUtc(sy, sm, sd);
+  const endNextMidnight = getIstMidnightUtc(ey, em, ed + 1);
+  const endDate = new Date(endNextMidnight.getTime() - 1);
+  if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()) || startDate > endDate) {
+    return null;
   }
+  return { startDate, endDate };
+}
 
-  const { startDate, endDate } = getDateRangeBounds('daily');
+function formatShortIstDate(dateStr: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!m) return dateStr;
+  const utc = getIstMidnightUtc(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1);
+  return utc.toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
-  const { data: orders, error: ordersErr } = await adminClient
-    .from('orders')
-    .select('id, total, payment_status, payment_method, created_at, order_items(menu_item_id, item_name, unit_price, quantity, line_total)')
-    .gte('created_at', startDate.toISOString())
-    .lte('created_at', endDate.toISOString())
-    .order('created_at', { ascending: true });
-
-  if (ordersErr) {
-    return c.json(
-      { success: false, error: { code: 'QUERY_FAILED', message: ordersErr.message } },
-      500
-    );
-  }
-
+function aggregateSalesSheet(orders: any[]) {
   const validOrders = (orders || []).filter(
     (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
   );
@@ -927,6 +936,40 @@ adminReportsRouter.get('/today-sales-sheet', async (c) => {
   });
 
   const totalIncomePaise = items.reduce((sum, item) => sum + item.total_rate, 0);
+
+  return {
+    ordersCount: validOrders.length,
+    items,
+    totalIncomePaise,
+  };
+}
+
+adminReportsRouter.get('/today-sales-sheet', async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const { startDate, endDate } = getDateRangeBounds('daily');
+
+  const { data: orders, error: ordersErr } = await adminClient
+    .from('orders')
+    .select('id, total, payment_status, payment_method, created_at, order_items(menu_item_id, item_name, unit_price, quantity, line_total)')
+    .gte('created_at', startDate.toISOString())
+    .lte('created_at', endDate.toISOString())
+    .order('created_at', { ascending: true });
+
+  if (ordersErr) {
+    return c.json(
+      { success: false, error: { code: 'QUERY_FAILED', message: ordersErr.message } },
+      500
+    );
+  }
+
+  const summary = aggregateSalesSheet(orders || []);
   const now = new Date();
   const dateLabel = now.toLocaleDateString('en-IN', {
     timeZone: 'Asia/Kolkata',
@@ -946,9 +989,166 @@ adminReportsRouter.get('/today-sales-sheet', async (c) => {
     data: {
       date_label: dateLabel,
       generated_at_label: timeLabel,
-      orders_count: validOrders.length,
-      items,
-      total_income_paise: totalIncomePaise,
+      orders_count: summary.ordersCount,
+      items: summary.items,
+      total_income_paise: summary.totalIncomePaise,
+    },
+  });
+});
+
+adminReportsRouter.get('/sales-sheet', async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const mode = (c.req.query('mode') || 'day').toLowerCase();
+  const nowIst = toIstParts(new Date());
+  const todayStr = nowIst.dateKey;
+
+  let startDate: Date;
+  let endDate: Date;
+  let periodLabel = '';
+  let selectedDateSet: Set<string> | null = null;
+
+  if (mode === 'day') {
+    const d = c.req.query('date') || todayStr;
+    const bounds = getIstDateBoundsFromStrings(d, d);
+    if (!bounds) {
+      return c.json(
+        { success: false, error: { code: 'INVALID_DATE_FILTER', message: 'Invalid date selected' } },
+        400
+      );
+    }
+    startDate = bounds.startDate;
+    endDate = bounds.endDate;
+    periodLabel = formatShortIstDate(d);
+  } else if (mode === 'hour') {
+    const d = c.req.query('date') || todayStr;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.trim());
+    if (!m) {
+      return c.json(
+        { success: false, error: { code: 'INVALID_DATE_FILTER', message: 'Invalid date for hour range' } },
+        400
+      );
+    }
+    const startHr = Math.min(23, Math.max(0, parseInt(c.req.query('start_hour') ?? '0', 10) || 0));
+    const endHr = Math.min(23, Math.max(startHr, parseInt(c.req.query('end_hour') ?? String(startHr), 10) || startHr));
+    const dayMidnight = getIstMidnightUtc(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    startDate = new Date(dayMidnight.getTime() + startHr * 60 * 60 * 1000);
+    endDate = new Date(dayMidnight.getTime() + (endHr + 1) * 60 * 60 * 1000 - 1);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    periodLabel = `${formatShortIstDate(d)} (${pad(startHr)}:00-${pad(endHr)}:59)`;
+  } else if (mode === 'week' || mode === 'range') {
+    const s = c.req.query('start_date') || todayStr;
+    const e = c.req.query('end_date') || s;
+    const bounds = getIstDateBoundsFromStrings(s, e);
+    if (!bounds) {
+      return c.json(
+        { success: false, error: { code: 'INVALID_DATE_FILTER', message: 'Invalid start or end date' } },
+        400
+      );
+    }
+    startDate = bounds.startDate;
+    endDate = bounds.endDate;
+    periodLabel = s === e ? formatShortIstDate(s) : `${formatShortIstDate(s)} - ${formatShortIstDate(e)}`;
+  } else if (mode === 'month') {
+    const monthStr = c.req.query('month') || todayStr.slice(0, 7);
+    const m = /^(\d{4})-(\d{2})$/.exec(monthStr.trim());
+    if (!m) {
+      return c.json(
+        { success: false, error: { code: 'INVALID_DATE_FILTER', message: 'Invalid month (expected YYYY-MM)' } },
+        400
+      );
+    }
+    const year = Number(m[1]);
+    const monthIdx = Number(m[2]) - 1;
+    startDate = getIstMidnightUtc(year, monthIdx, 1);
+    endDate = new Date(getIstMidnightUtc(year, monthIdx + 1, 1).getTime() - 1);
+    const midMonth = new Date(Date.UTC(year, monthIdx, 15));
+    periodLabel = midMonth.toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      month: 'long',
+      year: 'numeric',
+    });
+  } else if (mode === 'dates') {
+    const rawDates = (c.req.query('dates') || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s));
+    const uniqueSorted = Array.from(new Set(rawDates)).sort();
+    if (uniqueSorted.length === 0) {
+      return c.json(
+        { success: false, error: { code: 'INVALID_DATE_FILTER', message: 'Select at least one valid date' } },
+        400
+      );
+    }
+    selectedDateSet = new Set(uniqueSorted);
+    const bounds = getIstDateBoundsFromStrings(uniqueSorted[0]!, uniqueSorted[uniqueSorted.length - 1]!);
+    if (!bounds) {
+      return c.json(
+        { success: false, error: { code: 'INVALID_DATE_FILTER', message: 'Invalid date selection' } },
+        400
+      );
+    }
+    startDate = bounds.startDate;
+    endDate = bounds.endDate;
+    const formatted = uniqueSorted.map((d) => {
+      const part = formatShortIstDate(d).split(' ').slice(0, 2).join(' ');
+      return part;
+    });
+    periodLabel = formatted.length <= 4 ? formatted.join(', ') : `${formatted.slice(0, 3).join(', ')} +${formatted.length - 3} more`;
+  } else {
+    return c.json(
+      { success: false, error: { code: 'INVALID_DATE_FILTER', message: 'Unsupported sales sheet mode' } },
+      400
+    );
+  }
+
+  const { data: orders, error: ordersErr } = await adminClient
+    .from('orders')
+    .select('id, total, payment_status, payment_method, created_at, order_items(menu_item_id, item_name, unit_price, quantity, line_total)')
+    .gte('created_at', startDate.toISOString())
+    .lte('created_at', endDate.toISOString())
+    .order('created_at', { ascending: true });
+
+  if (ordersErr) {
+    return c.json(
+      { success: false, error: { code: 'QUERY_FAILED', message: ordersErr.message } },
+      500
+    );
+  }
+
+  let filteredOrders = orders || [];
+  if (selectedDateSet) {
+    filteredOrders = filteredOrders.filter((o: any) => {
+      const dateKey = toIstParts(o.created_at).dateKey;
+      return selectedDateSet!.has(dateKey);
+    });
+  }
+
+  const summary = aggregateSalesSheet(filteredOrders);
+  const now = new Date();
+  const timeLabel = now.toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  return c.json({
+    success: true,
+    data: {
+      title: 'SALES DATASHEET',
+      mode,
+      date_label: periodLabel,
+      generated_at_label: timeLabel,
+      orders_count: summary.ordersCount,
+      items: summary.items,
+      total_income_paise: summary.totalIncomePaise,
     },
   });
 });

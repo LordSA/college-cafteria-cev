@@ -1,4 +1,4 @@
-import { loadPrinterSettings } from './printerSettings';
+import { loadPrinterSettings, type PrintDispatchMode } from './printerSettings';
 import { extractSerialPortUsbIds, parseSerialPortIndex } from './serialScanner';
 
 export interface ThermalReceiptItemInput {
@@ -825,6 +825,7 @@ export interface TodaySalesSheetRow {
 }
 
 export interface TodaySalesSheetInput {
+  title?: string;
   dateLabel: string;
   generatedAtLabel: string;
   ordersCount: number;
@@ -852,6 +853,7 @@ export async function renderTodaySalesSheetPng(
   const mCtx = measureCanvas.getContext('2d')!;
   mCtx.font = `400 ${21 * S}px ${RECEIPT_MONO_FONT}`;
 
+  const periodLines = wrapTextLines(mCtx, input.dateLabel || '', Math.round(contentWidth * 0.72));
   const prewrappedRows = input.items.map((row) => {
     const wrappedName = wrapTextLines(mCtx, row.item_name, nameMaxWidth);
     return {
@@ -866,7 +868,7 @@ export async function renderTodaySalesSheetPng(
   let estimatedHeight = 20 * S;
   estimatedHeight += logoImg ? 78 * S : 10 * S;
   estimatedHeight += 76 * S;
-  estimatedHeight += 108 * S;
+  estimatedHeight += 76 * S + Math.max(1, periodLines.length) * 28 * S;
   estimatedHeight += 42 * S;
   if (prewrappedRows.length === 0) {
     estimatedHeight += 42 * S;
@@ -903,7 +905,7 @@ export async function renderTodaySalesSheetPng(
 
   ctx.textAlign = 'center';
   ctx.font = `600 ${21 * S}px ${RECEIPT_MONO_FONT}`;
-  ctx.fillText("TODAY'S SALES SHEET", W / 2, y);
+  ctx.fillText((input.title || "TODAY'S SALES SHEET").toUpperCase(), W / 2, y);
   y += 30 * S;
 
   drawDashedLine(ctx, sidePad, rightX, y);
@@ -919,7 +921,18 @@ export async function renderTodaySalesSheetPng(
     y += 28 * S;
   };
 
-  drawKv('Date:', input.dateLabel);
+  if (periodLines.length <= 1) {
+    drawKv('Period:', periodLines[0] || input.dateLabel);
+  } else {
+    ctx.textAlign = 'left';
+    ctx.font = `400 ${21 * S}px ${RECEIPT_MONO_FONT}`;
+    ctx.fillText('Period:', sidePad, y);
+    periodLines.forEach((line) => {
+      ctx.textAlign = 'right';
+      ctx.fillText(line, rightX, y);
+      y += 26 * S;
+    });
+  }
   drawKv('Printed:', input.generatedAtLabel);
   drawKv('Orders:', String(input.ordersCount));
 
@@ -1007,9 +1020,9 @@ export function buildTodaySalesPlainTextLines(input: TodaySalesSheetInput): stri
 
   const lines: string[] = [
     centerLine('CAFETERIA CEV'),
-    centerLine("TODAY'S SALES SHEET"),
+    centerLine((input.title || "TODAY'S SALES SHEET").toUpperCase()),
     divider,
-    kvLine('Date:', input.dateLabel),
+    kvLine('Period:', input.dateLabel),
     kvLine('Printed:', input.generatedAtLabel),
     kvLine('Orders:', String(input.ordersCount)),
     divider,
@@ -1118,25 +1131,34 @@ function printPngDataUrlInHidden80mmFrame(dataUrl: string): Promise<void> {
   });
 }
 
-export async function printTodaySalesSheet(input: TodaySalesSheetInput): Promise<void> {
+export async function printTodaySalesSheet(
+  input: TodaySalesSheetInput,
+  dispatchOverride?: PrintDispatchMode
+): Promise<{ method: 'direct' | 'spool' }> {
   const settings = loadPrinterSettings();
+  const effectiveDispatch = dispatchOverride || settings.printDispatchMode;
   const { canvas, dataUrl } = await renderTodaySalesSheetPng(input, settings.printMarginMm);
   const copies = Math.max(1, settings.copies || 1);
   const preferredId = settings.selectedPrinterId || undefined;
   const baudRate = settings.serialBaudRate || 115200;
 
-  if (settings.printDispatchMode !== 'system_spooler') {
+  if (effectiveDispatch !== 'system_spooler') {
     const directRes =
       settings.printMode === 'text'
         ? await printTextViaEscPosIfPaired(buildTodaySalesPlainTextLines(input), preferredId, copies, baudRate)
         : await printCanvasViaEscPosIfPaired(canvas, preferredId, copies, baudRate);
 
     if (directRes.ok) {
-      return;
+      return { method: 'direct' };
+    }
+
+    if (effectiveDispatch === 'direct_hardware') {
+      throw new Error(directRes.error || 'No direct USB or Serial/COM receipt printer paired.');
     }
   }
 
   await printPngDataUrlInHidden80mmFrame(dataUrl);
+  return { method: 'spool' };
 }
 
 export async function fetchAndPrintTodaySalesSheet(

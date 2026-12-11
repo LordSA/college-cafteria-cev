@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
+import { DeveloperPrintDatasheetTab } from '../../components/DeveloperPrintDatasheetTab';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import {
   Loader2,
@@ -167,7 +168,7 @@ export default function DeveloperPage() {
   const router = useRouter();
   const { adminUser, isDeveloper, loading: authLoading, session } = useAdminAuth();
 
-  const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'api_status' | 'payments' | 'smtp' | 'qr_expiry' | 'download_config'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'api_status' | 'payments' | 'smtp' | 'qr_expiry' | 'download_config' | 'print_datasheet'>('users');
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [healthData, setHealthData] = useState<SystemHealthData | null>(null);
   const [paymentTelemetry, setPaymentTelemetry] = useState<PaymentTelemetryData | null>(null);
@@ -1010,6 +1011,16 @@ export default function DeveloperPage() {
                   }`}
               >
                 <span>APK Configure</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('print_datasheet')}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'print_datasheet'
+                  ? 'bg-[#F47721] text-white shadow-xs'
+                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  }`}
+              >
+                <span>Print Datasheet</span>
               </button>
             </div>
 
@@ -2190,6 +2201,10 @@ export default function DeveloperPage() {
                   </div>
                 </form>
               </div>
+            )}
+
+            {activeTab === 'print_datasheet' && (
+              <DeveloperPrintDatasheetTab accessToken={session?.access_token} />
             )}
 
             {showNewReleaseModal && (
