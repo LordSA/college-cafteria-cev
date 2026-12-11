@@ -1204,4 +1204,73 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     });
     expect(body.data.total_income_paise).toBe(15500);
   });
+
+  it('GET /api/v1/admin/reports/sales-sheet filters multi-date IST selection accurately', async () => {
+    const devUser = createMockUser('dev-sheet-1', 'dev@campus.edu');
+    const devProfile = createMockProfile('dev-sheet-1', 'developer');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: devUser,
+      profile: devProfile,
+    });
+
+    const mockMultiDateDb = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          gte: vi.fn().mockReturnValue({
+            lte: vi.fn().mockReturnValue({
+              order: vi.fn().mockResolvedValue({
+                data: [
+                  {
+                    id: 'd1',
+                    payment_status: 'paid',
+                    payment_method: 'razorpay',
+                    created_at: '2026-12-03T06:00:00.000Z',
+                    order_items: [{ item_name: 'Biriyani', unit_price: 9000, quantity: 2, line_total: 18000 }],
+                  },
+                  {
+                    id: 'd2',
+                    payment_status: 'paid',
+                    payment_method: 'razorpay',
+                    created_at: '2026-12-04T06:00:00.000Z',
+                    order_items: [{ item_name: 'Skipped Day Item', unit_price: 5000, quantity: 5, line_total: 25000 }],
+                  },
+                  {
+                    id: 'd3',
+                    payment_status: 'paid',
+                    payment_method: 'razorpay',
+                    created_at: '2026-12-05T06:00:00.000Z',
+                    order_items: [{ item_name: 'Biriyani', unit_price: 9000, quantity: 1, line_total: 9000 }],
+                  },
+                ],
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockMultiDateDb as any);
+
+    const res = await app.request('/api/v1/admin/reports/sales-sheet?mode=dates&dates=2026-12-03,2026-12-05', {
+      headers: { Authorization: 'Bearer dev-token' },
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data.mode).toBe('dates');
+    expect(body.data.orders_count).toBe(2);
+    expect(body.data.items).toEqual([
+      {
+        item_name: 'Biriyani',
+        count: 3,
+        unit_price: 9000,
+        total_rate: 27000,
+      },
+    ]);
+    expect(body.data.total_income_paise).toBe(27000);
+  });
 });
