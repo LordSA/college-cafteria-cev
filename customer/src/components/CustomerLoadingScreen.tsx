@@ -1,93 +1,97 @@
 'use client';
 
+import { useId } from 'react';
+
 export function CustomerLoadingScreen({
   message,
 }: {
   message?: string;
 }) {
+  const uid = useId().replace(/:/g, '');
+  const innerShadowId = `plate-inner-shadow-${uid}`;
+
   return (
     <div
-      className="min-h-screen w-full bg-[#FFE680] dark:bg-[#12110E] text-[#1E0902] dark:text-[#F5EFEA] flex flex-col items-center justify-center px-6 select-none transition-colors duration-200"
-      aria-label={message || 'loading'}
+      className="min-h-screen w-full bg-gradient-to-b from-[#FF9C3B] via-[#FF7337] to-[#FF4C33] dark:from-[#E47B27] dark:via-[#DD5B28] dark:to-[#CA3722] text-white flex flex-col items-center justify-center px-6 select-none transition-colors duration-200"
+      role="status"
+      aria-live="polite"
+      aria-label={message || 'Loading'}
     >
-      <div className="flex flex-col items-center text-center">
-        <svg
-          viewBox="0 0 420 270"
-          className="w-28 sm:w-32 h-auto overflow-visible"
-          role="img"
-          aria-label="Cafeteria CEV Loading"
+      <div className="flex flex-col items-center justify-center text-center">
+        <div
+          className="relative flex items-center justify-center w-36 h-36 sm:w-44 sm:h-44"
+          style={{
+            filter:
+              'drop-shadow(3px 3px 4.5px rgba(0, 0, 0, 0.2)) drop-shadow(11px 13px 8.5px rgba(0, 0, 0, 0.14))',
+          }}
         >
-          <defs>
-            <linearGradient id="mugLiquidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#FFA245" />
-              <stop offset="100%" stopColor="#FF6B3D" />
-            </linearGradient>
-            <clipPath id="mugCavityClip">
-              <path d="M 38 22 Q 38 14 46 14 L 288 14 Q 296 14 296 22 L 296 156 Q 296 240 212 240 L 122 240 Q 38 240 38 156 Z" />
-            </clipPath>
-          </defs>
+          <svg
+            viewBox="0 0 145 145"
+            className="absolute w-[60.4%] h-[60.4%]"
+            aria-hidden="true"
+          >
+            <circle cx="72.375" cy="72.375" r="72.375" fill="#FAFAF9" />
+          </svg>
 
-          <g clipPath="url(#mugCavityClip)">
-            <rect
-              x="36"
-              y="12"
-              width="264"
-              height="232"
-              className="fill-white dark:fill-[#1D1B17]"
-            />
-            <path
-              className="animate-mug-wave-back"
-              fill="#F6BC86"
-              d="M -60 146 Q 5 110 70 146 T 200 146 T 330 146 T 460 146 T 590 146 L 590 270 L -60 270 Z"
-            />
-            <path
-              className="animate-mug-wave-front"
-              fill="url(#mugLiquidGrad)"
-              d="M -60 134 Q 5 112 70 134 T 200 134 T 330 134 T 460 134 T 590 134 L 590 270 L -60 270 Z"
-            />
-          </g>
+          <svg
+            viewBox="0 0 100 100"
+            className="absolute w-[41.7%] h-[41.7%]"
+            aria-hidden="true"
+          >
+            <defs>
+              <filter
+                id={innerShadowId}
+                x="-10%"
+                y="-10%"
+                width="125%"
+                height="125%"
+                filterUnits="objectBoundingBox"
+                colorInterpolationFilters="sRGB"
+              >
+                <feFlood floodOpacity="0" result="BackgroundImageFix" />
+                <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+                <feColorMatrix
+                  in="SourceAlpha"
+                  type="matrix"
+                  values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+                  result="hardAlpha"
+                />
+                <feMorphology radius="0.75" operator="dilate" in="SourceAlpha" result="innerDilate" />
+                <feOffset dx="2.25" dy="2.25" />
+                <feGaussianBlur stdDeviation="6" />
+                <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
+                <feColorMatrix
+                  type="matrix"
+                  values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"
+                />
+                <feBlend mode="normal" in2="shape" result="innerShadowEffect" />
+              </filter>
+            </defs>
+            <g filter={`url(#${innerShadowId})`}>
+              <circle cx="50" cy="50" r="50" fill="#FAFAF9" />
+            </g>
+          </svg>
 
-          <path
-            d="M 38 22 Q 38 14 46 14 L 288 14 Q 296 14 296 22 L 296 156 Q 296 240 212 240 L 122 240 Q 38 240 38 156 Z"
-            fill="none"
-            className="stroke-[#2F0E03] dark:stroke-[#F5EFEA]"
-            strokeWidth="15"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          <svg
+            viewBox="0 0 240 240"
+            className="absolute inset-0 w-full h-full animate-plate-orbit"
+            role="img"
+            aria-label="Cafeteria CEV Loading"
+          >
+            <g transform="translate(13.6 10.69) rotate(-25 106.4 109.31)">
+              <path
+                d="M89.5175 6.93018C86.2175 7.54518 80.1425 9.18018 76.0175 10.5527C71.8925 11.9252 65.6525 14.4827 62.1425 16.2452C58.6325 18.0002 53.57 20.7902 50.8925 22.4477C46.1 25.4027 45.935 25.4402 41.1425 24.8852C37.3775 24.4427 35.7575 24.5702 34.0175 25.4627C32.78 26.0927 30.5375 27.9002 29.0375 29.4827C27.5375 31.0652 25.7675 33.4502 25.1 34.7927C24.4325 36.1352 23.885 37.9877 23.87 38.9177C23.855 39.8477 24.4475 41.1902 25.1825 41.8952C26.1125 42.8027 27.755 43.1927 30.6425 43.1927C33.26 43.1927 35.9375 42.6377 37.9775 41.6627C39.7475 40.8152 42.1925 39.2177 43.4225 38.1152C44.645 37.0052 45.8375 35.0927 46.07 33.8552C46.295 32.6177 46.8875 30.6377 47.375 29.4527C47.9225 28.1477 49.88 26.3327 52.3925 24.8177C54.6575 23.4527 60.065 20.6402 64.3925 18.5702C68.72 16.5077 75.1325 13.9802 78.6425 12.9677C82.1525 11.9477 88.565 10.5827 92.8925 9.93018C97.22 9.27768 103.805 8.74518 107.517 8.74518C111.23 8.74518 117.815 9.27768 122.142 9.92268C126.47 10.5677 133.22 12.1277 137.142 13.3802C141.065 14.6327 146.802 16.8602 149.892 18.3302C152.99 19.8077 158.555 23.0477 162.267 25.5302C165.98 28.0202 172.22 33.2777 176.142 37.2077C180.065 41.1377 184.992 46.8827 187.1 49.9802C189.215 53.0702 192.117 57.7952 193.557 60.4802C194.997 63.1652 197.442 68.7302 198.987 72.8552C200.532 76.9802 202.452 83.2277 203.247 86.7302C204.117 90.5252 204.882 97.5077 205.152 103.98C205.415 110.438 205.257 117.45 204.755 121.23C204.297 124.733 204.057 127.778 204.23 127.98C204.395 128.183 204.92 126.165 205.385 123.48C205.85 120.795 206.427 114.383 206.66 109.23C206.967 102.39 206.735 97.5227 205.805 91.2302C205.1 86.4827 203.502 79.4027 202.25 75.4802C200.997 71.5577 198.702 65.6552 197.142 62.3552C195.575 59.0552 192.282 53.3177 189.815 49.6052C187.347 45.8927 182.675 40.0277 179.427 36.5627C176.172 33.1052 170.645 28.1327 167.142 25.5152C163.64 22.8977 157.565 19.0877 153.642 17.0552C149.72 15.0152 144.657 12.6302 142.392 11.7602C140.127 10.8902 134.892 9.30768 130.767 8.24268C124.325 6.58518 121.317 6.27768 109.392 6.06018C99.2975 5.87268 93.8825 6.11268 89.5175 6.93018ZM7.39996 94.9802C6.93496 97.6652 6.35746 104.07 6.12496 109.23C5.82496 116.025 6.04996 120.983 6.96496 127.23C7.66246 131.978 9.34996 139.23 10.7225 143.355C12.0875 147.48 14.495 153.555 16.0625 156.855C17.6375 160.155 20.945 165.893 23.42 169.605C25.955 173.408 31.22 179.64 35.4725 183.878C39.62 188.01 45.8825 193.29 49.3925 195.608C52.9025 197.925 58.295 201.075 61.3925 202.62C64.4825 204.158 70.3925 206.535 74.5175 207.9C78.6425 209.273 85.055 210.915 88.7675 211.56C92.495 212.205 99.8825 212.73 105.267 212.738C110.69 212.738 118.017 212.235 121.767 211.59C125.48 210.953 131.39 209.565 134.892 208.5C138.395 207.443 143.457 205.583 146.142 204.368C148.827 203.153 154.197 200.235 158.09 197.88C164.607 193.943 165.477 193.62 169.152 193.793C172.917 193.973 173.42 193.763 178.205 190.118C180.987 187.988 184.362 185.378 185.705 184.305C187.047 183.233 188.142 182.1 188.142 181.793C188.142 181.485 185.36 183.248 181.955 185.715C178.55 188.183 175.347 190.208 174.83 190.215C174.312 190.223 173.892 189.893 173.892 189.48C173.892 189.068 176.847 186.525 180.455 183.825C184.062 181.133 186.68 178.928 186.267 178.935C185.855 178.943 183.657 180.225 181.392 181.793C179.127 183.368 176 185.4 174.455 186.315C172.575 187.43 171.625 187.673 171.605 187.043C171.59 186.525 174.455 183.998 177.98 181.418C181.505 178.838 184.392 176.558 184.392 176.355C184.392 176.153 183.635 176.438 182.705 177C181.775 177.563 178.737 179.415 175.955 181.125C173.172 182.835 170.555 184.23 170.142 184.23C169.73 184.23 169.392 183.893 169.392 183.48C169.392 183.068 172.43 180.705 176.142 178.23C179.855 175.755 182.892 173.558 182.892 173.355C182.892 173.153 181.287 173.873 179.33 174.968C177.372 176.063 173.487 178.425 170.705 180.218C166.295 183.06 165.53 183.893 164.795 186.668C164.27 188.655 162.927 190.8 161.232 192.368C159.74 193.748 154.467 196.853 149.517 199.26C144.567 201.675 137.645 204.48 134.142 205.5C130.64 206.513 123.89 207.93 119.142 208.635C112.842 209.573 108.087 209.805 101.517 209.49C96.5675 209.25 89.6525 208.5 86.1425 207.818C82.6325 207.135 77.2325 205.725 74.1425 204.683C71.045 203.648 65.9825 201.593 62.8925 200.123C59.795 198.653 54.4025 195.525 50.8925 193.17C47.3825 190.823 42.02 186.578 38.9675 183.75C35.915 180.923 31.3325 175.905 28.7825 172.605C26.2325 169.305 22.94 164.58 21.455 162.105C19.97 159.63 17.765 155.415 16.55 152.73C15.3425 150.045 13.325 144.653 12.0725 140.73C10.82 136.808 9.25246 130.403 8.59246 126.48C7.92496 122.558 7.38496 115.388 7.38496 110.543C7.39246 105.698 7.74496 99.3452 8.17246 96.4202C8.60746 93.5027 8.80246 90.8852 8.60746 90.6077C8.41246 90.3302 7.86496 92.2952 7.39996 94.9802Z"
+                fill="#FAFAF9"
+              />
+            </g>
+          </svg>
+        </div>
 
-          <path
-            d="M 298 76 L 346 76 Q 364 76 364 94 L 364 128 Q 364 166 292 178"
-            fill="none"
-            className="stroke-[#2F0E03] dark:stroke-[#F5EFEA]"
-            strokeWidth="15"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          <line
-            x1="14"
-            y1="248"
-            x2="326"
-            y2="248"
-            className="stroke-[#2F0E03] dark:stroke-[#F5EFEA]"
-            strokeWidth="15"
-            strokeLinecap="round"
-          />
-          <line
-            x1="360"
-            y1="248"
-            x2="394"
-            y2="248"
-            className="stroke-[#2F0E03] dark:stroke-[#F5EFEA]"
-            strokeWidth="15"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        <p className="font-agile mt-5 text-[22px] sm:text-2xl font-semibold tracking-normal text-[#1E0902] dark:text-[#F5EFEA]">
-          loading ...
-        </p>
+        {message && (
+          <p className="mt-6 text-xs font-semibold tracking-wider text-white/95 drop-shadow-xs">
+            {message}
+          </p>
+        )}
       </div>
     </div>
   );

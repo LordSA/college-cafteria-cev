@@ -71,3 +71,17 @@ body {
 .animate-scanner-laser {
   animation: scanner-laser 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+@keyframes plateOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-plate-orbit {
+  transform-origin: center;
+  animation: plateOrbitSpin 2s linear infinite;
+}
