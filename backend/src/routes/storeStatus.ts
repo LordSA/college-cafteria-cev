@@ -59,7 +59,7 @@ publicStoreStatusRouter.get('/', async (c) => {
 
   try {
     const nowIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-    if (settingValue.last_daily_reset_date && settingValue.last_daily_reset_date !== nowIst) {
+    if ((settingValue.last_daily_reset_date || '') !== nowIst) {
       await adminClient.rpc('reset_daily_category_stock');
     }
   } catch {}

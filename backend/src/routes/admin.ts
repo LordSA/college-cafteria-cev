@@ -35,6 +35,7 @@ const AppDownloadConfigSchema = z.object({
   latest_channel: z.enum(['stable', 'pre_release', 'beta', 'unstable']).default('stable'),
   latest_size: z.string().max(40).optional().default(''),
   latest_notes: z.string().max(500).optional().default(''),
+  notify_update: z.boolean().optional().default(false),
   previous_releases: z.array(PreviousReleaseSchema).max(20).optional().default([]),
   google_play_url: OptionalHttpUrlSchema.optional().default(''),
   app_store_url: OptionalHttpUrlSchema.optional().default(''),

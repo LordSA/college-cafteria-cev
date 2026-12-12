@@ -15,6 +15,7 @@ export interface AppDownloadConfig {
   latest_channel: AppReleaseChannel;
   latest_size: string;
   latest_notes: string;
+  notify_update: boolean;
   previous_releases: AppReleaseEntry[];
   google_play_url: string;
   app_store_url: string;
@@ -27,6 +28,7 @@ export const DEFAULT_APP_DOWNLOAD_CONFIG: AppDownloadConfig = {
   latest_channel: 'pre_release',
   latest_size: '',
   latest_notes: '',
+  notify_update: false,
   previous_releases: [],
   google_play_url: '',
   app_store_url: '',
