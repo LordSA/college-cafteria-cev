@@ -70,6 +70,7 @@ export function normalizeAppDownloadConfig(raw: any): AppDownloadConfig {
     latest_channel: normalizeChannel(raw.latest_channel),
     latest_size: normalizeText(raw.latest_size),
     latest_notes: normalizeText(raw.latest_notes),
+    notify_update: Boolean(raw.notify_update),
     previous_releases: prevList,
     google_play_url: normalizeText(raw.google_play_url),
     app_store_url: normalizeText(raw.app_store_url),

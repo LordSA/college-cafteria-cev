@@ -187,6 +187,8 @@ adminMenuRouter.post(
   zValidator('json', MenuItemCreateSchema),
   async (c) => {
     const adminClient = getSupabaseAdminClient(c.env);
+    const profile = c.get('profile');
+    const canChangeStockMode = profile?.app_role === 'developer' || profile?.app_role === 'admin';
     if (!adminClient) {
       return c.json(
         {
@@ -198,10 +200,24 @@ adminMenuRouter.post(
     }
 
     const payload = c.req.valid('json');
+    if (payload.track_inventory && !canChangeStockMode) {
+      return c.json(
+        {
+          success: false,
+          error: { code: 'FORBIDDEN', message: 'Only administrators can set inventory stock mode' },
+        },
+        403
+      );
+    }
+
+    const insertPayload = {
+      ...payload,
+      is_available: payload.track_inventory ? false : payload.is_available,
+    };
 
     const { data, error } = await adminClient
       .from('menu_items')
-      .insert(payload)
+      .insert(insertPayload)
       .select()
       .single();
 
@@ -230,6 +246,8 @@ adminMenuRouter.patch(
   zValidator('json', MenuItemUpdateSchema),
   async (c) => {
     const adminClient = getSupabaseAdminClient(c.env);
+    const profile = c.get('profile');
+    const canChangeStockMode = profile?.app_role === 'developer' || profile?.app_role === 'admin';
     const id = c.req.param('id');
     const payload = c.req.valid('json');
 
@@ -243,9 +261,51 @@ adminMenuRouter.patch(
       );
     }
 
+    const updateFields: Record<string, any> = {
+      ...payload,
+      updated_at: new Date().toISOString(),
+    };
+
+    if (payload.track_inventory !== undefined) {
+      const { data: existingItem, error: existingErr } = await adminClient
+        .from('menu_items')
+        .select('id, track_inventory, stock_quantity, is_available')
+        .eq('id', id)
+        .maybeSingle();
+
+      if (existingErr) {
+        return c.json(
+          { success: false, error: { code: 'QUERY_FAILED', message: existingErr.message } },
+          500
+        );
+      }
+
+      if (!existingItem) {
+        return c.json(
+          { success: false, error: { code: 'NOT_FOUND', message: 'Menu item not found' } },
+          404
+        );
+      }
+
+      const currentTrack = Boolean(existingItem.track_inventory);
+      if (!canChangeStockMode && payload.track_inventory !== currentTrack) {
+        return c.json(
+          {
+            success: false,
+            error: { code: 'FORBIDDEN', message: 'Only administrators can change inventory stock mode' },
+          },
+          403
+        );
+      }
+
+      if (payload.track_inventory === true && Number(existingItem.stock_quantity ?? 0) === 0 && payload.is_available === undefined) {
+        updateFields.is_available = false;
+      }
+    }
+
     const { data, error } = await adminClient
       .from('menu_items')
-      .update({ ...payload, updated_at: new Date().toISOString() })
+      .update(updateFields)
       .eq('id', id)
       .select()
       .maybeSingle();

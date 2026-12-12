@@ -91,10 +91,8 @@ adminInventoryRouter.get('/', async (c) => {
 const handleInventoryUpdate = async (c: any) => {
   const adminClient = getSupabaseAdminClient(c.env);
   const user = c.get('user');
-  const profile = c.get('profile');
   const menuItemId = c.req.param('menuItemId');
   const payload = c.req.valid('json');
-  const canChangeStockMode = profile?.app_role === 'admin' || profile?.app_role === 'developer';
 
   if (!adminClient) {
     return c.json(
@@ -119,33 +117,31 @@ const handleInventoryUpdate = async (c: any) => {
   const currentTrack = Boolean(item.track_inventory);
   const currentStock = Number(item.stock_quantity ?? 0);
 
-  if (!canChangeStockMode) {
-    if (payload.track_inventory !== undefined && payload.track_inventory !== currentTrack) {
-      return c.json(
-        {
-          success: false,
-          error: { code: 'FORBIDDEN', message: 'Only administrators can change inventory stock mode' },
-        },
-        403
-      );
-    }
-
-    if (!currentTrack && payload.stock_quantity !== undefined && payload.stock_quantity !== currentStock) {
-      return c.json(
-        {
-          success: false,
-          error: {
-            code: 'FORBIDDEN',
-            message: 'Cannot edit stock count while item is set to Unlimited mode',
-          },
-        },
-        403
-      );
-    }
+  if (payload.track_inventory !== undefined && payload.track_inventory !== currentTrack) {
+    return c.json(
+      {
+        success: false,
+        error: { code: 'FORBIDDEN', message: 'Stock mode can only be changed from Menu Management' },
+      },
+      403
+    );
   }
 
-  const nextTrack = canChangeStockMode && payload.track_inventory !== undefined ? payload.track_inventory : currentTrack;
-  const nextStock = !canChangeStockMode && !currentTrack
+  if (!currentTrack && payload.stock_quantity !== undefined && payload.stock_quantity !== currentStock) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'FORBIDDEN',
+          message: 'Cannot edit stock count while item is set to Unlimited mode',
+        },
+      },
+      403
+    );
+  }
+
+  const nextTrack = currentTrack;
+  const nextStock = !currentTrack
     ? currentStock
     : payload.stock_quantity !== undefined
       ? payload.stock_quantity
