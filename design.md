@@ -49,7 +49,7 @@ Exclusively powered by `lucide-react` across both applications:
   - **Dark Mode & Glassmorphic Engine:** Tailwind `class` dark mode with obsidian glass surfaces (`#0b0c0e` base, `#121316` surface, `#1a1b24` elevated, border `#22242e`, `.glass-surface` with `backdrop-blur-xl`).
   - **Dynamic Theme Icons & Logos:** Desktop Navbar and Footer utilize `logo title.svg`. Theme icon dynamically renders `cafe ico 1.png` on light surfaces and `cafe ico 2.png` on dark surfaces.
   - **Mobile Shell (`md:hidden`) & Loading Splash:**
-    - Warm Butter-Yellow Loading Screen (`#FFE680` / dark `#12110E`): Animated espresso-outline coffee mug with clipped dual sloshing orange/peach liquid waves (`animate-mug-wave-front` / `animate-mug-wave-back`) and `loading ...` caption using `.font-agile` (`Agile` rounded geometric font stack).
+    - Warm Amber-to-Coral Gradient Loading Splash (`from-[#FF9C3B] via-[#FF7337] to-[#FF4C33]`): Centered layered porcelain plate (`Ellipse 229` rim circle over recessed `Ellipse 230` inner-shadow well) encircled by a soft-shadowed, smoothly rotating white spoon-and-fork ring (`Path 0` `.animate-plate-orbit`, 2s continuous clockwise revolution), unified across both Customer (`CustomerLoadingScreen`) and Admin (`AdminLoadingScreen`).
     - Curved Warm Header: `from-[#ff5e3a] via-[#ff7043] to-[#ffa040]` with `rounded-b-[2.5rem]`, high-contrast white greeting typography, and CEV College Canteen Counter #1 identity.
     - Floating Search Pill: Clean white rounded pill container with orange search icon and filter control.
     - Circular Category Rail: Circular icon buttons (Meals, Coffee, Gifts, Juice, Cake, Pizza, Fruits) with active coral gradient pill highlight.

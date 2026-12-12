@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
+import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { fetchAndPrintTodaySalesSheet } from '../../lib/thermalReceipt';
 import {
@@ -319,14 +320,7 @@ export default function AdminFinancialPage() {
   const payLaterPaise = filteredDbPayments.reduce((acc, p) => acc + (p.payment_method === 'pay_later' ? p.amount_paise : 0), 0);
 
   if (authLoading || !adminUser || isUnauthorized) {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-white text-[#252525]">
-        <div className="flex flex-col items-center gap-3 text-[#666666]">
-          <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-          <p className="text-xs font-semibold">Loading financial records...</p>
-        </div>
-      </main>
-    );
+    return <AdminLoadingScreen message="Loading financial records..." />;
   }
 
   return (

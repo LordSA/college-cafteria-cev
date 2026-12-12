@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
+import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import {
   Bug,
@@ -174,17 +175,7 @@ export default function AdminSupportPage() {
   const resolvedCount = tickets.filter((t) => t.status === 'resolved' || t.status === 'closed').length;
 
   if (authLoading || !adminUser || !isDeveloper) {
-    return (
-      <>
-        <main className="flex-1 flex items-center justify-center py-20 bg-white">
-          <div className="flex flex-col items-center gap-3 text-[#666666]">
-            <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-            <p className="text-xs font-semibold">Verifying developer access...</p>
-          </div>
-        </main>
-        <Footer />
-      </>
-    );
+    return <AdminLoadingScreen message="Verifying developer access..." />;
   }
 
   return (

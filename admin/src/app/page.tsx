@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { AdminSidebar } from '../components/AdminSidebar';
+import { AdminLoadingScreen } from '../components/AdminLoadingScreen';
 import { fetchAndPrintTodaySalesSheet } from '../lib/thermalReceipt';
 import {
   ShieldAlert,
@@ -456,16 +457,7 @@ export default function AdminDashboardPage() {
       : `${pathD} L ${points[points.length - 1]!.x.toFixed(1)} 175 L ${points[0]!.x.toFixed(1)} 175 Z`;
 
   if (loading) {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-white text-[#252525]">
-        <div className="flex flex-col items-center gap-3 text-[#666666]">
-          <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-          <p className="text-xs font-semibold tracking-wider text-[#666666]">
-            Verifying administrative access...
-          </p>
-        </div>
-      </main>
-    );
+    return <AdminLoadingScreen message="Verifying administrative access..." />;
   }
 
   if (isUnauthorized || !adminUser) {

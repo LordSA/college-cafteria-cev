@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
+import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
 import { DeveloperPrintDatasheetTab } from '../../components/DeveloperPrintDatasheetTab';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import {
@@ -903,17 +904,7 @@ export default function DeveloperPage() {
   const teacherUsersList = users.filter((u) => u.account_type === 'staff_t');
 
   if (authLoading || !adminUser || !isDeveloper) {
-    return (
-      <>
-        <main className="flex-1 flex items-center justify-center py-20 bg-white">
-          <div className="flex flex-col items-center gap-3 text-[#666666]">
-            <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-            <p className="text-xs font-semibold">Verifying developer privileges...</p>
-          </div>
-        </main>
-        <Footer />
-      </>
-    );
+    return <AdminLoadingScreen message="Verifying developer privileges..." />;
   }
 
   return (

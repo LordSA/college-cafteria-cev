@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { CustomerLoadingScreen } from '../components/CustomerLoadingScreen';
 import {
   Search,
   SlidersHorizontal,
@@ -338,11 +339,7 @@ export default function CustomerHomePage() {
       : categories.find((c) => c.id === selectedCategory)?.name || 'All';
 
   if (authLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#fafaf9] dark:bg-[#0d0e12]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#ff5e3a]" />
-      </div>
-    );
+    return <CustomerLoadingScreen />;
   }
 
   if (!user) {
