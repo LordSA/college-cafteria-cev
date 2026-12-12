@@ -70,6 +70,7 @@ export default function AdminMenuPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [priceRupees, setPriceRupees] = useState('');
+  const [trackInventory, setTrackInventory] = useState(false);
   const [lowStockThreshold, setLowStockThreshold] = useState(5);
   const [uploadedImageKey, setUploadedImageKey] = useState<string | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
@@ -101,6 +102,7 @@ export default function AdminMenuPage() {
   const [editPriceRupees, setEditPriceRupees] = useState('');
   const [editIsAvailable, setEditIsAvailable] = useState(true);
   const [editIsArchived, setEditIsArchived] = useState(false);
+  const [editTrackInventory, setEditTrackInventory] = useState(false);
   const [editLowStockThreshold, setEditLowStockThreshold] = useState(5);
   const [editUploadedImageKey, setEditUploadedImageKey] = useState<string | null>(null);
   const [editPreviewImageUrl, setEditPreviewImageUrl] = useState<string | null>(null);
@@ -234,6 +236,7 @@ export default function AdminMenuPage() {
           description: description.trim() || undefined,
           price: priceInPaise,
           is_available: true,
+          track_inventory: trackInventory,
           low_stock_threshold: Math.max(0, lowStockThreshold),
           image_key: uploadedImageKey || undefined,
         }),
@@ -247,6 +250,7 @@ export default function AdminMenuPage() {
       setName('');
       setDescription('');
       setPriceRupees('');
+      setTrackInventory(false);
       setLowStockThreshold(5);
       setUploadedImageKey(null);
       setPreviewImageUrl(null);
@@ -290,6 +294,36 @@ export default function AdminMenuPage() {
     }
   };
 
+  const handleToggleTrackInventory = async (item: MenuItem) => {
+    if (!session?.access_token) return;
+
+    const nextTrack = !Boolean(item.track_inventory);
+    setActionInProgress(item.id);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/menu/${item.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          track_inventory: nextTrack,
+        }),
+      });
+
+      const body = await res.json();
+      if (!res.ok || !body.success) {
+        throw new Error(body.error?.message || 'Failed to update stock mode');
+      }
+
+      await loadData();
+    } catch (err: any) {
+      setError(err.message || 'Failed to update stock mode');
+    } finally {
+      setActionInProgress(null);
+    }
+  };
+
   const openEditModal = (item: MenuItem) => {
     setEditingItem(item);
     setEditCategoryId(item.category_id);
@@ -298,6 +332,7 @@ export default function AdminMenuPage() {
     setEditPriceRupees((item.price / 100).toString());
     setEditIsAvailable(item.is_available);
     setEditIsArchived(item.is_archived);
+    setEditTrackInventory(Boolean(item.track_inventory));
     setEditLowStockThreshold(Number(item.low_stock_threshold ?? 5));
     setEditUploadedImageKey(item.image_key);
     setEditPreviewImageUrl(item.image_url);
@@ -359,6 +394,7 @@ export default function AdminMenuPage() {
           price: Math.round(parsedPrice * 100),
           is_available: editIsAvailable,
           is_archived: editIsArchived,
+          track_inventory: editTrackInventory,
           low_stock_threshold: Math.max(0, editLowStockThreshold),
           image_key: editUploadedImageKey,
         }),
@@ -833,6 +869,36 @@ export default function AdminMenuPage() {
 
 
 
+                        <div className="pt-2 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <span className="block text-xs font-semibold text-[#252525]">Stock Mode</span>
+                              <p className="text-[10px] text-[#666666]">
+                                {trackInventory
+                                  ? 'Tracks fixed stock count in Inventory'
+                                  : 'Unlimited orders without stock deduction'}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setTrackInventory((prev) => !prev)}
+                              className="relative grid grid-cols-2 items-center w-40 h-9 rounded-full bg-white p-1 border border-[#EEEEEE] cursor-pointer transition-colors flex-shrink-0"
+                            >
+                              <span
+                                className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${
+                                  trackInventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                                }`}
+                              />
+                              <span className={`relative z-10 text-center text-[11px] font-bold ${!trackInventory ? 'text-white' : 'text-[#666666]'}`}>
+                                Unlimited
+                              </span>
+                              <span className={`relative z-10 text-center text-[11px] font-bold ${trackInventory ? 'text-white' : 'text-[#666666]'}`}>
+                                Stock
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+
                         <div className="pt-2 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3">
                           <div className="flex items-center justify-between gap-3">
                             <div>
@@ -840,7 +906,7 @@ export default function AdminMenuPage() {
                                 Alert Threshold
                               </label>
                               <p className="text-[10px] text-[#666666]">
-                                Works only when Inventory Stock Mode is set to Stock
+                                Works when Stock Mode is set to Stock
                               </p>
                             </div>
                             <input
@@ -1066,6 +1132,26 @@ export default function AdminMenuPage() {
                             )}
                           </button>
 
+                          <button
+                            type="button"
+                            onClick={() => handleToggleTrackInventory(item)}
+                            disabled={actionInProgress === item.id}
+                            className="relative grid grid-cols-2 items-center w-full h-7 rounded-full bg-[#F4F4F5] p-0.5 border border-[#EEEEEE] cursor-pointer transition-colors disabled:opacity-40"
+                            title="Switch between Unlimited and Stock mode"
+                          >
+                            <span
+                              className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${
+                                item.track_inventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                              }`}
+                            />
+                            <span className={`relative z-10 text-center text-[10px] font-bold ${!item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                              Unlimited
+                            </span>
+                            <span className={`relative z-10 text-center text-[10px] font-bold ${item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                              Stock
+                            </span>
+                          </button>
+
                           <div className="flex items-center justify-between gap-1">
                             <button
                               type="button"
@@ -1113,6 +1199,7 @@ export default function AdminMenuPage() {
                           <th className="px-6 py-3.5 font-bold">Dish Details</th>
                           <th className="px-6 py-3.5 font-bold">Category</th>
                           <th className="px-6 py-3.5 font-bold">Price (₹)</th>
+                          <th className="px-6 py-3.5 font-bold">Stock Mode</th>
                           <th className="px-6 py-3.5 font-bold">Kitchen Availability</th>
                           <th className="px-6 py-3.5 font-bold text-right">Actions</th>
                         </tr>
@@ -1158,6 +1245,27 @@ export default function AdminMenuPage() {
                             </td>
                             <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#252525] tabular-nums">
                               ₹{(item.price / 100).toFixed(2)}
+                            </td>
+                            <td className="px-6 py-4">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleTrackInventory(item)}
+                                disabled={actionInProgress === item.id}
+                                className="relative grid grid-cols-2 items-center w-36 h-8 rounded-full bg-[#F4F4F5] p-0.5 border border-[#EEEEEE] cursor-pointer transition-colors disabled:opacity-40"
+                                title="Switch between Unlimited and Stock mode"
+                              >
+                                <span
+                                  className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${
+                                    item.track_inventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                                  }`}
+                                />
+                                <span className={`relative z-10 text-center text-[11px] font-bold ${!item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                                  Unlimited
+                                </span>
+                                <span className={`relative z-10 text-center text-[11px] font-bold ${item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                                  Stock
+                                </span>
+                              </button>
                             </td>
                             <td className="px-6 py-4">
                               <button
@@ -1574,11 +1682,41 @@ export default function AdminMenuPage() {
                       <div className="pt-2 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] px-3 py-2.5">
                         <div className="flex items-center justify-between gap-3">
                           <div>
+                            <span className="block text-xs font-medium text-[#252525]">Stock Mode</span>
+                            <p className="text-[10px] text-[#666666]">
+                              {editTrackInventory
+                                ? 'Fixed count tracked in Inventory'
+                                : 'Unlimited ordering without count limit'}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setEditTrackInventory((prev) => !prev)}
+                            className="relative grid grid-cols-2 items-center w-40 h-9 rounded-full bg-white p-1 border border-[#EEEEEE] cursor-pointer transition-colors flex-shrink-0"
+                          >
+                            <span
+                              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${
+                                editTrackInventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                              }`}
+                            />
+                            <span className={`relative z-10 text-center text-[11px] font-bold ${!editTrackInventory ? 'text-white' : 'text-[#666666]'}`}>
+                              Unlimited
+                            </span>
+                            <span className={`relative z-10 text-center text-[11px] font-bold ${editTrackInventory ? 'text-white' : 'text-[#666666]'}`}>
+                              Stock
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="pt-2 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <div>
                             <label htmlFor="editLowStockThreshold" className="block text-xs font-medium text-[#252525]">
                               Alert Threshold
                             </label>
                             <p className="text-[10px] text-[#666666]">
-                              Low-stock alert triggers when Inventory Stock Mode is set to Stock
+                              Low-stock alert triggers when Stock Mode is set to Stock
                             </p>
                           </div>
                           <input

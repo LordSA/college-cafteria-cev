@@ -38,8 +38,7 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787'
 
 export default function AdminInventoryPage() {
   const router = useRouter();
-  const { adminUser, isUnauthorized, loading: authLoading, session, isAdmin, isDeveloper } = useAdminAuth();
-  const canChangeStockMode = isAdmin || isDeveloper;
+  const { adminUser, isUnauthorized, loading: authLoading, session } = useAdminAuth();
 
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +47,6 @@ export default function AdminInventoryPage() {
   const [lowStockFilter, setLowStockFilter] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const [editStock, setEditStock] = useState<number>(0);
-  const [editTrack, setEditTrack] = useState<boolean>(true);
   const [editAvailable, setEditAvailable] = useState<boolean>(true);
   const [saving, setSaving] = useState(false);
 
@@ -107,17 +105,16 @@ export default function AdminInventoryPage() {
   const openEditModal = (item: InventoryItem) => {
     setEditingItem(item);
     setEditStock(item.stock_quantity);
-    setEditTrack(item.track_inventory);
     setEditAvailable(item.is_available);
   };
 
   const updateEditStockValue = (nextVal: number) => {
     const clamped = Math.max(0, nextVal);
     setEditStock((prev) => {
-      if (editTrack) {
+      if (editingItem?.track_inventory) {
         if (clamped === 0) {
           setEditAvailable(false);
-        } else if (prev === 0 || editingItem?.stock_quantity === 0) {
+        } else if (prev === 0 || editingItem.stock_quantity === 0) {
           setEditAvailable(true);
         }
       }
@@ -128,7 +125,7 @@ export default function AdminInventoryPage() {
   const handleSaveInventory = async () => {
     if (!editingItem || !session?.access_token) return;
 
-    const effectiveTrack = canChangeStockMode ? editTrack : editingItem.track_inventory;
+    const effectiveTrack = Boolean(editingItem.track_inventory);
     const effectiveStock = effectiveTrack ? editStock : editingItem.stock_quantity;
 
     const resolvedAvailable =
@@ -141,10 +138,7 @@ export default function AdminInventoryPage() {
     const bodyPayload: Record<string, unknown> = {
       is_available: resolvedAvailable,
     };
-    if (canChangeStockMode) {
-      bodyPayload.track_inventory = editTrack;
-      bodyPayload.stock_quantity = editStock;
-    } else if (effectiveTrack) {
+    if (effectiveTrack) {
       bodyPayload.stock_quantity = editStock;
     }
 
@@ -204,9 +198,7 @@ export default function AdminInventoryPage() {
                   Inventory Management
                 </h1>
                 <p className="mt-1 text-xs text-[#666666]">
-                  {canChangeStockMode
-                    ? 'Tap any item card to update stock mode, quantity, or availability'
-                    : 'Tap any item card to update tracked stock count or availability'}
+                  Tap any item card to update tracked stock count or availability
                 </p>
               </div>
 
@@ -344,7 +336,10 @@ export default function AdminInventoryPage() {
                         </span>
 
                         {item.track_inventory ? (
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                            <span className="rounded-md bg-white/15 border border-white/20 px-1.5 py-0.5 text-[9px] font-bold text-white/95 backdrop-blur-md">
+                              Mode: Stock
+                            </span>
                             {item.is_low_stock && (
                               <AlertTriangle className="h-3 w-3 text-amber-400 flex-shrink-0" />
                             )}
@@ -362,7 +357,7 @@ export default function AdminInventoryPage() {
                           </div>
                         ) : (
                           <span className="rounded-lg bg-white/20 backdrop-blur-md border border-white/25 px-2 py-0.5 text-[10px] font-bold text-white">
-                            Unlimited
+                            Mode: Unlimited
                           </span>
                         )}
                       </div>
@@ -398,85 +393,56 @@ export default function AdminInventoryPage() {
                   </div>
 
                   <div className="space-y-4 text-xs">
-                    {canChangeStockMode ? (
+                    <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-4 py-3 flex items-center justify-between gap-2">
                       <div>
-                        <span className="block text-[#666666] mb-1.5 font-semibold">
-                          Stock Mode
+                        <span className="block text-[#252525] font-semibold">Mode</span>
+                        <span className="block text-[10px] text-[#888888]">
+                          Configured in Menu Management
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => setEditTrack(!editTrack)}
-                          className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
-                        >
-                          <span
-                            className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
-                              editTrack
-                                ? 'translate-x-full bg-[#F47721]'
-                                : 'translate-x-0 bg-emerald-600'
-                            }`}
+                      </div>
+                      <span
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                          editingItem.track_inventory
+                            ? 'bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/30'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        }`}
+                      >
+                        {editingItem.track_inventory ? 'Mode: Stock' : 'Mode: Unlimited'}
+                      </span>
+                    </div>
+
+                    {editingItem.track_inventory ? (
+                      <div>
+                        <label className="block text-[#666666] mb-2 font-semibold">
+                          Stock Quantity
+                        </label>
+                        <div className="flex items-center gap-3 w-full">
+                          <button
+                            type="button"
+                            onClick={() => updateEditStockValue(editStock - 1)}
+                            className="flex h-12 w-14 sm:h-14 sm:w-16 flex-shrink-0 items-center justify-center rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100 active:scale-95 transition"
+                          >
+                            <Minus className="h-5 w-5" />
+                          </button>
+                          <input
+                            type="number"
+                            min="0"
+                            value={editStock}
+                            onChange={(e) => updateEditStockValue(parseInt(e.target.value || '0', 10))}
+                            className="flex-1 min-w-0 h-12 sm:h-14 rounded-2xl border-2 border-[#EEEEEE] bg-white px-4 py-2 font-mono text-center text-lg sm:text-xl font-black text-[#252525] focus:outline-none focus:border-[#F47721] transition"
                           />
-                          <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!editTrack ? 'text-white' : 'text-[#666666]'}`}>
-                            Unlimited
-                          </span>
-                          <span className={`relative z-10 text-center text-xs font-bold transition-colors ${editTrack ? 'text-white' : 'text-[#666666]'}`}>
-                            Stock
-                          </span>
-                        </button>
-                        <p className="text-[11px] text-[#666666] mt-1.5">
-                          {editTrack
-                            ? 'Orders deduct stock automatically. Marks sold out when stock hits 0.'
-                            : 'Item can be ordered freely without fixed stock deduction.'}
-                        </p>
+                          <button
+                            type="button"
+                            onClick={() => updateEditStockValue(editStock + 1)}
+                            className="flex h-12 w-14 sm:h-14 sm:w-16 flex-shrink-0 items-center justify-center rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100 active:scale-95 transition"
+                          >
+                            <Plus className="h-5 w-5" />
+                          </button>
+                        </div>
                       </div>
                     ) : (
-                      <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-2.5 flex items-center justify-between gap-2">
-                        <span className="text-[#666666] font-semibold">Stock Mode</span>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                            editingItem.track_inventory
-                              ? 'bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/30'
-                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          }`}
-                        >
-                          {editingItem.track_inventory ? 'Stock Mode' : 'Unlimited (Set by Admin)'}
-                        </span>
-                      </div>
-                    )}
-
-                    {(canChangeStockMode ? editTrack : editingItem.track_inventory) ? (
-                      <>
-                        <div>
-                          <label className="block text-[#666666] mb-1.5 font-semibold">
-                            Stock Quantity
-                          </label>
-                          <div className="flex items-center gap-3">
-                            <button
-                              type="button"
-                              onClick={() => updateEditStockValue(editStock - 1)}
-                              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100"
-                            >
-                              <Minus className="h-3.5 w-3.5" />
-                            </button>
-                            <input
-                              type="number"
-                              min="0"
-                              value={editStock}
-                              onChange={(e) => updateEditStockValue(parseInt(e.target.value || '0', 10))}
-                              className="w-24 rounded-full border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-center text-sm font-bold text-[#252525] focus:outline-none focus:border-[#F47721]"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => updateEditStockValue(editStock + 1)}
-                              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100"
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      </>
-                    ) : !canChangeStockMode && (
                       <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-[11px] text-amber-800">
-                        This product is set to Unlimited mode by Admin, so stock count cannot be edited.
+                        This item is in Unlimited mode. Switch to Stock mode in Menu Management to set a stock count.
                       </div>
                     )}
 

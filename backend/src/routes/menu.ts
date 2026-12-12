@@ -267,39 +267,47 @@ adminMenuRouter.patch(
     };
 
     if (payload.track_inventory !== undefined) {
-      const { data: existingItem, error: existingErr } = await adminClient
-        .from('menu_items')
-        .select('id, track_inventory, stock_quantity, is_available')
-        .eq('id', id)
-        .maybeSingle();
+      if (!canChangeStockMode) {
+        const { data: existingItem, error: existingErr } = await adminClient
+          .from('menu_items')
+          .select('id, track_inventory')
+          .eq('id', id)
+          .maybeSingle();
 
-      if (existingErr) {
-        return c.json(
-          { success: false, error: { code: 'QUERY_FAILED', message: existingErr.message } },
-          500
-        );
-      }
+        if (existingErr) {
+          return c.json(
+            { success: false, error: { code: 'QUERY_FAILED', message: existingErr.message } },
+            500
+          );
+        }
 
-      if (!existingItem) {
-        return c.json(
-          { success: false, error: { code: 'NOT_FOUND', message: 'Menu item not found' } },
-          404
-        );
-      }
+        if (!existingItem) {
+          return c.json(
+            { success: false, error: { code: 'NOT_FOUND', message: 'Menu item not found' } },
+            404
+          );
+        }
 
-      const currentTrack = Boolean(existingItem.track_inventory);
-      if (!canChangeStockMode && payload.track_inventory !== currentTrack) {
-        return c.json(
-          {
-            success: false,
-            error: { code: 'FORBIDDEN', message: 'Only administrators can change inventory stock mode' },
-          },
-          403
-        );
-      }
+        const currentTrack = Boolean(existingItem.track_inventory);
+        if (payload.track_inventory !== currentTrack) {
+          return c.json(
+            {
+              success: false,
+              error: { code: 'FORBIDDEN', message: 'Only administrators can change inventory stock mode' },
+            },
+            403
+          );
+        }
+      } else if (payload.track_inventory === true && payload.is_available === undefined) {
+        const { data: existingItem } = await adminClient
+          .from('menu_items')
+          .select('id, stock_quantity')
+          .eq('id', id)
+          .maybeSingle();
 
-      if (payload.track_inventory === true && Number(existingItem.stock_quantity ?? 0) === 0 && payload.is_available === undefined) {
-        updateFields.is_available = false;
+        if (existingItem && Number(existingItem.stock_quantity ?? 0) === 0) {
+          updateFields.is_available = false;
+        }
       }
     }
 

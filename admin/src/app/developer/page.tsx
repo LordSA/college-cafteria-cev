@@ -223,6 +223,7 @@ export default function DeveloperPage() {
   const [latestChannel, setLatestChannel] = useState<ReleaseChannel>('pre_release');
   const [latestSize, setLatestSize] = useState('');
   const [latestNotes, setLatestNotes] = useState('');
+  const [notifyUpdate, setNotifyUpdate] = useState(false);
   const [previousReleases, setPreviousReleases] = useState<AppReleaseFormRow[]>([]);
   const [googlePlayUrl, setGooglePlayUrl] = useState('');
   const [appStoreUrl, setAppStoreUrl] = useState('');
@@ -238,6 +239,7 @@ export default function DeveloperPage() {
   const [newRelChannel, setNewRelChannel] = useState<ReleaseChannel>('stable');
   const [newRelSize, setNewRelSize] = useState('');
   const [newRelNotes, setNewRelNotes] = useState('');
+  const [newRelNotifyUpdate, setNewRelNotifyUpdate] = useState(true);
 
   useEffect(() => {
     if (!authLoading) {
@@ -304,6 +306,7 @@ export default function DeveloperPage() {
           );
           setLatestSize(dJson.data.latest_size || '');
           setLatestNotes(dJson.data.latest_notes || '');
+          setNotifyUpdate(Boolean(dJson.data.notify_update));
           setPreviousReleases(Array.isArray(dJson.data.previous_releases) ? dJson.data.previous_releases : []);
           setGooglePlayUrl(dJson.data.google_play_url || '');
           setAppStoreUrl(dJson.data.app_store_url || '');
@@ -713,6 +716,7 @@ export default function DeveloperPage() {
     latest_channel: ReleaseChannel;
     latest_size: string;
     latest_notes: string;
+    notify_update: boolean;
     previous_releases: AppReleaseFormRow[];
     google_play_url: string;
     app_store_url: string;
@@ -736,6 +740,7 @@ export default function DeveloperPage() {
           latest_channel: payload.latest_channel,
           latest_size: payload.latest_size.trim(),
           latest_notes: payload.latest_notes.trim(),
+          notify_update: Boolean(payload.notify_update),
           previous_releases: payload.previous_releases
             .map((r) => ({
               ...r,
@@ -761,6 +766,7 @@ export default function DeveloperPage() {
         setLatestChannel(body.data.latest_channel || 'pre_release');
         setLatestSize(body.data.latest_size || '');
         setLatestNotes(body.data.latest_notes || '');
+        setNotifyUpdate(Boolean(body.data.notify_update));
         setPreviousReleases(Array.isArray(body.data.previous_releases) ? body.data.previous_releases : []);
       }
 
@@ -783,6 +789,7 @@ export default function DeveloperPage() {
       latest_channel: latestChannel,
       latest_size: latestSize,
       latest_notes: latestNotes,
+      notify_update: notifyUpdate,
       previous_releases: previousReleases,
       google_play_url: googlePlayUrl,
       app_store_url: appStoreUrl,
@@ -795,6 +802,7 @@ export default function DeveloperPage() {
     setNewRelChannel('stable');
     setNewRelSize('');
     setNewRelNotes('');
+    setNewRelNotifyUpdate(true);
     setShowNewReleaseModal(true);
   };
 
@@ -827,6 +835,7 @@ export default function DeveloperPage() {
         latest_channel: newRelChannel,
         latest_size: newRelSize,
         latest_notes: newRelNotes,
+        notify_update: newRelNotifyUpdate,
         previous_releases: nextPrevious,
         google_play_url: googlePlayUrl,
         app_store_url: appStoreUrl,
@@ -852,6 +861,7 @@ export default function DeveloperPage() {
           latest_channel: promoted.channel,
           latest_size: promoted.file_size,
           latest_notes: promoted.notes,
+          notify_update: false,
           previous_releases: nextPrevious,
           google_play_url: googlePlayUrl,
           app_store_url: appStoreUrl,
@@ -862,6 +872,7 @@ export default function DeveloperPage() {
           latest_channel: 'pre_release',
           latest_size: '',
           latest_notes: '',
+          notify_update: false,
           previous_releases: [],
           google_play_url: googlePlayUrl,
           app_store_url: appStoreUrl,
@@ -1909,6 +1920,25 @@ export default function DeveloperPage() {
                           className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
                         />
                       </div>
+
+                      <label className="flex items-start gap-3 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 cursor-pointer hover:border-[#F47721]/40 transition">
+                        <input
+                          type="checkbox"
+                          checked={notifyUpdate}
+                          onChange={(e) => setNotifyUpdate(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#F47721] focus:ring-[#F47721]"
+                        />
+                        <div className="min-w-0">
+                          <span className="block text-xs font-bold text-[#252525]">
+                            Notify Mobile App Users About This Update
+                          </span>
+                          <span className="block text-[11px] text-[#666666] mt-0.5 leading-relaxed">
+                            {notifyUpdate
+                              ? `Active: Android app versions older than v${latestVersion || '1.0.0'} will be prompted to download and install this release until updated.`
+                              : 'Off: New release stays available on the Download page without in-app update prompts.'}
+                          </span>
+                        </div>
+                      </label>
                     </div>
 
                     <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
@@ -2283,6 +2313,23 @@ export default function DeveloperPage() {
                         className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
                       />
                     </div>
+
+                    <label className="flex items-start gap-2.5 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 cursor-pointer hover:border-[#F47721]/40 transition">
+                      <input
+                        type="checkbox"
+                        checked={newRelNotifyUpdate}
+                        onChange={(e) => setNewRelNotifyUpdate(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#F47721] focus:ring-[#F47721]"
+                      />
+                      <div>
+                        <span className="block text-xs font-bold text-[#252525]">
+                          Notify Update to Mobile App Users
+                        </span>
+                        <span className="block text-[11px] text-[#666666] mt-0.5">
+                          Prompts older APK versions to update directly in-app until they reach this version.
+                        </span>
+                      </div>
+                    </label>
 
                     <div className="pt-3 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
                       <button

@@ -5,6 +5,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 import { StoreStatusProvider } from '../context/StoreStatusContext';
 import { StoreStatusGuard } from '../components/StoreStatusGuard';
 import { MobileBottomNav } from '../components/MobileBottomNav';
+import { AppUpdatePrompt } from '../components/AppUpdatePrompt';
 import {
   DEFAULT_DESCRIPTION,
   GOOGLE_SITE_VERIFICATION,
@@ -138,6 +139,7 @@ export default function RootLayout({
                 <StoreStatusGuard>
                   {children}
                 </StoreStatusGuard>
+                <AppUpdatePrompt />
                 <MobileBottomNav />
               </CartProvider>
             </AuthProvider>

@@ -3,9 +3,12 @@ package xyz.shibili.campus.cafeteria
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Message
+import android.provider.Settings
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -19,6 +22,7 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.FileProvider
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
@@ -31,8 +35,13 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.razorpay.Checkout
 import com.razorpay.PaymentData
 import com.razorpay.PaymentResultWithDataListener
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : TauriActivity(), PaymentResultWithDataListener {
   private var popupWebView: WebView? = null
@@ -83,6 +92,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     mainWebView = webView
     webView.addJavascriptInterface(GoogleAuthBridge(webView), "AndroidGoogleAuth")
     webView.addJavascriptInterface(RazorpayBridge(), "AndroidRazorpay")
+    webView.addJavascriptInterface(AppUpdaterBridge(webView), "AndroidAppUpdater")
 
     // Wrap Tauri's WebViewClient to support UPI links without breaking tauri.localhost
     val baseWebViewClient = webView.webViewClient
@@ -384,6 +394,279 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
             Log.e("GoogleAuthBridge", "Fallback native auth failed: ${fallbackEx.message}")
             deliverResult(null, "NATIVE_UNAVAILABLE: ${fallbackEx.message ?: "Native Google auth failed"}")
           }
+        }
+      }
+    }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    mainWebView?.post {
+      mainWebView?.evaluateJavascript(
+        "window.__onAndroidAppResume && window.__onAndroidAppResume();",
+        null
+      )
+    }
+  }
+
+  inner class AppUpdaterBridge(private val webView: WebView) {
+    private val updateDir: File
+      get() = File(cacheDir, "updates")
+
+    private val cachedApkFile: File
+      get() = File(updateDir, "cafeteria-update.apk")
+
+    private fun emitState(payload: JSONObject) {
+      val serialized = payload.toString()
+      webView.post {
+        webView.evaluateJavascript(
+          "window.__onApkUpdateState && window.__onApkUpdateState($serialized);",
+          null
+        )
+      }
+    }
+
+    private fun hasInstallPermission(): Boolean {
+      return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        packageManager.canRequestPackageInstalls()
+      } else {
+        true
+      }
+    }
+
+    private fun openConnectionWithRedirects(rawUrl: String): HttpURLConnection {
+      var currentUrl = rawUrl
+      for (hop in 0 until 6) {
+        val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+          instanceFollowRedirects = false
+          connectTimeout = 20000
+          readTimeout = 60000
+          requestMethod = "GET"
+          setRequestProperty("User-Agent", "CafeteriaCEV-AndroidUpdater")
+        }
+        val code = conn.responseCode
+        if (code == HttpURLConnection.HTTP_MOVED_PERM ||
+          code == HttpURLConnection.HTTP_MOVED_TEMP ||
+          code == HttpURLConnection.HTTP_SEE_OTHER ||
+          code == 307 ||
+          code == 308
+        ) {
+          val nextLocation = conn.getHeaderField("Location")
+          conn.disconnect()
+          if (nextLocation.isNullOrBlank()) {
+            throw IllegalStateException("Redirect location missing ($code)")
+          }
+          currentUrl = URL(URL(currentUrl), nextLocation).toString()
+          continue
+        }
+        return conn
+      }
+      throw IllegalStateException("Too many redirects while downloading update")
+    }
+
+    private fun launchInstaller(apkFile: File) {
+      val apkUri = FileProvider.getUriForFile(
+        this@MainActivity,
+        "${packageName}.fileprovider",
+        apkFile
+      )
+      val installIntent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(apkUri, "application/vnd.android.package-archive")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      startActivity(installIntent)
+    }
+
+    @JavascriptInterface
+    fun getAppVersionInfo(): String {
+      return try {
+        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+        } else {
+          @Suppress("DEPRECATION")
+          packageManager.getPackageInfo(packageName, 0)
+        }
+        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+          info.longVersionCode
+        } else {
+          @Suppress("DEPRECATION")
+          info.versionCode.toLong()
+        }
+        JSONObject()
+          .put("versionName", info.versionName ?: "1.0.0")
+          .put("versionCode", code)
+          .put("canInstallPackages", hasInstallPermission())
+          .toString()
+      } catch (e: Exception) {
+        JSONObject()
+          .put("versionName", "1.0.0")
+          .put("versionCode", 1L)
+          .put("canInstallPackages", hasInstallPermission())
+          .toString()
+      }
+    }
+
+    @JavascriptInterface
+    fun openInstallPermissionSettings() {
+      runOnUiThread {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+          try {
+            val intent = Intent(
+              Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+              Uri.parse("package:$packageName")
+            ).apply {
+              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+          } catch (e: Exception) {
+            emitState(
+              JSONObject()
+                .put("status", "error")
+                .put("message", e.message ?: "Unable to open install permission settings")
+            )
+          }
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun installCachedApk(): Boolean {
+      val file = cachedApkFile
+      if (!file.exists() || file.length() <= 0L) {
+        return false
+      }
+      if (!hasInstallPermission()) {
+        emitState(JSONObject().put("status", "permission_required"))
+        return false
+      }
+      runOnUiThread {
+        try {
+          launchInstaller(file)
+          emitState(JSONObject().put("status", "installer_launched"))
+        } catch (e: Exception) {
+          emitState(
+            JSONObject()
+              .put("status", "error")
+              .put("message", e.message ?: "Failed to open Android package installer")
+          )
+        }
+      }
+      return true
+    }
+
+    @JavascriptInterface
+    fun downloadAndInstallApk(apkUrl: String, versionTag: String) {
+      val trimmedUrl = apkUrl.trim()
+      if (!trimmedUrl.startsWith("https://") && !trimmedUrl.startsWith("http://")) {
+        emitState(
+          JSONObject()
+            .put("status", "error")
+            .put("message", "Invalid APK download URL")
+        )
+        return
+      }
+
+      emitState(JSONObject().put("status", "downloading").put("progress", 0))
+
+      lifecycleScope.launch(Dispatchers.IO) {
+        var conn: HttpURLConnection? = null
+        try {
+          val dir = updateDir
+          if (!dir.exists()) dir.mkdirs()
+
+          val tempFile = File(dir, "cafeteria-update.tmp")
+          val targetFile = cachedApkFile
+          if (tempFile.exists()) tempFile.delete()
+
+          conn = openConnectionWithRedirects(trimmedUrl)
+          val statusCode = conn.responseCode
+          if (statusCode !in 200..299) {
+            throw IllegalStateException("Download server returned HTTP $statusCode")
+          }
+
+          val contentLength = conn.contentLengthLong
+          var downloadedBytes = 0L
+          var lastReportedPct = -1
+
+          conn.inputStream.use { input ->
+            FileOutputStream(tempFile).use { output ->
+              val buffer = ByteArray(16 * 1024)
+              while (true) {
+                val read = input.read(buffer)
+                if (read == -1) break
+                output.write(buffer, 0, read)
+                downloadedBytes += read
+
+                if (contentLength > 0L) {
+                  val pct = ((downloadedBytes * 100L) / contentLength).toInt().coerceIn(0, 100)
+                  if (pct >= lastReportedPct + 4 || pct == 100) {
+                    lastReportedPct = pct
+                    emitState(
+                      JSONObject()
+                        .put("status", "downloading")
+                        .put("progress", pct)
+                        .put("downloadedBytes", downloadedBytes)
+                        .put("totalBytes", contentLength)
+                    )
+                  }
+                } else if (lastReportedPct < 0) {
+                  lastReportedPct = 0
+                  emitState(
+                    JSONObject()
+                      .put("status", "downloading")
+                      .put("progress", -1)
+                      .put("downloadedBytes", downloadedBytes)
+                  )
+                }
+              }
+              output.flush()
+            }
+          }
+
+          if (downloadedBytes <= 0L) {
+            throw IllegalStateException("Downloaded APK file was empty")
+          }
+
+          if (targetFile.exists()) targetFile.delete()
+          if (!tempFile.renameTo(targetFile)) {
+            tempFile.copyTo(targetFile, overwrite = true)
+            tempFile.delete()
+          }
+
+          emitState(
+            JSONObject()
+              .put("status", "downloaded")
+              .put("version", versionTag)
+          )
+
+          if (!hasInstallPermission()) {
+            emitState(JSONObject().put("status", "permission_required"))
+            openInstallPermissionSettings()
+            return@launch
+          }
+
+          runOnUiThread {
+            try {
+              launchInstaller(targetFile)
+              emitState(JSONObject().put("status", "installer_launched"))
+            } catch (e: Exception) {
+              emitState(
+                JSONObject()
+                  .put("status", "error")
+                  .put("message", e.message ?: "Unable to launch Android package installer")
+              )
+            }
+          }
+        } catch (e: Exception) {
+          Log.e("AppUpdaterBridge", "APK update download/install failed: ${e.message}", e)
+          emitState(
+            JSONObject()
+              .put("status", "error")
+              .put("message", e.message ?: "Failed to download APK update")
+          )
+        } finally {
+          conn?.disconnect()
         }
       }
     }

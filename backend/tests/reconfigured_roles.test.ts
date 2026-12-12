@@ -1273,4 +1273,90 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     ]);
     expect(body.data.total_income_paise).toBe(27000);
   });
+
+  it('Enforces stock mode mutations strictly on /admin/menu and blocks them on /admin/inventory', async () => {
+    const devUser = createMockUser('dev-mode-1', 'dev@campus.edu');
+    const devProfile = createMockProfile('dev-mode-1', 'developer');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: devUser,
+      profile: devProfile,
+    });
+
+    const mockInvDb = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            maybeSingle: vi.fn().mockResolvedValue({
+              data: { id: 'item-1', track_inventory: false, stock_quantity: 0, low_stock_threshold: 5, is_available: true },
+              error: null,
+            }),
+          }),
+        }),
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockInvDb as any);
+
+    const invRes = await app.request('/api/v1/admin/inventory/item-1', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer dev-token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ track_inventory: true, stock_quantity: 10 }),
+    });
+    expect(invRes.status).toBe(403);
+
+    const staffUser = createMockUser('staff-mode-1', 'staff@campus.edu');
+    const staffProfile = createMockProfile('staff-mode-1', 'staff');
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: staffUser,
+      profile: staffProfile,
+    });
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockInvDb as any);
+
+    const staffMenuRes = await app.request('/api/v1/admin/menu/item-1', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer staff-token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ track_inventory: true }),
+    });
+    expect(staffMenuRes.status).toBe(403);
+  });
+
+  it('Persists notify_update flag in app download configuration', async () => {
+    const devUser = createMockUser('dev-apk-1', 'dev@campus.edu');
+    const devProfile = createMockProfile('dev-apk-1', 'developer');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: devUser,
+      profile: devProfile,
+    });
+
+    let storedConfig: any = null;
+    const mockApkDb = {
+      from: vi.fn().mockReturnValue({
+        upsert: vi.fn().mockImplementation((payload: any) => {
+          storedConfig = payload.value;
+          return Promise.resolve({ error: null });
+        }),
+      }),
+    };
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockApkDb as any);
+
+    const patchRes = await app.request('/api/v1/admin/system/download-config', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer dev-token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        latest_version: '1.2.0',
+        latest_apk_url: 'https://example.com/cafeteria-1.2.0.apk',
+        latest_channel: 'stable',
+        notify_update: true,
+      }),
+    });
+
+    expect(patchRes.status).toBe(200);
+    const patchBody = await patchRes.json();
+    expect(patchBody.data.notify_update).toBe(true);
+    expect(storedConfig?.notify_update).toBe(true);
+  });
 });

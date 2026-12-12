@@ -14,6 +14,7 @@ import {
   FileCheck,
   LifeBuoy,
   Settings,
+  Landmark,
 } from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 
@@ -33,6 +34,7 @@ export function AdminSidebar() {
     { label: 'Home', shortLabel: 'Home', href: '/staff', icon: Home, show: role === 'staff' },
     { label: 'Dashboard', shortLabel: 'Dashboard', href: '/', icon: Home, show: role === 'admin' || (role === 'developer' && canAccessDashboard) },
     { label: 'Orders Queue', shortLabel: 'Orders', href: '/orders', icon: Timer, show: role === 'developer' && canManageOrders },
+    { label: 'Financials', shortLabel: 'Financial', href: '/financial', icon: Landmark, show: role === 'developer' },
     { label: role === 'staff' ? 'Scan' : 'QR Scanner', shortLabel: role === 'staff' ? 'Scan' : 'Scanner', href: '/scan', icon: QrCode, show: role === 'admin' || role === 'staff' || (canScanQr && !isPrinter) },
     { label: 'Inventory', shortLabel: 'Inventory', href: '/inventory', icon: ListTodo, show: role === 'staff' || role === 'retail' || role === 'developer' },
     { label: 'Menu Management', shortLabel: 'Menu', href: '/menu', icon: ListCollapse, show: role === 'admin' || role === 'developer' },
