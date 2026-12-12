@@ -90,7 +90,7 @@ For full color scales, component anatomy, layout grids, and interactive states:
   - Dual-Mode Responsive Navigation (`AdminSidebar.tsx`):
     - Desktop (`md:` and above): Compact left-side vertical rail (`hidden md:flex md:w-20`) with role-gated navigation icons, active `#F47721` orange highlight, and bottom Sign Out (hidden for `staff`, whose Sign Out lives in the `/staff` header; `printer` scoped to `Printer` & `Printer Settings`).
     - Mobile (`< md`): Fixed docked bottom navigation strip with icon + label, safe area spacing, and smooth horizontal scrolling (`.no-scrollbar`).
-  - Inventory clickable full-bleed photo cards (`image_url` background with dark scrim) and slidable **Stock Mode** (`Unlimited`/`Stock`) & **Item Availability** (`Available`/`Not Available`) switches
+  - Inventory clickable full-bleed photo cards (`image_url` background with dark scrim) showing read-only **Mode: Stock** / **Mode: Unlimited** tags, enlarged full-width `h-12 sm:h-14` Stock Quantity adjusters, and slidable **Item Availability** (`Available`/`Not Available`) switches (while **Unlimited**/**Stock** mode switching lives on Menu Management cards, rows, and item modals)
   - GPay-style continuous optical camera QR scanner (`/scan`, `/staff`) with modal invalid QR popup and `Order Completed` / `Expired` states
   - Order State Machine badges (`ORDER_PLACED`, `READY_TO_PICK`, `COLLECTED`, Pay Later Due)
   - Hardware Thermal Printer Kiosk (`/printer`) & Printer/Scanner Auto-Detection Settings (`/printer/settings`) formatted for `80mm` thermal rolls with selectable Direct USB/Serial vs OS System Spooler dispatch (without terminal sound feedback)
