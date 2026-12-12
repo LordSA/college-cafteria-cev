@@ -56,7 +56,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   const verifyRole = useCallback(async (userId: string, accessToken: string): Promise<{ isAllowed: boolean; profile: AdminProfile | null }> => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
     try {
       const res = await fetch(`${apiUrl}/api/v1/admin/me`, {
@@ -76,7 +76,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       if (res.status === 403) {
         return { isAllowed: false, profile: null };
       }
-    } catch {}
+    } catch { }
 
     try {
       const { data, error: profileErr } = await supabase
@@ -88,7 +88,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       if (!profileErr && data && ['developer', 'admin', 'retail', 'staff', 'printer'].includes(data.app_role)) {
         return { isAllowed: true, profile: data as AdminProfile };
       }
-    } catch {}
+    } catch { }
 
     return { isAllowed: false, profile: null };
   }, []);
@@ -190,7 +190,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     try {
       await supabase.auth.signOut();
-    } catch {} finally {
+    } catch { } finally {
       setAdminUser(null);
       setAdminProfile(null);
       setSession(null);
