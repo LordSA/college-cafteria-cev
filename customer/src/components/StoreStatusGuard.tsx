@@ -27,7 +27,7 @@ export function StoreStatusGuard({ children }: { children: ReactNode }) {
   }
 
   if (loading) {
-    return <CustomerLoadingScreen message="Checking kitchen status..." />;
+    return <CustomerLoadingScreen message="Loading..." />;
   }
 
   if (!isOpen) {
