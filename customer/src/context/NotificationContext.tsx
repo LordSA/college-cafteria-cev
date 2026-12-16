@@ -59,21 +59,27 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '')
 const NotificationContext = createContext<NotificationContextValue | undefined>(undefined);
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
-  const { session } = useAuth();
+  const { user, session, loading: authLoading } = useAuth();
+  const isAuthenticated = Boolean(!authLoading && user && session?.access_token);
   const [config, setConfig] = useState<CustomerNotificationConfig>(DEFAULT_CONFIG);
-  const [items, setItems] = useState<NotificationFeedItem[]>([]);
+  const [rawItems, setRawItems] = useState<NotificationFeedItem[]>([]);
   const [seenList, setSeenList] = useState<string[]>([]);
   const [activeToast, setActiveToast] = useState<NotificationFeedItem | null>(null);
   const initializedFeedRef = useRef(false);
   const permissionRequestedRef = useRef(false);
   const osNotifiedRef = useRef<Set<string>>(new Set());
+  const seenRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     try {
       const rawSeen = localStorage.getItem(SEEN_STORAGE_KEY);
       if (rawSeen) {
         const parsed = JSON.parse(rawSeen);
-        if (Array.isArray(parsed)) setSeenList(parsed.slice(-200));
+        if (Array.isArray(parsed)) {
+          const trimmed = parsed.slice(-200);
+          seenRef.current = new Set(trimmed);
+          setSeenList(trimmed);
+        }
       }
       const rawOs = localStorage.getItem(NOTIFIED_OS_STORAGE_KEY);
       if (rawOs) {
@@ -85,6 +91,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
   const persistSeenList = useCallback((next: string[]) => {
     const trimmed = next.slice(-200);
+    seenRef.current = new Set(trimmed);
     setSeenList(trimmed);
     try {
       localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(trimmed));
@@ -119,15 +126,18 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   }, []);
 
   const refreshNotifications = useCallback(async () => {
-    if (!API_BASE_URL) return;
+    if (!API_BASE_URL || !isAuthenticated || !session?.access_token) {
+      setRawItems([]);
+      setActiveToast(null);
+      initializedFeedRef.current = false;
+      return;
+    }
 
     try {
-      const headers: Record<string, string> = {};
-      if (session?.access_token) {
-        headers.Authorization = `Bearer ${session.access_token}`;
-      }
       const res = await fetch(`${API_BASE_URL}/api/v1/notifications/feed?t=${Date.now()}`, {
-        headers,
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
         cache: 'no-store',
       });
       if (!res.ok) return;
@@ -137,11 +147,13 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       const nextConfig: CustomerNotificationConfig = json.data.config || DEFAULT_CONFIG;
       const nextItems: NotificationFeedItem[] = Array.isArray(json.data.items) ? json.data.items : [];
       setConfig(nextConfig);
-      setItems(nextItems);
+      setRawItems(nextItems);
 
       if (!nextConfig.enabled) return;
 
-      const unseenForOs = nextItems.filter((item) => !osNotifiedRef.current.has(item.id));
+      const unseenForOs = nextItems.filter(
+        (item) => !seenRef.current.has(item.id) && !osNotifiedRef.current.has(item.id)
+      );
       if (!initializedFeedRef.current) {
         initializedFeedRef.current = true;
         if (nextItems.length > 0 && osNotifiedRef.current.size === 0) {
@@ -163,9 +175,15 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         }
       }
     } catch {}
-  }, [session?.access_token, persistOsNotified, triggerNativeNotification]);
+  }, [isAuthenticated, session?.access_token, persistOsNotified, triggerNativeNotification]);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setRawItems([]);
+      setActiveToast(null);
+      initializedFeedRef.current = false;
+      return;
+    }
     refreshNotifications();
     const intervalMs = Math.max(10, Math.min(300, config.poll_interval_seconds || 20)) * 1000;
     const timer = setInterval(refreshNotifications, intervalMs);
@@ -179,7 +197,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [refreshNotifications, config.poll_interval_seconds]);
+  }, [isAuthenticated, refreshNotifications, config.poll_interval_seconds]);
 
   useEffect(() => {
     if (!activeToast) return;
@@ -189,23 +207,27 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
   const seenIds = useMemo(() => new Set(seenList), [seenList]);
 
-  const unreadCount = useMemo(
-    () => (config.enabled ? items.filter((item) => !seenIds.has(item.id)).length : 0),
-    [config.enabled, items, seenIds]
+  const items = useMemo(
+    () => (config.enabled && isAuthenticated ? rawItems.filter((item) => !seenIds.has(item.id)) : []),
+    [config.enabled, isAuthenticated, rawItems, seenIds]
   );
+
+  const unreadCount = items.length;
 
   const markAsRead = useCallback(
     (id: string) => {
-      if (seenIds.has(id)) return;
-      persistSeenList([...seenList, id]);
+      if (seenRef.current.has(id)) return;
+      persistSeenList([...seenRef.current, id]);
+      setActiveToast((curr) => (curr?.id === id ? null : curr));
     },
-    [seenIds, seenList, persistSeenList]
+    [persistSeenList]
   );
 
   const markAllAsRead = useCallback(() => {
-    const merged = Array.from(new Set([...seenList, ...items.map((i) => i.id)]));
+    const merged = Array.from(new Set([...seenRef.current, ...rawItems.map((i) => i.id)]));
     persistSeenList(merged);
-  }, [seenList, items, persistSeenList]);
+    setActiveToast(null);
+  }, [rawItems, persistSeenList]);
 
   return (
     <NotificationContext.Provider

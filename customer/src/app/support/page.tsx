@@ -17,7 +17,7 @@ import {
   Send,
 } from 'lucide-react';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
 interface UserTicket {
   id: string;
@@ -42,7 +42,7 @@ export default function CustomerSupportPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [submittedTicket, setSubmittedTicket] = useState<{ ticket_number: string } | null>(null);
+  const [submittedTicket, setSubmittedTicket] = useState<{ ticket_number: string; email_note?: string } | null>(null);
 
   const [myTickets, setMyTickets] = useState<UserTicket[]>([]);
 
@@ -81,6 +81,26 @@ export default function CustomerSupportPage() {
       return;
     }
 
+    if (name.trim().length < 2) {
+      setError('Name must be at least 2 characters.');
+      return;
+    }
+
+    if (subject.trim().length < 3) {
+      setError('Subject must be at least 3 characters.');
+      return;
+    }
+
+    if (message.trim().length < 10) {
+      setError('Detailed message must be at least 10 characters.');
+      return;
+    }
+
+    if (!API_BASE_URL) {
+      setError('Support service API URL is not configured.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -100,19 +120,34 @@ export default function CustomerSupportPage() {
         }),
       });
 
-      const body = await res.json();
-      if (!res.ok || !body.success) {
-        throw new Error(body.error?.message || 'Could not submit support ticket');
+      const rawText = await res.text();
+      let body: any = null;
+      try {
+        body = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        throw new Error(`Unexpected response from server (${res.status})`);
       }
 
-      setSubmittedTicket(body.data);
+      if (!res.ok || !body?.success) {
+        const issueMsg = Array.isArray(body?.error?.issues) ? body.error.issues[0]?.message : undefined;
+        throw new Error(body?.error?.message || issueMsg || 'Could not submit support ticket');
+      }
+
+      const emailNote = body?.email_status?.developer_notified
+        ? `An acknowledgment email has been dispatched to ${email.trim()}.`
+        : 'Your ticket was recorded and queued for our developer team.';
+
+      setSubmittedTicket({
+        ticket_number: body.data?.ticket_number || 'NEW',
+        email_note: emailNote,
+      });
       setSubject('');
       setMessage('');
       if (session?.access_token) {
         loadMyTickets();
       }
     } catch (err: any) {
-      setError(err.message || 'Error submitting ticket');
+      setError(err?.message || 'Error submitting ticket');
     } finally {
       setSubmitting(false);
     }
@@ -166,8 +201,11 @@ export default function CustomerSupportPage() {
                   #{submittedTicket.ticket_number}
                 </h2>
                 <p className="mt-2 text-xs text-stone-600 dark:text-stone-300 max-w-md mx-auto leading-relaxed">
-                  Your ticket has been recorded. An acknowledgment email has been dispatched to{' '}
-                  <strong className="text-stone-900 dark:text-white">{email}</strong>. Our developer team will inspect your report promptly.
+                  {submittedTicket.email_note || (
+                    <>
+                      Your ticket has been recorded for <strong className="text-stone-900 dark:text-white">{email}</strong>. Our developer team will inspect your report promptly.
+                    </>
+                  )}
                 </p>
               </div>
 
@@ -278,6 +316,7 @@ export default function CustomerSupportPage() {
                     <input
                       type="text"
                       required
+                      minLength={2}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Rahul Sharma"
@@ -307,19 +346,26 @@ export default function CustomerSupportPage() {
                   <input
                     type="text"
                     required
+                    minLength={3}
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="e.g. Order #145 token scan didn't register at Counter 1"
+                    placeholder="e.g. Order #CAF-261216-1234 token scan issue"
                     className="w-full rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/50 dark:bg-[#121316] px-4 py-2.5 text-xs text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">
-                    Detailed Message
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300">
+                      Detailed Message
+                    </label>
+                    <span className={`text-[10px] font-semibold ${message.trim().length < 10 ? 'text-stone-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      {message.trim().length}/10+ chars
+                    </span>
+                  </div>
                   <textarea
                     required
+                    minLength={10}
                     rows={5}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}

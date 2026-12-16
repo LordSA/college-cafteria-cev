@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Notification Auto-Hide on Read, Auth-Only Web Gate & Support Ticket Pipeline Fix (`backend/`, `customer/`)**:
+  - Updated `NotificationProvider` (`customer/src/context/NotificationContext.tsx`) and `NotificationBell` (`customer/src/components/NotificationBell.tsx`) so notifications only poll and display when authenticated (`user && session.access_token`) and immediately remove read notifications from the list and unread count via `markAsRead` (card click, toast click, or individual dismiss `X`) and `markAllAsRead`, persisted in `localStorage`.
+  - Gated `GET /api/v1/notifications/feed` behind `requireAuth` (`backend/src/routes/notifications.ts`) so unauthenticated requests return `401`.
+  - Hardened `POST /api/v1/support` (`backend/src/routes/support.ts`), `mailer.ts` (`backend/src/lib/mailer.ts`), and `customer/src/app/support/page.tsx` with explicit `VALIDATION_ERROR` formatting, optional Bearer `user_id` extraction, parallel SMTP dispatch with `7000ms` socket timeout and safe `STARTTLS` upgrade error handling, client-side length validation, and non-JSON/Zod error parsing.
 - **Cart Timer Preservation & Checkout Pause/Resume, Post-Payment Receipt Animation Smoothing, Customer Monthly Spending Graph & Notification System (`customer/`, `admin/`, `backend/`, `supabase/migrations/`)**:
   - **Cart Timer Lock Preservation & Razorpay Checkout Pause/Resume (`supabase/migrations/20261216000000_cart_timer_pause_and_notifications.sql`, `backend/src/routes/cart.ts`, `customer/src/context/CartContext.tsx`, `customer/src/app/cart/page.tsx`, `customer/src/app/checkout/page.tsx`)**:
     - Updated `public.lock_cart_item` SQL RPC so adding, updating, or removing items reuses the caller's existing earliest active lock `expires_at` rather than extending the 5-minute countdown, and added `public.pause_cart_locks` / `public.resume_cart_locks` RPCs backed by `POST /api/v1/cart/pause` and `POST /api/v1/cart/resume`.

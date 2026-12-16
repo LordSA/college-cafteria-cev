@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { Env, AuthContextVariables } from '../types/env';
-import { getSupabaseAdminClient, verifySupabaseToken } from '../lib/supabase';
+import { getSupabaseAdminClient } from '../lib/supabase';
+import { requireAuth } from '../middleware/auth';
 import { getAppDownloadConfig } from '../utils/appDownloadConfig';
 import {
   DEFAULT_NOTIFICATION_CONFIG,
@@ -12,6 +13,8 @@ export const notificationsRouter = new Hono<{
   Bindings: Env;
   Variables: AuthContextVariables;
 }>();
+
+notificationsRouter.use('*', requireAuth);
 
 export interface CustomerFeedNotification {
   id: string;
@@ -37,21 +40,10 @@ notificationsRouter.get('/feed', async (c) => {
     });
   }
 
-  let userId: string | null = null;
-  let accountType: string | null = null;
-  const authHeader = c.req.header('Authorization');
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.substring(7).trim();
-    if (token) {
-      try {
-        const verified = await verifySupabaseToken(token, c.env);
-        if (verified.success && verified.user) {
-          userId = verified.user.id;
-          accountType = verified.profile?.account_type || null;
-        }
-      } catch {}
-    }
-  }
+  const authUser = c.get('user');
+  const authProfile = c.get('profile');
+  const userId: string | null = authUser?.id || null;
+  const accountType: string | null = authProfile?.account_type || null;
 
   const config = await getNotificationConfig(adminClient);
   if (!config.enabled) {

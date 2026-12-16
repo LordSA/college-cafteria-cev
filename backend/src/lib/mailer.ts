@@ -78,11 +78,11 @@ function sendRawSmtp(
       if (!finished) {
         finished = true;
         try {
-          socket.destroy();
+          socket?.destroy();
         } catch {}
         resolve({ success: false, error: 'SMTP connection timed out' });
       }
-    }, 12000);
+    }, 7000);
 
     function cleanup(res: MailResult) {
       if (!finished) {
@@ -131,22 +131,28 @@ function sendRawSmtp(
         } else if (step === 2 && code === 220) {
           isTlsActive = true;
           buffer = '';
-          socket.removeAllListeners('data');
-          socket.removeAllListeners('error');
-          const tlsSocket = tls.connect(
-            {
-              socket,
-              host,
-              servername: host,
-            },
-            () => {
-              step = 1;
-              sendCmd(`EHLO ${ehloDomain}`);
-            }
-          );
-          tlsSocket.on('data', onData);
-          tlsSocket.on('error', (err: any) => cleanup({ success: false, error: err.message }));
-          socket = tlsSocket;
+          const prevSocket = socket;
+          prevSocket.removeAllListeners('data');
+          prevSocket.removeAllListeners('error');
+          prevSocket.on('error', () => {});
+          try {
+            const tlsSocket = tls.connect(
+              {
+                socket: prevSocket,
+                host,
+                servername: host,
+              },
+              () => {
+                step = 1;
+                sendCmd(`EHLO ${ehloDomain}`);
+              }
+            );
+            tlsSocket.on('data', onData);
+            tlsSocket.on('error', (err: any) => cleanup({ success: false, error: err?.message || 'TLS error' }));
+            socket = tlsSocket;
+          } catch (err: any) {
+            cleanup({ success: false, error: err?.message || 'Failed to upgrade SMTP socket to TLS' });
+          }
         } else if (step === 3 && code === 334) {
           step = 4;
           sendCmd(encodeBase64Utf8(user));
@@ -184,21 +190,25 @@ function sendRawSmtp(
       }
     }
 
-    if (isDirectTls) {
-      socket = tls.connect(
-        {
-          host,
-          port,
-          servername: host,
-        },
-        () => {}
-      );
-    } else {
-      socket = net.connect({ host, port }, () => {});
-    }
+    try {
+      if (isDirectTls) {
+        socket = tls.connect(
+          {
+            host,
+            port,
+            servername: host,
+          },
+          () => {}
+        );
+      } else {
+        socket = net.connect({ host, port }, () => {});
+      }
 
-    socket.on('data', onData);
-    socket.on('error', (err: any) => cleanup({ success: false, error: err.message }));
+      socket.on('data', onData);
+      socket.on('error', (err: any) => cleanup({ success: false, error: err?.message || 'SMTP socket error' }));
+    } catch (err: any) {
+      cleanup({ success: false, error: err?.message || 'Failed to open SMTP connection' });
+    }
   });
 }
 
@@ -325,20 +335,21 @@ export async function sendTicketCreatedEmails(
 
   const devText = `[NEW SUPPORT TICKET] #${ticket.ticket_number}\r\nType: ${ticket.type}\r\nFrom: ${ticket.name} (${ticket.email})\r\nSubject: ${ticket.subject}\r\n\r\n${ticket.message}`;
 
-  const devMail = await sendEmail(env, {
-    to: devEmail,
-    replyTo: ticket.email,
-    subject: `[Cafteria Alert] New ${ticket.type.toUpperCase()}: #${ticket.ticket_number} - ${ticket.subject}`,
-    html: devHtml,
-    text: devText,
-  });
-
-  const userMail = await sendEmail(env, {
-    to: ticket.email,
-    subject: `[Cafteria CEV] Ticket Received: ${ticket.subject} (#${ticket.ticket_number})`,
-    html: userHtml,
-    text: userText,
-  });
+  const [devMail, userMail] = await Promise.all([
+    sendEmail(env, {
+      to: devEmail,
+      replyTo: ticket.email,
+      subject: `[Cafteria Alert] New ${ticket.type.toUpperCase()}: #${ticket.ticket_number} - ${ticket.subject}`,
+      html: devHtml,
+      text: devText,
+    }),
+    sendEmail(env, {
+      to: ticket.email,
+      subject: `[Cafteria CEV] Ticket Received: ${ticket.subject} (#${ticket.ticket_number})`,
+      html: userHtml,
+      text: userText,
+    }),
+  ]);
 
   return { userMail, devMail };
 }

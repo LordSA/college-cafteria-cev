@@ -17,6 +17,7 @@ import {
   type NotificationCategory,
   type NotificationFeedItem,
 } from '../context/NotificationContext';
+import { useAuth } from '../context/AuthContext';
 
 function getCategoryIcon(category: NotificationCategory) {
   switch (category) {
@@ -45,11 +46,12 @@ function getSeverityBadge(severity: NotificationFeedItem['severity']) {
 
 export function NotificationBell({ variant = 'header' }: { variant?: 'header' | 'mobile' }) {
   const router = useRouter();
-  const { config, items, unreadCount, seenIds, markAsRead, markAllAsRead, activeToast, dismissToast } =
+  const { user, session, loading: authLoading } = useAuth();
+  const { config, items, unreadCount, markAsRead, markAllAsRead, activeToast, dismissToast } =
     useNotifications();
   const [open, setOpen] = useState(false);
 
-  if (!config.enabled) {
+  if (authLoading || !user || !session?.access_token || !config.enabled) {
     return null;
   }
 
@@ -175,48 +177,54 @@ export function NotificationBell({ variant = 'header' }: { variant?: 'header' | 
               ) : (
                 items.map((item) => {
                   const Icon = getCategoryIcon(item.category);
-                  const isUnread = !seenIds.has(item.id);
                   return (
-                    <button
+                    <div
                       key={item.id}
-                      type="button"
-                      onClick={() => handleOpenItem(item)}
-                      className={`w-full text-left rounded-2xl border p-3.5 transition flex items-start gap-3 ${
-                        isUnread
-                          ? 'border-[#ff5e3a]/35 bg-orange-50/50 dark:bg-[#ff5e3a]/10'
-                          : 'border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.03]'
-                      }`}
+                      className="w-full rounded-2xl border border-[#ff5e3a]/35 bg-orange-50/50 dark:bg-[#ff5e3a]/10 p-3.5 transition flex items-start gap-3"
                     >
-                      <div
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${getSeverityBadge(
-                          item.severity
-                        )}`}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenItem(item)}
+                        className="flex flex-1 items-start gap-3 text-left min-w-0"
                       >
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-bold text-stone-900 dark:text-white truncate">
-                            {item.title}
-                          </p>
-                          {isUnread && (
-                            <span className="h-2 w-2 rounded-full bg-[#ff5e3a] shrink-0" />
-                          )}
+                        <div
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${getSeverityBadge(
+                            item.severity
+                          )}`}
+                        >
+                          <Icon className="h-4 w-4" />
                         </div>
-                        <p className="mt-1 text-[11px] text-stone-600 dark:text-stone-300 leading-relaxed">
-                          {item.message}
-                        </p>
-                        <p className="mt-1.5 text-[10px] text-stone-400 dark:text-stone-500 font-medium">
-                          {new Date(item.created_at).toLocaleString('en-IN', {
-                            timeZone: 'Asia/Kolkata',
-                            day: 'numeric',
-                            month: 'short',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </p>
-                      </div>
-                    </button>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-[#ff5e3a] shrink-0" />
+                            <p className="text-xs font-bold text-stone-900 dark:text-white truncate">
+                              {item.title}
+                            </p>
+                          </div>
+                          <p className="mt-1 text-[11px] text-stone-600 dark:text-stone-300 leading-relaxed">
+                            {item.message}
+                          </p>
+                          <p className="mt-1.5 text-[10px] text-stone-400 dark:text-stone-500 font-medium">
+                            {new Date(item.created_at).toLocaleString('en-IN', {
+                              timeZone: 'Asia/Kolkata',
+                              day: 'numeric',
+                              month: 'short',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </p>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => markAsRead(item.id)}
+                        aria-label="Mark notification as read"
+                        title="Mark as read"
+                        className="rounded-full p-1 text-stone-400 hover:bg-stone-200/70 dark:hover:bg-white/10 hover:text-stone-700 dark:hover:text-white transition shrink-0"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   );
                 })
               )}

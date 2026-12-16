@@ -456,7 +456,20 @@ describe('Cart Timer Pause, Monthly Spending, Reports Pagination & Notifications
     expect(patchRes.status).toBe(200);
     expect(upsertSpy).toHaveBeenCalled();
 
-    const feedRes = await app.request('/api/v1/notifications/feed');
+    const anonFeedRes = await app.request('/api/v1/notifications/feed');
+    expect(anonFeedRes.status).toBe(401);
+
+    const custUser = createMockUser('cust-notif', 'student@campus.edu');
+    const custProfile = createMockProfile('cust-notif', 'customer', 'student');
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: custUser,
+      profile: custProfile,
+    });
+
+    const feedRes = await app.request('/api/v1/notifications/feed', {
+      headers: { Authorization: 'Bearer cust-token' },
+    });
     expect(feedRes.status).toBe(200);
     const feedJson = (await feedRes.json()) as any;
     expect(feedJson.success).toBe(true);
@@ -465,5 +478,78 @@ describe('Cart Timer Pause, Monthly Spending, Reports Pagination & Notifications
     expect(categories).toContain('announcements');
     expect(categories).toContain('canteen_status');
     expect(categories).not.toContain('app_updates');
+  });
+
+  it('Returns readable VALIDATION_ERROR on short support ticket message and attaches user_id when authenticated', async () => {
+    const custUser = createMockUser('cust-sup', 'student@campus.edu');
+    const custProfile = createMockProfile('cust-sup', 'customer', 'student');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: custUser,
+      profile: custProfile,
+    });
+
+    const insertSpy = vi.fn().mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        single: vi.fn().mockResolvedValue({
+          data: {
+            id: 't-1',
+            ticket_number: 'TKT-123456',
+            user_id: 'cust-sup',
+            name: 'Rahul',
+            email: 'student@campus.edu',
+            type: 'bug',
+            subject: 'Payment glitch',
+            message: 'Detailed description of the support bug report.',
+            status: 'open',
+            priority: 'high',
+          },
+          error: null,
+        }),
+      }),
+    });
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue({
+      from: vi.fn().mockReturnValue({ insert: insertSpy }),
+    } as any);
+
+    const shortRes = await app.request('/api/v1/support', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Rahul',
+        email: 'student@campus.edu',
+        type: 'bug',
+        subject: 'Bug',
+        message: 'too short',
+      }),
+    });
+    expect(shortRes.status).toBe(400);
+    const shortJson = (await shortRes.json()) as any;
+    expect(shortJson.error.code).toBe('VALIDATION_ERROR');
+    expect(shortJson.error.message).toContain('at least 10 characters');
+
+    const okRes = await app.request('/api/v1/support', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer cust-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: 'Rahul',
+        email: 'student@campus.edu',
+        type: 'bug',
+        subject: 'Payment glitch',
+        message: 'Detailed description of the support bug report.',
+      }),
+    });
+    expect(okRes.status).toBe(201);
+    expect(insertSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: 'cust-sup',
+        subject: 'Payment glitch',
+      })
+    );
   });
 });

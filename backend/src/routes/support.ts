@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { zValidator } from '@hono/zod-validator';
 import type { Env, AuthContextVariables, SupportTicket } from '../types/env';
 import { requireAuth, requireRole } from '../middleware/auth';
-import { getSupabaseAdminClient } from '../lib/supabase';
+import { getSupabaseAdminClient, verifySupabaseToken } from '../lib/supabase';
 import { sendTicketCreatedEmails, sendTicketReplyEmail } from '../lib/mailer';
 
 const CreateTicketSchema = z.object({
@@ -26,7 +26,22 @@ export const supportRouter = new Hono<{
   Variables: AuthContextVariables;
 }>();
 
-supportRouter.post('/', zValidator('json', CreateTicketSchema), async (c) => {
+supportRouter.post(
+  '/',
+  zValidator('json', CreateTicketSchema, (result, c) => {
+    if (!result.success) {
+      const msg = result.error.issues[0]?.message || 'Invalid support ticket details';
+      return c.json(
+        {
+          success: false,
+          error: { code: 'VALIDATION_ERROR', message: msg },
+        },
+        400
+      );
+    }
+    return undefined;
+  }),
+  async (c) => {
   const adminClient = getSupabaseAdminClient(c.env);
   if (!adminClient) {
     return c.json(
@@ -36,7 +51,21 @@ supportRouter.post('/', zValidator('json', CreateTicketSchema), async (c) => {
   }
 
   const payload = c.req.valid('json');
-  const user = c.get('user');
+  let resolvedUserId: string | null = c.get('user')?.id || null;
+  if (!resolvedUserId) {
+    const authHeader = c.req.header('Authorization');
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7).trim();
+      if (token) {
+        try {
+          const verified = await verifySupabaseToken(token, c.env);
+          if (verified.success && verified.user?.id) {
+            resolvedUserId = verified.user.id;
+          }
+        } catch {}
+      }
+    }
+  }
 
   const ticketNumber = `TKT-${Math.floor(100000 + Math.random() * 900000)}`;
 
@@ -44,7 +73,7 @@ supportRouter.post('/', zValidator('json', CreateTicketSchema), async (c) => {
     .from('support_tickets')
     .insert({
       ticket_number: ticketNumber,
-      user_id: user?.id || null,
+      user_id: resolvedUserId,
       name: payload.name.trim(),
       email: payload.email.trim().toLowerCase(),
       type: payload.type,
