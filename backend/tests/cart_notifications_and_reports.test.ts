@@ -134,10 +134,12 @@ describe('Cart Timer Pause, Monthly Spending, Reports Pagination & Notifications
     const json = (await res.json()) as any;
     expect(json.success).toBe(true);
     expect(json.data.months).toHaveLength(6);
-    expect(json.data.summary.total_paise).toBe(23000);
-    expect(json.data.summary.online_paise).toBe(15000);
-    expect(json.data.summary.pay_later_paise).toBe(8000);
-    expect(json.data.summary.total_orders).toBe(2);
+    expect(json.data.total_range_paise).toBe(23000);
+    const currentBucket = json.data.months[json.data.months.length - 1];
+    expect(currentBucket.totalPaise).toBe(23000);
+    expect(currentBucket.onlinePaise).toBe(15000);
+    expect(currentBucket.payLaterPaise).toBe(8000);
+    expect(currentBucket.orderCount).toBe(2);
   });
 
   it('Returns admin orders above 50 limit and includes total_items_count in pagination', async () => {
@@ -267,7 +269,16 @@ describe('Cart Timer Pause, Monthly Spending, Reports Pagination & Notifications
         }
         return {
           select: vi.fn().mockReturnValue({
-            in: vi.fn().mockResolvedValue({ data: [], error: null }),
+            in: vi.fn().mockResolvedValue({
+              data: [
+                {
+                  razorpay_order_id: 'order_rzp_1',
+                  payment_method: 'pay_later_settlement',
+                  orders: { order_number: 'CEV-101' },
+                },
+              ],
+              error: null,
+            }),
           }),
         };
       }),
@@ -284,7 +295,7 @@ describe('Cart Timer Pause, Monthly Spending, Reports Pagination & Notifications
     expect(json.success).toBe(true);
     expect(json.data.total_captured_paise).toBe(10000);
     expect(json.data.items[0].order_number).toBe('CEV-101');
-    expect(json.data.items[0].pay_later_settlement).toBe(true);
+    expect(json.data.items[0].payment_purpose).toBe('pay_later_settlement');
     expect(json.data.items[0].customer_name).toBe('Prof Anita');
     expect(json.data.items[1].error_description).toBe('Payment cancelled by user');
   });

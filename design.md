@@ -172,8 +172,14 @@ For full color scales, component anatomy, layout grids, and interactive states:
   - Soft warm surface canvas (`bg-[#fafaf9]` / `dark:bg-[#0d0e12]`) with blurred glow accents and frosted card container.
   - Prominent `/logo/logo_clr.svg` badge, `"CAFETERIA CEV"` header, and high-contrast `"We Are Closed"` heading.
   - Operating Hours schedule box displaying `Monday – Friday: 9:00 AM – 4:00 PM`, `Break Time(Closed): 2:00 PM - 2:30 PM`, and `Saturday(Special Class): 9:00 AM - 4:00 PM`.
-  - Interactive `"Check If Open"` orange gradient button with rotating spinner indicator.
+- **Interactive `"Check If Open"` orange gradient button with rotating spinner indicator.**
   - Suppresses `MobileBottomNav` and guards all ordering paths (`/`, `/menu`, `/cart`, `/checkout`, `/orders`) while preserving access to legal terms, privacy policies, and authentication pages.
+
+### 4.9 Profile Spending Analytics, Customer Notifications & Square Scanner Viewports
+- **Customer Monthly Spending Chart (`customer/src/components/MonthlySpendingChart.tsx`):** Responsive column comparison chart (`6M` / `12M` switcher) plotting monthly IST cafeteria totals with online vs Faculty Pay Later breakdown, hover tooltips, and prior-month delta comparisons.
+- **Customer Notification Bell & Inbox (`customer/src/components/NotificationBell.tsx`):** Header bell with unread badge, animated slide-over inbox drawer, in-app toast banner, and native Android tray bridge (`NotificationBridge`) filtered dynamically by Developer settings.
+- **Admin Square Camera Scanner (`admin/src/app/scan/page.tsx`, `admin/src/app/staff/page.tsx`):** `aspect-square` scanner preview containers on both Dedicated Scan and Staff Dashboard for natural mobile & desktop camera framing.
+- **Developer Notifications & Payments Telemetry (`admin/src/components/DeveloperNotificationsTab.tsx`, `admin/src/app/developer/page.tsx`):** Pure white & `#F47721` toggle switches controlling customer notification categories, poll interval, and live announcements alongside searchable Gateway, DB, and Webhook event payment tables.
 
 ---
 
