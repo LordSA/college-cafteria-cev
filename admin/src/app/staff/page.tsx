@@ -720,7 +720,7 @@ export default function StaffHomePage() {
               </Link>
             </div>
 
-            <div className="relative aspect-video max-h-72 w-full overflow-hidden rounded-2xl bg-[#111216] border border-[#EEEEEE] flex items-center justify-center">
+            <div className="relative aspect-square max-w-sm mx-auto w-full overflow-hidden rounded-2xl bg-[#111216] border border-[#EEEEEE] flex items-center justify-center">
               <video
                 ref={videoRef}
                 playsInline

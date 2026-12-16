@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CustomerLoadingScreen } from '../components/CustomerLoadingScreen';
+import { NotificationBell } from '../components/NotificationBell';
 import {
   Search,
   SlidersHorizontal,
@@ -366,6 +367,7 @@ export default function CustomerHomePage() {
                 <span>Cafteria CEV</span>
               </div>
             </div>
+            <NotificationBell variant="mobile" />
           </div>
 
           <div className="mt-5 flex items-center justify-between gap-3 rounded-full bg-white dark:bg-[#161822]/90 dark:border dark:border-white/10 px-4 py-3 text-stone-800 dark:text-white shadow-xl shadow-black/5 dark:shadow-black/40">

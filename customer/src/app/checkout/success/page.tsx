@@ -37,6 +37,15 @@ function CheckoutSuccessContent() {
       if (window.sessionStorage.getItem(`cafteria_receipt_anim_done_${orderId}`) === '1') {
         setRedirectingToTrack(true);
         router.replace(`/orders/track/?id=${orderId}`);
+        return;
+      }
+      const previewRaw = window.sessionStorage.getItem(`cafteria_receipt_preview_${orderId}`);
+      if (previewRaw) {
+        const parsed = JSON.parse(previewRaw);
+        if (parsed && parsed.id) {
+          setOrder(parsed);
+          setLoading(false);
+        }
       }
     } catch {}
   }, [orderId, router]);
@@ -45,6 +54,7 @@ function CheckoutSuccessContent() {
     if (!orderId) return;
     try {
       window.sessionStorage.setItem(`cafteria_receipt_anim_done_${orderId}`, '1');
+      window.sessionStorage.removeItem(`cafteria_receipt_preview_${orderId}`);
     } catch {}
   }, [orderId]);
 
@@ -64,8 +74,13 @@ function CheckoutSuccessContent() {
         }
         setOrder(data.data);
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Error loading confirmation';
-        setError(msg);
+        setOrder((prev) => {
+          if (!prev) {
+            const msg = err instanceof Error ? err.message : 'Error loading confirmation';
+            setError(msg);
+          }
+          return prev;
+        });
       } finally {
         setLoading(false);
       }
@@ -84,7 +99,7 @@ function CheckoutSuccessContent() {
     return <CustomerLoadingScreen message="Redirecting to live order tracker..." />;
   }
 
-  if (loading || authLoading) {
+  if (!order && (loading || authLoading)) {
     return <CustomerLoadingScreen message="Loading your digital token..." />;
   }
 

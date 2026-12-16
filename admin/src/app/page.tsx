@@ -181,7 +181,7 @@ export default function AdminDashboardPage() {
     if (!session?.access_token) return;
     setRefreshingPayments(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/razorpay-payments?range=today&count=50&t=${Date.now()}`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/razorpay-payments?range=today&t=${Date.now()}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
         cache: 'no-store',
       });
@@ -985,7 +985,7 @@ export default function AdminDashboardPage() {
               <div className="rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/80 p-3 flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">
-                    Razorpay Recieved Today
+                    Razorpay Received Today
                   </span>
                   <span className="text-[11px] text-emerald-700 font-medium">
                     {todayPayments.filter((p) => p.payment_status === 'captured').length} captured payments

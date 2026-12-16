@@ -536,7 +536,7 @@ function AdminScanContent() {
 
             {!result && (
               <div className="space-y-4">
-                <div className="relative aspect-[4/5] sm:aspect-video w-full overflow-hidden rounded-3xl bg-[#0e0f13] border border-[#EEEEEE] shadow-xl flex items-center justify-center">
+                <div className="relative aspect-square max-w-md mx-auto w-full overflow-hidden rounded-3xl bg-[#0e0f13] border border-[#EEEEEE] shadow-xl flex items-center justify-center">
                   <video
                     ref={videoRef}
                     className={`h-full w-full object-cover ${cameraActive ? 'block' : 'hidden'}`}

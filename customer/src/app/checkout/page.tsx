@@ -37,7 +37,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 export default function CheckoutPage() {
   const router = useRouter();
   const { user, profile, loading: authLoading, session } = useAuth();
-  const { items, clearCart, subtotal, itemCount, sessionId } = useCart();
+  const { items, clearCart, subtotal, itemCount, sessionId, pauseTimer, resumeTimer } = useCart();
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,10 +109,16 @@ export default function CheckoutPage() {
           if (res.ok) {
             const json = await res.json();
             if (json.success && json.data?.payment_status === 'paid') {
+              try {
+                window.sessionStorage.setItem(
+                  `cafteria_receipt_preview_${target.orderId}`,
+                  JSON.stringify(json.data)
+                );
+              } catch {}
               clearPendingTauriPayment('order');
               setPendingTauriOrder(null);
               clearCart();
-              router.push(`/checkout/success/?order_id=${target.orderId}`);
+              router.replace(`/checkout/success/?order_id=${target.orderId}`);
               return;
             }
           }
@@ -130,10 +136,16 @@ export default function CheckoutPage() {
             const json = await res.json();
             const paidOrderId = json.data?.order?.id || json.data?.order?.order_id;
             if (json.success && json.data?.paid && paidOrderId) {
+              try {
+                window.sessionStorage.setItem(
+                  `cafteria_receipt_preview_${paidOrderId}`,
+                  JSON.stringify(json.data.order)
+                );
+              } catch {}
               clearPendingTauriPayment('order');
               setPendingTauriOrder(null);
               clearCart();
-              router.push(`/checkout/success/?order_id=${paidOrderId}`);
+              router.replace(`/checkout/success/?order_id=${paidOrderId}`);
               return;
             }
           }
@@ -141,6 +153,7 @@ export default function CheckoutPage() {
 
         if (deepLinkDetail?.status === 'failed') {
           await cancelPendingPaymentIntent(target.razorpayOrderId);
+          await resumeTimer();
           clearPendingTauriPayment('order');
           setPendingTauriOrder(null);
           setError(
@@ -160,7 +173,7 @@ export default function CheckoutPage() {
         if (manualCheck) setCheckingTauriPayment(false);
       }
     },
-    [session?.access_token, clearCart, router, cancelPendingPaymentIntent]
+    [session?.access_token, clearCart, router, cancelPendingPaymentIntent, resumeTimer]
   );
 
   useEffect(() => {
@@ -272,10 +285,17 @@ export default function CheckoutPage() {
         throw new Error('Confirmed order identifier missing. Order was not placed.');
       }
 
+      try {
+        window.sessionStorage.setItem(
+          `cafteria_receipt_preview_${confirmedOrderId}`,
+          JSON.stringify(verifyData.data)
+        );
+      } catch {}
+
       clearPendingTauriPayment('order');
       idempotencyKeyRef.current = null;
       clearCart();
-      router.push(`/checkout/success/?order_id=${confirmedOrderId}`);
+      router.replace(`/checkout/success/?order_id=${confirmedOrderId}`);
     },
     [session?.access_token, clearCart, router]
   );
@@ -359,6 +379,8 @@ export default function CheckoutPage() {
             contact: profile?.phone || user?.phone || '',
           };
 
+          await pauseTimer();
+
           const nativeResult = await openNativeRazorpayInApp({
             key: razorpayKeyId,
             order_id: data.data.razorpay_order_id,
@@ -378,6 +400,7 @@ export default function CheckoutPage() {
                 razorpay_signature: nativeResult.razorpay_signature,
               });
             } catch (vErr: any) {
+              await resumeTimer();
               setError(vErr?.message || 'Payment verification failed. Your order was not placed.');
               setSubmitting(false);
             }
@@ -386,6 +409,7 @@ export default function CheckoutPage() {
 
           if (nativeResult.status === 'cancelled' || nativeResult.status === 'failed') {
             await cancelPendingPaymentIntent(data.data.razorpay_order_id);
+            await resumeTimer();
             setError(
               nativeResult.status === 'cancelled'
                 ? 'Payment cancelled. Your order was not placed.'
@@ -431,6 +455,8 @@ export default function CheckoutPage() {
           throw new Error('Payment gateway authentication key was not provided. Your order was not placed.');
         }
 
+        await pauseTimer();
+
         const options = {
           key: razorpayKeyId,
           amount: data.data.total,
@@ -446,6 +472,7 @@ export default function CheckoutPage() {
                 razorpay_signature: response.razorpay_signature,
               });
             } catch (vErr: any) {
+              await resumeTimer();
               setSubmitting(false);
               setError(vErr?.message || 'Payment verification failed. Your order was not placed.');
             }
@@ -459,8 +486,9 @@ export default function CheckoutPage() {
             color: '#ff5e3a',
           },
           modal: {
-            ondismiss: function () {
-              cancelPendingPaymentIntent(data.data.razorpay_order_id);
+            ondismiss: async function () {
+              await cancelPendingPaymentIntent(data.data.razorpay_order_id);
+              await resumeTimer();
               setSubmitting(false);
               setError('Payment cancelled. Your order was not placed.');
             },
@@ -468,8 +496,9 @@ export default function CheckoutPage() {
         };
 
         const rzp = new (window as any).Razorpay(options);
-        rzp.on('payment.failed', (failRes: any) => {
-          cancelPendingPaymentIntent(data.data.razorpay_order_id);
+        rzp.on('payment.failed', async (failRes: any) => {
+          await cancelPendingPaymentIntent(data.data.razorpay_order_id);
+          await resumeTimer();
           const desc = failRes?.error?.description || 'Payment failed at payment gateway.';
           setError(`${desc} Your order was not placed.`);
           setSubmitting(false);
@@ -478,15 +507,23 @@ export default function CheckoutPage() {
         return;
       }
 
+      try {
+        window.sessionStorage.setItem(
+          `cafteria_receipt_preview_${orderId}`,
+          JSON.stringify(data.data)
+        );
+      } catch {}
+
       if (paymentMethod === 'pay_later') {
         clearCart();
-        router.push(`/checkout/success?order_id=${orderId}`);
+        router.replace(`/checkout/success/?order_id=${orderId}`);
         return;
       }
 
       clearCart();
-      router.push(`/checkout/success?order_id=${orderId}`);
+      router.replace(`/checkout/success/?order_id=${orderId}`);
     } catch (err: any) {
+      await resumeTimer();
       setError(err?.message || 'Network error occurred while creating order');
       setSubmitting(false);
     }
@@ -714,8 +751,9 @@ export default function CheckoutPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     cancelPendingPaymentIntent(pendingTauriOrder.razorpayOrderId);
+                    await resumeTimer();
                     clearPendingTauriPayment('order');
                     setPendingTauriOrder(null);
                   }}

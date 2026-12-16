@@ -55,7 +55,10 @@ interface RazorpayPaymentRecord {
   id: string;
   order_id: string | null;
   order_number: string | null;
+  payment_purpose?: string;
   amount: number;
+  amount_refunded?: number;
+  net_captured_paise?: number;
   amount_inr: string;
   currency: string;
   status: string;
@@ -67,6 +70,7 @@ interface RazorpayPaymentRecord {
   contact: string | null;
   customer_name: string;
   description: string | null;
+  error_description?: string | null;
   fee: number;
   fee_inr: string;
   tax: number;
@@ -145,7 +149,7 @@ export default function AdminFinancialPage() {
     setRazorpayLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/razorpay-payments?range=${range}&count=100&t=${Date.now()}`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/razorpay-payments?range=${range}&t=${Date.now()}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
         cache: 'no-store',
       });
@@ -300,9 +304,16 @@ export default function AdminFinancialPage() {
       (p.vpa && p.vpa.toLowerCase().includes(q)) ||
       p.customer_name.toLowerCase().includes(q) ||
       (p.email && p.email.toLowerCase().includes(q)) ||
-      (p.contact && p.contact.toLowerCase().includes(q))
+      (p.contact && p.contact.toLowerCase().includes(q)) ||
+      (p.status && p.status.toLowerCase().includes(q))
     );
   });
+
+  const filteredRazorpayCapturedPaise = filteredRazorpay.reduce((acc, p) => {
+    if (p.net_captured_paise !== undefined) return acc + p.net_captured_paise;
+    if (p.status === 'captured') return acc + Math.max(0, p.amount - (p.amount_refunded || 0));
+    return acc;
+  }, 0);
 
   const filteredDbPayments = payments.filter((p) => {
     if (!searchQuery.trim()) return true;
@@ -504,16 +515,16 @@ export default function AdminFinancialPage() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-emerald-800 tracking-wide uppercase">
-                      Total Recieved
+                      Total Received (Net Captured)
                     </span>
                     <div className="mt-2 text-2xl font-black text-emerald-800 font-mono">
-                      ₹{(razorpayTotalCapturedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      ₹{((searchQuery.trim() ? filteredRazorpayCapturedPaise : razorpayTotalCapturedPaise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                   </div>
 
                   <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-[#666666] tracking-wide uppercase">
-                      Succesfull Transactions
+                      Successful Transactions
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#252525] font-mono">
                       {filteredRazorpay.filter((p) => p.status === 'captured').length}
@@ -556,23 +567,33 @@ export default function AdminFinancialPage() {
                         <tbody className="divide-y divide-[#EEEEEE] font-medium">
                           {filteredRazorpay.map((p) => {
                             const d = new Date(p.created_at);
-                            const dateFormatted = d.toLocaleDateString([], {
+                            const dateFormatted = d.toLocaleDateString('en-IN', {
+                              timeZone: 'Asia/Kolkata',
                               year: 'numeric',
                               month: 'short',
                               day: 'numeric',
                             });
-                            const timeFormatted = d.toLocaleTimeString([], {
+                            const timeFormatted = d.toLocaleTimeString('en-IN', {
+                              timeZone: 'Asia/Kolkata',
                               hour: '2-digit',
                               minute: '2-digit',
+                              hour12: true,
                             });
 
                             return (
                               <tr key={p.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
                                 <td className="px-6 py-4 font-mono font-bold text-[#252525]">
                                   <div>{p.id}</div>
-                                  {p.order_number && (
-                                    <div className="text-[10px] font-mono text-[#888888]">#{p.order_number}</div>
-                                  )}
+                                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                    {p.order_number && (
+                                      <span className="text-[10px] font-mono text-[#888888]">#{p.order_number}</span>
+                                    )}
+                                    {p.payment_purpose === 'pay_later_settlement' && (
+                                      <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700 border border-indigo-200">
+                                        Pay Later Settlement
+                                      </span>
+                                    )}
+                                  </div>
                                 </td>
                                 <td className="px-6 py-4">
                                   <div className="font-bold text-[#252525]">{p.customer_name}</div>
@@ -593,7 +614,12 @@ export default function AdminFinancialPage() {
                                   </span>
                                 </td>
                                 <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#269B62] tabular-nums">
-                                  ₹{p.amount_inr}
+                                  <div>₹{p.amount_inr}</div>
+                                  {Boolean(p.amount_refunded && p.amount_refunded > 0) && (
+                                    <div className="text-[10px] font-semibold text-purple-700">
+                                      Refunded ₹{((p.amount_refunded || 0) / 100).toFixed(2)}
+                                    </div>
+                                  )}
                                 </td>
                                 <td className="px-6 py-4 font-mono text-xs text-[#888888] tabular-nums">
                                   ₹{p.fee_inr}
@@ -609,6 +635,11 @@ export default function AdminFinancialPage() {
                                   >
                                     {p.status}
                                   </span>
+                                  {p.status === 'failed' && p.error_description && (
+                                    <div className="mt-1 text-[10px] text-rose-600 max-w-[180px] ml-auto truncate" title={p.error_description}>
+                                      {p.error_description}
+                                    </div>
+                                  )}
                                 </td>
                               </tr>
                             );
@@ -624,7 +655,7 @@ export default function AdminFinancialPage() {
             {activeTab === 'database' && (
               <div className="space-y-6">
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="rounded-2x  l bg-[#FAFAFA] border border-[#EEEEEE] p-5 shadow-xs">
+                  <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-[#666666] tracking-wide uppercase">
                       Revenue
                     </span>

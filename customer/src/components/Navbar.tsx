@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useTheme } from '../context/ThemeContext';
 import { useIsTauriApp } from '../lib/tauriAuth';
+import { NotificationBell } from './NotificationBell';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -103,6 +104,7 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-3">
+          <NotificationBell variant="header" />
           <Link
             href="/cart"
             className={`flex items-center gap-2 rounded-full px-3.5 py-2 shadow-md transition active:scale-95 ${isCartActive

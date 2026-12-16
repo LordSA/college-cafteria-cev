@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AuthProvider } from '../context/AuthContext';
 import { CartProvider } from '../context/CartContext';
+import { NotificationProvider } from '../context/NotificationContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import { StoreStatusProvider } from '../context/StoreStatusContext';
 import { StoreStatusGuard } from '../components/StoreStatusGuard';
@@ -136,11 +137,13 @@ export default function RootLayout({
           <StoreStatusProvider>
             <AuthProvider>
               <CartProvider>
-                <StoreStatusGuard>
-                  {children}
-                </StoreStatusGuard>
-                <AppUpdatePrompt />
-                <MobileBottomNav />
+                <NotificationProvider>
+                  <StoreStatusGuard>
+                    {children}
+                  </StoreStatusGuard>
+                  <AppUpdatePrompt />
+                  <MobileBottomNav />
+                </NotificationProvider>
               </CartProvider>
             </AuthProvider>
           </StoreStatusProvider>

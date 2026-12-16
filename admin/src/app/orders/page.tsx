@@ -54,6 +54,7 @@ export default function AdminOrdersPage() {
   const { adminUser, isUnauthorized, loading: authLoading, session, canManageOrders, role } = useAdminAuth();
 
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [totalItemsCount, setTotalItemsCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -84,6 +85,7 @@ export default function AdminOrdersPage() {
 
     try {
       const url = new URL(`${API_BASE_URL}/api/v1/admin/orders`);
+      url.searchParams.set('limit', '500');
       if (statusFilter !== 'all') {
         url.searchParams.set('stage', statusFilter);
       }
@@ -102,7 +104,13 @@ export default function AdminOrdersPage() {
         throw new Error(data.error?.message || 'Failed to fetch operations orders');
       }
 
-      setOrders(data.data || []);
+      const fetchedOrders: AdminOrder[] = data.data || [];
+      setOrders(fetchedOrders);
+      const computedItems = fetchedOrders.reduce(
+        (sum, order) => sum + (order.items || []).reduce((itemSum, item) => itemSum + Number(item.quantity || 0), 0),
+        0
+      );
+      setTotalItemsCount(Number(data.pagination?.total_items_count ?? computedItems));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Error fetching orders';
       setError(msg);
@@ -168,7 +176,7 @@ export default function AdminOrdersPage() {
                   Orders
                 </h1>
                 <p className="mt-1 text-xs text-[#666666]">
-                  Monitor incoming orders
+                  Monitor incoming orders &bull; <span className="font-bold text-[#252525]">{orders.length}</span> orders &bull; <span className="font-bold text-[#F47721]">{totalItemsCount}</span> items total
                 </p>
               </div>
 

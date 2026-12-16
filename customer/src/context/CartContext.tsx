@@ -26,12 +26,16 @@ export interface CartContextType {
   expiresAt: number | null;
   remainingSeconds: number;
   isExpired: boolean;
+  isTimerPaused: boolean;
+  pauseTimer: () => Promise<void>;
+  resumeTimer: () => Promise<void>;
   sessionId: string;
 }
 
 const CART_STORAGE_KEY = 'cafteria_customer_cart';
 const CART_EXPIRY_KEY = 'cafteria_cart_expires_at';
 const CART_EXPIRED_AT_KEY = 'cafteria_cart_expired_at';
+const CART_PAUSED_REMAINING_KEY = 'cafteria_cart_paused_remaining_ms';
 const CART_SESSION_KEY = 'cafteria_cart_session_id';
 const LOCK_DURATION_SECONDS = 300;
 const EXPIRED_NOTICE_DURATION_MS = 4000;
@@ -45,6 +49,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
   const [isExpired, setIsExpired] = useState<boolean>(false);
+  const [isTimerPaused, setIsTimerPaused] = useState<boolean>(false);
+  const [pausedRemainingMs, setPausedRemainingMs] = useState<number>(0);
   const [sessionId, setSessionId] = useState<string>('');
   const [isInitialized, setIsInitialized] = useState(false);
 
@@ -87,17 +93,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      const storedExpiry = localStorage.getItem(CART_EXPIRY_KEY);
-      if (storedExpiry) {
-        const expTime = parseInt(storedExpiry, 10);
-        if (!isNaN(expTime) && expTime > Date.now()) {
-          setExpiresAt(expTime);
-        } else if (!isNaN(expTime) && expTime <= Date.now()) {
-          localStorage.removeItem(CART_STORAGE_KEY);
-          localStorage.removeItem(CART_EXPIRY_KEY);
-          setItems([]);
-          setExpiresAt(null);
-          triggerExpired();
+      const storedPaused = localStorage.getItem(CART_PAUSED_REMAINING_KEY);
+      if (storedPaused) {
+        const pausedMs = parseInt(storedPaused, 10);
+        if (!isNaN(pausedMs) && pausedMs > 0) {
+          setIsTimerPaused(true);
+          setPausedRemainingMs(pausedMs);
+          setRemainingSeconds(Math.max(1, Math.ceil(pausedMs / 1000)));
+        } else {
+          localStorage.removeItem(CART_PAUSED_REMAINING_KEY);
+        }
+      } else {
+        const storedExpiry = localStorage.getItem(CART_EXPIRY_KEY);
+        if (storedExpiry) {
+          const expTime = parseInt(storedExpiry, 10);
+          if (!isNaN(expTime) && expTime > Date.now()) {
+            setExpiresAt(expTime);
+          } else if (!isNaN(expTime) && expTime <= Date.now()) {
+            localStorage.removeItem(CART_STORAGE_KEY);
+            localStorage.removeItem(CART_EXPIRY_KEY);
+            setItems([]);
+            setExpiresAt(null);
+            triggerExpired();
+          }
         }
       }
 
@@ -128,7 +146,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
       if (items.length === 0) {
         localStorage.removeItem(CART_EXPIRY_KEY);
+        localStorage.removeItem(CART_PAUSED_REMAINING_KEY);
         setExpiresAt(null);
+        setIsTimerPaused(false);
+        setPausedRemainingMs(0);
         setRemainingSeconds(0);
       }
     } catch {}
@@ -192,24 +213,107 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   };
 
-  const refreshExpiry = useCallback(() => {
-    const newExpiry = Date.now() + LOCK_DURATION_SECONDS * 1000;
-    setExpiresAt(newExpiry);
+  const startInitialExpiry = useCallback((serverExpiresIso?: string | null): number => {
+    let targetExpiry = Date.now() + LOCK_DURATION_SECONDS * 1000;
+    if (serverExpiresIso) {
+      const parsed = Date.parse(serverExpiresIso);
+      if (!isNaN(parsed) && parsed > Date.now()) {
+        targetExpiry = parsed;
+      }
+    }
+    setExpiresAt(targetExpiry);
     setIsExpired(false);
     try {
-      localStorage.setItem(CART_EXPIRY_KEY, newExpiry.toString());
+      localStorage.setItem(CART_EXPIRY_KEY, targetExpiry.toString());
       localStorage.removeItem(CART_EXPIRED_AT_KEY);
+      localStorage.removeItem(CART_PAUSED_REMAINING_KEY);
     } catch {}
+    return targetExpiry;
   }, []);
+
+  const pauseTimer = useCallback(async () => {
+    if (items.length === 0 || isTimerPaused) return;
+    const now = Date.now();
+    const fallbackMs = LOCK_DURATION_SECONDS * 1000;
+    const activeExpiry = expiresAt && expiresAt > now ? expiresAt : now + fallbackMs;
+    const remainingMs = Math.max(1000, activeExpiry - now);
+
+    setIsTimerPaused(true);
+    setPausedRemainingMs(remainingMs);
+    setRemainingSeconds(Math.max(1, Math.ceil(remainingMs / 1000)));
+    try {
+      localStorage.setItem(CART_PAUSED_REMAINING_KEY, remainingMs.toString());
+    } catch {}
+
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      }
+      await fetch(`${API_BASE_URL}/api/v1/cart/pause`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          session_id: sessionId || undefined,
+        }),
+      });
+    } catch {}
+  }, [items.length, isTimerPaused, expiresAt, session?.access_token, sessionId]);
+
+  const resumeTimer = useCallback(async () => {
+    if (!isTimerPaused) return;
+    let remainingMs = pausedRemainingMs;
+    try {
+      const stored = localStorage.getItem(CART_PAUSED_REMAINING_KEY);
+      if (stored) {
+        const parsed = parseInt(stored, 10);
+        if (!isNaN(parsed) && parsed > 0) {
+          remainingMs = parsed;
+        }
+      }
+      localStorage.removeItem(CART_PAUSED_REMAINING_KEY);
+    } catch {}
+
+    const safeRemainingMs = remainingMs > 0 ? remainingMs : LOCK_DURATION_SECONDS * 1000;
+    const nextExpiry = Date.now() + safeRemainingMs;
+    const remainingSecs = Math.max(1, Math.min(LOCK_DURATION_SECONDS, Math.ceil(safeRemainingMs / 1000)));
+
+    setIsTimerPaused(false);
+    setPausedRemainingMs(0);
+    setExpiresAt(nextExpiry);
+    setRemainingSeconds(remainingSecs);
+    setItems((prev) => prev.map((it) => ({ ...it, expires_at: nextExpiry })));
+    try {
+      localStorage.setItem(CART_EXPIRY_KEY, nextExpiry.toString());
+    } catch {}
+
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      }
+      await fetch(`${API_BASE_URL}/api/v1/cart/resume`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          session_id: sessionId || undefined,
+          remaining_seconds: remainingSecs,
+        }),
+      });
+    } catch {}
+  }, [isTimerPaused, pausedRemainingMs, session?.access_token, sessionId]);
 
   const handleExpiryTimeout = useCallback(async () => {
     triggerExpired();
     setItems([]);
     setExpiresAt(null);
+    setIsTimerPaused(false);
+    setPausedRemainingMs(0);
     setRemainingSeconds(0);
     try {
       localStorage.removeItem(CART_STORAGE_KEY);
       localStorage.removeItem(CART_EXPIRY_KEY);
+      localStorage.removeItem(CART_PAUSED_REMAINING_KEY);
     } catch {}
     await syncBackendReleaseAll();
   }, [sessionId, session, triggerExpired]);
@@ -221,34 +325,37 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    if (isTimerPaused) {
+      const frozenSecs = Math.max(
+        1,
+        Math.ceil((pausedRemainingMs > 0 ? pausedRemainingMs : LOCK_DURATION_SECONDS * 1000) / 1000)
+      );
+      setRemainingSeconds(frozenSecs);
+      return;
+    }
+
     const checkAndTick = () => {
       const now = Date.now();
-      const expired = items.filter((item) => item.expires_at && item.expires_at <= now);
-
-      if (expired.length > 0) {
-        const remaining = items.filter((item) => !item.expires_at || item.expires_at > now);
-
-        for (const exp of expired) {
-          syncBackendUnlock(exp.id);
+      const storedExp = (() => {
+        try {
+          const val = localStorage.getItem(CART_EXPIRY_KEY);
+          return val ? parseInt(val, 10) : null;
+        } catch {
+          return null;
         }
+      })();
+      const activeExpiry =
+        expiresAt && expiresAt > 0
+          ? expiresAt
+          : storedExp && !isNaN(storedExp)
+            ? storedExp
+            : null;
 
-        if (remaining.length === 0) {
-          triggerExpired();
-          setItems([]);
-          setExpiresAt(null);
-          setRemainingSeconds(0);
-          try {
-            localStorage.removeItem(CART_STORAGE_KEY);
-            localStorage.removeItem(CART_EXPIRY_KEY);
-          } catch {}
-          syncBackendReleaseAll();
-        } else {
-          setItems(remaining);
-          const nextExpiry = Math.min(
-            ...remaining.map((i) => i.expires_at || now + LOCK_DURATION_SECONDS * 1000)
-          );
-          setExpiresAt(nextExpiry);
-          setRemainingSeconds(Math.max(0, Math.floor((nextExpiry - now) / 1000)));
+      if (activeExpiry) {
+        const diff = Math.max(0, Math.floor((activeExpiry - now) / 1000));
+        setRemainingSeconds(diff);
+        if (diff <= 0) {
+          handleExpiryTimeout();
         }
         return;
       }
@@ -257,9 +364,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (activeExpiries.length > 0) {
         const earliest = Math.min(...activeExpiries);
         setExpiresAt(earliest);
-        setRemainingSeconds(Math.max(0, Math.floor((earliest - now) / 1000)));
-      } else if (expiresAt) {
-        const diff = Math.max(0, Math.floor((expiresAt - now) / 1000));
+        try {
+          localStorage.setItem(CART_EXPIRY_KEY, earliest.toString());
+        } catch {}
+        const diff = Math.max(0, Math.floor((earliest - now) / 1000));
         setRemainingSeconds(diff);
         if (diff <= 0) {
           handleExpiryTimeout();
@@ -271,7 +379,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const interval = setInterval(checkAndTick, 1000);
 
     return () => clearInterval(interval);
-  }, [items, expiresAt, handleExpiryTimeout, triggerExpired]);
+  }, [items, expiresAt, isTimerPaused, pausedRemainingMs, handleExpiryTimeout]);
 
   useEffect(() => {
     if (!isExpired) return;
@@ -315,7 +423,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return { success: false, error: lockRes.error };
       }
 
-      const expiry = Date.now() + LOCK_DURATION_SECONDS * 1000;
+      const hasValidTimer = Boolean(expiresAt && expiresAt > Date.now());
+      const expiry = isTimerPaused
+        ? Date.now() + Math.max(1000, pausedRemainingMs || LOCK_DURATION_SECONDS * 1000)
+        : hasValidTimer
+          ? (expiresAt as number)
+          : startInitialExpiry(lockRes.data?.expires_at);
+
       setItems((prev) => {
         const existingIndex = prev.findIndex((i) => i.id === newItem.id);
         if (existingIndex > -1) {
@@ -324,10 +438,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return [...prev, { ...newItem, quantity: 1, expires_at: expiry }];
       });
 
-      refreshExpiry();
       return { success: true };
     },
-    [items, sessionId, session, refreshExpiry]
+    [items, sessionId, session, expiresAt, isTimerPaused, pausedRemainingMs, startInitialExpiry]
   );
 
   const removeItem = useCallback(
@@ -337,8 +450,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const remaining = prev.filter((item) => item.id !== id);
         if (remaining.length === 0) {
           setExpiresAt(null);
+          setIsTimerPaused(false);
+          setPausedRemainingMs(0);
           try {
             localStorage.removeItem(CART_EXPIRY_KEY);
+            localStorage.removeItem(CART_PAUSED_REMAINING_KEY);
           } catch {}
         }
         return remaining;
@@ -360,22 +476,30 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return { success: false, error: lockRes.error };
       }
 
-      const expiry = Date.now() + LOCK_DURATION_SECONDS * 1000;
+      const hasValidTimer = Boolean(expiresAt && expiresAt > Date.now());
+      const expiry = isTimerPaused
+        ? Date.now() + Math.max(1000, pausedRemainingMs || LOCK_DURATION_SECONDS * 1000)
+        : hasValidTimer
+          ? (expiresAt as number)
+          : startInitialExpiry(lockRes.data?.expires_at);
+
       setItems((prev) => prev.map((item) => (item.id === id ? { ...item, quantity: cappedQty, expires_at: expiry } : item)));
-      refreshExpiry();
       return { success: true };
     },
-    [removeItem, sessionId, session, refreshExpiry]
+    [removeItem, sessionId, session, expiresAt, isTimerPaused, pausedRemainingMs, startInitialExpiry]
   );
 
   const clearCart = useCallback(async () => {
     await syncBackendReleaseAll();
     setItems([]);
     setExpiresAt(null);
+    setIsTimerPaused(false);
+    setPausedRemainingMs(0);
     setRemainingSeconds(0);
     try {
       localStorage.removeItem(CART_STORAGE_KEY);
       localStorage.removeItem(CART_EXPIRY_KEY);
+      localStorage.removeItem(CART_PAUSED_REMAINING_KEY);
     } catch {}
   }, [sessionId, session]);
 
@@ -400,6 +524,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         expiresAt,
         remainingSeconds,
         isExpired,
+        isTimerPaused,
+        pauseTimer,
+        resumeTimer,
         sessionId,
       }}
     >

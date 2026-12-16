@@ -5,6 +5,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
@@ -97,20 +98,20 @@ function ReceiptPrinterRoot({
       >
         <style>{`
           @keyframes receipt-printer-feed {
-            0% { transform: translateY(calc(-100% + 2px)); opacity: 1; }
-            8% { transform: translateY(-88%); }
-            12% { transform: translateY(-88%); }
-            22% { transform: translateY(-72%); }
-            26% { transform: translateY(-72%); }
-            40% { transform: translateY(-55%); }
-            44% { transform: translateY(-55%); }
-            58% { transform: translateY(-38%); }
-            62% { transform: translateY(-38%); }
-            76% { transform: translateY(-22%); }
-            80% { transform: translateY(-22%); }
-            92% { transform: translateY(-8%); }
-            95% { transform: translateY(-8%); }
-            100% { transform: translateY(0%); opacity: 1; }
+            0% { transform: translate3d(0, -100%, 0); }
+            8% { transform: translate3d(0, -86%, 0); }
+            13% { transform: translate3d(0, -86%, 0); }
+            24% { transform: translate3d(0, -70%, 0); }
+            29% { transform: translate3d(0, -70%, 0); }
+            42% { transform: translate3d(0, -52%, 0); }
+            47% { transform: translate3d(0, -52%, 0); }
+            60% { transform: translate3d(0, -35%, 0); }
+            65% { transform: translate3d(0, -35%, 0); }
+            78% { transform: translate3d(0, -18%, 0); }
+            83% { transform: translate3d(0, -18%, 0); }
+            94% { transform: translate3d(0, -5%, 0); }
+            97% { transform: translate3d(0, -5%, 0); }
+            100% { transform: translate3d(0, 0%, 0); }
           }
         `}</style>
         {children}
@@ -180,13 +181,20 @@ function ReceiptPrinterOutput({ children }: { children: ReactNode }) {
   const isReceiptVisible = stage !== 'processing';
 
   const containerStyle: React.CSSProperties = {
-    opacity: isReceiptVisible ? 1 : 0,
-    transform: stage === 'complete' ? 'translateY(0%)' : stage === 'printing' ? undefined : 'translateY(calc(-100% + 2px))',
-    animation: stage === 'printing' ? 'receipt-printer-feed 2.4s linear forwards' : undefined,
+    visibility: isReceiptVisible ? 'visible' : 'hidden',
+    transform:
+      stage === 'complete'
+        ? 'translate3d(0, 0%, 0)'
+        : stage === 'printing'
+          ? undefined
+          : 'translate3d(0, -100%, 0)',
+    animation: stage === 'printing' ? 'receipt-printer-feed 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards' : undefined,
+    willChange: 'transform',
+    backfaceVisibility: 'hidden',
   };
 
   return (
-    <div className="relative z-30 -mt-3 w-full overflow-hidden px-4">
+    <div className="relative z-10 -mt-3 w-full overflow-hidden px-4">
       {isReceiptVisible && (
         <div
           aria-hidden="true"
@@ -196,7 +204,7 @@ function ReceiptPrinterOutput({ children }: { children: ReactNode }) {
 
       <div
         style={containerStyle}
-        className="relative drop-shadow-xl transition-opacity duration-200"
+        className="relative drop-shadow-xl"
       >
         {children}
       </div>
@@ -280,22 +288,25 @@ function ThermalReceiptPaper({ order }: { order: Order }) {
 
 export function ReceiptPrinterAnimation({ order, onComplete }: ReceiptPrinterProps) {
   const [stage, setStage] = useState<ReceiptPrinterStage>('processing');
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
+    setStage('processing');
     const t1 = setTimeout(() => {
       setStage('printing');
-    }, 900);
+    }, 650);
 
     const t2 = setTimeout(() => {
       setStage('complete');
-      onComplete?.();
-    }, 3300);
+      onCompleteRef.current?.();
+    }, 3050);
 
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [onComplete]);
+  }, [order.id]);
 
   return (
     <ReceiptPrinterRoot stage={stage} feedMotion="stepped">

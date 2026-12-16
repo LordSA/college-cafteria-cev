@@ -27,7 +27,7 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787'
 export default function CartPage() {
   const router = useRouter();
   const { user, session, loading: authLoading } = useAuth();
-  const { items, updateQuantity, removeItem, clearCart, subtotal, itemCount, remainingSeconds, isExpired, sessionId } = useCart();
+  const { items, updateQuantity, removeItem, clearCart, subtotal, itemCount, remainingSeconds, isExpired, isTimerPaused, sessionId } = useCart();
   const [stockBlockedIds, setStockBlockedIds] = useState<Set<string>>(new Set());
   const [stockMap, setStockMap] = useState<Record<string, { stock_quantity?: number; track_inventory?: boolean; is_available: boolean }>>({});
 
@@ -215,10 +215,14 @@ export default function CartPage() {
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-300/60 dark:border-amber-500/30 p-3.5 text-amber-950 dark:text-amber-200 text-xs font-medium">
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0 animate-pulse" />
-                <span>Items in your cart are locked for you. Stock will release in</span>
+                <span>
+                  {isTimerPaused
+                    ? 'Cart timer is paused while completing payment'
+                    : 'Items in your cart are locked for you. Stock will release in'}
+                </span>
               </div>
               <span className="font-mono font-black text-amber-700 dark:text-amber-300 bg-white dark:bg-[#202230] px-2.5 py-1 rounded-md border border-amber-200 dark:border-amber-500/40">
-                {formatTimer(remainingSeconds)}
+                {formatTimer(remainingSeconds)}{isTimerPaused ? ' Paused' : ''}
               </span>
             </div>
           )}

@@ -1,7 +1,12 @@
 package xyz.shibili.campus.cafeteria
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -22,6 +27,10 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -93,6 +102,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     webView.addJavascriptInterface(GoogleAuthBridge(webView), "AndroidGoogleAuth")
     webView.addJavascriptInterface(RazorpayBridge(), "AndroidRazorpay")
     webView.addJavascriptInterface(AppUpdaterBridge(webView), "AndroidAppUpdater")
+    webView.addJavascriptInterface(NotificationBridge(), "AndroidNotifications")
 
     // Wrap Tauri's WebViewClient to support UPI links without breaking tauri.localhost
     val baseWebViewClient = webView.webViewClient
@@ -668,6 +678,87 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
         } finally {
           conn?.disconnect()
         }
+      }
+    }
+  }
+
+  inner class NotificationBridge {
+    private val channelId = "cafteria_updates"
+
+    private fun ensureChannel() {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        if (mgr.getNotificationChannel(channelId) == null) {
+          val channel = NotificationChannel(
+            channelId,
+            "Cafeteria CEV Updates",
+            NotificationManager.IMPORTANCE_HIGH
+          ).apply {
+            description = "Order updates, canteen status alerts, and announcements"
+          }
+          mgr.createNotificationChannel(channel)
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun hasPermission(): Boolean {
+      return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        ContextCompat.checkSelfPermission(
+          this@MainActivity,
+          Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+      } else {
+        true
+      }
+    }
+
+    @JavascriptInterface
+    fun requestPermission() {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasPermission()) {
+        runOnUiThread {
+          ActivityCompat.requestPermissions(
+            this@MainActivity,
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            4412
+          )
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun showNotification(notifId: String, title: String, body: String, routePath: String) {
+      if (!hasPermission()) return
+      ensureChannel()
+
+      val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+        flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        putExtra("notification_route", routePath)
+      } ?: Intent(this@MainActivity, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+      }
+
+      val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      val pendingIntent = PendingIntent.getActivity(
+        this@MainActivity,
+        notifId.hashCode(),
+        launchIntent,
+        pendingFlags
+      )
+
+      val builder = NotificationCompat.Builder(this@MainActivity, channelId)
+        .setSmallIcon(R.mipmap.ic_launcher)
+        .setContentTitle(title)
+        .setContentText(body)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setAutoCancel(true)
+        .setContentIntent(pendingIntent)
+
+      try {
+        NotificationManagerCompat.from(this@MainActivity).notify(notifId.hashCode(), builder.build())
+      } catch (e: SecurityException) {
+        Log.w("NotificationBridge", "Notification permission missing: ${e.message}")
       }
     }
   }
