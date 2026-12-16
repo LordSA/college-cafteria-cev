@@ -250,6 +250,15 @@ adminRouter.get('/diagnostics', requireDeveloper, async (c) => {
         payment_mode: c.env.PAYMENT_MODE || 'test',
         razorpay_configured: Boolean(c.env.RAZORPAY_KEY_ID && c.env.RAZORPAY_KEY_SECRET),
         webhook_configured: Boolean(c.env.RAZORPAY_WEBHOOK_SECRET),
+        smtp_configured: Boolean(
+          c.env.SMTP_HOST?.trim() &&
+          c.env.SMTP_USER?.trim() &&
+          c.env.SMTP_PASS?.trim() &&
+          c.env.SMTP_FROM?.trim()
+        ),
+        smtp_host: c.env.SMTP_HOST?.trim() || null,
+        smtp_port: c.env.SMTP_PORT?.trim() || '587',
+        developer_email_target: c.env.DEVELOPER_EMAIL?.trim() || c.env.SMTP_USER?.trim() || null,
       },
     },
   });

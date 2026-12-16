@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Support Developer Email Delivery Fix (`backend/src/lib/mailer.ts`, `backend/src/routes/support.ts`, `backend/src/routes/admin.ts`)**:
+  - Awaited `sendTicketCreatedEmails` inside `POST /api/v1/support` (instead of an unawaited floating promise that Cloudflare Workers terminated upon returning `201`) and returned non-fatal `email_status` telemetry (`developer_notified`, `user_notified`, `error`).
+  - Fixed `sendRawSmtp` on port `587` where post-`STARTTLS` `EHLO` reset `step = 1` without setting an active-TLS flag and looped `STARTTLS` repeatedly (`isTlsActive` guard added).
+  - Normalized SMTP `DATA` line endings to CRLF (`\r\n`), added RFC 5321 leading-dot stuffing (`..`), added multi-recipient `RCPT TO` support (`DEVELOPER_EMAIL`), escaped interpolated HTML ticket fields, added `Reply-To` pointing to the ticket reporter, sent developer alerts before customer confirmations sequentially, and surfaced `smtp_configured` / `developer_email_target` in `GET /api/v1/admin/diagnostics`.
 - **Unified Plate & Orbiting Cutlery Loading Screen (`customer/`, `admin/`)**:
   - Updated `customer/src/components/CustomerLoadingScreen.tsx`, created `admin/src/components/AdminLoadingScreen.tsx` and `admin/src/app/loading.tsx`, and added `@keyframes plateOrbitSpin` / `.animate-plate-orbit` in `customer/src/app/globals.css` and `admin/src/app/globals.css`.
   - Built the new loading animation from the supplied SVG layers (`Ellipse 229` outer plate rim, `Ellipse 230` recessed inner-shadow plate center, and `Path 0` spoon-and-fork trails spinning smoothly clockwise around the exact geometric center with directional soft drop-shadow) over the warm amber-to-coral vertical gradient (`from-[#FF9C3B] via-[#FF7337] to-[#FF4C33]`).

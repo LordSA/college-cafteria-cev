@@ -68,15 +68,42 @@ supportRouter.post('/', zValidator('json', CreateTicketSchema), async (c) => {
     );
   }
 
+  let developerNotified = false;
+  let userNotified = false;
+  let mailError: string | undefined;
+
   try {
-    sendTicketCreatedEmails(c.env, ticket as SupportTicket).catch(() => {});
-  } catch {}
+    const { devMail, userMail } = await sendTicketCreatedEmails(c.env, ticket as SupportTicket);
+    developerNotified = devMail.success;
+    userNotified = userMail.success;
+    if (!devMail.success || !userMail.success) {
+      mailError = devMail.error || userMail.error;
+      console.error('[SUPPORT_EMAIL_FAILED]', {
+        ticketNumber: ticket.ticket_number,
+        devError: devMail.error,
+        userError: userMail.error,
+      });
+    }
+  } catch (err: any) {
+    mailError = err?.message || 'Unexpected error dispatching support emails';
+    console.error('[SUPPORT_EMAIL_EXCEPTION]', {
+      ticketNumber: ticket.ticket_number,
+      error: mailError,
+    });
+  }
 
   return c.json(
     {
       success: true,
       data: ticket,
-      message: 'Support ticket submitted successfully. A confirmation email has been dispatched.',
+      email_status: {
+        developer_notified: developerNotified,
+        user_notified: userNotified,
+        error: mailError,
+      },
+      message: developerNotified
+        ? 'Support ticket submitted successfully. Developer and confirmation emails have been dispatched.'
+        : 'Support ticket submitted successfully.',
     },
     201
   );
