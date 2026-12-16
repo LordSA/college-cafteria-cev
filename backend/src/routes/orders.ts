@@ -782,6 +782,131 @@ customerOrdersRouter.get('/me', async (c) => {
   return c.json({ success: true, data: formatted });
 });
 
+customerOrdersRouter.get('/me/monthly-spending', async (c) => {
+  const user = c.get('user');
+  const adminClient = getSupabaseAdminClient(c.env);
+
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const rawMonths = parseInt(c.req.query('months') || '6', 10);
+  const monthsCount = [3, 6, 12].includes(rawMonths) ? rawMonths : 6;
+
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const nowIst = new Date(Date.now() + istOffsetMs);
+  const currentYear = nowIst.getUTCFullYear();
+  const currentMonthIdx = nowIst.getUTCMonth();
+
+  const bucketList: Array<{
+    monthKey: string;
+    label: string;
+    shortLabel: string;
+    totalPaise: number;
+    onlinePaise: number;
+    payLaterPaise: number;
+    orderCount: number;
+  }> = [];
+
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const bucketMap = new Map<string, (typeof bucketList)[number]>();
+
+  for (let i = monthsCount - 1; i >= 0; i -= 1) {
+    const d = new Date(Date.UTC(currentYear, currentMonthIdx - i, 1));
+    const yr = d.getUTCFullYear();
+    const mo = d.getUTCMonth();
+    const monthKey = `${yr}-${String(mo + 1).padStart(2, '0')}`;
+    const shortLabel = monthNames[mo] || monthKey;
+    const label = `${shortLabel} ${yr}`;
+    const entry = {
+      monthKey,
+      label,
+      shortLabel,
+      totalPaise: 0,
+      onlinePaise: 0,
+      payLaterPaise: 0,
+      orderCount: 0,
+    };
+    bucketList.push(entry);
+    bucketMap.set(monthKey, entry);
+  }
+
+  const oldestStartUtc = new Date(
+    Date.UTC(currentYear, currentMonthIdx - (monthsCount - 1), 1, 0, 0, 0) - istOffsetMs
+  );
+
+  const allOrders: any[] = [];
+  const baseQuery = adminClient
+    .from('orders')
+    .select('id, total, payment_status, payment_method, created_at')
+    .eq('customer_id', user.id)
+    .gte('created_at', oldestStartUtc.toISOString())
+    .order('created_at', { ascending: true });
+
+  if (typeof (baseQuery as any).range === 'function') {
+    for (let offset = 0; offset < 5000; offset += 1000) {
+      const { data: chunk, error: chunkErr } = await (baseQuery as any).range(offset, offset + 999);
+      if (chunkErr) {
+        return c.json(
+          { success: false, error: { code: 'QUERY_FAILED', message: chunkErr.message } },
+          500
+        );
+      }
+      const rows = Array.isArray(chunk) ? chunk : [];
+      allOrders.push(...rows);
+      if (rows.length < 1000) break;
+    }
+  } else {
+    const { data: orders, error } = await baseQuery;
+    if (error) {
+      return c.json(
+        { success: false, error: { code: 'QUERY_FAILED', message: error.message } },
+        500
+      );
+    }
+    if (Array.isArray(orders)) allOrders.push(...orders);
+  }
+
+  for (const ord of allOrders) {
+    const isValid = ord.payment_status === 'paid' || ord.payment_method === 'pay_later';
+    if (!isValid) continue;
+
+    const createdMs = new Date(ord.created_at).getTime();
+    if (isNaN(createdMs)) continue;
+    const istDate = new Date(createdMs + istOffsetMs);
+    const key = `${istDate.getUTCFullYear()}-${String(istDate.getUTCMonth() + 1).padStart(2, '0')}`;
+    const bucket = bucketMap.get(key);
+    if (!bucket) continue;
+
+    const amount = Number(ord.total || 0);
+    bucket.totalPaise += amount;
+    bucket.orderCount += 1;
+    if (ord.payment_method === 'pay_later') {
+      bucket.payLaterPaise += amount;
+    } else {
+      bucket.onlinePaise += amount;
+    }
+  }
+
+  const totalRangePaise = bucketList.reduce((acc, b) => acc + b.totalPaise, 0);
+  const currentMonth = bucketList[bucketList.length - 1] || null;
+  const previousMonth = bucketList.length >= 2 ? bucketList[bucketList.length - 2] : null;
+
+  return c.json({
+    success: true,
+    data: {
+      months_count: monthsCount,
+      total_range_paise: totalRangePaise,
+      current_month_paise: currentMonth?.totalPaise || 0,
+      previous_month_paise: previousMonth?.totalPaise || 0,
+      months: bucketList,
+    },
+  });
+});
+
 customerOrdersRouter.get('/pay-later/pending', async (c) => {
   const user = c.get('user');
   const adminClient = getSupabaseAdminClient(c.env);

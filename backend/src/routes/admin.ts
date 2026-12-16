@@ -7,6 +7,13 @@ import { getSupabaseAdminClient } from '../lib/supabase';
 import { sendEmail } from '../lib/mailer';
 import { getQrExpiryConfig, normalizeQrExpiryConfig } from '../utils/orderExpiry';
 import { getAppDownloadConfig, normalizeAppDownloadConfig } from '../utils/appDownloadConfig';
+import {
+  getNotificationAnnouncements,
+  getNotificationConfig,
+  normalizeAnnouncementsList,
+  normalizeNotificationConfig,
+} from '../utils/notificationConfig';
+import { fetchAllRazorpayPayments } from '../lib/razorpay';
 
 const OptionalHttpUrlSchema = z
   .string()
@@ -640,25 +647,17 @@ adminRouter.get('/system/health', requireDeveloper, async (c) => {
 
 adminRouter.get('/system/payments', requireDeveloper, async (c) => {
   const adminClient = getSupabaseAdminClient(c.env);
+  const search = c.req.query('search')?.trim().toLowerCase() || '';
 
   let razorpayPayments: any[] = [];
   let rzpError: string | null = null;
 
   if (c.env.RAZORPAY_KEY_ID && c.env.RAZORPAY_KEY_SECRET) {
     try {
-      const basic = btoa(`${c.env.RAZORPAY_KEY_ID}:${c.env.RAZORPAY_KEY_SECRET}`);
-      const res = await fetch('https://api.razorpay.com/v1/payments?count=25', {
-        headers: { Authorization: `Basic ${basic}` },
-      });
-      if (res.ok) {
-        const json = (await res.json()) as any;
-        razorpayPayments = json.items || [];
-      } else {
-        const errText = await res.text();
-        rzpError = `Razorpay API HTTP ${res.status}: ${errText}`;
-      }
+      const rzpRes = await fetchAllRazorpayPayments(c.env, { maxRecords: 300 });
+      razorpayPayments = rzpRes.items || [];
     } catch (e: any) {
-      rzpError = e.message;
+      rzpError = e?.message || 'Failed to fetch Razorpay payments';
     }
   } else {
     rzpError = 'Razorpay credentials not set';
@@ -669,17 +668,79 @@ adminRouter.get('/system/payments', requireDeveloper, async (c) => {
 
   if (adminClient) {
     const [pRes, wRes] = await Promise.all([
-      adminClient.from('payments').select('*, orders(order_number, total, customer_id)').order('created_at', { ascending: false }).limit(25),
-      adminClient.from('payment_webhook_events').select('*').order('created_at', { ascending: false }).limit(25),
+      adminClient
+        .from('payments')
+        .select('*, orders(order_number, total, customer_id, payment_method, payment_status, order_stage, profiles(display_name, email))')
+        .order('created_at', { ascending: false })
+        .limit(200),
+      adminClient
+        .from('payment_webhook_events')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200),
     ]);
-    dbPayments = pRes.data || [];
+    dbPayments = (pRes.data || []).map((row: any) => {
+      const ord = Array.isArray(row.orders) ? row.orders[0] : row.orders;
+      const prof = ord?.profiles ? (Array.isArray(ord.profiles) ? ord.profiles[0] : ord.profiles) : null;
+      return {
+        ...row,
+        order_number: ord?.order_number || null,
+        customer_name: prof?.display_name || null,
+        customer_email: prof?.email || null,
+        order_stage: ord?.order_stage || null,
+      };
+    });
     webhooks = wRes.data || [];
   }
+
+  if (search) {
+    razorpayPayments = razorpayPayments.filter((p: any) =>
+      [
+        p.id,
+        p.order_id,
+        p.email,
+        p.contact,
+        p.vpa,
+        p.method,
+        p.status,
+        p.notes?.order_number,
+        p.notes?.customer_name,
+      ]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(search))
+    );
+
+    dbPayments = dbPayments.filter((p: any) =>
+      [
+        p.id,
+        p.order_number,
+        p.customer_name,
+        p.customer_email,
+        p.razorpay_payment_id,
+        p.razorpay_order_id,
+        p.payment_method,
+        p.status,
+      ]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(search))
+    );
+
+    webhooks = webhooks.filter((w: any) =>
+      [w.id, w.event_id, w.event_type, w.razorpay_payment_id, w.razorpay_order_id, w.status]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(search))
+    );
+  }
+
+  const rzpCapturedTotalPaise = razorpayPayments
+    .filter((p: any) => p.status === 'captured')
+    .reduce((sum: number, p: any) => sum + Math.max(0, Number(p.amount || 0) - Number(p.amount_refunded || 0)), 0);
 
   return c.json({
     success: true,
     data: {
       razorpay_gateway_payments: razorpayPayments,
+      razorpay_captured_total_paise: rzpCapturedTotalPaise,
       razorpay_error: rzpError,
       database_payments: dbPayments,
       webhook_events: webhooks,
@@ -813,5 +874,170 @@ adminRouter.patch('/system/download-config', requireDeveloper, zValidator('json'
     success: true,
     data: nextConfig,
     message: 'App download configuration updated',
+  });
+});
+
+const NotificationConfigSchema = z.object({
+  enabled: z.boolean().default(true),
+  android_push_enabled: z.boolean().default(true),
+  poll_interval_seconds: z.number().int().min(10).max(300).default(20),
+  types: z.object({
+    order_updates: z.boolean().default(true),
+    canteen_status: z.boolean().default(true),
+    app_updates: z.boolean().default(true),
+    pay_later_dues: z.boolean().default(true),
+    announcements: z.boolean().default(true),
+  }),
+});
+
+const AnnouncementCreateSchema = z.object({
+  title: z.string().min(2).max(120),
+  message: z.string().min(2).max(600),
+  severity: z.enum(['info', 'offer', 'urgent']).default('info'),
+});
+
+adminRouter.get('/system/notification-config', requireDeveloper, async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  const [config, announcements] = await Promise.all([
+    getNotificationConfig(adminClient),
+    getNotificationAnnouncements(adminClient),
+  ]);
+
+  return c.json({
+    success: true,
+    data: {
+      config,
+      announcements,
+    },
+  });
+});
+
+adminRouter.patch('/system/notification-config', requireDeveloper, zValidator('json', NotificationConfigSchema), async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  const user = c.get('user');
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const payload = c.req.valid('json');
+  const now = new Date().toISOString();
+  const nextConfig = normalizeNotificationConfig({
+    ...payload,
+    updated_at: now,
+  });
+
+  const { error } = await adminClient
+    .from('store_settings')
+    .upsert({
+      key: 'app_notification_config',
+      value: nextConfig,
+      updated_at: now,
+      updated_by: user.id,
+    });
+
+  if (error) {
+    return c.json(
+      { success: false, error: { code: 'UPDATE_FAILED', message: error.message } },
+      500
+    );
+  }
+
+  return c.json({
+    success: true,
+    data: nextConfig,
+    message: 'Customer notification settings updated',
+  });
+});
+
+adminRouter.post('/system/notifications/announcements', requireDeveloper, zValidator('json', AnnouncementCreateSchema), async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  const user = c.get('user');
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const payload = c.req.valid('json');
+  const current = await getNotificationAnnouncements(adminClient);
+  const now = new Date().toISOString();
+
+  const nextEntry = {
+    id: `ann_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    title: payload.title.trim(),
+    message: payload.message.trim(),
+    severity: payload.severity,
+    active: true,
+    created_at: now,
+    created_by: user.email || user.id,
+  };
+
+  const nextList = normalizeAnnouncementsList([nextEntry, ...current]);
+
+  const { error } = await adminClient
+    .from('store_settings')
+    .upsert({
+      key: 'app_notification_announcements',
+      value: nextList,
+      updated_at: now,
+      updated_by: user.id,
+    });
+
+  if (error) {
+    return c.json(
+      { success: false, error: { code: 'UPDATE_FAILED', message: error.message } },
+      500
+    );
+  }
+
+  return c.json({
+    success: true,
+    data: {
+      created: nextEntry,
+      announcements: nextList,
+    },
+    message: 'Announcement published to customer app',
+  });
+});
+
+adminRouter.delete('/system/notifications/announcements/:id', requireDeveloper, async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  const user = c.get('user');
+  const targetId = c.req.param('id');
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const current = await getNotificationAnnouncements(adminClient);
+  const nextList = current.filter((item) => item.id !== targetId);
+  const now = new Date().toISOString();
+
+  const { error } = await adminClient
+    .from('store_settings')
+    .upsert({
+      key: 'app_notification_announcements',
+      value: nextList,
+      updated_at: now,
+      updated_by: user.id,
+    });
+
+  if (error) {
+    return c.json(
+      { success: false, error: { code: 'UPDATE_FAILED', message: error.message } },
+      500
+    );
+  }
+
+  return c.json({
+    success: true,
+    data: nextList,
+    message: 'Announcement removed',
   });
 });

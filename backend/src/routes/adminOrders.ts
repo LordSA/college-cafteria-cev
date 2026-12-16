@@ -36,7 +36,7 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
 
   const stageFilter = c.req.query('stage') || c.req.query('status') || 'all';
   const search = c.req.query('search')?.trim();
-  const limit = Math.min(Math.max(parseInt(c.req.query('limit') || '50', 10), 1), 100);
+  const limit = Math.min(Math.max(parseInt(c.req.query('limit') || '200', 10), 1), 1000);
   const offset = Math.max(parseInt(c.req.query('offset') || '0', 10), 0);
 
   let query = adminClient
@@ -103,6 +103,15 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
     };
   });
 
+  const totalItemsCount = formatted.reduce(
+    (sum: number, ord: any) =>
+      sum +
+      (Array.isArray(ord.items)
+        ? ord.items.reduce((acc: number, item: any) => acc + Number(item?.quantity || 0), 0)
+        : 0),
+    0
+  );
+
   return c.json({
     success: true,
     data: formatted,
@@ -110,6 +119,7 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
       limit,
       offset,
       count: formatted.length,
+      total_items_count: totalItemsCount,
     },
   });
 });

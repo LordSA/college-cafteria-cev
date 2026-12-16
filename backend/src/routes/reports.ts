@@ -3,7 +3,36 @@ import * as XLSX from 'xlsx';
 import type { Env, AuthContextVariables } from '../types/env';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
-import { fetchRazorpayPayments, fetchRazorpaySettlements } from '../lib/razorpay';
+import {
+  fetchAllRazorpayPayments,
+  fetchRazorpayPayments,
+  fetchRazorpaySettlements,
+} from '../lib/razorpay';
+
+async function fetchAllQueryRows(queryFactory: () => any): Promise<{ data: any[]; error: any }> {
+  const probe = queryFactory();
+  if (!probe || typeof probe.range !== 'function') {
+    const res = await probe;
+    return {
+      data: Array.isArray(res?.data) ? res.data : [],
+      error: res?.error || null,
+    };
+  }
+
+  const rows: any[] = [];
+  for (let offset = 0; offset < 20000; offset += 1000) {
+    const { data, error } = await queryFactory().range(offset, offset + 999);
+    if (error) {
+      return { data: rows, error };
+    }
+    const chunk = Array.isArray(data) ? data : [];
+    rows.push(...chunk);
+    if (chunk.length < 1000) {
+      break;
+    }
+  }
+  return { data: rows, error: null };
+}
 
 export const adminReportsRouter = new Hono<{
   Bindings: Env;
@@ -104,11 +133,13 @@ adminReportsRouter.get('/stats', async (c) => {
       : startDate;
 
   const [ordersRes, teachersRes] = await Promise.all([
-    adminClient
-      .from('orders')
-      .select('id, order_number, total, payment_status, payment_method, order_stage, order_status, created_at, paid_at, customer_id')
-      .gte('created_at', queryStart.toISOString())
-      .lte('created_at', endDate.toISOString()),
+    fetchAllQueryRows(() =>
+      adminClient
+        .from('orders')
+        .select('id, order_number, total, payment_status, payment_method, order_stage, order_status, created_at, paid_at, customer_id')
+        .gte('created_at', queryStart.toISOString())
+        .lte('created_at', endDate.toISOString())
+    ),
     adminClient
       .from('profiles')
       .select('*', { count: 'exact', head: true })
@@ -233,25 +264,29 @@ adminReportsRouter.get('/stats', async (c) => {
       const istTodayStart = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate(), 0, 0, 0));
       const todayStartUtcSeconds = Math.floor((istTodayStart.getTime() - istOffsetMs) / 1000);
 
-      const rzpData = await fetchRazorpayPayments(c.env, { from: todayStartUtcSeconds, count: 50 });
-      todayRazorpayItems = (rzpData.items || []).map((p) => ({
-        id: p.id,
-        order_number: p.notes?.order_number || (p.order_id ? p.order_id.replace(/^order_/, '') : p.id),
-        customer_name: p.notes?.customer_name || (p.email ? p.email.split('@')[0] : null) || p.contact || 'Razorpay Payer',
-        customer_email: p.email || null,
-        customer_contact: p.contact || null,
-        amount: p.amount,
-        payment_method: 'razorpay',
-        method_detail: p.vpa ? `UPI (${p.vpa})` : (p.method || 'Razorpay').toUpperCase(),
-        payment_status: p.status,
-        created_at: new Date(p.created_at * 1000).toISOString(),
-        paid_at: p.status === 'captured' ? new Date(p.created_at * 1000).toISOString() : undefined,
-        source: 'razorpay_gateway',
-      }));
+      const rzpData = await fetchAllRazorpayPayments(c.env, { from: todayStartUtcSeconds, maxRecords: 500 });
+      todayRazorpayItems = (rzpData.items || []).map((p) => {
+        const refundedPaise = Number(p.amount_refunded || 0);
+        const netPaise = p.status === 'captured' ? Math.max(0, Number(p.amount || 0) - refundedPaise) : 0;
+        return {
+          id: p.id,
+          order_number: p.notes?.order_number || (p.order_id ? p.order_id.replace(/^order_/, '') : p.id),
+          customer_name: p.notes?.customer_name || (p.email ? p.email.split('@')[0] : null) || p.contact || 'Razorpay Payer',
+          customer_email: p.email || null,
+          customer_contact: p.contact || null,
+          amount: p.amount,
+          amount_refunded: refundedPaise,
+          net_captured_paise: netPaise,
+          payment_method: 'razorpay',
+          method_detail: p.vpa ? `UPI (${p.vpa})` : (p.method || 'Razorpay').toUpperCase(),
+          payment_status: p.status,
+          created_at: new Date(p.created_at * 1000).toISOString(),
+          paid_at: p.status === 'captured' ? new Date(p.created_at * 1000).toISOString() : undefined,
+          source: 'razorpay_gateway',
+        };
+      });
 
-      todayRazorpayTotalPaise = todayRazorpayItems
-        .filter((p) => p.payment_status === 'captured')
-        .reduce((sum, p) => sum + p.amount, 0);
+      todayRazorpayTotalPaise = todayRazorpayItems.reduce((sum, p) => sum + p.net_captured_paise, 0);
     } catch {}
   }
 
@@ -296,8 +331,9 @@ adminReportsRouter.get('/razorpay-payments', async (c) => {
     });
   }
 
+  const adminClient = getSupabaseAdminClient(c.env);
   const range = c.req.query('range') || 'today';
-  const count = Math.min(100, Math.max(1, parseInt(c.req.query('count') || '50', 10)));
+  const countParam = c.req.query('count');
   const skip = Math.max(0, parseInt(c.req.query('skip') || '0', 10));
 
   const now = new Date();
@@ -307,42 +343,99 @@ adminReportsRouter.get('/razorpay-payments', async (c) => {
   const todayStartUtcSeconds = Math.floor((istTodayStart.getTime() - istOffsetMs) / 1000);
 
   try {
-    const options: { from?: number; to?: number; count?: number; skip?: number } = {
-      count,
-      skip,
-    };
-    if (range === 'today') {
-      options.from = todayStartUtcSeconds;
+    const rzpRes = skip > 0 && countParam
+      ? await fetchRazorpayPayments(c.env, {
+          from: range === 'today' ? todayStartUtcSeconds : undefined,
+          count: Math.min(100, Math.max(1, parseInt(countParam, 10) || 100)),
+          skip,
+        })
+      : await fetchAllRazorpayPayments(c.env, {
+          from: range === 'today' ? todayStartUtcSeconds : undefined,
+          maxRecords: Math.min(2000, Math.max(200, parseInt(countParam || '1000', 10) || 1000)),
+        });
+
+    const rawItems = rzpRes.items || [];
+    const orderMapByRzpOrderId = new Map<string, { order_number: string | null; customer_name: string | null; payment_purpose: string }>();
+
+    if (adminClient && rawItems.length > 0) {
+      const rzpOrderIds = Array.from(new Set(rawItems.map((p) => p.order_id).filter(Boolean) as string[]));
+      if (rzpOrderIds.length > 0) {
+        try {
+          const { data: matchedOrders } = await adminClient
+            .from('orders')
+            .select('razorpay_order_id, order_number, profiles(display_name)')
+            .in('razorpay_order_id', rzpOrderIds.slice(0, 500));
+
+          for (const row of matchedOrders || []) {
+            if (!row.razorpay_order_id) continue;
+            const prof = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+            orderMapByRzpOrderId.set(row.razorpay_order_id, {
+              order_number: row.order_number || null,
+              customer_name: prof?.display_name || null,
+              payment_purpose: 'order',
+            });
+          }
+
+          const { data: matchedPayments } = await adminClient
+            .from('payments')
+            .select('razorpay_order_id, payment_method, orders(order_number)')
+            .in('razorpay_order_id', rzpOrderIds.slice(0, 500));
+
+          for (const pay of matchedPayments || []) {
+            if (!pay.razorpay_order_id) continue;
+            const ordRef = Array.isArray(pay.orders) ? pay.orders[0] : pay.orders;
+            const existing = orderMapByRzpOrderId.get(pay.razorpay_order_id);
+            const purpose = pay.payment_method === 'pay_later_settlement' ? 'pay_later_settlement' : (existing?.payment_purpose || 'order');
+            orderMapByRzpOrderId.set(pay.razorpay_order_id, {
+              order_number: existing?.order_number || ordRef?.order_number || null,
+              customer_name: existing?.customer_name || null,
+              payment_purpose: purpose,
+            });
+          }
+        } catch {}
+      }
     }
 
-    const rzpRes = await fetchRazorpayPayments(c.env, options);
+    const items = rawItems.map((p) => {
+      const dbMatch = p.order_id ? orderMapByRzpOrderId.get(p.order_id) : undefined;
+      const resolvedOrderNo = p.notes?.order_number || dbMatch?.order_number || null;
+      const purpose =
+        p.notes?.type === 'pay_later_settlement' || dbMatch?.payment_purpose === 'pay_later_settlement'
+          ? 'pay_later_settlement'
+          : 'order';
+      const refundedPaise = Number(p.amount_refunded || 0);
+      const isCaptured = p.status === 'captured' || Boolean(p.captured);
+      const netCapturedPaise = isCaptured ? Math.max(0, Number(p.amount || 0) - refundedPaise) : 0;
 
-    const items = rzpRes.items.map((p) => ({
-      id: p.id,
-      order_id: p.order_id || null,
-      order_number: p.notes?.order_number || null,
-      amount: p.amount,
-      amount_inr: (p.amount / 100).toFixed(2),
-      currency: p.currency,
-      status: p.status,
-      method: p.method,
-      vpa: p.vpa || null,
-      bank: p.bank || null,
-      wallet: p.wallet || null,
-      email: p.email || null,
-      contact: p.contact || null,
-      customer_name: p.notes?.customer_name || (p.email ? p.email.split('@')[0] : null) || p.contact || 'Razorpay Payer',
-      description: p.description || null,
-      fee: p.fee || 0,
-      fee_inr: ((p.fee || 0) / 100).toFixed(2),
-      tax: p.tax || 0,
-      created_at: new Date(p.created_at * 1000).toISOString(),
-      captured: p.captured ?? (p.status === 'captured'),
-    }));
+      return {
+        id: p.id,
+        order_id: p.order_id || null,
+        order_number: resolvedOrderNo,
+        payment_purpose: purpose,
+        amount: p.amount,
+        amount_refunded: refundedPaise,
+        net_captured_paise: netCapturedPaise,
+        amount_inr: (p.amount / 100).toFixed(2),
+        currency: p.currency,
+        status: p.status,
+        method: p.method,
+        vpa: p.vpa || null,
+        bank: p.bank || null,
+        wallet: p.wallet || null,
+        email: p.email || null,
+        contact: p.contact || null,
+        customer_name: p.notes?.customer_name || dbMatch?.customer_name || (p.email ? p.email.split('@')[0] : null) || p.contact || 'Razorpay Payer',
+        description: p.description || null,
+        error_description: p.error_description || null,
+        fee: p.fee || 0,
+        fee_inr: ((p.fee || 0) / 100).toFixed(2),
+        tax: p.tax || 0,
+        created_at: new Date(p.created_at * 1000).toISOString(),
+        captured: isCaptured,
+      };
+    });
 
-    const totalCapturedPaise = items
-      .filter((p) => p.status === 'captured')
-      .reduce((sum, p) => sum + p.amount, 0);
+    const totalCapturedPaise = items.reduce((sum, p) => sum + p.net_captured_paise, 0);
 
     return c.json({
       success: true,
@@ -440,7 +533,7 @@ adminReportsRouter.get('/pay-later-logs', async (c) => {
     );
   }
 
-  const limit = Math.min(100, Math.max(1, parseInt(c.req.query('limit') || '50', 10)));
+  const limit = Math.min(1000, Math.max(1, parseInt(c.req.query('limit') || '200', 10)));
   const statusFilter = c.req.query('status') || 'all';
 
   let query = adminClient
@@ -529,7 +622,7 @@ adminReportsRouter.get('/payments', async (c) => {
     );
   }
 
-  const limit = Math.min(parseInt(c.req.query('limit') || '100', 10), 500);
+  const limit = Math.min(parseInt(c.req.query('limit') || '500', 10), 1000);
   const search = c.req.query('search')?.trim();
 
   let query = adminClient
@@ -749,12 +842,14 @@ adminReportsRouter.get('/export', async (c) => {
   const to = c.req.query('to');
   const { startDate, endDate } = getDateRangeBounds(range, from, to);
 
-  const { data: orders, error: ordersErr } = await adminClient
-    .from('orders')
-    .select('*, order_items(*)')
-    .gte('created_at', startDate.toISOString())
-    .lte('created_at', endDate.toISOString())
-    .order('created_at', { ascending: false });
+  const { data: orders, error: ordersErr } = await fetchAllQueryRows(() =>
+    adminClient
+      .from('orders')
+      .select('*, order_items(*)')
+      .gte('created_at', startDate.toISOString())
+      .lte('created_at', endDate.toISOString())
+      .order('created_at', { ascending: false })
+  );
 
   if (ordersErr) {
     return c.json(
@@ -955,12 +1050,14 @@ adminReportsRouter.get('/today-sales-sheet', async (c) => {
 
   const { startDate, endDate } = getDateRangeBounds('daily');
 
-  const { data: orders, error: ordersErr } = await adminClient
-    .from('orders')
-    .select('id, total, payment_status, payment_method, created_at, order_items(menu_item_id, item_name, unit_price, quantity, line_total)')
-    .gte('created_at', startDate.toISOString())
-    .lte('created_at', endDate.toISOString())
-    .order('created_at', { ascending: true });
+  const { data: orders, error: ordersErr } = await fetchAllQueryRows(() =>
+    adminClient
+      .from('orders')
+      .select('id, total, payment_status, payment_method, created_at, order_items(menu_item_id, item_name, unit_price, quantity, line_total)')
+      .gte('created_at', startDate.toISOString())
+      .lte('created_at', endDate.toISOString())
+      .order('created_at', { ascending: true })
+  );
 
   if (ordersErr) {
     return c.json(
@@ -1108,12 +1205,14 @@ adminReportsRouter.get('/sales-sheet', async (c) => {
     );
   }
 
-  const { data: orders, error: ordersErr } = await adminClient
-    .from('orders')
-    .select('id, total, payment_status, payment_method, created_at, order_items(menu_item_id, item_name, unit_price, quantity, line_total)')
-    .gte('created_at', startDate.toISOString())
-    .lte('created_at', endDate.toISOString())
-    .order('created_at', { ascending: true });
+  const { data: orders, error: ordersErr } = await fetchAllQueryRows(() =>
+    adminClient
+      .from('orders')
+      .select('id, total, payment_status, payment_method, created_at, order_items(menu_item_id, item_name, unit_price, quantity, line_total)')
+      .gte('created_at', startDate.toISOString())
+      .lte('created_at', endDate.toISOString())
+      .order('created_at', { ascending: true })
+  );
 
   if (ordersErr) {
     return c.json(
