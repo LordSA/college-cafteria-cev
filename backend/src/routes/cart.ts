@@ -19,6 +19,15 @@ const ReleaseAllSchema = z.object({
   session_id: z.string().optional().nullable(),
 });
 
+const PauseLocksSchema = z.object({
+  session_id: z.string().optional().nullable(),
+});
+
+const ResumeLocksSchema = z.object({
+  session_id: z.string().optional().nullable(),
+  remaining_seconds: z.number().int().min(1).max(300).default(300),
+});
+
 export const cartRouter = new Hono<{
   Bindings: Env;
   Variables: AuthContextVariables;
@@ -212,4 +221,88 @@ cartRouter.get('/status', async (c) => {
       count: (locks || []).reduce((acc: number, l: any) => acc + (l.quantity || 0), 0),
     },
   });
+});
+
+cartRouter.post('/pause', zValidator('json', PauseLocksSchema), async (c) => {
+  const payload = c.req.valid('json');
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const { userId } = await resolveUserOrSession(c);
+  const effectiveSessionId = payload.session_id?.trim() || null;
+
+  if (!userId && !effectiveSessionId) {
+    return c.json({ success: true, data: { paused: true, updated_count: 0 } });
+  }
+
+  try {
+    const { data, error } = await adminClient.rpc('pause_cart_locks', {
+      p_user_id: userId,
+      p_session_id: effectiveSessionId,
+    });
+    if (!error) {
+      return c.json({ success: true, data });
+    }
+  } catch {}
+
+  const holdUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+  try {
+    let q = adminClient.from('cart_item_locks').update({ expires_at: holdUntil, updated_at: new Date().toISOString() }).gt('expires_at', new Date().toISOString());
+    if (userId) {
+      q = q.eq('user_id', userId);
+    } else if (effectiveSessionId) {
+      q = q.eq('session_id', effectiveSessionId);
+    }
+    await q;
+  } catch {}
+
+  return c.json({ success: true, data: { paused: true, held_until: holdUntil } });
+});
+
+cartRouter.post('/resume', zValidator('json', ResumeLocksSchema), async (c) => {
+  const payload = c.req.valid('json');
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const { userId } = await resolveUserOrSession(c);
+  const effectiveSessionId = payload.session_id?.trim() || null;
+  const remainingSecs = Math.min(300, Math.max(1, payload.remaining_seconds || 300));
+
+  if (!userId && !effectiveSessionId) {
+    return c.json({ success: true, data: { resumed: true, updated_count: 0 } });
+  }
+
+  try {
+    const { data, error } = await adminClient.rpc('resume_cart_locks', {
+      p_user_id: userId,
+      p_session_id: effectiveSessionId,
+      p_remaining_seconds: remainingSecs,
+    });
+    if (!error) {
+      return c.json({ success: true, data });
+    }
+  } catch {}
+
+  const resumedUntil = new Date(Date.now() + remainingSecs * 1000).toISOString();
+  try {
+    let q = adminClient.from('cart_item_locks').update({ expires_at: resumedUntil, updated_at: new Date().toISOString() }).gt('expires_at', new Date().toISOString());
+    if (userId) {
+      q = q.eq('user_id', userId);
+    } else if (effectiveSessionId) {
+      q = q.eq('session_id', effectiveSessionId);
+    }
+    await q;
+  } catch {}
+
+  return c.json({ success: true, data: { resumed: true, expires_at: resumedUntil } });
 });

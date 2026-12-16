@@ -210,6 +210,43 @@ export async function fetchRazorpayPayments(
   return (await response.json()) as RazorpayPaymentListResponse;
 }
 
+export async function fetchAllRazorpayPayments(
+  env: Env,
+  options?: {
+    from?: number;
+    to?: number;
+    maxRecords?: number;
+  }
+): Promise<RazorpayPaymentListResponse> {
+  const maxRecords = Math.min(2000, Math.max(100, options?.maxRecords ?? 1000));
+  const pageSize = 100;
+  const collected: RazorpayPaymentItem[] = [];
+  let skip = 0;
+
+  while (collected.length < maxRecords) {
+    const page = await fetchRazorpayPayments(env, {
+      from: options?.from,
+      to: options?.to,
+      count: pageSize,
+      skip,
+    });
+
+    const pageItems = Array.isArray(page.items) ? page.items : [];
+    collected.push(...pageItems);
+
+    if (pageItems.length < pageSize) {
+      break;
+    }
+    skip += pageSize;
+  }
+
+  return {
+    entity: 'collection',
+    count: collected.length,
+    items: collected,
+  };
+}
+
 export interface RazorpaySettlementItem {
   id: string;
   entity: string;
