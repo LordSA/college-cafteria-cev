@@ -6,6 +6,7 @@ import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
 import { DeveloperPrintDatasheetTab } from '../../components/DeveloperPrintDatasheetTab';
+import { DeveloperNotificationsTab } from '../../components/DeveloperNotificationsTab';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import {
   Loader2,
@@ -30,6 +31,7 @@ import {
   Download,
   ExternalLink,
   ChevronDown,
+  Bell,
 } from 'lucide-react';
 
 interface ManagedUser {
@@ -68,6 +70,7 @@ interface SystemHealthData {
 
 interface PaymentTelemetryData {
   razorpay_gateway_payments: any[];
+  razorpay_captured_total_paise?: number;
   razorpay_error: string | null;
   database_payments: any[];
   webhook_events: any[];
@@ -169,10 +172,12 @@ export default function DeveloperPage() {
   const router = useRouter();
   const { adminUser, isDeveloper, loading: authLoading, session } = useAdminAuth();
 
-  const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'api_status' | 'payments' | 'smtp' | 'qr_expiry' | 'download_config' | 'print_datasheet'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'api_status' | 'payments' | 'smtp' | 'qr_expiry' | 'download_config' | 'print_datasheet' | 'notifications'>('users');
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [healthData, setHealthData] = useState<SystemHealthData | null>(null);
   const [paymentTelemetry, setPaymentTelemetry] = useState<PaymentTelemetryData | null>(null);
+  const [paymentSearchQuery, setPaymentSearchQuery] = useState('');
+  const [refreshingPayments, setRefreshingPayments] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -1024,6 +1029,17 @@ export default function DeveloperPage() {
               >
                 <span>Print Datasheet</span>
               </button>
+
+              <button
+                onClick={() => setActiveTab('notifications')}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'notifications'
+                  ? 'bg-[#F47721] text-white shadow-xs'
+                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  }`}
+              >
+                <Bell className="h-3.5 w-3.5" />
+                <span>Notifications</span>
+              </button>
             </div>
 
             {activeTab === 'users' && (
@@ -1379,7 +1395,36 @@ export default function DeveloperPage() {
               </div>
             )}
 
-            {activeTab === 'payments' && (
+            {activeTab === 'payments' && (() => {
+              const q = paymentSearchQuery.trim().toLowerCase();
+              const matchesSearch = (obj: any) => !q || JSON.stringify(obj || {}).toLowerCase().includes(q);
+              const filteredGateway = (paymentTelemetry?.razorpay_gateway_payments || []).filter(matchesSearch);
+              const filteredDatabase = (paymentTelemetry?.database_payments || []).filter(matchesSearch);
+              const filteredWebhooks = (paymentTelemetry?.webhook_events || []).filter(matchesSearch);
+              const netGatewayCapturedPaise = filteredGateway
+                .filter((p: any) => p.status === 'captured' || p.status === 'refunded')
+                .reduce((acc: number, p: any) => acc + Math.max(0, Number(p.amount || 0) - Number(p.amount_refunded || 0)), 0);
+
+              const handleRefreshPayments = async (searchText = paymentSearchQuery) => {
+                if (!session?.access_token) return;
+                setRefreshingPayments(true);
+                try {
+                  const url = new URL(`${API_BASE_URL}/api/v1/admin/system/payments`);
+                  if (searchText.trim()) url.searchParams.set('search', searchText.trim());
+                  url.searchParams.set('t', String(Date.now()));
+                  const res = await fetch(url.toString(), {
+                    headers: { Authorization: `Bearer ${session.access_token}` },
+                  });
+                  const json = await res.json();
+                  if (res.ok && json.success) {
+                    setPaymentTelemetry(json.data || null);
+                  }
+                } finally {
+                  setRefreshingPayments(false);
+                }
+              };
+
+              return (
               <div className="space-y-6">
                 {paymentTelemetry?.razorpay_error && (
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800 flex items-start gap-2.5">
@@ -1391,10 +1436,87 @@ export default function DeveloperPage() {
                   </div>
                 )}
 
+                <div className="rounded-2xl bg-white border border-[#EEEEEE] p-4 shadow-xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="relative flex-1">
+                      <Search className="h-4 w-4 text-[#888888] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={paymentSearchQuery}
+                        onChange={(e) => setPaymentSearchQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleRefreshPayments(paymentSearchQuery);
+                          }
+                        }}
+                        placeholder="Search by Razorpay payment ID, order #, email, contact, method, status, or webhook event..."
+                        className="w-full rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] pl-10 pr-9 py-2.5 text-xs font-medium text-[#252525] placeholder:text-[#888888] focus:bg-white focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/15 transition"
+                      />
+                      {paymentSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPaymentSearchQuery('');
+                            handleRefreshPayments('');
+                          }}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#888888] hover:text-[#252525] hover:bg-gray-100 transition"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRefreshPayments(paymentSearchQuery)}
+                      disabled={refreshingPayments}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-4 py-2.5 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition whitespace-nowrap"
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${refreshingPayments ? 'animate-spin' : ''}`} />
+                      <span>{refreshingPayments ? 'Syncing...' : 'Search & Sync'}</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] p-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                        Net Gateway Captured
+                      </span>
+                      <span className="mt-1 block text-base font-black text-[#269B62] tabular-nums">
+                        ₹{(netGatewayCapturedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] p-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                        Gateway Records
+                      </span>
+                      <span className="mt-1 block text-base font-black text-[#252525] tabular-nums">
+                        {filteredGateway.length}
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] p-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                        DB Payments
+                      </span>
+                      <span className="mt-1 block text-base font-black text-[#252525] tabular-nums">
+                        {filteredDatabase.length}
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] p-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                        Webhook Events
+                      </span>
+                      <span className="mt-1 block text-base font-black text-[#F47721] tabular-nums">
+                        {filteredWebhooks.length}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="rounded-2xl bg-white border border-[#EEEEEE] shadow-xs overflow-hidden">
                   <div className="p-4 border-b border-[#EEEEEE] bg-[#FAFAFA] flex items-center justify-between">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">
-                      Recent Razorpay Gateway Charges ({paymentTelemetry?.razorpay_gateway_payments?.length || 0})
+                      Razorpay Gateway Charges ({filteredGateway.length})
                     </h3>
                   </div>
 
@@ -1402,47 +1524,101 @@ export default function DeveloperPage() {
                     <table className="w-full text-left text-xs text-[#252525]">
                       <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
                         <tr>
-                          <th className="px-6 py-3 font-bold">Payment ID</th>
-                          <th className="px-6 py-3 font-bold">Amount</th>
-                          <th className="px-6 py-3 font-bold">Method</th>
-                          <th className="px-6 py-3 font-bold">Status</th>
-                          <th className="px-6 py-3 font-bold">Timestamp</th>
-                          <th className="px-6 py-3 font-bold text-right">Details</th>
+                          <th className="px-4 py-3 font-bold">Payment &amp; RZP Order ID</th>
+                          <th className="px-4 py-3 font-bold">Order # &amp; Customer</th>
+                          <th className="px-4 py-3 font-bold">Amount / Fee</th>
+                          <th className="px-4 py-3 font-bold">Method / VPA</th>
+                          <th className="px-4 py-3 font-bold">Status &amp; Reason</th>
+                          <th className="px-4 py-3 font-bold">Timestamp (IST)</th>
+                          <th className="px-4 py-3 font-bold text-right">Details</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#EEEEEE] font-medium">
-                        {!paymentTelemetry?.razorpay_gateway_payments || paymentTelemetry.razorpay_gateway_payments.length === 0 ? (
+                        {filteredGateway.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="py-10 text-center text-[#666666]">
-                              No gateway transactions retrieved or API keys unconfigured.
+                            <td colSpan={7} className="py-10 text-center text-[#666666]">
+                              No gateway transactions match your filter or API keys are unconfigured.
                             </td>
                           </tr>
                         ) : (
-                          paymentTelemetry.razorpay_gateway_payments.map((p: any) => (
-                            <tr key={p.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                              <td className="px-6 py-3.5 font-mono text-[11px] font-bold text-[#252525]">
-                                {p.id}
+                          filteredGateway.map((p: any) => (
+                            <tr key={p.id} className="hover:bg-[#FFF7F0]/30 transition-colors align-top">
+                              <td className="px-4 py-3.5">
+                                <div className="font-mono text-[11px] font-bold text-[#252525]">{p.id}</div>
+                                {p.order_id && (
+                                  <div className="font-mono text-[10px] text-[#888888] mt-0.5">{p.order_id}</div>
+                                )}
                               </td>
-                              <td className="px-6 py-3.5 font-bold text-[#F47721]">
-                                ₹{(p.amount / 100).toFixed(2)}
+                              <td className="px-4 py-3.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {p.order_number ? (
+                                    <span className="font-mono text-[11px] font-bold text-[#252525]">#{p.order_number}</span>
+                                  ) : (
+                                    <span className="text-[11px] text-[#888888]">No linked order</span>
+                                  )}
+                                  {p.pay_later_settlement && (
+                                    <span className="rounded-full bg-purple-50 border border-purple-200 px-1.5 py-0.5 text-[9px] font-bold text-purple-700">
+                                      Pay Later
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[11px] text-[#666666] mt-0.5 truncate max-w-[190px]">
+                                  {p.customer_name || p.email || '—'}
+                                </div>
+                                {(p.email || p.contact) && (
+                                  <div className="text-[10px] text-[#888888] truncate max-w-[190px]">
+                                    {[p.email, p.contact].filter(Boolean).join(' • ')}
+                                  </div>
+                                )}
                               </td>
-                              <td className="px-6 py-3.5 text-[#666666] uppercase text-[10px]">
-                                {p.method || 'UPI'} {p.vpa ? `(${p.vpa})` : ''}
+                              <td className="px-4 py-3.5">
+                                <div className="font-bold text-[#F47721] tabular-nums">
+                                  ₹{(Number(p.amount || 0) / 100).toFixed(2)}
+                                </div>
+                                {Number(p.amount_refunded || 0) > 0 && (
+                                  <div className="text-[10px] font-semibold text-purple-700">
+                                    Refunded ₹{(Number(p.amount_refunded) / 100).toFixed(2)}
+                                  </div>
+                                )}
+                                {Number(p.fee || 0) > 0 && (
+                                  <div className="text-[10px] text-[#888888]">
+                                    Fee ₹{(Number(p.fee) / 100).toFixed(2)}{Number(p.tax || 0) > 0 ? ` + Tax ₹${(Number(p.tax) / 100).toFixed(2)}` : ''}
+                                  </div>
+                                )}
                               </td>
-                              <td className="px-6 py-3.5">
+                              <td className="px-4 py-3.5 text-[#666666] text-[11px]">
+                                <div className="uppercase font-semibold">{p.method || '—'}</div>
+                                {(p.vpa || p.bank || p.wallet) && (
+                                  <div className="text-[10px] text-[#888888] truncate max-w-[140px]">
+                                    {p.vpa || p.bank || p.wallet}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="px-4 py-3.5">
                                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${p.status === 'captured'
                                   ? 'bg-green-50 border-green-200 text-[#269B62]'
                                   : p.status === 'refunded'
                                     ? 'bg-purple-50 border-purple-200 text-purple-700'
-                                    : 'bg-amber-50 border-amber-200 text-amber-700'
+                                    : p.status === 'failed'
+                                      ? 'bg-red-50 border-red-200 text-[#D94A43]'
+                                      : 'bg-amber-50 border-amber-200 text-amber-700'
                                   }`}>
                                   {p.status}
                                 </span>
+                                {p.error_description && (
+                                  <div className="text-[10px] text-[#D94A43] mt-1 max-w-[180px] line-clamp-2">
+                                    {p.error_description}
+                                  </div>
+                                )}
                               </td>
-                              <td className="px-6 py-3.5 text-[#888888] text-[11px]">
-                                {new Date(p.created_at * 1000).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+                              <td className="px-4 py-3.5 text-[#888888] text-[11px] whitespace-nowrap">
+                                {new Date(p.created_at * 1000).toLocaleString('en-IN', {
+                                  timeZone: 'Asia/Kolkata',
+                                  dateStyle: 'short',
+                                  timeStyle: 'short',
+                                })}
                               </td>
-                              <td className="px-6 py-3.5 text-right">
+                              <td className="px-4 py-3.5 text-right">
                                 <button
                                   type="button"
                                   onClick={() => setInspectingPayment(p)}
@@ -1463,7 +1639,7 @@ export default function DeveloperPage() {
                 <div className="rounded-2xl bg-white border border-[#EEEEEE] shadow-xs overflow-hidden">
                   <div className="p-4 border-b border-[#EEEEEE] bg-[#FAFAFA] flex items-center justify-between">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">
-                      Internal Database Payments Ledger ({paymentTelemetry?.database_payments?.length || 0})
+                      Internal Database Payments Ledger ({filteredDatabase.length})
                     </h3>
                   </div>
 
@@ -1471,46 +1647,154 @@ export default function DeveloperPage() {
                     <table className="w-full text-left text-xs text-[#252525]">
                       <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
                         <tr>
-                          <th className="px-6 py-3 font-bold">Internal ID</th>
-                          <th className="px-6 py-3 font-bold">Order #</th>
-                          <th className="px-6 py-3 font-bold">Amount</th>
-                          <th className="px-6 py-3 font-bold">Method</th>
-                          <th className="px-6 py-3 font-bold">Status</th>
-                          <th className="px-6 py-3 font-bold text-right">Created</th>
+                          <th className="px-4 py-3 font-bold">Internal &amp; Razorpay ID</th>
+                          <th className="px-4 py-3 font-bold">Order # &amp; Stage</th>
+                          <th className="px-4 py-3 font-bold">Customer</th>
+                          <th className="px-4 py-3 font-bold">Amount</th>
+                          <th className="px-4 py-3 font-bold">Method</th>
+                          <th className="px-4 py-3 font-bold">Status</th>
+                          <th className="px-4 py-3 font-bold">Created (IST)</th>
+                          <th className="px-4 py-3 font-bold text-right">Details</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#EEEEEE] font-medium">
-                        {!paymentTelemetry?.database_payments || paymentTelemetry.database_payments.length === 0 ? (
+                        {filteredDatabase.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="py-10 text-center text-[#666666]">
-                              No database payments recorded.
+                            <td colSpan={8} className="py-10 text-center text-[#666666]">
+                              No database payments match your search.
                             </td>
                           </tr>
                         ) : (
-                          paymentTelemetry.database_payments.map((p: any) => (
-                            <tr key={p.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                              <td className="px-6 py-3.5 font-mono text-[11px] text-[#666666]">
-                                {p.id.slice(0, 8)}...
+                          filteredDatabase.map((p: any) => (
+                            <tr key={p.id} className="hover:bg-[#FFF7F0]/30 transition-colors align-top">
+                              <td className="px-4 py-3.5 font-mono text-[11px]">
+                                <div className="text-[#252525] font-bold">{p.id.slice(0, 8)}...</div>
+                                {(p.razorpay_payment_id || p.razorpay_order_id) && (
+                                  <div className="text-[10px] text-[#888888] mt-0.5">
+                                    {p.razorpay_payment_id || p.razorpay_order_id}
+                                  </div>
+                                )}
                               </td>
-                              <td className="px-6 py-3.5 font-bold text-[#252525]">
-                                {p.orders?.order_number || '—'}
+                              <td className="px-4 py-3.5">
+                                <div className="font-bold text-[#252525]">
+                                  {p.orders?.order_number ? `#${p.orders.order_number}` : '—'}
+                                </div>
+                                {p.orders?.stage && (
+                                  <div className="text-[10px] text-[#888888] uppercase mt-0.5">
+                                    {p.orders.stage}
+                                  </div>
+                                )}
                               </td>
-                              <td className="px-6 py-3.5 font-bold text-[#252525]">
-                                ₹{(p.amount / 100).toFixed(2)}
+                              <td className="px-4 py-3.5">
+                                <div className="text-[11px] font-semibold text-[#252525]">
+                                  {p.customer_name || '—'}
+                                </div>
+                                {p.customer_email && (
+                                  <div className="text-[10px] text-[#888888]">{p.customer_email}</div>
+                                )}
                               </td>
-                              <td className="px-6 py-3.5 uppercase text-[10px] text-[#888888]">
-                                {p.payment_method}
+                              <td className="px-4 py-3.5 font-bold text-[#252525] tabular-nums">
+                                ₹{(Number(p.amount || 0) / 100).toFixed(2)}
                               </td>
-                              <td className="px-6 py-3.5">
-                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${p.status === 'paid' || p.status === 'completed'
+                              <td className="px-4 py-3.5 uppercase text-[10px] text-[#666666] font-semibold">
+                                {p.payment_method || '—'}
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${p.status === 'paid' || p.status === 'completed' || p.status === 'captured'
                                   ? 'bg-green-50 border-green-200 text-[#269B62]'
-                                  : 'bg-amber-50 border-amber-200 text-amber-700'
+                                  : p.status === 'failed'
+                                    ? 'bg-red-50 border-red-200 text-[#D94A43]'
+                                    : 'bg-amber-50 border-amber-200 text-amber-700'
                                   }`}>
                                   {p.status}
                                 </span>
                               </td>
-                              <td className="px-6 py-3.5 text-right text-[11px] text-[#888888]">
-                                {new Date(p.created_at).toLocaleTimeString('en-IN')}
+                              <td className="px-4 py-3.5 text-[11px] text-[#888888] whitespace-nowrap">
+                                {new Date(p.created_at).toLocaleString('en-IN', {
+                                  timeZone: 'Asia/Kolkata',
+                                  dateStyle: 'short',
+                                  timeStyle: 'short',
+                                })}
+                              </td>
+                              <td className="px-4 py-3.5 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => setInspectingPayment(p)}
+                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F47721] hover:underline"
+                                >
+                                  <Eye className="h-3 w-3" />
+                                  <span>JSON</span>
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-white border border-[#EEEEEE] shadow-xs overflow-hidden">
+                  <div className="p-4 border-b border-[#EEEEEE] bg-[#FAFAFA] flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">
+                      Razorpay Webhook Events ({filteredWebhooks.length})
+                    </h3>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs text-[#252525]">
+                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                        <tr>
+                          <th className="px-4 py-3 font-bold">Event Type</th>
+                          <th className="px-4 py-3 font-bold">Entity / Reference</th>
+                          <th className="px-4 py-3 font-bold">Processing Status</th>
+                          <th className="px-4 py-3 font-bold">Received (IST)</th>
+                          <th className="px-4 py-3 font-bold text-right">Details</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                        {filteredWebhooks.length === 0 ? (
+                          <tr>
+                            <td colSpan={5} className="py-10 text-center text-[#666666]">
+                              No webhook events recorded for this filter.
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredWebhooks.map((ev: any) => (
+                            <tr key={ev.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                              <td className="px-4 py-3.5 font-mono text-[11px] font-bold text-[#252525]">
+                                {ev.event || ev.event_type || 'webhook'}
+                              </td>
+                              <td className="px-4 py-3.5 font-mono text-[10px] text-[#666666]">
+                                {ev.razorpay_payment_id || ev.razorpay_order_id || ev.provider_event_id || ev.id}
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                  ev.processed || ev.status === 'processed'
+                                    ? 'bg-green-50 border-green-200 text-[#269B62]'
+                                    : 'bg-amber-50 border-amber-200 text-amber-700'
+                                }`}>
+                                  {ev.status || (ev.processed ? 'processed' : 'received')}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3.5 text-[11px] text-[#888888] whitespace-nowrap">
+                                {ev.created_at
+                                  ? new Date(ev.created_at).toLocaleString('en-IN', {
+                                      timeZone: 'Asia/Kolkata',
+                                      dateStyle: 'short',
+                                      timeStyle: 'short',
+                                    })
+                                  : '—'}
+                              </td>
+                              <td className="px-4 py-3.5 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => setInspectingPayment(ev)}
+                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F47721] hover:underline"
+                                >
+                                  <Eye className="h-3 w-3" />
+                                  <span>JSON</span>
+                                </button>
                               </td>
                             </tr>
                           ))
@@ -1520,7 +1804,8 @@ export default function DeveloperPage() {
                   </div>
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {activeTab === 'smtp' && (
               <div className="space-y-6">
@@ -2226,6 +2511,10 @@ export default function DeveloperPage() {
 
             {activeTab === 'print_datasheet' && (
               <DeveloperPrintDatasheetTab accessToken={session?.access_token} />
+            )}
+
+            {activeTab === 'notifications' && (
+              <DeveloperNotificationsTab accessToken={session?.access_token} />
             )}
 
             {showNewReleaseModal && (

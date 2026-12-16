@@ -23,6 +23,7 @@ import {
   RotateCcw,
   Archive,
   Layers,
+  Search,
 } from 'lucide-react';
 
 interface Category {
@@ -62,6 +63,23 @@ export default function AdminMenuPage() {
   const [activeTab, setActiveTab] = useState<'dishes' | 'categories'>('dishes');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredMenuItems = normalizedSearch
+    ? menuItems.filter((item) =>
+        [item.name, item.description, item.category_name]
+          .filter(Boolean)
+          .some((field) => String(field).toLowerCase().includes(normalizedSearch))
+      )
+    : menuItems;
+  const filteredCategories = normalizedSearch
+    ? categories.filter((cat) =>
+        [cat.name, cat.description]
+          .filter(Boolean)
+          .some((field) => String(field).toLowerCase().includes(normalizedSearch))
+      )
+    : categories;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -718,6 +736,42 @@ export default function AdminMenuPage() {
               </button>
             </div>
 
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative flex-1 max-w-md">
+                <Search className="h-4 w-4 text-[#888888] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={
+                    activeTab === 'dishes'
+                      ? 'Search menu dishes by name, category, or description...'
+                      : 'Search categories by name or description...'
+                  }
+                  className="w-full rounded-xl border border-[#EEEEEE] bg-white pl-10 pr-9 py-2.5 text-xs font-medium text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/15 transition"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#888888] hover:text-[#252525] hover:bg-gray-100 transition"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              {normalizedSearch && (
+                <span className="text-[11px] font-semibold text-[#666666]">
+                  Showing{' '}
+                  <span className="font-bold text-[#F47721]">
+                    {activeTab === 'dishes' ? filteredMenuItems.length : filteredCategories.length}
+                  </span>{' '}
+                  matching {activeTab === 'dishes' ? 'dishes' : 'categories'}
+                </span>
+              )}
+            </div>
+
             {success && (
               <div className="flex items-center gap-2 rounded-2xl bg-green-50 border border-green-200 p-4 text-xs text-[#269B62]">
                 <CheckCircle2 className="h-4 w-4 text-[#269B62] flex-shrink-0" />
@@ -1055,18 +1109,22 @@ export default function AdminMenuPage() {
                   <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
                   <p className="text-xs font-semibold">Fetching active menu catalog...</p>
                 </div>
-              ) : menuItems.length === 0 ? (
+              ) : filteredMenuItems.length === 0 ? (
                 <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
                   <Utensils className="mx-auto h-8 w-8 text-[#888888]" />
-                  <h3 className="mt-3 text-sm font-bold text-[#252525]">No Dishes in Menu</h3>
+                  <h3 className="mt-3 text-sm font-bold text-[#252525]">
+                    {normalizedSearch ? 'No Matching Dishes Found' : 'No Dishes in Menu'}
+                  </h3>
                   <p className="mt-1 text-xs text-[#666666]">
-                    Click &quot;New Item&quot; to add your first dish.
+                    {normalizedSearch
+                      ? `No menu items matched "${searchQuery}". Try clearing the search filter.`
+                      : 'Click "New Item" to add your first dish.'}
                   </p>
                 </div>
               ) : (
                 <>
                   <div className="grid grid-cols-2 gap-3 md:hidden">
-                    {menuItems.map((item) => (
+                    {filteredMenuItems.map((item) => (
                       <div
                         key={item.id}
                         className="rounded-2xl border border-[#EEEEEE] bg-white p-3 shadow-xs flex flex-col justify-between hover:border-[#F47721]/30 transition"
@@ -1196,7 +1254,7 @@ export default function AdminMenuPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#EEEEEE] font-medium">
-                        {menuItems.map((item) => (
+                        {filteredMenuItems.map((item) => (
                           <tr key={item.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-3">
@@ -1325,18 +1383,22 @@ export default function AdminMenuPage() {
                   <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
                   <p className="text-xs font-semibold">Fetching categories...</p>
                 </div>
-              ) : categories.length === 0 ? (
+              ) : filteredCategories.length === 0 ? (
                 <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
                   <Layers className="mx-auto h-8 w-8 text-[#888888]" />
-                  <h3 className="mt-3 text-sm font-bold text-[#252525]">No Categories Configured</h3>
+                  <h3 className="mt-3 text-sm font-bold text-[#252525]">
+                    {normalizedSearch ? 'No Matching Categories Found' : 'No Categories Configured'}
+                  </h3>
                   <p className="mt-1 text-xs text-[#666666]">
-                    Click &quot;New Category&quot; to define your first menu category.
+                    {normalizedSearch
+                      ? `No categories matched "${searchQuery}".`
+                      : 'Click "New Category" to define your first menu category.'}
                   </p>
                 </div>
               ) : (
                 <>
                   <div className="grid grid-cols-2 gap-3 md:hidden">
-                    {categories.map((cat) => (
+                    {filteredCategories.map((cat) => (
                       <div
                         key={cat.id}
                         className="flex flex-col justify-between rounded-2xl border border-[#EEEEEE] bg-white p-3.5 shadow-xs hover:border-[#F47721]/30 transition"
@@ -1422,7 +1484,7 @@ export default function AdminMenuPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#EEEEEE] font-medium">
-                        {categories.map((cat) => (
+                        {filteredCategories.map((cat) => (
                           <tr key={cat.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
                             <td className="px-6 py-4 font-mono font-bold text-[#252525]">
                               {cat.sort_order ?? 0}
