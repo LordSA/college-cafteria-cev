@@ -4,6 +4,7 @@ import { getSupabaseAdminClient } from '../lib/supabase';
 import { verifyRazorpayWebhookSignature } from '../lib/razorpay';
 import {
   applyPayLaterSettlementOrders,
+  deleteRazorpayOrderIntent,
   materializeOrderFromIntent,
   readRazorpayOrderIntent,
 } from '../lib/razorpayOrderPayment';
@@ -62,25 +63,26 @@ webhooksRouter.post('/razorpay', async (c) => {
     );
   }
 
-  const { data: existingEvent } = await adminClient
-    .from('payment_webhook_events')
-    .select('id, processing_status')
-    .eq('event_id', eventId)
-    .maybeSingle();
+  try {
+    const { data: existingEvent } = await adminClient
+      .from('payment_webhook_events')
+      .select('id, status')
+      .eq('event_id', eventId)
+      .maybeSingle();
 
-  if (existingEvent && existingEvent.processing_status === 'processed') {
-    return c.json({ success: true, message: 'Event already processed' }, 200);
-  }
+    if (existingEvent && existingEvent.status === 'processed') {
+      return c.json({ success: true, message: 'Event already processed' }, 200);
+    }
 
-  if (!existingEvent) {
-    await adminClient.from('payment_webhook_events').insert({
-      event_id: eventId,
-      provider: 'razorpay',
-      event_type: eventType,
-      payload: event,
-      processing_status: 'processing',
-    });
-  }
+    if (!existingEvent) {
+      await adminClient.from('payment_webhook_events').insert({
+        event_id: eventId,
+        event_type: eventType,
+        payload: event,
+        status: 'received',
+      });
+    }
+  } catch {}
 
   try {
     if (eventType === 'payment.captured' || eventType === 'order.paid') {
@@ -91,13 +93,12 @@ webhooksRouter.post('/razorpay', async (c) => {
       if (razorpayOrderId) {
         const { data: order } = await adminClient
           .from('orders')
-          .select('id, order_number, payment_status, qr_verification_token')
+          .select('id, order_number, payment_status, qr_verification_token, order_items(id)')
           .eq('razorpay_order_id', razorpayOrderId)
           .maybeSingle();
 
         if (order) {
           const qrToken = order.order_number || order.qr_verification_token;
-
           const now = new Date().toISOString();
 
           await adminClient
@@ -114,16 +115,41 @@ webhooksRouter.post('/razorpay', async (c) => {
             })
             .eq('id', order.id);
 
-          await adminClient
-            .from('payments')
-            .update({
-              status: 'captured',
-              razorpay_payment_id: razorpayPaymentId,
-              captured_at: now,
-              payload: paymentEntity || event.payload,
-              updated_at: now,
-            })
-            .eq('razorpay_order_id', razorpayOrderId);
+          try {
+            const pendingIntent = await readRazorpayOrderIntent(adminClient, razorpayOrderId);
+            if (
+              pendingIntent &&
+              Array.isArray(pendingIntent.items) &&
+              pendingIntent.items.length > 0 &&
+              (!order.order_items || order.order_items.length === 0)
+            ) {
+              await adminClient.from('order_items').insert(
+                pendingIntent.items.map((item) => ({
+                  order_id: order.id,
+                  menu_item_id: item.menu_item_id,
+                  item_name: item.item_name,
+                  unit_price: item.unit_price,
+                  quantity: item.quantity,
+                  line_total: item.line_total,
+                }))
+              );
+            }
+            if (pendingIntent) {
+              await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
+            }
+          } catch {}
+
+          try {
+            await adminClient
+              .from('payments')
+              .update({
+                status: 'captured',
+                razorpay_payment_id: razorpayPaymentId,
+                captured_at: now,
+                updated_at: now,
+              })
+              .eq('razorpay_order_id', razorpayOrderId);
+          } catch {}
         } else {
           const pendingIntent = await readRazorpayOrderIntent(adminClient, razorpayOrderId);
           if (pendingIntent && razorpayPaymentId) {
@@ -174,35 +200,42 @@ webhooksRouter.post('/razorpay', async (c) => {
       const razorpayPaymentId = paymentEntity?.id;
 
       if (razorpayOrderId) {
-        await adminClient
-          .from('payments')
-          .update({
-            status: 'failed',
-            razorpay_payment_id: razorpayPaymentId,
-            payload: paymentEntity,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('razorpay_order_id', razorpayOrderId);
+        try {
+          await adminClient
+            .from('payments')
+            .update({
+              status: 'failed',
+              razorpay_payment_id: razorpayPaymentId,
+              error_code: paymentEntity?.error_code || null,
+              error_description: paymentEntity?.error_description || null,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('razorpay_order_id', razorpayOrderId);
+        } catch {}
       }
     }
 
-    await adminClient
-      .from('payment_webhook_events')
-      .update({
-        processing_status: 'processed',
-        processed_at: new Date().toISOString(),
-      })
-      .eq('event_id', eventId);
+    try {
+      await adminClient
+        .from('payment_webhook_events')
+        .update({
+          status: 'processed',
+          processed_at: new Date().toISOString(),
+        })
+        .eq('event_id', eventId);
+    } catch {}
 
     return c.json({ success: true, processed: true }, 200);
   } catch (err: any) {
-    await adminClient
-      .from('payment_webhook_events')
-      .update({
-        processing_status: 'failed',
-        error_message: err?.message || 'Processing failed',
-      })
-      .eq('event_id', eventId);
+    try {
+      await adminClient
+        .from('payment_webhook_events')
+        .update({
+          status: 'failed',
+          error_message: err?.message || 'Processing failed',
+        })
+        .eq('event_id', eventId);
+    } catch {}
 
     return c.json(
       { success: false, error: { code: 'PROCESSING_ERROR', message: err?.message || 'Webhook failed' } },

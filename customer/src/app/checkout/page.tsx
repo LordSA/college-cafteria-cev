@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 
 import { loadRazorpayScript } from '../../lib/razorpay';
+import { supabase } from '../../lib/supabase';
 import { isTauriApp, type TauriPaymentDeepLinkDetail } from '../../lib/tauriAuth';
 import {
   buildTauriPayUrl,
@@ -32,7 +33,14 @@ import {
   type PendingTauriCheckoutOrder,
 } from '../../lib/tauriPayment';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+const PENDING_WEB_ORDER_KEY = 'cafteria_pending_web_order';
+
+interface PendingWebCheckoutOrder {
+  razorpayOrderId: string;
+  orderNumber?: string;
+  createdAt: number;
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -58,6 +66,62 @@ export default function CheckoutPage() {
     profile?.approved_account_type || profile?.account_type || ''
   );
 
+  const getAccessToken = useCallback(async (): Promise<string | null> => {
+    if (session?.access_token) return session.access_token;
+    try {
+      const { data } = await supabase.auth.getSession();
+      return data.session?.access_token || null;
+    } catch {
+      return null;
+    }
+  }, [session?.access_token]);
+
+  const finishPaidOrder = useCallback(
+    (confirmedOrder: any, fallbackOrderId?: string | null) => {
+      const confirmedOrderId = confirmedOrder?.id || confirmedOrder?.order_id || fallbackOrderId;
+      if (!confirmedOrderId) return false;
+      try {
+        window.sessionStorage.setItem(
+          `cafteria_receipt_preview_${confirmedOrderId}`,
+          JSON.stringify(confirmedOrder)
+        );
+        window.localStorage.removeItem(PENDING_WEB_ORDER_KEY);
+      } catch {}
+      clearPendingTauriPayment('order');
+      setPendingTauriOrder(null);
+      idempotencyKeyRef.current = null;
+      clearCart();
+      router.replace(`/checkout/success/?order_id=${confirmedOrderId}`);
+      return true;
+    },
+    [clearCart, router]
+  );
+
+  const checkIntentPaidStatus = useCallback(
+    async (razorpayOrderId: string): Promise<any | null> => {
+      const token = await getAccessToken();
+      if (!token || !razorpayOrderId) return null;
+      try {
+        const res = await fetch(
+          `${API_BASE_URL}/api/v1/orders/intent-status/${encodeURIComponent(razorpayOrderId)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            cache: 'no-store',
+          }
+        );
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (json.success && json.data?.paid && json.data?.order) {
+          return json.data.order;
+        }
+      } catch {}
+      return null;
+    },
+    [getAccessToken]
+  );
+
   useEffect(() => {
     if (!isTauriApp()) {
       loadRazorpayScript();
@@ -69,22 +133,93 @@ export default function CheckoutPage() {
     }
   }, []);
 
-  const cancelPendingPaymentIntent = useCallback(
-    async (razorpayOrderId?: string | null) => {
-      idempotencyKeyRef.current = null;
-      if (!razorpayOrderId || !session?.access_token) return;
+  useEffect(() => {
+    if (authLoading || !user) return;
+    let active = true;
+
+    const recoverPendingWebPayment = async () => {
+      const token = await getAccessToken();
+      if (!token || !active) return;
+
       try {
-        await fetch(`${API_BASE_URL}/api/v1/orders/cancel-intent`, {
+        const raw = window.localStorage.getItem(PENDING_WEB_ORDER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as PendingWebCheckoutOrder;
+          if (parsed?.razorpayOrderId && Date.now() - Number(parsed.createdAt || 0) < 30 * 60 * 1000) {
+            const recovered = await checkIntentPaidStatus(parsed.razorpayOrderId);
+            if (recovered && active) {
+              finishPaidOrder(recovered);
+              return;
+            }
+          } else {
+            window.localStorage.removeItem(PENDING_WEB_ORDER_KEY);
+          }
+        }
+      } catch {}
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/orders/reconcile-pending`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: 'no-store',
+        });
+        if (res.ok && active) {
+          const json = await res.json();
+          const recoveredOrders = Array.isArray(json.data?.orders) ? json.data.orders : [];
+          if (recoveredOrders.length > 0 && active) {
+            finishPaidOrder(recoveredOrders[0]);
+          }
+        }
+      } catch {}
+    };
+
+    recoverPendingWebPayment();
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        recoverPendingWebPayment();
+      }
+    };
+    const onFocus = () => {
+      recoverPendingWebPayment();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [authLoading, user, getAccessToken, checkIntentPaidStatus, finishPaidOrder]);
+
+  const cancelPendingPaymentIntent = useCallback(
+    async (razorpayOrderId?: string | null): Promise<any | null> => {
+      idempotencyKeyRef.current = null;
+      if (!razorpayOrderId) return null;
+      const token = await getAccessToken();
+      if (!token) return null;
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/orders/cancel-intent`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.access_token}`,
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ razorpay_order_id: razorpayOrderId }),
         });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data?.paid && json.data?.order) {
+            return json.data.order;
+          }
+        }
       } catch {}
+      return null;
     },
-    [session?.access_token]
+    [getAccessToken]
   );
 
   const verifyPendingTauriOrder = useCallback(
@@ -256,7 +391,10 @@ export default function CheckoutPage() {
         razorpay_signature: string;
       }
     ) => {
-      if (!session?.access_token) return;
+      const token = await getAccessToken();
+      if (!token) {
+        throw new Error('Authentication session expired while confirming payment. Please open My Orders to sync your receipt.');
+      }
       const bodyPayload: Record<string, any> = {
         razorpay_order_id: paymentPayload.razorpay_order_id,
         razorpay_payment_id: paymentPayload.razorpay_payment_id,
@@ -270,34 +408,25 @@ export default function CheckoutPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(bodyPayload),
       });
 
       const verifyData = await verifyRes.json();
       if (!verifyRes.ok || !verifyData.success) {
+        const reconciledOrder = await checkIntentPaidStatus(paymentPayload.razorpay_order_id);
+        if (reconciledOrder && finishPaidOrder(reconciledOrder, orderId)) {
+          return;
+        }
         throw new Error(verifyData.error?.message || 'Payment verification failed on server. Order was not placed.');
       }
 
-      const confirmedOrderId = verifyData.data?.id || verifyData.data?.order_id || orderId;
-      if (!confirmedOrderId) {
+      if (!finishPaidOrder(verifyData.data, orderId)) {
         throw new Error('Confirmed order identifier missing. Order was not placed.');
       }
-
-      try {
-        window.sessionStorage.setItem(
-          `cafteria_receipt_preview_${confirmedOrderId}`,
-          JSON.stringify(verifyData.data)
-        );
-      } catch {}
-
-      clearPendingTauriPayment('order');
-      idempotencyKeyRef.current = null;
-      clearCart();
-      router.replace(`/checkout/success/?order_id=${confirmedOrderId}`);
     },
-    [session?.access_token, clearCart, router]
+    [getAccessToken, checkIntentPaidStatus, finishPaidOrder]
   );
 
   const handlePlaceOrder = async () => {
@@ -408,7 +537,10 @@ export default function CheckoutPage() {
           }
 
           if (nativeResult.status === 'cancelled' || nativeResult.status === 'failed') {
-            await cancelPendingPaymentIntent(data.data.razorpay_order_id);
+            const recoveredOnDismiss = await cancelPendingPaymentIntent(data.data.razorpay_order_id);
+            if (recoveredOnDismiss && finishPaidOrder(recoveredOnDismiss, orderId)) {
+              return;
+            }
             await resumeTimer();
             setError(
               nativeResult.status === 'cancelled'
@@ -455,6 +587,17 @@ export default function CheckoutPage() {
           throw new Error('Payment gateway authentication key was not provided. Your order was not placed.');
         }
 
+        try {
+          window.localStorage.setItem(
+            PENDING_WEB_ORDER_KEY,
+            JSON.stringify({
+              razorpayOrderId: data.data.razorpay_order_id,
+              orderNumber: data.data.order_number,
+              createdAt: Date.now(),
+            })
+          );
+        } catch {}
+
         await pauseTimer();
 
         const options = {
@@ -472,6 +615,10 @@ export default function CheckoutPage() {
                 razorpay_signature: response.razorpay_signature,
               });
             } catch (vErr: any) {
+              const recovered = await checkIntentPaidStatus(data.data.razorpay_order_id);
+              if (recovered && finishPaidOrder(recovered, orderId)) {
+                return;
+              }
               await resumeTimer();
               setSubmitting(false);
               setError(vErr?.message || 'Payment verification failed. Your order was not placed.');
@@ -487,17 +634,25 @@ export default function CheckoutPage() {
           },
           modal: {
             ondismiss: async function () {
-              await cancelPendingPaymentIntent(data.data.razorpay_order_id);
+              const recovered = await checkIntentPaidStatus(data.data.razorpay_order_id);
+              if (recovered && finishPaidOrder(recovered, orderId)) {
+                return;
+              }
+              idempotencyKeyRef.current = null;
               await resumeTimer();
               setSubmitting(false);
-              setError('Payment cancelled. Your order was not placed.');
+              setError('Payment cancelled or still awaiting bank confirmation. If debited, your order will appear automatically in My Orders.');
             },
           },
         };
 
         const rzp = new (window as any).Razorpay(options);
         rzp.on('payment.failed', async (failRes: any) => {
-          await cancelPendingPaymentIntent(data.data.razorpay_order_id);
+          const recovered = await checkIntentPaidStatus(data.data.razorpay_order_id);
+          if (recovered && finishPaidOrder(recovered, orderId)) {
+            return;
+          }
+          idempotencyKeyRef.current = null;
           await resumeTimer();
           const desc = failRes?.error?.description || 'Payment failed at payment gateway.';
           setError(`${desc} Your order was not placed.`);
@@ -752,7 +907,10 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={async () => {
-                    cancelPendingPaymentIntent(pendingTauriOrder.razorpayOrderId);
+                    const recovered = await cancelPendingPaymentIntent(pendingTauriOrder.razorpayOrderId);
+                    if (recovered && finishPaidOrder(recovered)) {
+                      return;
+                    }
                     await resumeTimer();
                     clearPendingTauriPayment('order');
                     setPendingTauriOrder(null);

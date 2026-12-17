@@ -15,6 +15,8 @@ import {
   deleteRazorpayOrderIntent,
   getRazorpayIntentKey,
   readRazorpayOrderIntent,
+  reconcileRazorpayOrderIntent,
+  reconcileUserPendingIntents,
 } from '../lib/razorpayOrderPayment';
 
 const OrderItemInputSchema = z.object({
@@ -488,8 +490,9 @@ customerOrdersRouter.post(
 
       try {
         const storeTable = adminClient.from('store_settings');
+        let intentWriteRes: any = null;
         if (storeTable && typeof storeTable.upsert === 'function') {
-          await storeTable.upsert(
+          intentWriteRes = await storeTable.upsert(
             {
               key: getRazorpayIntentKey(razorpayOrderId),
               value: intentPayload,
@@ -498,13 +501,36 @@ customerOrdersRouter.post(
             { onConflict: 'key' }
           );
         } else if (storeTable && typeof storeTable.insert === 'function') {
-          await storeTable.insert({
+          intentWriteRes = await storeTable.insert({
             key: getRazorpayIntentKey(razorpayOrderId),
             value: intentPayload,
             updated_at: new Date().toISOString(),
           });
         }
-      } catch {}
+        if (intentWriteRes?.error) {
+          return c.json(
+            {
+              success: false,
+              error: {
+                code: 'INTENT_PERSIST_FAILED',
+                message: 'Could not initialize recoverable payment intent. Please retry.',
+              },
+            },
+            500
+          );
+        }
+      } catch {
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: 'INTENT_PERSIST_FAILED',
+              message: 'Could not initialize recoverable payment intent. Please retry.',
+            },
+          },
+          500
+        );
+      }
 
       return c.json(
         {
@@ -701,13 +727,42 @@ customerOrdersRouter.post(
     const adminClient = getSupabaseAdminClient(c.env);
 
     if (adminClient) {
-      const intent = await readRazorpayOrderIntent(adminClient, razorpay_order_id);
-      if (!intent || intent.customer_id === user.id) {
-        await deleteRazorpayOrderIntent(adminClient, razorpay_order_id);
+      const reconciled = await reconcileRazorpayOrderIntent({
+        env: c.env,
+        adminClient,
+        razorpayOrderId: razorpay_order_id,
+        customerId: user.id,
+      });
+
+      if (reconciled.paid && reconciled.order) {
+        return c.json({
+          success: true,
+          data: {
+            cancelled: false,
+            paid: true,
+            order: {
+              ...reconciled.order,
+              items: reconciled.order.order_items || [],
+            },
+          },
+        });
+      }
+
+      const canSafelyDelete =
+        reconciled.gatewayChecked ||
+        razorpay_order_id.startsWith('order_sim_') ||
+        !c.env?.RAZORPAY_KEY_ID ||
+        !c.env?.RAZORPAY_KEY_SECRET;
+
+      if (canSafelyDelete) {
+        const intent = await readRazorpayOrderIntent(adminClient, razorpay_order_id);
+        if (!intent || intent.customer_id === user.id) {
+          await deleteRazorpayOrderIntent(adminClient, razorpay_order_id);
+        }
       }
     }
 
-    return c.json({ success: true, data: { cancelled: true } });
+    return c.json({ success: true, data: { cancelled: true, paid: false } });
   }
 );
 
@@ -720,29 +775,53 @@ customerOrdersRouter.get('/intent-status/:razorpayOrderId', async (c) => {
     return c.json({ success: true, data: { paid: false } });
   }
 
-  try {
-    const { data: order } = await adminClient
-      .from('orders')
-      .select('*, order_items(*)')
-      .eq('razorpay_order_id', razorpayOrderId)
-      .eq('customer_id', user.id)
-      .maybeSingle();
+  const reconciled = await reconcileRazorpayOrderIntent({
+    env: c.env,
+    adminClient,
+    razorpayOrderId,
+    customerId: user.id,
+  });
 
-    if (order && order.payment_status === 'paid') {
-      return c.json({
-        success: true,
-        data: {
-          paid: true,
-          order: {
-            ...order,
-            items: order.order_items || [],
-          },
+  if (reconciled.paid && reconciled.order) {
+    return c.json({
+      success: true,
+      data: {
+        paid: true,
+        order: {
+          ...reconciled.order,
+          items: reconciled.order.order_items || [],
         },
-      });
-    }
-  } catch {}
+      },
+    });
+  }
 
   return c.json({ success: true, data: { paid: false } });
+});
+
+customerOrdersRouter.post('/reconcile-pending', async (c) => {
+  const user = c.get('user');
+  const adminClient = getSupabaseAdminClient(c.env);
+
+  if (!adminClient) {
+    return c.json({ success: true, data: { recovered_count: 0, orders: [] } });
+  }
+
+  const recovered = await reconcileUserPendingIntents({
+    env: c.env,
+    adminClient,
+    customerId: user.id,
+  });
+
+  return c.json({
+    success: true,
+    data: {
+      recovered_count: recovered.length,
+      orders: recovered.map((o: any) => ({
+        ...o,
+        items: o.order_items || [],
+      })),
+    },
+  });
 });
 
 customerOrdersRouter.get('/me', async (c) => {
@@ -755,6 +834,12 @@ customerOrdersRouter.get('/me', async (c) => {
       500
     );
   }
+
+  await reconcileUserPendingIntents({
+    env: c.env,
+    adminClient,
+    customerId: user.id,
+  });
 
   const { data: orders, error } = await adminClient
     .from('orders')

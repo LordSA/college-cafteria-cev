@@ -726,6 +726,11 @@ describe('Phase 4: Cart, Order Management & Inventory Control Test Suite', () =>
     });
 
     vi.spyOn(razorpayLib, 'verifyRazorpayCheckoutSignature').mockResolvedValueOnce(true);
+    vi.spyOn(razorpayLib, 'fetchRazorpayOrderPayments').mockResolvedValueOnce({
+      entity: 'collection',
+      count: 0,
+      items: [],
+    });
     vi.spyOn(razorpayLib, 'fetchRazorpayPayment').mockResolvedValueOnce({
       id: 'pay_123',
       entity: 'payment',
@@ -822,6 +827,11 @@ describe('Phase 4: Cart, Order Management & Inventory Control Test Suite', () =>
     });
 
     vi.spyOn(razorpayLib, 'verifyRazorpayCheckoutSignature').mockResolvedValueOnce(true);
+    vi.spyOn(razorpayLib, 'fetchRazorpayOrderPayments').mockResolvedValueOnce({
+      entity: 'collection',
+      count: 0,
+      items: [],
+    });
     vi.spyOn(razorpayLib, 'fetchRazorpayPayment').mockResolvedValueOnce({
       id: 'pay_123',
       entity: 'payment',
@@ -917,6 +927,11 @@ describe('Phase 4: Cart, Order Management & Inventory Control Test Suite', () =>
     });
 
     vi.spyOn(razorpayLib, 'verifyRazorpayCheckoutSignature').mockResolvedValueOnce(true);
+    vi.spyOn(razorpayLib, 'fetchRazorpayOrderPayments').mockResolvedValueOnce({
+      entity: 'collection',
+      count: 0,
+      items: [],
+    });
     vi.spyOn(razorpayLib, 'fetchRazorpayPayment').mockResolvedValueOnce({
       id: 'pay_intent_999',
       entity: 'payment',

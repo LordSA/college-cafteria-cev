@@ -89,7 +89,6 @@ export async function materializeOrderFromIntent(input: {
     razorpayOrderId,
     razorpayPaymentId,
     razorpaySignature,
-    paymentPayload,
   } = input;
 
   try {
@@ -606,7 +605,6 @@ export async function completeRazorpayOrderPayment(
         razorpay_payment_id: razorpayPaymentId,
         razorpay_signature: razorpaySignature,
         captured_at: now,
-        payload: paymentDetails,
         updated_at: now,
       })
       .eq('razorpay_order_id', razorpayOrderId);

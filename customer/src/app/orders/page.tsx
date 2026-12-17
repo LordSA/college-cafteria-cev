@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Header } from '../../components/Header';
@@ -52,34 +52,35 @@ export default function CustomerOrdersPage() {
     }
   }, [user, authLoading, router]);
 
-  useEffect(() => {
-    async function fetchOrders() {
-      if (!session?.access_token) return;
+  const fetchOrders = useCallback(async () => {
+    if (!session?.access_token) return;
 
-      setLoading(true);
-      setError(null);
+    setLoading(true);
+    setError(null);
 
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/orders/me`, {
-          headers: {
-            Authorization: `Bearer ${session.access_token}`,
-          },
-        });
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/orders/me?t=${Date.now()}`, {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        cache: 'no-store',
+      });
 
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.error?.message || 'Failed to load order history');
-        }
-
-        setOrders(data.data || []);
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Error retrieving orders';
-        setError(msg);
-      } finally {
-        setLoading(false);
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error?.message || 'Failed to load order history');
       }
-    }
 
+      setOrders(data.data || []);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Error retrieving orders';
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
+  }, [session?.access_token]);
+
+  useEffect(() => {
     if (!authLoading) {
       if (session) {
         fetchOrders();
@@ -87,7 +88,22 @@ export default function CustomerOrdersPage() {
         setLoading(false);
       }
     }
-  }, [session, authLoading]);
+  }, [session, authLoading, fetchOrders]);
+
+  useEffect(() => {
+    if (!session?.access_token) return;
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        fetchOrders();
+      }
+    };
+    window.addEventListener('focus', fetchOrders);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', fetchOrders);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [session?.access_token, fetchOrders]);
 
   const renderStatusBadge = (order: Order) => {
     const stage = order.order_stage || (
