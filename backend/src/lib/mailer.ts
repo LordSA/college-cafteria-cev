@@ -79,7 +79,7 @@ function sendRawSmtp(
         finished = true;
         try {
           socket?.destroy();
-        } catch {}
+        } catch { }
         resolve({ success: false, error: 'SMTP connection timed out' });
       }
     }, 7000);
@@ -94,7 +94,7 @@ function sendRawSmtp(
           } else {
             socket.destroy();
           }
-        } catch {}
+        } catch { }
         resolve(res);
       }
     }
@@ -134,7 +134,7 @@ function sendRawSmtp(
           const prevSocket = socket;
           prevSocket.removeAllListeners('data');
           prevSocket.removeAllListeners('error');
-          prevSocket.on('error', () => {});
+          prevSocket.on('error', () => { });
           try {
             const tlsSocket = tls.connect(
               {
@@ -198,10 +198,10 @@ function sendRawSmtp(
             port,
             servername: host,
           },
-          () => {}
+          () => { }
         );
       } else {
-        socket = net.connect({ host, port }, () => {});
+        socket = net.connect({ host, port }, () => { });
       }
 
       socket.on('data', onData);
@@ -379,7 +379,7 @@ export async function sendTicketReplyEmail(
       <p style="color: #252525; font-size: 14px; line-height: 1.6;">Hello <strong>${safeName}</strong>,</p>
       <p style="color: #252525; font-size: 14px; line-height: 1.6;">Our development team has provided an update regarding your ticket: <strong>"${safeSubject}"</strong>.</p>
       <div style="background-color: #F4FBF7; border-left: 4px solid #269B62; padding: 16px; border-radius: 8px; margin: 20px 0;">
-        <p style="margin: 0 0 6px 0; font-size: 12px; color: #269B62; text-transform: uppercase; font-weight: 700;">Developer Response${safeDev ? ` (${safeDev})` : ''}</p>
+        <p style="margin: 0 0 6px 0; font-size: 12px; color: #269B62; text-transform: uppercase; font-weight: 700;">Developer Response</p>
         <p style="margin: 0; font-size: 13px; color: #252525; line-height: 1.6; white-space: pre-wrap;">${safeReply}</p>
       </div>
       <p style="color: #666666; font-size: 12px;">Ticket Status: <strong style="text-transform: uppercase; color: #252525;">${safeStatus}</strong></p>
