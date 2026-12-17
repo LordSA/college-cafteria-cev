@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
@@ -18,7 +18,18 @@ import {
   ArrowLeft,
   Landmark,
   CheckCircle2,
+  Eye,
+  X,
+  Calendar,
 } from 'lucide-react';
+
+interface PaymentOrderItem {
+  id: string;
+  item_name: string;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+}
 
 interface PaymentRecord {
   id: string;
@@ -26,15 +37,43 @@ interface PaymentRecord {
   order_number: string;
   customer_name: string;
   customer_email: string;
+  customer_phone?: string | null;
   account_type?: string | null;
+  subtotal_paise?: number;
+  subtotal_inr?: string;
   amount_paise: number;
   amount_inr: string;
+  currency?: string;
   payment_method: string;
   payment_status: string;
   order_stage: string;
+  razorpay_order_id?: string | null;
   razorpay_payment_id?: string | null;
+  gateway_status?: string | null;
+  gateway_captured_at?: string | null;
+  error_code?: string | null;
+  error_description?: string | null;
+  pay_later_settled_at?: string | null;
+  pay_later_settled_via?: string | null;
   created_at: string;
-  paid_at?: string;
+  paid_at?: string | null;
+  confirmed_at?: string | null;
+  collected_at?: string | null;
+  total_items_count?: number;
+  items_summary?: string;
+  items?: PaymentOrderItem[];
+}
+
+interface RevenueSummary {
+  total_count: number;
+  total_collected_paise: number;
+  razorpay_paid_paise: number;
+  razorpay_count: number;
+  pay_later_settled_paise: number;
+  pay_later_settled_count: number;
+  pay_later_unpaid_paise: number;
+  pay_later_unpaid_count: number;
+  pay_later_total_paise: number;
 }
 
 interface PayLaterFinancialLog {
@@ -111,11 +150,25 @@ export default function AdminFinancialPage() {
   const [payLaterLoading, setPayLaterLoading] = useState(false);
 
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [dbSummary, setDbSummary] = useState<RevenueSummary | null>(null);
+  const [dbRange, setDbRange] = useState<'today' | '7d' | '30d' | 'all' | 'custom'>('all');
+  const [dbFromDate, setDbFromDate] = useState<string>('');
+  const [dbToDate, setDbToDate] = useState<string>('');
+  const [dbMethodFilter, setDbMethodFilter] = useState<'all' | 'razorpay' | 'pay_later'>('all');
+  const [dbStatusFilter, setDbStatusFilter] = useState<'all' | 'paid' | 'unpaid'>('all');
+  const [dbHasMore, setDbHasMore] = useState(false);
+  const [dbTotalCount, setDbTotalCount] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [inspectingRecord, setInspectingRecord] = useState<PaymentRecord | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedDbSearch, setDebouncedDbSearch] = useState('');
   const [exporting, setExporting] = useState(false);
   const [printingSheet, setPrintingSheet] = useState(false);
+  const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
+  const loadingMoreRef = useRef(false);
+  const dbOffsetRef = useRef(0);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -167,32 +220,91 @@ export default function AdminFinancialPage() {
     }
   };
 
-  const loadDatabasePayments = async () => {
-    if (!session?.access_token) return;
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedDbSearch(searchQuery.trim());
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
 
-    setLoading(true);
-    setError(null);
-    try {
-      const q = searchQuery ? `&search=${encodeURIComponent(searchQuery)}` : '';
-      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/payments?limit=200${q}&t=${Date.now()}`, {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        cache: 'no-store',
-      });
+  const loadDatabasePayments = useCallback(
+    async (reset = true) => {
+      if (!session?.access_token) return;
+      if (dbRange === 'custom' && !dbFromDate) return;
 
-      const body = await res.json();
-      if (!res.ok || !body.success) {
-        throw new Error(body.error?.message || 'Failed to fetch financial payments ledger');
+      if (reset) {
+        setLoading(true);
+        dbOffsetRef.current = 0;
+      } else {
+        if (loadingMoreRef.current) return;
+        loadingMoreRef.current = true;
+        setLoadingMore(true);
       }
+      setError(null);
 
-      setPayments(body.data || []);
-    } catch (err: any) {
-      setError(err.message || 'Error loading payments');
-    } finally {
-      setLoading(false);
-    }
-  };
+      try {
+        const nextOffset = reset ? 0 : dbOffsetRef.current;
+        const params = new URLSearchParams({
+          limit: '20',
+          offset: String(nextOffset),
+          range: dbRange,
+          method: dbMethodFilter,
+          status: dbStatusFilter,
+          t: String(Date.now()),
+        });
+        if (dbRange === 'custom' && dbFromDate) {
+          params.set('from', dbFromDate);
+          params.set('to', dbToDate || dbFromDate);
+        }
+        if (debouncedDbSearch) {
+          params.set('search', debouncedDbSearch);
+        }
+
+        const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/payments?${params.toString()}`, {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          cache: 'no-store',
+        });
+
+        const body = await res.json();
+        if (!res.ok || !body.success) {
+          throw new Error(body.error?.message || 'Failed to fetch financial payments ledger');
+        }
+
+        const payload = body.data || {};
+        const incoming: PaymentRecord[] = Array.isArray(payload.items) ? payload.items : [];
+        const pagination = payload.pagination || {};
+        if (payload.summary) {
+          setDbSummary(payload.summary);
+        }
+        setDbTotalCount(Number(pagination.total_count ?? incoming.length));
+        setDbHasMore(Boolean(pagination.has_more));
+
+        if (reset) {
+          setPayments(incoming);
+          dbOffsetRef.current = incoming.length;
+        } else {
+          setPayments((prev) => {
+            const seen = new Set(prev.map((r) => r.id));
+            const merged = [...prev, ...incoming.filter((r) => !seen.has(r.id))];
+            dbOffsetRef.current = merged.length;
+            return merged;
+          });
+        }
+      } catch (err: any) {
+        setError(err.message || 'Error loading payments');
+      } finally {
+        if (reset) {
+          setLoading(false);
+        } else {
+          loadingMoreRef.current = false;
+          setLoadingMore(false);
+        }
+      }
+    },
+    [session?.access_token, dbRange, dbFromDate, dbToDate, dbMethodFilter, dbStatusFilter, debouncedDbSearch]
+  );
 
   const loadSettlements = async () => {
     if (!session?.access_token) return;
@@ -251,16 +363,45 @@ export default function AdminFinancialPage() {
       } else if (activeTab === 'pay_later') {
         loadPayLaterFinancialLogs();
       } else {
-        loadDatabasePayments();
+        loadDatabasePayments(true);
       }
     }
-  }, [adminUser, isUnauthorized, session?.access_token, activeTab, razorpayRange]);
+  }, [adminUser, isUnauthorized, session?.access_token, activeTab, razorpayRange, loadDatabasePayments]);
+
+  useEffect(() => {
+    if (activeTab !== 'database' || !dbHasMore || loading) return;
+    const target = loadMoreSentinelRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !loadingMoreRef.current) {
+          loadDatabasePayments(false);
+        }
+      },
+      { rootMargin: '240px' }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [activeTab, dbHasMore, loading, payments.length, loadDatabasePayments]);
 
   const handleExportExcel = async () => {
     if (!session?.access_token) return;
     setExporting(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/export?range=all`, {
+      const exportParams = new URLSearchParams();
+      if (dbRange === 'today') exportParams.set('range', 'daily');
+      else if (dbRange === '7d') exportParams.set('range', 'weekly');
+      else if (dbRange === '30d') exportParams.set('range', 'monthly');
+      else if (dbRange === 'custom' && dbFromDate) {
+        exportParams.set('range', 'custom');
+        exportParams.set('from', dbFromDate);
+        exportParams.set('to', dbToDate || dbFromDate);
+      } else {
+        exportParams.set('range', 'all');
+      }
+
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/export?${exportParams.toString()}`, {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
@@ -270,7 +411,7 @@ export default function AdminFinancialPage() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `financial_ledger_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.download = `financial_ledger_${dbRange}_${new Date().toISOString().slice(0, 10)}.xlsx`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -315,20 +456,10 @@ export default function AdminFinancialPage() {
     return acc;
   }, 0);
 
-  const filteredDbPayments = payments.filter((p) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    return (
-      p.order_number.toLowerCase().includes(q) ||
-      p.customer_name.toLowerCase().includes(q) ||
-      p.customer_email.toLowerCase().includes(q) ||
-      (p.razorpay_payment_id && p.razorpay_payment_id.toLowerCase().includes(q))
-    );
-  });
-
-  const totalPaise = filteredDbPayments.reduce((acc, p) => acc + (p.payment_status === 'paid' ? p.amount_paise : 0), 0);
-  const upiPaise = filteredDbPayments.reduce((acc, p) => acc + (p.payment_method === 'razorpay' && p.payment_status === 'paid' ? p.amount_paise : 0), 0);
-  const payLaterPaise = filteredDbPayments.reduce((acc, p) => acc + (p.payment_method === 'pay_later' ? p.amount_paise : 0), 0);
+  const totalCollectedPaise = dbSummary?.total_collected_paise ?? payments.reduce((acc, p) => acc + (p.payment_status === 'paid' ? p.amount_paise : 0), 0);
+  const razorpayPaidPaise = dbSummary?.razorpay_paid_paise ?? payments.reduce((acc, p) => acc + (p.payment_method === 'razorpay' && p.payment_status === 'paid' ? p.amount_paise : 0), 0);
+  const payLaterSettledPaise = dbSummary?.pay_later_settled_paise ?? payments.reduce((acc, p) => acc + (p.payment_method === 'pay_later' && p.payment_status === 'paid' ? p.amount_paise : 0), 0);
+  const payLaterUnpaidPaise = dbSummary?.pay_later_unpaid_paise ?? payments.reduce((acc, p) => acc + (p.payment_method === 'pay_later' && p.payment_status !== 'paid' ? p.amount_paise : 0), 0);
 
   if (authLoading || !adminUser || isUnauthorized) {
     return <AdminLoadingScreen message="Loading financial records..." />;
@@ -368,7 +499,7 @@ export default function AdminFinancialPage() {
                         ? loadSettlements()
                         : activeTab === 'pay_later'
                           ? loadPayLaterFinancialLogs()
-                          : loadDatabasePayments()
+                          : loadDatabasePayments(true)
                   )}
                   disabled={loading || razorpayLoading || settlementsLoading || payLaterLoading}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
@@ -434,7 +565,7 @@ export default function AdminFinancialPage() {
               >
                 <span>Total Revenue</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'database' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
-                  {payments.length}
+                  {dbTotalCount || payments.length}
                 </span>
               </button>
 
@@ -654,14 +785,126 @@ export default function AdminFinancialPage() {
 
             {activeTab === 'database' && (
               <div className="space-y-6">
+                <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#666666] mr-1">
+                        <Calendar className="h-3.5 w-3.5 text-[#F47721]" />
+                        <span>Date Filter:</span>
+                      </span>
+                      {(
+                        [
+                          { key: 'today', label: 'Today' },
+                          { key: '7d', label: '7 Days' },
+                          { key: '30d', label: '30 Days' },
+                          { key: 'all', label: 'All Time' },
+                          { key: 'custom', label: 'Custom Date' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          onClick={() => {
+                            setDbRange(opt.key);
+                            if (opt.key === 'custom' && !dbFromDate) {
+                              const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+                              setDbFromDate(todayIst);
+                              setDbToDate(todayIst);
+                            }
+                          }}
+                          className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                            dbRange === opt.key
+                              ? 'bg-[#F47721] text-white shadow-xs'
+                              : 'bg-white border border-[#EEEEEE] text-[#666666] hover:text-[#252525]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={dbMethodFilter}
+                        onChange={(e) => setDbMethodFilter(e.target.value as 'all' | 'razorpay' | 'pay_later')}
+                        className="rounded-xl bg-white border border-[#EEEEEE] px-3 py-2 text-xs font-semibold text-[#252525] focus:outline-none focus:border-[#F47721]"
+                      >
+                        <option value="all">All Methods</option>
+                        <option value="razorpay">Razorpay / UPI</option>
+                        <option value="pay_later">Faculty Pay Later</option>
+                      </select>
+
+                      <select
+                        value={dbStatusFilter}
+                        onChange={(e) => setDbStatusFilter(e.target.value as 'all' | 'paid' | 'unpaid')}
+                        className="rounded-xl bg-white border border-[#EEEEEE] px-3 py-2 text-xs font-semibold text-[#252525] focus:outline-none focus:border-[#F47721]"
+                      >
+                        <option value="all">All Statuses</option>
+                        <option value="paid">Paid</option>
+                        <option value="unpaid">Unpaid Due</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    {dbRange === 'custom' ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-1.5 bg-white border border-[#EEEEEE] rounded-xl px-3 py-1.5">
+                          <span className="text-[10px] font-bold uppercase text-[#888888]">From</span>
+                          <input
+                            type="date"
+                            value={dbFromDate}
+                            onChange={(e) => {
+                              setDbFromDate(e.target.value);
+                              if (!dbToDate || e.target.value > dbToDate) {
+                                setDbToDate(e.target.value);
+                              }
+                            }}
+                            className="text-xs font-semibold text-[#252525] bg-transparent focus:outline-none"
+                          />
+                        </div>
+                        <div className="flex items-center gap-1.5 bg-white border border-[#EEEEEE] rounded-xl px-3 py-1.5">
+                          <span className="text-[10px] font-bold uppercase text-[#888888]">To</span>
+                          <input
+                            type="date"
+                            value={dbToDate || dbFromDate}
+                            min={dbFromDate || undefined}
+                            onChange={(e) => setDbToDate(e.target.value)}
+                            className="text-xs font-semibold text-[#252525] bg-transparent focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-[11px] font-semibold text-[#666666]">
+                        Showing <span className="font-bold text-[#252525]">{payments.length}</span> of{' '}
+                        <span className="font-bold text-[#F47721]">{dbTotalCount}</span> matching records (20 per batch)
+                      </div>
+                    )}
+
+                    <div className="relative flex-1 max-w-md">
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search Order #, Customer, Email, Items, or Razorpay ID..."
+                        className="w-full rounded-xl bg-white border border-[#EEEEEE] hover:border-gray-300 pl-4 pr-9 py-2.5 text-xs font-medium text-[#252525] placeholder:text-[#888888] focus:outline-none focus:border-[#F47721] focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                      />
+                      <Search className="absolute right-3.5 top-3 h-3.5 w-3.5 text-[#888888]" />
+                    </div>
+                  </div>
+                </div>
+
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-[#666666] tracking-wide uppercase">
-                      Revenue
+                      Total Collected Revenue (Paid)
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#252525] font-mono">
-                      ₹{(totalPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      ₹{(totalCollectedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
+                    <p className="mt-1 text-[11px] font-semibold text-[#666666]">
+                      {(dbSummary?.razorpay_count || 0) + (dbSummary?.pay_later_settled_count || 0)} paid orders in selection
+                    </p>
                   </div>
 
                   <div className="rounded-2xl bg-orange-50/50 border border-orange-200/80 p-5 shadow-xs">
@@ -669,30 +912,23 @@ export default function AdminFinancialPage() {
                       Razorpay Revenue
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#F47721] font-mono">
-                      ₹{(upiPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      ₹{(razorpayPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
+                    <p className="mt-1 text-[11px] font-semibold text-[#F47721]/80">
+                      {dbSummary?.razorpay_count || 0} online orders captured
+                    </p>
                   </div>
 
                   <div className="rounded-2xl bg-amber-50/50 border border-amber-200/80 p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-amber-800 tracking-wide uppercase">
-                      Faculty Post-Payment
+                      Faculty Pay Later
                     </span>
                     <div className="mt-2 text-2xl font-black text-amber-900 font-mono">
-                      ₹{(payLaterPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      ₹{((payLaterSettledPaise + payLaterUnpaidPaise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="relative flex-1 max-w-md">
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Filter by Order #, Customer, or Payment ID..."
-                      className="w-full rounded-xl bg-white border border-[#EEEEEE] hover:border-gray-300 pl-4 pr-9 py-2.5 text-xs font-medium text-[#252525] placeholder:text-[#888888] focus:outline-none focus:border-[#F47721] focus:ring-2 focus:ring-[#F47721]/20 transition-all"
-                    />
-                    <Search className="absolute right-3.5 top-3 h-3.5 w-3.5 text-[#888888]" />
+                    <p className="mt-1 text-[11px] font-semibold text-amber-800/80">
+                      Settled: ₹{(payLaterSettledPaise / 100).toFixed(2)} &bull; Due: ₹{(payLaterUnpaidPaise / 100).toFixed(2)}
+                    </p>
                   </div>
                 </div>
 
@@ -708,11 +944,13 @@ export default function AdminFinancialPage() {
                     <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
                     <p className="text-xs font-semibold">Fetching payment records from database...</p>
                   </div>
-                ) : filteredDbPayments.length === 0 ? (
+                ) : payments.length === 0 ? (
                   <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
                     <h3 className="mt-3 text-sm font-bold text-[#252525]">No Database Orders Found</h3>
                     <p className="mt-1 text-xs text-[#666666]">
-                      {searchQuery ? 'Try matching another query or clear the filter.' : 'Completed orders will be recorded here.'}
+                      {searchQuery || dbRange !== 'all'
+                        ? 'Try widening the date range or clearing the search filter.'
+                        : 'Completed orders will be recorded here.'}
                     </p>
                   </div>
                 ) : (
@@ -721,29 +959,35 @@ export default function AdminFinancialPage() {
                       <table className="w-full text-left text-xs text-[#252525]">
                         <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
                           <tr>
-                            <th className="px-6 py-3.5 font-bold">Order #</th>
-                            <th className="px-6 py-3.5 font-bold">Customer</th>
-                            <th className="px-6 py-3.5 font-bold">Date & Time</th>
-                            <th className="px-6 py-3.5 font-bold">Method</th>
-                            <th className="px-6 py-3.5 font-bold">Gateway Ref ID</th>
-                            <th className="px-6 py-3.5 font-bold">Amount (₹)</th>
-                            <th className="px-6 py-3.5 font-bold text-right">Status</th>
+                            <th className="px-5 py-3.5 font-bold">Order &amp; Items</th>
+                            <th className="px-5 py-3.5 font-bold">Customer</th>
+                            <th className="px-5 py-3.5 font-bold">Date &amp; Time (IST)</th>
+                            <th className="px-5 py-3.5 font-bold">Method &amp; Stage</th>
+                            <th className="px-5 py-3.5 font-bold">Gateway Refs</th>
+                            <th className="px-5 py-3.5 font-bold">Amount (₹)</th>
+                            <th className="px-5 py-3.5 font-bold">Status</th>
+                            <th className="px-5 py-3.5 font-bold text-right">Details</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#EEEEEE] font-medium">
-                          {filteredDbPayments.map((p) => {
+                          {payments.map((p) => {
                             const d = new Date(p.paid_at || p.created_at);
-                            const dateFormatted = d.toLocaleDateString([], {
+                            const dateFormatted = d.toLocaleDateString('en-IN', {
+                              timeZone: 'Asia/Kolkata',
                               year: 'numeric',
                               month: 'short',
                               day: 'numeric',
                             });
-                            const timeFormatted = d.toLocaleTimeString([], {
+                            const timeFormatted = d.toLocaleTimeString('en-IN', {
+                              timeZone: 'Asia/Kolkata',
                               hour: '2-digit',
                               minute: '2-digit',
+                              hour12: true,
                             });
 
-                            const canRedirectTeacher = Boolean(p.customer_id && (p.payment_method === 'pay_later' || p.account_type === 'staff_t'));
+                            const canRedirectTeacher = Boolean(
+                              p.customer_id && (p.payment_method === 'pay_later' || p.account_type === 'staff_t')
+                            );
 
                             return (
                               <tr
@@ -753,45 +997,299 @@ export default function AdminFinancialPage() {
                                     router.push(`/staff-requests/teacher/?id=${p.customer_id}`);
                                   }
                                 }}
-                                className={`hover:bg-[#FFF7F0]/30 transition-colors ${canRedirectTeacher ? 'cursor-pointer' : ''}`}
+                                className={`hover:bg-[#FFF7F0]/30 transition-colors align-top ${
+                                  canRedirectTeacher ? 'cursor-pointer' : ''
+                                }`}
                               >
-                                <td className="px-6 py-4 font-mono font-bold text-[#252525]">
-                                  #{p.order_number}
+                                <td className="px-5 py-4">
+                                  <div className="font-mono font-bold text-[#252525]">#{p.order_number}</div>
+                                  {p.items_summary ? (
+                                    <div className="text-[10px] text-[#666666] mt-0.5 max-w-[210px] line-clamp-2">
+                                      {p.items_summary}
+                                    </div>
+                                  ) : (
+                                    <div className="text-[10px] text-[#888888] mt-0.5">
+                                      {p.total_items_count || 0} items
+                                    </div>
+                                  )}
                                 </td>
-                                <td className="px-6 py-4">
-                                  <div className="font-bold text-[#252525]">{p.customer_name}</div>
+                                <td className="px-5 py-4">
+                                  <div className="font-bold text-[#252525] flex items-center gap-1.5">
+                                    <span>{p.customer_name}</span>
+                                    {p.account_type === 'staff_t' && (
+                                      <span className="rounded bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700">
+                                        Faculty
+                                      </span>
+                                    )}
+                                  </div>
                                   <div className="text-[10px] text-[#666666]">{p.customer_email}</div>
+                                  {p.customer_phone && (
+                                    <div className="text-[10px] text-[#888888] font-mono">{p.customer_phone}</div>
+                                  )}
                                 </td>
-                                <td className="px-6 py-4 text-[#666666]">
+                                <td className="px-5 py-4 text-[#666666] whitespace-nowrap">
                                   <div className="font-semibold text-[#252525]">{dateFormatted}</div>
                                   <div className="text-[10px]">{timeFormatted}</div>
+                                  {p.pay_later_settled_at && (
+                                    <div className="text-[10px] text-[#269B62] mt-0.5">
+                                      Settled:{' '}
+                                      {new Date(p.pay_later_settled_at).toLocaleDateString('en-IN', {
+                                        timeZone: 'Asia/Kolkata',
+                                        day: 'numeric',
+                                        month: 'short',
+                                      })}
+                                    </div>
+                                  )}
                                 </td>
-                                <td className="px-6 py-4">
+                                <td className="px-5 py-4">
                                   <span className="inline-block uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/30">
-                                    {p.payment_method === 'razorpay' ? 'Razorpay / UPI' : p.payment_method === 'pay_later' ? 'Pay Later' : p.payment_method}
+                                    {p.payment_method === 'razorpay'
+                                      ? 'Razorpay / UPI'
+                                      : p.payment_method === 'pay_later'
+                                        ? 'Pay Later'
+                                        : p.payment_method}
                                   </span>
+                                  <div className="text-[10px] text-[#888888] mt-1 font-semibold">
+                                    {p.order_stage === 'COLLECTED' ? 'Collected' : 'Order Placed'}
+                                  </div>
                                 </td>
-                                <td className="px-6 py-4 font-mono text-[11px] text-[#666666]">
-                                  {p.razorpay_payment_id || '—'}
+                                <td className="px-5 py-4 font-mono text-[10px] text-[#666666]">
+                                  <div>{p.razorpay_payment_id || '—'}</div>
+                                  {p.razorpay_order_id && (
+                                    <div className="text-[#888888] mt-0.5">{p.razorpay_order_id}</div>
+                                  )}
+                                  {p.pay_later_settled_via && (
+                                    <div className="text-indigo-700 mt-0.5 truncate max-w-[150px]">
+                                      via {p.pay_later_settled_via}
+                                    </div>
+                                  )}
                                 </td>
-                                <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#269B62] tabular-nums">
+                                <td className="px-5 py-4 font-mono text-sm font-extrabold text-[#269B62] tabular-nums whitespace-nowrap">
                                   ₹{p.amount_inr}
                                 </td>
-                                <td className="px-6 py-4 text-right">
+                                <td className="px-5 py-4">
                                   <span
-                                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${p.payment_status === 'paid'
-                                      ? 'bg-green-50 text-[#269B62] border border-green-200'
-                                      : 'bg-amber-50 text-amber-800 border border-amber-200'
-                                      }`}
+                                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                      p.payment_status === 'paid'
+                                        ? 'bg-green-50 text-[#269B62] border border-green-200'
+                                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                    }`}
                                   >
                                     {p.payment_status}
                                   </span>
+                                </td>
+                                <td className="px-5 py-4 text-right">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setInspectingRecord(p);
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] px-2.5 py-1.5 text-[11px] font-bold text-[#F47721] hover:bg-[#FFF7F0] transition"
+                                  >
+                                    <Eye className="h-3.5 w-3.5" />
+                                    <span>View</span>
+                                  </button>
                                 </td>
                               </tr>
                             );
                           })}
                         </tbody>
                       </table>
+                    </div>
+
+                    <div
+                      ref={loadMoreSentinelRef}
+                      className="border-t border-[#EEEEEE] bg-[#FAFAFA] px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#666666]"
+                    >
+                      <span className="font-semibold">
+                        Loaded <span className="font-bold text-[#252525]">{payments.length}</span> of{' '}
+                        <span className="font-bold text-[#252525]">{dbTotalCount}</span> payment records
+                      </span>
+
+                      {loadingMore ? (
+                        <div className="inline-flex items-center gap-2 font-bold text-[#F47721]">
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Loading more payments...</span>
+                        </div>
+                      ) : dbHasMore ? (
+                        <button
+                          type="button"
+                          onClick={() => loadDatabasePayments(false)}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-1.5 text-xs font-bold text-[#F47721] transition shadow-2xs"
+                        >
+                          <span>Load Next 20</span>
+                        </button>
+                      ) : (
+                        <span className="text-[11px] font-bold text-[#269B62]">
+                          All {dbTotalCount} records loaded
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {inspectingRecord && (
+                  <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+                    onClick={() => setInspectingRecord(null)}
+                  >
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-full max-w-xl rounded-3xl bg-white border border-[#EEEEEE] shadow-2xl overflow-hidden max-h-[88vh] flex flex-col"
+                    >
+                      <div className="flex items-center justify-between border-b border-[#EEEEEE] px-6 py-4 bg-[#FAFAFA]">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#F47721]">
+                            Full Payment Details
+                          </span>
+                          <h3 className="text-base font-black text-[#252525] font-mono">
+                            #{inspectingRecord.order_number}
+                          </h3>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setInspectingRecord(null)}
+                          className="rounded-full p-1.5 text-[#666666] hover:bg-gray-200/70 transition"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <div className="p-6 space-y-5 overflow-y-auto text-xs">
+                        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-4">
+                          <div>
+                            <span className="text-[10px] font-bold uppercase text-[#888888]">Customer</span>
+                            <p className="font-bold text-[#252525] mt-0.5">{inspectingRecord.customer_name}</p>
+                            <p className="text-[11px] text-[#666666]">{inspectingRecord.customer_email}</p>
+                            {inspectingRecord.customer_phone && (
+                              <p className="text-[11px] font-mono text-[#666666]">{inspectingRecord.customer_phone}</p>
+                            )}
+                          </div>
+                          <div className="text-right">
+                            <span className="text-[10px] font-bold uppercase text-[#888888]">Total Amount</span>
+                            <p className="text-xl font-black font-mono text-[#269B62] mt-0.5">
+                              ₹{inspectingRecord.amount_inr}
+                            </p>
+                            <p className="text-[11px] font-bold uppercase text-[#F47721]">
+                              {inspectingRecord.payment_method} &bull; {inspectingRecord.payment_status}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2 rounded-2xl border border-[#EEEEEE] p-4">
+                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#666666]">
+                            Gateway &amp; Audit References
+                          </h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                            <div>
+                              <span className="text-[#888888] block">Razorpay Payment ID</span>
+                              <span className="font-mono font-bold text-[#252525]">
+                                {inspectingRecord.razorpay_payment_id || '—'}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[#888888] block">Razorpay Order ID</span>
+                              <span className="font-mono font-bold text-[#252525]">
+                                {inspectingRecord.razorpay_order_id || '—'}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[#888888] block">Gateway Status</span>
+                              <span className="font-bold uppercase text-[#252525]">
+                                {inspectingRecord.gateway_status || inspectingRecord.payment_status}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[#888888] block">Order Stage</span>
+                              <span className="font-bold text-[#252525]">
+                                {inspectingRecord.order_stage}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[#888888] block">Created (IST)</span>
+                              <span className="font-semibold text-[#252525]">
+                                {new Date(inspectingRecord.created_at).toLocaleString('en-IN', {
+                                  timeZone: 'Asia/Kolkata',
+                                  dateStyle: 'medium',
+                                  timeStyle: 'short',
+                                })}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[#888888] block">Paid / Captured (IST)</span>
+                              <span className="font-semibold text-[#252525]">
+                                {inspectingRecord.paid_at || inspectingRecord.gateway_captured_at
+                                  ? new Date(
+                                      inspectingRecord.paid_at || inspectingRecord.gateway_captured_at || ''
+                                    ).toLocaleString('en-IN', {
+                                      timeZone: 'Asia/Kolkata',
+                                      dateStyle: 'medium',
+                                      timeStyle: 'short',
+                                    })
+                                  : 'Pending'}
+                              </span>
+                            </div>
+                            {inspectingRecord.pay_later_settled_via && (
+                              <div className="sm:col-span-2">
+                                <span className="text-[#888888] block">Settlement Reference</span>
+                                <span className="font-mono font-bold text-indigo-700">
+                                  {inspectingRecord.pay_later_settled_via}
+                                </span>
+                              </div>
+                            )}
+                            {inspectingRecord.error_description && (
+                              <div className="sm:col-span-2">
+                                <span className="text-[#888888] block">Gateway Error</span>
+                                <span className="font-semibold text-[#D94A43]">
+                                  {inspectingRecord.error_description}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {inspectingRecord.items && inspectingRecord.items.length > 0 && (
+                          <div className="space-y-2 rounded-2xl border border-[#EEEEEE] p-4">
+                            <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#666666]">
+                              Ordered Items ({inspectingRecord.total_items_count || inspectingRecord.items.length})
+                            </h4>
+                            <div className="divide-y divide-[#EEEEEE]">
+                              {inspectingRecord.items.map((item) => (
+                                <div key={item.id} className="py-2 flex items-center justify-between">
+                                  <div>
+                                    <span className="font-bold text-[#252525]">{item.quantity}x </span>
+                                    <span className="text-[#252525]">{item.item_name}</span>
+                                    <span className="text-[10px] text-[#888888] ml-1.5">
+                                      (@ ₹{(item.unit_price / 100).toFixed(2)})
+                                    </span>
+                                  </div>
+                                  <span className="font-mono font-bold text-[#252525]">
+                                    ₹{(item.line_total / 100).toFixed(2)}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="border-t border-[#EEEEEE] px-6 py-4 bg-[#FAFAFA] flex items-center justify-between">
+                        <Link
+                          href={`/orders/receipt/?id=${inspectingRecord.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white transition"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          <span>Open Receipt</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setInspectingRecord(null)}
+                          className="rounded-full border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:text-[#252525] transition"
+                        >
+                          Close
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}

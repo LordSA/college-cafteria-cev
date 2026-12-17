@@ -80,18 +80,31 @@ function getIstMidnightUtc(year: number, month: number, day: number): Date {
   return new Date(Date.UTC(year, month, day, 0, 0, 0) - IST_OFFSET_MS);
 }
 
+function parseIstBoundary(value: string, isEndOfDay: boolean): Date {
+  const trimmed = value.trim();
+  const ymdMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (ymdMatch) {
+    const year = Number(ymdMatch[1]);
+    const monthIdx = Number(ymdMatch[2]) - 1;
+    const day = Number(ymdMatch[3]);
+    const midnight = getIstMidnightUtc(year, monthIdx, day);
+    return isEndOfDay ? new Date(midnight.getTime() + 24 * 60 * 60 * 1000 - 1) : midnight;
+  }
+  return new Date(trimmed);
+}
+
 function getDateRangeBounds(range: string, from?: string, to?: string): { startDate: Date; endDate: Date } {
   const now = new Date();
   const istNow = toIstParts(now);
-  const endDate = to ? new Date(to) : new Date(now);
+  const endDate = to ? parseIstBoundary(to, true) : new Date(now);
 
   let startDate: Date;
-  if (range === 'daily') {
+  if (range === 'daily' || range === 'today') {
     startDate = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
-  } else if (range === 'weekly') {
+  } else if (range === 'weekly' || range === '7d') {
     const todayMidnight = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
     startDate = new Date(todayMidnight.getTime() - 6 * 24 * 60 * 60 * 1000);
-  } else if (range === 'monthly') {
+  } else if (range === 'monthly' || range === '30d') {
     const todayMidnight = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
     startDate = new Date(todayMidnight.getTime() - 29 * 24 * 60 * 60 * 1000);
   } else if (range === 'yearly') {
@@ -99,7 +112,7 @@ function getDateRangeBounds(range: string, from?: string, to?: string): { startD
   } else if (range === 'all') {
     startDate = new Date('2020-01-01T00:00:00.000Z');
   } else if (range === 'custom' && from) {
-    startDate = new Date(from);
+    startDate = parseIstBoundary(from, false);
   } else {
     const todayMidnight = getIstMidnightUtc(istNow.year, istNow.month, istNow.day);
     startDate = new Date(todayMidnight.getTime() - 29 * 24 * 60 * 60 * 1000);
@@ -622,20 +635,30 @@ adminReportsRouter.get('/payments', async (c) => {
     );
   }
 
-  const limit = Math.min(parseInt(c.req.query('limit') || '500', 10), 1000);
-  const search = c.req.query('search')?.trim();
+  const range = c.req.query('range') || 'all';
+  const from = c.req.query('from');
+  const to = c.req.query('to');
+  const methodFilter = c.req.query('method') || 'all';
+  const statusFilter = c.req.query('status') || 'all';
+  const search = c.req.query('search')?.trim().toLowerCase() || '';
+  const limit = Math.min(100, Math.max(1, parseInt(c.req.query('limit') || '20', 10) || 20));
+  const offset = Math.max(0, parseInt(c.req.query('offset') || '0', 10) || 0);
 
-  let query = adminClient
-    .from('orders')
-    .select('id, order_number, customer_id, total, payment_status, payment_method, order_stage, order_status, created_at, paid_at, razorpay_payment_id, razorpay_order_id, profiles(display_name, email, account_type)')
-    .order('created_at', { ascending: false })
-    .limit(limit);
+  const effectiveRange = range === 'custom' && !from ? 'all' : range;
+  const { startDate, endDate } = getDateRangeBounds(effectiveRange, from, to);
 
-  if (search) {
-    query = query.or(`order_number.ilike.%${search}%,razorpay_payment_id.ilike.%${search}%`);
-  }
+  const { data: rawOrders, error } = await fetchAllQueryRows(() => {
+    let q = adminClient
+      .from('orders')
+      .select('id, order_number, customer_id, subtotal, total, payment_status, payment_method, order_stage, order_status, razorpay_payment_id, razorpay_order_id, pay_later_settled_at, pay_later_settled_via, created_at, paid_at, confirmed_at, collected_at, order_items(id, item_name, quantity, unit_price, line_total)')
+      .order('created_at', { ascending: false });
 
-  const { data, error } = await query;
+    if (effectiveRange !== 'all' || from || to) {
+      q = q.gte('created_at', startDate.toISOString()).lte('created_at', endDate.toISOString());
+    }
+    return q;
+  });
+
   if (error) {
     return c.json(
       { success: false, error: { code: 'QUERY_FAILED', message: error.message } },
@@ -643,29 +666,189 @@ adminReportsRouter.get('/payments', async (c) => {
     );
   }
 
-  const payments = (data || []).map((o: any) => {
-    const prof = Array.isArray(o.profiles) ? o.profiles[0] : o.profiles;
+  let validOrders = (rawOrders || []).filter(
+    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+  );
+
+  if (methodFilter !== 'all') {
+    validOrders = validOrders.filter((o: any) => o.payment_method === methodFilter);
+  }
+
+  if (statusFilter === 'paid') {
+    validOrders = validOrders.filter((o: any) => o.payment_status === 'paid');
+  } else if (statusFilter === 'unpaid') {
+    validOrders = validOrders.filter((o: any) => o.payment_status !== 'paid');
+  }
+
+  const customerIds = Array.from(
+    new Set(validOrders.map((o: any) => o.customer_id).filter(Boolean) as string[])
+  );
+  const profileMap = new Map<string, any>();
+
+  for (let i = 0; i < customerIds.length; i += 200) {
+    const batch = customerIds.slice(i, i + 200);
+    try {
+      const { data: profs } = await adminClient
+        .from('profiles')
+        .select('id, display_name, email, phone, account_type')
+        .in('id', batch);
+      for (const prof of profs || []) {
+        profileMap.set(prof.id, prof);
+      }
+    } catch {}
+  }
+
+  const enrichedOrders = validOrders.filter((o: any) => {
+    if (!search) return true;
+    const prof = profileMap.get(o.customer_id) || {};
+    const itemsText = Array.isArray(o.order_items)
+      ? o.order_items.map((it: any) => it.item_name).filter(Boolean).join(' ')
+      : '';
+    return [
+      o.order_number,
+      o.razorpay_payment_id,
+      o.razorpay_order_id,
+      o.payment_method,
+      o.payment_status,
+      prof.display_name,
+      prof.email,
+      prof.phone,
+      itemsText,
+    ]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(search));
+  });
+
+  const totalCollectedPaise = enrichedOrders
+    .filter((o: any) => o.payment_status === 'paid')
+    .reduce((sum: number, o: any) => sum + Number(o.total || 0), 0);
+  const razorpayPaidOrders = enrichedOrders.filter(
+    (o: any) => o.payment_method === 'razorpay' && o.payment_status === 'paid'
+  );
+  const razorpayPaidPaise = razorpayPaidOrders.reduce((sum: number, o: any) => sum + Number(o.total || 0), 0);
+  const payLaterSettledOrders = enrichedOrders.filter(
+    (o: any) => o.payment_method === 'pay_later' && o.payment_status === 'paid'
+  );
+  const payLaterSettledPaise = payLaterSettledOrders.reduce((sum: number, o: any) => sum + Number(o.total || 0), 0);
+  const payLaterUnpaidOrders = enrichedOrders.filter(
+    (o: any) => o.payment_method === 'pay_later' && o.payment_status !== 'paid'
+  );
+  const payLaterUnpaidPaise = payLaterUnpaidOrders.reduce((sum: number, o: any) => sum + Number(o.total || 0), 0);
+
+  const pageSlice = enrichedOrders.slice(offset, offset + limit);
+
+  const paymentRowByOrderId = new Map<string, any>();
+  const paymentRowByRzpOrderId = new Map<string, any>();
+  if (pageSlice.length > 0) {
+    const pageOrderIds = pageSlice.map((o: any) => o.id).filter(Boolean);
+    const pageRzpOrderIds = pageSlice.map((o: any) => o.razorpay_order_id).filter(Boolean);
+    try {
+      if (pageOrderIds.length > 0) {
+        const { data: pByOrder } = await adminClient
+          .from('payments')
+          .select('id, order_id, razorpay_order_id, razorpay_payment_id, amount, currency, status, payment_method, error_code, error_description, captured_at, created_at')
+          .in('order_id', pageOrderIds);
+        for (const p of pByOrder || []) {
+          if (p.order_id) paymentRowByOrderId.set(p.order_id, p);
+          if (p.razorpay_order_id) paymentRowByRzpOrderId.set(p.razorpay_order_id, p);
+        }
+      }
+      if (pageRzpOrderIds.length > 0) {
+        const { data: pByRzp } = await adminClient
+          .from('payments')
+          .select('id, order_id, razorpay_order_id, razorpay_payment_id, amount, currency, status, payment_method, error_code, error_description, captured_at, created_at')
+          .in('razorpay_order_id', pageRzpOrderIds);
+        for (const p of pByRzp || []) {
+          if (p.razorpay_order_id && !paymentRowByRzpOrderId.has(p.razorpay_order_id)) {
+            paymentRowByRzpOrderId.set(p.razorpay_order_id, p);
+          }
+          if (p.order_id && !paymentRowByOrderId.has(p.order_id)) {
+            paymentRowByOrderId.set(p.order_id, p);
+          }
+        }
+      }
+    } catch {}
+  }
+
+  const formattedItems = pageSlice.map((o: any) => {
+    const prof = profileMap.get(o.customer_id) || {};
+    const pRow = paymentRowByOrderId.get(o.id) || (o.razorpay_order_id ? paymentRowByRzpOrderId.get(o.razorpay_order_id) : null) || null;
+    const rawItems = Array.isArray(o.order_items) ? o.order_items : [];
+    const totalItemsCount = rawItems.reduce((sum: number, it: any) => sum + Number(it.quantity || 0), 0);
+    const itemsSummary = rawItems.map((it: any) => `${it.quantity}x ${it.item_name}`).join(', ');
+    const stage =
+      o.order_stage === 'COLLECTED' || o.order_status === 'COLLECTED' || o.order_status === 'completed'
+        ? 'COLLECTED'
+        : 'ORDER_PLACED';
+
     return {
       id: o.id,
       customer_id: o.customer_id || null,
       order_number: o.order_number,
-      customer_name: prof?.display_name || 'Customer',
-      customer_email: prof?.email || '—',
-      account_type: prof?.account_type || null,
-      amount_paise: o.total,
-      amount_inr: (o.total / 100).toFixed(2),
+      customer_name: prof.display_name || (prof.email ? prof.email.split('@')[0] : 'Customer'),
+      customer_email: prof.email || '—',
+      customer_phone: prof.phone || null,
+      account_type: prof.account_type || null,
+      subtotal_paise: Number(o.subtotal ?? o.total ?? 0),
+      subtotal_inr: (Number(o.subtotal ?? o.total ?? 0) / 100).toFixed(2),
+      amount_paise: Number(o.total || 0),
+      amount_inr: (Number(o.total || 0) / 100).toFixed(2),
+      currency: pRow?.currency || 'INR',
       payment_method: o.payment_method,
       payment_status: o.payment_status,
-      order_stage: o.order_stage || o.order_status,
-      razorpay_payment_id: o.razorpay_payment_id || null,
+      order_stage: stage,
+      razorpay_order_id: o.razorpay_order_id || pRow?.razorpay_order_id || null,
+      razorpay_payment_id: o.razorpay_payment_id || pRow?.razorpay_payment_id || null,
+      gateway_status: pRow?.status || (o.payment_status === 'paid' ? 'captured' : o.payment_status),
+      gateway_captured_at: pRow?.captured_at || o.paid_at || null,
+      error_code: pRow?.error_code || null,
+      error_description: pRow?.error_description || null,
+      pay_later_settled_at: o.pay_later_settled_at || null,
+      pay_later_settled_via: o.pay_later_settled_via || null,
       created_at: o.created_at,
-      paid_at: o.paid_at,
+      paid_at: o.paid_at || null,
+      confirmed_at: o.confirmed_at || null,
+      collected_at: o.collected_at || null,
+      total_items_count: totalItemsCount,
+      items_summary: itemsSummary,
+      items: rawItems.map((it: any) => ({
+        id: it.id,
+        item_name: it.item_name,
+        quantity: Number(it.quantity || 0),
+        unit_price: Number(it.unit_price || 0),
+        line_total: Number(it.line_total || 0),
+      })),
     };
   });
 
+  const hasMore = offset + formattedItems.length < enrichedOrders.length;
+
   return c.json({
     success: true,
-    data: payments,
+    data: {
+      range: effectiveRange,
+      start_date: startDate.toISOString(),
+      end_date: endDate.toISOString(),
+      items: formattedItems,
+      summary: {
+        total_count: enrichedOrders.length,
+        total_collected_paise: totalCollectedPaise,
+        razorpay_paid_paise: razorpayPaidPaise,
+        razorpay_count: razorpayPaidOrders.length,
+        pay_later_settled_paise: payLaterSettledPaise,
+        pay_later_settled_count: payLaterSettledOrders.length,
+        pay_later_unpaid_paise: payLaterUnpaidPaise,
+        pay_later_unpaid_count: payLaterUnpaidOrders.length,
+        pay_later_total_paise: payLaterSettledPaise + payLaterUnpaidPaise,
+      },
+      pagination: {
+        limit,
+        offset,
+        count: formattedItems.length,
+        total_count: enrichedOrders.length,
+        has_more: hasMore,
+      },
+    },
   });
 });
 

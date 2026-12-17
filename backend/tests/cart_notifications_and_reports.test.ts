@@ -552,4 +552,153 @@ describe('Cart Timer Pause, Monthly Spending, Reports Pagination & Notifications
       })
     );
   });
+
+  it('Paginates /api/v1/admin/reports/payments by 20 with full-dataset summary, IST bounds, and gateway enrichment', async () => {
+    const adminUser = createMockUser('adm-pay', 'admin@campus.edu');
+    const adminProfile = createMockProfile('adm-pay', 'admin');
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValue({
+      success: true,
+      user: adminUser,
+      profile: adminProfile,
+    });
+
+    const sampleRows = [
+      ...Array.from({ length: 21 }, (_, idx) => ({
+        id: `ord-rzp-${idx + 1}`,
+        order_number: `CAF-261216-${String(idx + 1).padStart(4, '0')}`,
+        customer_id: 'cust-1',
+        subtotal: 5000,
+        total: 5000,
+        payment_method: 'razorpay',
+        payment_status: 'paid',
+        order_stage: 'ORDER_PLACED',
+        order_status: 'ORDER_PLACED',
+        razorpay_order_id: `rzp_ord_${idx + 1}`,
+        razorpay_payment_id: `pay_${idx + 1}`,
+        created_at: '2026-12-16T06:00:00.000Z',
+        paid_at: '2026-12-16T06:01:00.000Z',
+        order_items: [{ id: `oi-${idx}`, item_name: 'Biriyani', quantity: 1, unit_price: 5000, line_total: 5000 }],
+      })),
+      {
+        id: 'ord-pl-settled',
+        order_number: 'CAF-261216-0100',
+        customer_id: 'fac-1',
+        subtotal: 3000,
+        total: 3000,
+        payment_method: 'pay_later',
+        payment_status: 'paid',
+        order_stage: 'COLLECTED',
+        pay_later_settled_at: '2026-12-16T10:00:00.000Z',
+        pay_later_settled_via: 'razorpay:pay_settle',
+        created_at: '2026-12-16T05:00:00.000Z',
+        order_items: [{ id: 'oi-pl-1', item_name: 'Meals', quantity: 1, unit_price: 3000, line_total: 3000 }],
+      },
+      {
+        id: 'ord-pl-unpaid',
+        order_number: 'CAF-261216-0101',
+        customer_id: 'fac-1',
+        subtotal: 2000,
+        total: 2000,
+        payment_method: 'pay_later',
+        payment_status: 'unpaid',
+        order_stage: 'ORDER_PLACED',
+        created_at: '2026-12-16T04:00:00.000Z',
+        order_items: [{ id: 'oi-pl-2', item_name: 'Chai', quantity: 2, unit_price: 1000, line_total: 2000 }],
+      },
+      {
+        id: 'ord-stale-unpaid-online',
+        order_number: 'CAF-261216-0999',
+        customer_id: 'cust-1',
+        subtotal: 9000,
+        total: 9000,
+        payment_method: 'razorpay',
+        payment_status: 'unpaid',
+        order_stage: 'ORDER_PLACED',
+        created_at: '2026-12-16T03:00:00.000Z',
+        order_items: [],
+      },
+    ];
+
+    const gteMock = vi.fn().mockReturnValue({
+      lte: vi.fn().mockResolvedValue({ data: sampleRows, error: null }),
+    });
+
+    const mockAdminClient = {
+      from: vi.fn((table: string) => {
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              order: vi.fn().mockReturnValue({
+                gte: gteMock,
+              }),
+            }),
+          };
+        }
+        if (table === 'profiles') {
+          return {
+            select: vi.fn().mockReturnValue({
+              in: vi.fn().mockResolvedValue({
+                data: [
+                  { id: 'cust-1', display_name: 'Student A', email: 's@cev.ac.in', phone: '9999999999', account_type: 'student' },
+                  { id: 'fac-1', display_name: 'Prof B', email: 'p@cev.ac.in', account_type: 'staff_t' },
+                ],
+                error: null,
+              }),
+            }),
+          };
+        }
+        if (table === 'payments') {
+          return {
+            select: vi.fn().mockReturnValue({
+              in: vi.fn().mockResolvedValue({
+                data: [
+                  {
+                    order_id: 'ord-rzp-1',
+                    razorpay_order_id: 'rzp_ord_1',
+                    razorpay_payment_id: 'pay_1',
+                    currency: 'INR',
+                    status: 'captured',
+                    captured_at: '2026-12-16T06:01:00.000Z',
+                  },
+                ],
+                error: null,
+              }),
+            }),
+          };
+        }
+        return {};
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockAdminClient as any);
+
+    const page1Res = await app.request(
+      '/api/v1/admin/reports/payments?range=custom&from=2026-12-16&to=2026-12-16&limit=20&offset=0',
+      { headers: { Authorization: 'Bearer adm-token' } }
+    );
+    expect(page1Res.status).toBe(200);
+    const p1Json = (await page1Res.json()) as any;
+    expect(p1Json.success).toBe(true);
+    expect(p1Json.data.items).toHaveLength(20);
+    expect(p1Json.data.pagination.total_count).toBe(23);
+    expect(p1Json.data.pagination.has_more).toBe(true);
+    expect(p1Json.data.summary.total_collected_paise).toBe(108000);
+    expect(p1Json.data.summary.razorpay_paid_paise).toBe(105000);
+    expect(p1Json.data.summary.pay_later_settled_paise).toBe(3000);
+    expect(p1Json.data.summary.pay_later_unpaid_paise).toBe(2000);
+    expect(p1Json.data.items[0].items_summary).toBe('1x Biriyani');
+    expect(p1Json.data.items[0].gateway_status).toBe('captured');
+
+    expect(gteMock).toHaveBeenCalledWith('created_at', '2026-12-15T18:30:00.000Z');
+
+    const page2Res = await app.request(
+      '/api/v1/admin/reports/payments?range=custom&from=2026-12-16&to=2026-12-16&limit=20&offset=20',
+      { headers: { Authorization: 'Bearer adm-token' } }
+    );
+    expect(page2Res.status).toBe(200);
+    const p2Json = (await page2Res.json()) as any;
+    expect(p2Json.data.items).toHaveLength(3);
+    expect(p2Json.data.pagination.has_more).toBe(false);
+  });
 });
