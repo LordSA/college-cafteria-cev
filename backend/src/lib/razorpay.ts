@@ -125,6 +125,35 @@ export async function fetchRazorpayPayment(
   return (await response.json()) as RazorpayPaymentResponse;
 }
 
+export async function fetchRazorpayOrderPayments(
+  env: Env,
+  razorpayOrderId: string
+): Promise<RazorpayPaymentListResponse> {
+  const keyId = env.RAZORPAY_KEY_ID?.trim();
+  const keySecret = env.RAZORPAY_KEY_SECRET?.trim();
+
+  if (!keyId || !keySecret) {
+    throw new Error('Razorpay credentials not configured');
+  }
+
+  const response = await fetch(
+    `https://api.razorpay.com/v1/orders/${encodeURIComponent(razorpayOrderId)}/payments`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: getBasicAuthHeader(keyId, keySecret),
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Razorpay order payments fetch failed: ${response.status} ${errorText}`);
+  }
+
+  return (await response.json()) as RazorpayPaymentListResponse;
+}
+
 export async function verifyRazorpayCheckoutSignature(
   keySecret: string,
   razorpayOrderId: string,

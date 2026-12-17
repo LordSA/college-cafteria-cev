@@ -1,5 +1,6 @@
 import type { Env } from '../types/env';
 import {
+  fetchRazorpayOrderPayments,
   fetchRazorpayPayment,
   verifyRazorpayCheckoutSignature,
 } from './razorpay';
@@ -99,8 +100,26 @@ export async function materializeOrderFromIntent(input: {
       .maybeSingle();
 
     if (existingPaid && existingPaid.payment_status === 'paid') {
+      let existingItems = existingPaid.order_items || [];
+      if (existingItems.length === 0 && Array.isArray(intent.items) && intent.items.length > 0) {
+        try {
+          const backfillItems = intent.items.map((item) => ({
+            order_id: existingPaid.id,
+            menu_item_id: item.menu_item_id,
+            item_name: item.item_name,
+            unit_price: item.unit_price,
+            quantity: item.quantity,
+            line_total: item.line_total,
+          }));
+          const { data: backfilled } = await adminClient
+            .from('order_items')
+            .insert(backfillItems)
+            .select('*');
+          if (backfilled) existingItems = backfilled;
+        } catch {}
+      }
       await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
-      return { ok: true, order: existingPaid, alreadyPaid: true };
+      return { ok: true, order: { ...existingPaid, order_items: existingItems }, alreadyPaid: true };
     }
   } catch {}
 
@@ -159,23 +178,19 @@ export async function materializeOrderFromIntent(input: {
       line_total: item.line_total,
     }));
 
-    const { data: itemsData, error: itemsErr } = await adminClient
+    let itemsRes = await adminClient
       .from('order_items')
       .insert(itemsWithOrderId)
       .select('*');
 
-    if (itemsErr) {
-      try {
-        await adminClient.from('orders').delete().eq('id', createdOrder.id);
-      } catch {}
-      return {
-        ok: false,
-        status: 500,
-        code: 'ORDER_ITEMS_FAILED',
-        message: 'Failed to record paid order items',
-      };
+    if (itemsRes.error) {
+      itemsRes = await adminClient
+        .from('order_items')
+        .insert(itemsWithOrderId)
+        .select('*');
     }
-    insertedItems = itemsData || [];
+
+    insertedItems = itemsRes.data || [];
   }
 
   try {
@@ -224,23 +239,29 @@ export async function materializeOrderFromIntent(input: {
   try {
     const paymentsTable = adminClient.from('payments');
     if (paymentsTable && typeof paymentsTable.insert === 'function') {
-      await paymentsTable.insert({
+      const paymentRecord = {
         order_id: createdOrder.id,
         customer_id: intent.customer_id,
-        provider: 'razorpay',
-        amount: intent.total,
-        currency: 'INR',
-        status: 'captured',
         razorpay_order_id: razorpayOrderId,
         razorpay_payment_id: razorpayPaymentId,
         razorpay_signature: razorpaySignature || null,
+        amount: intent.total,
+        currency: 'INR',
+        status: 'captured',
+        payment_method: 'razorpay',
         captured_at: now,
-        payload: paymentPayload || null,
-      });
+      };
+      if (typeof paymentsTable.upsert === 'function') {
+        await paymentsTable.upsert(paymentRecord, { onConflict: 'razorpay_order_id' });
+      } else {
+        await paymentsTable.insert(paymentRecord);
+      }
     }
   } catch {}
 
-  await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
+  if (insertedItems.length > 0 || !intent.items || intent.items.length === 0) {
+    await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
+  }
 
   return {
     ok: true,
@@ -250,6 +271,176 @@ export async function materializeOrderFromIntent(input: {
     },
     alreadyPaid: false,
   };
+}
+
+export async function reconcileRazorpayOrderIntent(input: {
+  env: Env;
+  adminClient: any;
+  razorpayOrderId: string;
+  customerId?: string;
+}): Promise<{
+  paid: boolean;
+  order?: any;
+  gatewayChecked: boolean;
+  error?: string;
+}> {
+  const { env, adminClient, razorpayOrderId, customerId } = input;
+  if (!adminClient || !razorpayOrderId) {
+    return { paid: false, gatewayChecked: false };
+  }
+
+  const intent = await readRazorpayOrderIntent(adminClient, razorpayOrderId);
+
+  try {
+    let query = adminClient
+      .from('orders')
+      .select('*, order_items(*)')
+      .eq('razorpay_order_id', razorpayOrderId);
+    if (customerId) {
+      query = query.eq('customer_id', customerId);
+    }
+    const { data: existingOrder } = await query.maybeSingle();
+
+    if (existingOrder && existingOrder.payment_status === 'paid') {
+      let existingItems = existingOrder.order_items || [];
+      if (
+        existingItems.length === 0 &&
+        intent &&
+        Array.isArray(intent.items) &&
+        intent.items.length > 0
+      ) {
+        try {
+          const backfillItems = intent.items.map((item) => ({
+            order_id: existingOrder.id,
+            menu_item_id: item.menu_item_id,
+            item_name: item.item_name,
+            unit_price: item.unit_price,
+            quantity: item.quantity,
+            line_total: item.line_total,
+          }));
+          const { data: backfilled } = await adminClient
+            .from('order_items')
+            .insert(backfillItems)
+            .select('*');
+          if (backfilled) existingItems = backfilled;
+        } catch {}
+      }
+      if (intent) {
+        await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
+      }
+      return {
+        paid: true,
+        order: { ...existingOrder, order_items: existingItems },
+        gatewayChecked: true,
+      };
+    }
+  } catch {}
+
+  if (!intent) {
+    return { paid: false, gatewayChecked: false };
+  }
+
+  if (customerId && intent.customer_id !== customerId) {
+    return { paid: false, gatewayChecked: false };
+  }
+
+  if (!env?.RAZORPAY_KEY_ID || !env?.RAZORPAY_KEY_SECRET) {
+    return { paid: false, gatewayChecked: false };
+  }
+
+  try {
+    const orderPayments = await fetchRazorpayOrderPayments(env, razorpayOrderId);
+    const candidates = Array.isArray(orderPayments?.items) ? orderPayments.items : [];
+    const paidAttempt =
+      candidates.find((p) => p.status === 'captured') ||
+      candidates.find((p) => p.status === 'authorized');
+
+    if (!paidAttempt) {
+      return { paid: false, gatewayChecked: true };
+    }
+
+    const materialized = await materializeOrderFromIntent({
+      adminClient,
+      intent,
+      razorpayOrderId,
+      razorpayPaymentId: paidAttempt.id,
+      paymentPayload: paidAttempt,
+    });
+
+    if (materialized.ok) {
+      return {
+        paid: true,
+        order: materialized.order,
+        gatewayChecked: true,
+      };
+    }
+
+    return {
+      paid: false,
+      gatewayChecked: true,
+      error: materialized.message,
+    };
+  } catch (err: any) {
+    return {
+      paid: false,
+      gatewayChecked: false,
+      error: err?.message || 'Failed to check Razorpay order payments',
+    };
+  }
+}
+
+export async function reconcileUserPendingIntents(input: {
+  env: Env;
+  adminClient: any;
+  customerId: string;
+}): Promise<any[]> {
+  const { env, adminClient, customerId } = input;
+  if (!adminClient || !customerId || !env?.RAZORPAY_KEY_ID || !env?.RAZORPAY_KEY_SECRET) {
+    return [];
+  }
+
+  try {
+    const storeTable = adminClient.from('store_settings');
+    if (!storeTable || typeof storeTable.select !== 'function') return [];
+
+    const selectChain = storeTable.select('key, value');
+    if (!selectChain || typeof selectChain.like !== 'function') return [];
+
+    const { data: intentRows, error } = await selectChain.like('key', 'rzp_intent:%');
+    if (error || !Array.isArray(intentRows) || intentRows.length === 0) return [];
+
+    const cutoffMs = Date.now() - 24 * 60 * 60 * 1000;
+    const userIntents = intentRows
+      .filter((row: any) => {
+        const val = row?.value as PendingOrderIntent | undefined;
+        if (!val || val.customer_id !== customerId || !val.razorpay_order_id) return false;
+        const createdMs = val.created_at ? new Date(val.created_at).getTime() : Date.now();
+        return Number.isFinite(createdMs) ? createdMs >= cutoffMs : true;
+      })
+      .sort((a: any, b: any) => {
+        const tA = new Date(a.value?.created_at || 0).getTime();
+        const tB = new Date(b.value?.created_at || 0).getTime();
+        return tB - tA;
+      })
+      .slice(0, 5);
+
+    const recoveredOrders: any[] = [];
+    for (const row of userIntents) {
+      const rzpOrderId = row.value.razorpay_order_id;
+      const result = await reconcileRazorpayOrderIntent({
+        env,
+        adminClient,
+        razorpayOrderId: rzpOrderId,
+        customerId,
+      });
+      if (result.paid && result.order) {
+        recoveredOrders.push(result.order);
+      }
+    }
+    return recoveredOrders;
+  } catch {
+    return [];
+  }
 }
 
 export async function completeRazorpayOrderPayment(
