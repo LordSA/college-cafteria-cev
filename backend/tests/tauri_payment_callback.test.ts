@@ -801,4 +801,193 @@ describe('Tauri External Browser Razorpay Callback & Settlement Suite', () => {
     const json = (await res.json()) as any;
     expect(json.error.code).toBe('INTENT_PERSIST_FAILED');
   });
+
+  it('GET /api/v1/admin/orders/:id/receipt deduplicates double-inserted order_items whose sum exceeds subtotal', async () => {
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: { id: 'prt-1', email: 'printer@cev.ac.in' } as any,
+      profile: { id: 'prt-1', app_role: 'printer', account_type: 'staff_t' } as any,
+    });
+
+    const mockOrder = {
+      id: 'ord-dup-items-1',
+      customer_id: 'cust-1',
+      order_number: 'CAF-261218-DUP1',
+      order_stage: 'COLLECTED',
+      order_status: 'COLLECTED',
+      payment_status: 'paid',
+      payment_method: 'razorpay',
+      subtotal: 8000,
+      total: 8000,
+      qr_verification_token: 'CAF-261218-DUP1',
+      order_items: [
+        { id: 'oi-1', menu_item_id: 'm1', item_name: 'Biriyani', unit_price: 6000, quantity: 1, line_total: 6000 },
+        { id: 'oi-2', menu_item_id: 'm2', item_name: 'Juice', unit_price: 2000, quantity: 1, line_total: 2000 },
+        { id: 'oi-3', menu_item_id: 'm1', item_name: 'Biriyani', unit_price: 6000, quantity: 1, line_total: 6000 },
+        { id: 'oi-4', menu_item_id: 'm2', item_name: 'Juice', unit_price: 2000, quantity: 1, line_total: 2000 },
+      ],
+    };
+
+    const mockDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({ data: mockOrder, error: null }),
+              }),
+            }),
+          };
+        }
+        if (table === 'profiles') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: { display_name: 'Student A', account_type: 'student' },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        return {};
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDb as any);
+
+    const res = await app.request(
+      '/api/v1/admin/orders/ord-dup-items-1/receipt',
+      { headers: { Authorization: 'Bearer printer-token' } },
+      baseEnv
+    );
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as any;
+    expect(json.success).toBe(true);
+    expect(json.data.total).toBe(8000);
+    expect(json.data.items).toHaveLength(2);
+    expect(json.data.items.map((i: any) => i.item_name)).toEqual(['Biriyani', 'Juice']);
+  });
+
+  it('Prevents duplicate order_items inserts when webhook runs while order already has items', async () => {
+    vi.spyOn(razorpayLib, 'verifyRazorpayWebhookSignature').mockResolvedValueOnce(true);
+
+    const intentData = {
+      customer_id: 'usr-001',
+      order_number: 'CAF-261218-WH',
+      items: [
+        {
+          menu_item_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+          item_name: 'Masala Dosa',
+          unit_price: 5000,
+          quantity: 1,
+          line_total: 5000,
+        },
+      ],
+      subtotal: 5000,
+      total: 5000,
+      idempotency_key: 'idemp-wh',
+      session_id: null,
+      razorpay_order_id: 'order_rzp_wh_dup',
+      created_at: new Date().toISOString(),
+    };
+
+    const insertOrderItemsMock = vi.fn();
+    const deleteIntentMock = vi.fn().mockReturnValue({
+      eq: vi.fn().mockResolvedValue({ error: null }),
+    });
+
+    const mockDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'payment_webhook_events') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+              }),
+            }),
+            insert: vi.fn().mockResolvedValue({ error: null }),
+            update: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) }),
+          };
+        }
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: {
+                    id: 'ord-existing-wh',
+                    order_number: 'CAF-261218-WH',
+                    payment_status: 'paid',
+                    qr_verification_token: 'CAF-261218-WH',
+                    order_items: [{ id: 'oi-existing' }],
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+            update: vi.fn().mockReturnValue({
+              eq: vi.fn().mockResolvedValue({ error: null }),
+            }),
+          };
+        }
+        if (table === 'store_settings') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({ data: { value: intentData }, error: null }),
+              }),
+            }),
+            delete: deleteIntentMock,
+          };
+        }
+        if (table === 'order_items') {
+          return {
+            insert: insertOrderItemsMock,
+          };
+        }
+        if (table === 'payments') {
+          return {
+            update: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) }),
+          };
+        }
+        return {};
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDb as any);
+
+    const payload = JSON.stringify({
+      event_id: 'evt_dup_guard_1',
+      event: 'payment.captured',
+      payload: {
+        payment: {
+          entity: {
+            id: 'pay_wh_dup',
+            order_id: 'order_rzp_wh_dup',
+            amount: 5000,
+            status: 'captured',
+          },
+        },
+      },
+    });
+
+    const res = await app.request(
+      '/api/v1/webhooks/razorpay',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-razorpay-signature': 'valid_wh_sig',
+        },
+        body: payload,
+      },
+      baseEnv
+    );
+
+    expect(res.status).toBe(200);
+    expect(insertOrderItemsMock).not.toHaveBeenCalled();
+    expect(deleteIntentMock).toHaveBeenCalled();
+  });
 });

@@ -39,6 +39,125 @@ export interface PendingOrderIntent {
   created_at: string;
 }
 
+export function sanitizeReceiptItems<T extends Record<string, any>>(
+  items: T[] | null | undefined,
+  expectedSubtotal?: number | null
+): T[] {
+  if (!Array.isArray(items) || items.length <= 1) {
+    return Array.isArray(items) ? items : [];
+  }
+
+  const expected = Number(expectedSubtotal ?? 0);
+  const rawSum = items.reduce((sum, item) => sum + Number(item.line_total ?? 0), 0);
+
+  if (expected > 0 && rawSum <= expected) {
+    return items;
+  }
+
+  const seenKeys = new Set<string>();
+  const deduped: T[] = [];
+
+  for (const item of items) {
+    const key = item.menu_item_id
+      ? `menu:${item.menu_item_id}`
+      : `sig:${String(item.item_name || item.name || '').trim().toLowerCase()}:${Number(item.unit_price ?? 0)}:${Number(item.quantity ?? 0)}:${Number(item.line_total ?? 0)}`;
+    if (!seenKeys.has(key)) {
+      seenKeys.add(key);
+      deduped.push(item);
+    }
+  }
+
+  if (expected > 0 && rawSum > expected && deduped.length < items.length) {
+    return deduped;
+  }
+
+  return items;
+}
+
+export async function ensureOrderItemsRecorded(
+  adminClient: any,
+  orderId: string,
+  intentItems: PendingOrderIntentItem[]
+): Promise<any[]> {
+  if (!adminClient || !orderId || !Array.isArray(intentItems) || intentItems.length === 0) {
+    return [];
+  }
+
+  const normalizedMap = new Map<string, PendingOrderIntentItem>();
+  for (const item of intentItems) {
+    const key = item.menu_item_id || `${item.item_name}:${item.unit_price}`;
+    const prev = normalizedMap.get(key);
+    if (prev) {
+      const nextQty = prev.quantity + item.quantity;
+      normalizedMap.set(key, {
+        ...prev,
+        quantity: nextQty,
+        line_total: prev.unit_price * nextQty,
+      });
+    } else {
+      normalizedMap.set(key, { ...item });
+    }
+  }
+  const uniqueIntentItems = Array.from(normalizedMap.values());
+
+  const rowsPayload = uniqueIntentItems.map((item) => ({
+    order_id: orderId,
+    menu_item_id: item.menu_item_id,
+    item_name: item.item_name,
+    unit_price: item.unit_price,
+    quantity: item.quantity,
+    line_total: item.line_total,
+  }));
+
+  if (typeof adminClient.rpc === 'function') {
+    try {
+      const { data: rpcRows, error: rpcErr } = await adminClient.rpc('insert_order_items_once', {
+        p_order_id: orderId,
+        p_items: uniqueIntentItems,
+      });
+      if (!rpcErr && Array.isArray(rpcRows) && rpcRows.length > 0) {
+        return rpcRows;
+      }
+    } catch {}
+  }
+
+  const orderItemsTable = adminClient.from('order_items');
+  if (!orderItemsTable) return [];
+
+  if (typeof orderItemsTable.select === 'function') {
+    try {
+      const selectChain = orderItemsTable.select('*');
+      if (selectChain && typeof selectChain.eq === 'function') {
+        const { data: existingRows } = await selectChain.eq('order_id', orderId);
+        if (Array.isArray(existingRows) && existingRows.length > 0) {
+          return existingRows;
+        }
+      }
+    } catch {}
+  }
+
+  try {
+    if (typeof orderItemsTable.upsert === 'function') {
+      const res = await orderItemsTable
+        .upsert(rowsPayload, { onConflict: 'order_id,menu_item_id', ignoreDuplicates: true })
+        .select('*');
+      if (!res?.error && Array.isArray(res?.data) && res.data.length > 0) {
+        return res.data;
+      }
+    }
+  } catch {}
+
+  try {
+    let itemsRes = await orderItemsTable.insert(rowsPayload).select('*');
+    if (itemsRes?.error) {
+      itemsRes = await orderItemsTable.insert(rowsPayload).select('*');
+    }
+    return Array.isArray(itemsRes?.data) ? itemsRes.data : [];
+  } catch {
+    return [];
+  }
+}
+
 export function getRazorpayIntentKey(razorpayOrderId: string): string {
   return `rzp_intent:${razorpayOrderId}`;
 }
@@ -101,24 +220,17 @@ export async function materializeOrderFromIntent(input: {
     if (existingPaid && existingPaid.payment_status === 'paid') {
       let existingItems = existingPaid.order_items || [];
       if (existingItems.length === 0 && Array.isArray(intent.items) && intent.items.length > 0) {
-        try {
-          const backfillItems = intent.items.map((item) => ({
-            order_id: existingPaid.id,
-            menu_item_id: item.menu_item_id,
-            item_name: item.item_name,
-            unit_price: item.unit_price,
-            quantity: item.quantity,
-            line_total: item.line_total,
-          }));
-          const { data: backfilled } = await adminClient
-            .from('order_items')
-            .insert(backfillItems)
-            .select('*');
-          if (backfilled) existingItems = backfilled;
-        } catch {}
+        existingItems = await ensureOrderItemsRecorded(adminClient, existingPaid.id, intent.items);
       }
       await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
-      return { ok: true, order: { ...existingPaid, order_items: existingItems }, alreadyPaid: true };
+      return {
+        ok: true,
+        order: {
+          ...existingPaid,
+          order_items: sanitizeReceiptItems(existingItems, existingPaid.subtotal ?? existingPaid.total),
+        },
+        alreadyPaid: true,
+      };
     }
   } catch {}
 
@@ -168,28 +280,7 @@ export async function materializeOrderFromIntent(input: {
 
   let insertedItems: any[] = [];
   if (Array.isArray(intent.items) && intent.items.length > 0) {
-    const itemsWithOrderId = intent.items.map((item) => ({
-      order_id: createdOrder.id,
-      menu_item_id: item.menu_item_id,
-      item_name: item.item_name,
-      unit_price: item.unit_price,
-      quantity: item.quantity,
-      line_total: item.line_total,
-    }));
-
-    let itemsRes = await adminClient
-      .from('order_items')
-      .insert(itemsWithOrderId)
-      .select('*');
-
-    if (itemsRes.error) {
-      itemsRes = await adminClient
-        .from('order_items')
-        .insert(itemsWithOrderId)
-        .select('*');
-    }
-
-    insertedItems = itemsRes.data || [];
+    insertedItems = await ensureOrderItemsRecorded(adminClient, createdOrder.id, intent.items);
   }
 
   try {
@@ -308,28 +399,17 @@ export async function reconcileRazorpayOrderIntent(input: {
         Array.isArray(intent.items) &&
         intent.items.length > 0
       ) {
-        try {
-          const backfillItems = intent.items.map((item) => ({
-            order_id: existingOrder.id,
-            menu_item_id: item.menu_item_id,
-            item_name: item.item_name,
-            unit_price: item.unit_price,
-            quantity: item.quantity,
-            line_total: item.line_total,
-          }));
-          const { data: backfilled } = await adminClient
-            .from('order_items')
-            .insert(backfillItems)
-            .select('*');
-          if (backfilled) existingItems = backfilled;
-        } catch {}
+        existingItems = await ensureOrderItemsRecorded(adminClient, existingOrder.id, intent.items);
       }
       if (intent) {
         await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
       }
       return {
         paid: true,
-        order: { ...existingOrder, order_items: existingItems },
+        order: {
+          ...existingOrder,
+          order_items: sanitizeReceiptItems(existingItems, existingOrder.subtotal ?? existingOrder.total),
+        },
         gatewayChecked: true,
       };
     }

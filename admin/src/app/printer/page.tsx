@@ -71,6 +71,7 @@ interface ReceiptDetails {
   };
   items?: Array<{
     id?: string;
+    menu_item_id?: string | null;
     item_name?: string;
     name?: string;
     unit_price: number;
@@ -110,6 +111,7 @@ export default function PrinterKioskPage() {
   const receiptCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const settingsRef = useRef<PrinterSettingsConfig>(settings);
   const processingRef = useRef(false);
+  const lastScannedRef = useRef<{ token: string; at: number } | null>(null);
   const processTokenRef = useRef<(rawToken: string) => Promise<void>>(async () => {});
   const serialDisconnectRef = useRef<(() => Promise<void>) | null>(null);
 
@@ -128,7 +130,24 @@ export default function PrinterKioskPage() {
     const paymentMethod = receipt.financials?.payment_method ?? receipt.payment_method ?? 'razorpay';
     const paymentStatus = (receipt.financials?.payment_status ?? receipt.payment_status ?? 'paid').toLowerCase();
     const isPaid = paymentStatus === 'paid';
-    const itemsList = Array.isArray(receipt.items) ? receipt.items : [];
+    const rawItemsList = Array.isArray(receipt.items) ? receipt.items : [];
+    const expectedSubtotal = receipt.financials?.subtotal ?? receipt.subtotal ?? totalAmount;
+    const rawItemsSum = rawItemsList.reduce((acc, it) => acc + Number(it.line_total || 0), 0);
+    let itemsList = rawItemsList;
+    if (expectedSubtotal > 0 && rawItemsSum > expectedSubtotal && rawItemsList.length > 1) {
+      const seenItemKeys = new Set<string>();
+      const deduped = rawItemsList.filter((it) => {
+        const key = it.menu_item_id
+          ? `menu:${it.menu_item_id}`
+          : `sig:${String(it.item_name || it.name || '').trim().toLowerCase()}:${Number(it.unit_price || 0)}:${Number(it.quantity || 0)}:${Number(it.line_total || 0)}`;
+        if (seenItemKeys.has(key)) return false;
+        seenItemKeys.add(key);
+        return true;
+      });
+      if (deduped.length < rawItemsList.length) {
+        itemsList = deduped;
+      }
+    }
     const customerName = receipt.customer?.display_name || receipt.customer?.name || 'Customer';
     const timeSource = receipt.collected_at || receipt.created_at || new Date().toISOString();
 
@@ -271,6 +290,16 @@ export default function PrinterKioskPage() {
   const processScannedToken = useCallback(async (rawToken: string) => {
     const token = rawToken.trim().replace(/^#/, '');
     if (!token || !session?.access_token || processingRef.current) return;
+
+    const nowMs = Date.now();
+    if (
+      lastScannedRef.current &&
+      lastScannedRef.current.token === token &&
+      nowMs - lastScannedRef.current.at < 3500
+    ) {
+      return;
+    }
+    lastScannedRef.current = { token, at: nowMs };
 
     processingRef.current = true;
     setProcessing(true);

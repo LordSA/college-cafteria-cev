@@ -5,6 +5,7 @@ import { verifyRazorpayWebhookSignature } from '../lib/razorpay';
 import {
   applyPayLaterSettlementOrders,
   deleteRazorpayOrderIntent,
+  ensureOrderItemsRecorded,
   materializeOrderFromIntent,
   readRazorpayOrderIntent,
 } from '../lib/razorpayOrderPayment';
@@ -123,16 +124,7 @@ webhooksRouter.post('/razorpay', async (c) => {
               pendingIntent.items.length > 0 &&
               (!order.order_items || order.order_items.length === 0)
             ) {
-              await adminClient.from('order_items').insert(
-                pendingIntent.items.map((item) => ({
-                  order_id: order.id,
-                  menu_item_id: item.menu_item_id,
-                  item_name: item.item_name,
-                  unit_price: item.unit_price,
-                  quantity: item.quantity,
-                  line_total: item.line_total,
-                }))
-              );
+              await ensureOrderItemsRecorded(adminClient, order.id, pendingIntent.items);
             }
             if (pendingIntent) {
               await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);

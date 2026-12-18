@@ -362,13 +362,12 @@ export async function sendTicketReplyEmail(
     developerName?: string;
   }
 ): Promise<MailResult> {
-  const { ticket, replyMessage, developerName } = params;
+  const { ticket, replyMessage } = params;
   const safeName = escapeHtml(ticket.name);
   const safeSubject = escapeHtml(ticket.subject);
   const safeReply = escapeHtml(replyMessage);
   const safeTicketNum = escapeHtml(ticket.ticket_number);
   const safeStatus = escapeHtml(ticket.status);
-  const safeDev = developerName ? escapeHtml(developerName) : '';
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eeeeee; border-radius: 16px; background-color: #ffffff;">

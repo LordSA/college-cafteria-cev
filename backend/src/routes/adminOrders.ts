@@ -5,6 +5,7 @@ import type { Env, AuthContextVariables } from '../types/env';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
 import { isOrderQrExpired, getQrExpiryConfig, formatCutoffTimeLabel } from '../utils/orderExpiry';
+import { sanitizeReceiptItems } from '../lib/razorpayOrderPayment';
 
 const OrderStatusUpdateSchema = z.object({
   status: z.enum([
@@ -97,7 +98,7 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
       ...o,
       order_stage: stage,
       order_status: stage,
-      items: o.order_items || [],
+      items: sanitizeReceiptItems(o.order_items || [], o.subtotal ?? o.total),
       customer_name: profile?.display_name || 'Customer',
       customer_account_type: profile?.account_type || 'student',
     };
@@ -198,7 +199,7 @@ adminOrdersRouter.get('/:id/receipt', requireRole(['developer', 'admin', 'staff'
         email: customerEmail,
         account_type: accountType,
       },
-      items: (order.order_items || []).map((i: any) => ({
+      items: sanitizeReceiptItems(order.order_items || [], order.subtotal ?? order.total).map((i: any) => ({
         id: i.id,
         item_name: i.item_name,
         unit_price: i.unit_price,
@@ -259,7 +260,7 @@ adminOrdersRouter.get('/:id', requireRole(['developer', 'admin', 'staff']), asyn
       ...order,
       order_stage: stage,
       order_status: stage,
-      items: order.order_items || [],
+      items: sanitizeReceiptItems(order.order_items || [], order.subtotal ?? order.total),
       customer_name: customerProfile?.display_name || 'Customer',
       customer_account_type: customerProfile?.account_type || 'student',
     },
@@ -570,7 +571,10 @@ adminOrdersRouter.post(
         if (!rpcErr && rpcResult) {
           return c.json({
             success: true,
-            data: rpcResult,
+            data: {
+              ...rpcResult,
+              items: sanitizeReceiptItems(rpcResult.items || [], rpcResult.subtotal ?? rpcResult.total),
+            },
           });
         }
 
@@ -656,7 +660,7 @@ adminOrdersRouter.post(
           display_name: customerProfile?.display_name || 'Customer',
           account_type: customerProfile?.account_type || 'student',
         },
-        items: order.order_items || [],
+        items: sanitizeReceiptItems(order.order_items || [], order.subtotal ?? order.total),
         is_expired: isExpired,
         is_eligible_for_collection: isEligible,
         ineligibility_reason: ineligibilityReason,
@@ -748,7 +752,7 @@ adminOrdersRouter.post(
               ...rpcResult,
               order_stage: 'COLLECTED',
               order_status: 'COLLECTED',
-              items: order.order_items || [],
+              items: sanitizeReceiptItems(order.order_items || [], order.subtotal ?? order.total),
             },
           });
         }
@@ -768,7 +772,7 @@ adminOrdersRouter.post(
               ...rpcResult,
               order_stage: 'COLLECTED',
               order_status: 'COLLECTED',
-              items: order.order_items || [],
+              items: sanitizeReceiptItems(order.order_items || [], order.subtotal ?? order.total),
             },
           });
         }
@@ -804,7 +808,7 @@ adminOrdersRouter.post(
         ...updatedOrder,
         order_stage: 'COLLECTED',
         order_status: 'COLLECTED',
-        items: updatedOrder.order_items || [],
+        items: sanitizeReceiptItems(updatedOrder.order_items || [], updatedOrder.subtotal ?? updatedOrder.total),
       },
     });
   }
@@ -964,7 +968,7 @@ adminOrdersRouter.post('/:id/collect', requireRole(['developer', 'admin', 'staff
       ...updatedOrder,
       order_stage: 'COLLECTED',
       order_status: 'COLLECTED',
-      items: updatedOrder.order_items || [],
+      items: sanitizeReceiptItems(updatedOrder.order_items || [], updatedOrder.subtotal ?? updatedOrder.total),
     },
   });
 });

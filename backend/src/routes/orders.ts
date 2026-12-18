@@ -13,10 +13,12 @@ import {
   applyPayLaterSettlementOrders,
   completeRazorpayOrderPayment,
   deleteRazorpayOrderIntent,
+  ensureOrderItemsRecorded,
   getRazorpayIntentKey,
   readRazorpayOrderIntent,
   reconcileRazorpayOrderIntent,
   reconcileUserPendingIntents,
+  sanitizeReceiptItems,
 } from '../lib/razorpayOrderPayment';
 
 const OrderItemInputSchema = z.object({
@@ -357,7 +359,19 @@ customerOrdersRouter.post(
       } catch {}
     }
 
-    const itemIds = payload.items.map((i) => i.menu_item_id);
+    const mergedInputMap = new Map<string, number>();
+    for (const entry of payload.items) {
+      mergedInputMap.set(
+        entry.menu_item_id,
+        (mergedInputMap.get(entry.menu_item_id) || 0) + entry.quantity
+      );
+    }
+    const normalizedItems = Array.from(mergedInputMap.entries()).map(([menu_item_id, quantity]) => ({
+      menu_item_id,
+      quantity,
+    }));
+
+    const itemIds = normalizedItems.map((i) => i.menu_item_id);
     const { data: menuItems, error: menuErr } = await adminClient
       .from('menu_items')
       .select('*')
@@ -394,7 +408,7 @@ customerOrdersRouter.post(
       }
     } catch {}
 
-    for (const reqItem of payload.items) {
+    for (const reqItem of normalizedItems) {
       const item = menuMap.get(reqItem.menu_item_id);
       if (!item || item.is_archived) {
         return c.json(
@@ -429,7 +443,7 @@ customerOrdersRouter.post(
     let calculatedTotal = 0;
     const orderItemsToInsert: any[] = [];
 
-    for (const reqItem of payload.items) {
+    for (const reqItem of normalizedItems) {
       const item = menuMap.get(reqItem.menu_item_id)!;
       const lineTotal = item.price * reqItem.quantity;
       calculatedTotal += lineTotal;
@@ -585,25 +599,13 @@ customerOrdersRouter.post(
       );
     }
 
-    const itemsWithOrderId = orderItemsToInsert.map((i) => ({
-      ...i,
-      order_id: createdOrder.id,
-    }));
+    const insertedItems = await ensureOrderItemsRecorded(
+      adminClient,
+      createdOrder.id,
+      orderItemsToInsert
+    );
 
-    const { data: insertedItems, error: itemsErr } = await adminClient
-      .from('order_items')
-      .insert(itemsWithOrderId)
-      .select('*');
-
-    if (itemsErr) {
-      await adminClient.from('orders').delete().eq('id', createdOrder.id);
-      return c.json(
-        { success: false, error: { code: 'ORDER_ITEMS_FAILED', message: 'Failed to record order items' } },
-        500
-      );
-    }
-
-    for (const reqItem of payload.items) {
+    for (const reqItem of normalizedItems) {
       const item = menuMap.get(reqItem.menu_item_id)!;
       if (item.track_inventory) {
         const lockedByCaller = myLockMap.get(item.id) || 0;
@@ -706,7 +708,7 @@ customerOrdersRouter.post(
       success: true,
       data: {
         ...result.order,
-        items: result.order.order_items || [],
+        items: sanitizeReceiptItems(result.order.order_items || [], result.order.subtotal ?? result.order.total),
         ...(result.alreadyPaid ? { is_already_paid: true } : {}),
       },
     });
@@ -789,7 +791,10 @@ customerOrdersRouter.get('/intent-status/:razorpayOrderId', async (c) => {
         paid: true,
         order: {
           ...reconciled.order,
-          items: reconciled.order.order_items || [],
+          items: sanitizeReceiptItems(
+            reconciled.order.order_items || [],
+            reconciled.order.subtotal ?? reconciled.order.total
+          ),
         },
       },
     });
@@ -818,7 +823,7 @@ customerOrdersRouter.post('/reconcile-pending', async (c) => {
       recovered_count: recovered.length,
       orders: recovered.map((o: any) => ({
         ...o,
-        items: o.order_items || [],
+        items: sanitizeReceiptItems(o.order_items || [], o.subtotal ?? o.total),
       })),
     },
   });
@@ -861,7 +866,7 @@ customerOrdersRouter.get('/me', async (c) => {
   const formatted = validOrders.map((o: any) => ({
     ...o,
     order_stage: o.order_stage === 'COLLECTED' || o.order_status === 'completed' || o.order_status === 'COLLECTED' ? 'COLLECTED' : 'ORDER_PLACED',
-    items: o.order_items || [],
+    items: sanitizeReceiptItems(o.order_items || [], o.subtotal ?? o.total),
   }));
 
   return c.json({ success: true, data: formatted });
@@ -1386,7 +1391,7 @@ customerOrdersRouter.get('/:id', async (c) => {
     data: {
       ...order,
       order_stage: order.order_stage === 'COLLECTED' || order.order_status === 'completed' || order.order_status === 'COLLECTED' ? 'COLLECTED' : 'ORDER_PLACED',
-      items: order.order_items || [],
+      items: sanitizeReceiptItems(order.order_items || [], order.subtotal ?? order.total),
     },
   });
 });
@@ -1447,7 +1452,7 @@ customerOrdersRouter.get('/:id/receipt', async (c) => {
         email: user.email,
         account_type: profile.account_type || 'student',
       },
-      items: order.order_items || [],
+      items: sanitizeReceiptItems(order.order_items || [], order.subtotal ?? order.total),
       canteen: {
         name: 'Cafteria College Canteen',
         campus: 'Campus Main Facility',
