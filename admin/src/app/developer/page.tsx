@@ -1363,13 +1363,16 @@ export default function DeveloperPage() {
                         <HardDrive className="h-4 w-4 text-[#F47721]" />
                         <span className="text-xs font-bold text-[#252525]">Storage Provider</span>
                       </div>
-                      <span className="rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-bold text-blue-700 uppercase">
-                        {healthData?.services?.storage_provider?.provider ?? 'Supabase'}
+                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${healthData?.services?.storage_provider?.status === 'configured'
+                        ? 'bg-blue-50 border-blue-200 text-blue-700'
+                        : 'bg-amber-50 border-amber-200 text-amber-700'
+                        }`}>
+                        {healthData?.services?.storage_provider?.provider ?? 'r2'}
                       </span>
                     </div>
                     <div className="text-[11px] text-[#666666] space-y-1">
-                      <p>Asset bucket uploads verified</p>
-                      <p>Presigned URL dispatch active</p>
+                      <p>Bucket: <strong>{healthData?.services?.storage_provider?.bucket || 'Not set'}</strong></p>
+                      <p>Public CDN: <strong>{healthData?.services?.storage_provider?.public_url || 'Worker Media Proxy'}</strong></p>
                     </div>
                   </div>
 

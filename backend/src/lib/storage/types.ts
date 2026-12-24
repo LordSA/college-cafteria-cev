@@ -1,4 +1,4 @@
-export type StorageProviderType = 'supabase' | 'r2';
+export type StorageProviderType = 'r2' | 'supabase';
 
 export interface UploadAuthParams {
   fileType: 'food_image' | 'profile_image';
@@ -32,6 +32,21 @@ export interface ObjectMetadata {
   lastModified?: string;
 }
 
+export interface DirectUploadParams {
+  objectKey: string;
+  body: ArrayBuffer | Uint8Array;
+  contentType: string;
+  cacheControl?: string;
+}
+
+export interface StoredObjectData {
+  body: ReadableStream | Uint8Array | null;
+  contentType: string;
+  cacheControl?: string;
+  etag?: string;
+  contentLength?: number;
+}
+
 export interface IStorageProvider {
   readonly providerName: StorageProviderType;
   createUploadAuthorization(
@@ -43,4 +58,6 @@ export interface IStorageProvider {
   getDisplayUrl(params: DisplayUrlParams): Promise<string>;
   deleteObject(bucket: string, objectKey: string): Promise<boolean>;
   verifyObject(bucket: string, objectKey: string): Promise<ObjectMetadata | null>;
+  putObject?(params: DirectUploadParams): Promise<boolean>;
+  getObject?(objectKey: string): Promise<StoredObjectData | null>;
 }

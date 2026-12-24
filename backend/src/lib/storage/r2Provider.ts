@@ -1,4 +1,10 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
+import {
+  S3Client,
+  PutObjectCommand,
+  DeleteObjectCommand,
+  HeadObjectCommand,
+  GetObjectCommand,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { Env } from '../../types/env';
 import type {
@@ -7,18 +13,17 @@ import type {
   UploadAuthResult,
   DisplayUrlParams,
   ObjectMetadata,
+  DirectUploadParams,
+  StoredObjectData,
 } from './types';
 
 const ALLOWED_MIME_TYPES = new Map<string, string>([
-  ['image/jpeg', 'jpg'],
-  ['image/jpg', 'jpg'],
-  ['image/png', 'png'],
   ['image/webp', 'webp'],
-  ['image/avif', 'avif'],
 ]);
 
-const MAX_FOOD_IMAGE_SIZE = 5 * 1024 * 1024;
-const MAX_PROFILE_IMAGE_SIZE = 2 * 1024 * 1024;
+const MAX_FOOD_IMAGE_SIZE = 2 * 1024 * 1024;
+const MAX_PROFILE_IMAGE_SIZE = 1 * 1024 * 1024;
+const DEFAULT_R2_BUCKET = 'cafeteriacev';
 
 export class R2StorageProvider implements IStorageProvider {
   readonly providerName = 'r2' as const;
@@ -42,6 +47,15 @@ export class R2StorageProvider implements IStorageProvider {
         },
       });
     }
+  }
+
+  private getBucketName(fallbackBucket?: string): string {
+    return (
+      this.env?.R2_BUCKET_NAME ||
+      (fallbackBucket && fallbackBucket !== 'food-images' && fallbackBucket !== 'profile-images'
+        ? fallbackBucket
+        : DEFAULT_R2_BUCKET)
+    );
   }
 
   assertConfigured(): void {
@@ -86,7 +100,7 @@ export class R2StorageProvider implements IStorageProvider {
       return {
         success: false,
         code: 'INVALID_MIME_TYPE',
-        message: 'Unsupported image type. Allowed: image/jpeg, image/png, image/webp, image/avif',
+        message: 'Unsupported image type. All uploads must be converted to image/webp',
         statusCode: 400,
       };
     }
@@ -108,9 +122,17 @@ export class R2StorageProvider implements IStorageProvider {
         ? `food/${randomId}.${extension}`
         : `profiles/${params.userId}/${randomId}.${extension}`;
 
-    const bucket = this.env?.R2_BUCKET_NAME || 'cafteria-assets';
+    const bucket = this.getBucketName();
 
     if (!this.client || !this.env?.R2_BUCKET_NAME) {
+      if ((this.env?.ENVIRONMENT || 'development') === 'production') {
+        return {
+          success: false,
+          code: 'CONFIG_ERROR',
+          message: 'Cloudflare R2 client is not configured',
+          statusCode: 500,
+        };
+      }
       const mockUploadUrl = `http://localhost:8787/api/v1/uploads/mock-sink?key=${encodeURIComponent(
         objectKey
       )}&bucket=${bucket}`;
@@ -132,7 +154,7 @@ export class R2StorageProvider implements IStorageProvider {
       const command = new PutObjectCommand({
         Bucket: bucket,
         Key: objectKey,
-        ContentType: params.contentType,
+        ContentType: 'image/webp',
       });
 
       const uploadUrl = await getSignedUrl(this.client, command, { expiresIn: 300 });
@@ -146,7 +168,7 @@ export class R2StorageProvider implements IStorageProvider {
           public_url: await this.getDisplayUrl({ objectKey, fileType: params.fileType }),
           method: 'PUT',
           headers: {
-            'Content-Type': params.contentType,
+            'Content-Type': 'image/webp',
           },
           expires_in: 300,
           provider: 'r2',
@@ -162,23 +184,69 @@ export class R2StorageProvider implements IStorageProvider {
     }
   }
 
+  async putObject(params: DirectUploadParams): Promise<boolean> {
+    if (!this.client) return false;
+    try {
+      const command = new PutObjectCommand({
+        Bucket: this.getBucketName(),
+        Key: params.objectKey,
+        Body: params.body instanceof Uint8Array ? params.body : new Uint8Array(params.body),
+        ContentType: params.contentType,
+        CacheControl: params.cacheControl || 'public, max-age=31536000, immutable',
+      });
+      await this.client.send(command);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async getObject(objectKey: string): Promise<StoredObjectData | null> {
+    if (!this.client || !objectKey) return null;
+    try {
+      const cleanKey = objectKey.startsWith('/') ? objectKey.slice(1) : objectKey;
+      const command = new GetObjectCommand({
+        Bucket: this.getBucketName(),
+        Key: cleanKey,
+      });
+      const response = await this.client.send(command);
+      const bodyStream =
+        response.Body && typeof (response.Body as any).transformToWebStream === 'function'
+          ? ((response.Body as any).transformToWebStream() as ReadableStream)
+          : ((response.Body as any) ?? null);
+      return {
+        body: bodyStream,
+        contentType: response.ContentType || 'image/webp',
+        cacheControl: response.CacheControl,
+        etag: response.ETag,
+        contentLength: response.ContentLength,
+      };
+    } catch {
+      return null;
+    }
+  }
+
   async getDisplayUrl(params: DisplayUrlParams): Promise<string> {
     if (!params.objectKey) return '';
     if (params.objectKey.startsWith('http://') || params.objectKey.startsWith('https://')) {
       return params.objectKey;
     }
-    const baseUrl = this.env?.R2_PUBLIC_URL || 'https://images.cafteria.local';
-    const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
     const cleanKey = params.objectKey.startsWith('/') ? params.objectKey.slice(1) : params.objectKey;
+    const baseUrl = this.env?.R2_PUBLIC_URL;
+    if (!baseUrl) {
+      return `/api/v1/uploads/media/${cleanKey}`;
+    }
+    const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
     return `${cleanBase}/${cleanKey}`;
   }
 
   async deleteObject(bucket: string, objectKey: string): Promise<boolean> {
-    if (!this.client) return false;
+    if (!this.client || !objectKey) return false;
     try {
+      const cleanKey = objectKey.startsWith('/') ? objectKey.slice(1) : objectKey;
       const command = new DeleteObjectCommand({
-        Bucket: bucket,
-        Key: objectKey,
+        Bucket: this.getBucketName(bucket),
+        Key: cleanKey,
       });
       await this.client.send(command);
       return true;
@@ -188,15 +256,16 @@ export class R2StorageProvider implements IStorageProvider {
   }
 
   async verifyObject(bucket: string, objectKey: string): Promise<ObjectMetadata | null> {
-    if (!this.client) return null;
+    if (!this.client || !objectKey) return null;
     try {
+      const cleanKey = objectKey.startsWith('/') ? objectKey.slice(1) : objectKey;
       const command = new HeadObjectCommand({
-        Bucket: bucket,
-        Key: objectKey,
+        Bucket: this.getBucketName(bucket),
+        Key: cleanKey,
       });
       const response = await this.client.send(command);
       return {
-        key: objectKey,
+        key: cleanKey,
         size: response.ContentLength || 0,
         contentType: response.ContentType,
         lastModified: response.LastModified?.toISOString(),

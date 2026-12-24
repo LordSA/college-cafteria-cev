@@ -623,8 +623,16 @@ adminRouter.get('/system/health', requireDeveloper, async (c) => {
           latency_ms: rzpLatency,
         },
         storage_provider: {
-          provider: c.env.STORAGE_PROVIDER || 'supabase',
-          status: 'configured',
+          provider: (c.env.STORAGE_PROVIDER || 'r2').toLowerCase(),
+          bucket: c.env.R2_BUCKET_NAME || null,
+          public_url: c.env.R2_PUBLIC_URL || null,
+          status:
+            c.env.R2_ACCOUNT_ID &&
+            c.env.R2_ACCESS_KEY_ID &&
+            c.env.R2_SECRET_ACCESS_KEY &&
+            c.env.R2_BUCKET_NAME
+              ? 'configured'
+              : 'unconfigured',
         },
         smtp_mailer: {
           configured: smtpConfigured,

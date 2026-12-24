@@ -4,7 +4,28 @@ import { z } from 'zod';
 import type { Env, AuthContextVariables } from '../types/env';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient, verifySupabaseToken } from '../lib/supabase';
-import { getPublicImageUrl } from '../lib/storage';
+import { getPublicImageUrl, getStorageProvider } from '../lib/storage';
+
+function extractR2RelativeKey(imageKey: string | null | undefined, env?: Env): string | null {
+  if (!imageKey) return null;
+  if (!imageKey.startsWith('http://') && !imageKey.startsWith('https://')) {
+    return imageKey.startsWith('/') ? imageKey.slice(1) : imageKey;
+  }
+  const publicBase = env?.R2_PUBLIC_URL?.replace(/\/+$/, '');
+  if (publicBase && imageKey.startsWith(`${publicBase}/`)) {
+    return imageKey.slice(publicBase.length + 1);
+  }
+  return null;
+}
+
+async function deleteObsoleteFoodImage(imageKey: string | null | undefined, env: Env): Promise<void> {
+  const relativeKey = extractR2RelativeKey(imageKey, env);
+  if (!relativeKey || !relativeKey.startsWith('food/')) return;
+  try {
+    const provider = getStorageProvider(env);
+    await provider.deleteObject(env.R2_BUCKET_NAME || 'cafeteriacev', relativeKey);
+  } catch {}
+}
 
 const MenuItemCreateSchema = z.object({
   category_id: z.string().uuid('Invalid category ID format'),
@@ -311,6 +332,18 @@ adminMenuRouter.patch(
       }
     }
 
+    let previousImageKey: string | null = null;
+    if (payload.image_key !== undefined) {
+      const { data: currentItem } = await adminClient
+        .from('menu_items')
+        .select('image_key')
+        .eq('id', id)
+        .maybeSingle();
+      if (currentItem?.image_key && currentItem.image_key !== payload.image_key) {
+        previousImageKey = currentItem.image_key;
+      }
+    }
+
     const { data, error } = await adminClient
       .from('menu_items')
       .update(updateFields)
@@ -330,6 +363,10 @@ adminMenuRouter.patch(
         { success: false, error: { code: 'NOT_FOUND', message: 'Menu item not found' } },
         404
       );
+    }
+
+    if (previousImageKey) {
+      await deleteObsoleteFoodImage(previousImageKey, c.env);
     }
 
     return c.json({
@@ -377,6 +414,10 @@ adminMenuRouter.delete('/:id', requireRole(['developer', 'admin', 'staff']), asy
         { success: false, error: { code: 'NOT_FOUND', message: 'Menu item not found' } },
         404
       );
+    }
+
+    if (data.image_key) {
+      await deleteObsoleteFoodImage(data.image_key, c.env);
     }
 
     return c.json({

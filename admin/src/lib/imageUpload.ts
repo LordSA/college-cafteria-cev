@@ -1,9 +1,10 @@
 const IMAGE_EXTENSION_PATTERN = /\.(jpe?g|png|webp|avif|gif|bmp|svg|tiff?|ico|heic|heif)$/i;
-const DEFAULT_MAX_DIMENSION = 1200;
-const DEFAULT_TARGET_BYTES = 350 * 1024;
+const DEFAULT_MAX_DIMENSION = 1080;
+const DEFAULT_TARGET_BYTES = 160 * 1024;
 const MAX_INPUT_BYTES = 25 * 1024 * 1024;
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-const QUALITY_STEPS = [0.86, 0.8, 0.74, 0.68];
+const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+const QUALITY_STEPS = [0.84, 0.76, 0.68, 0.6, 0.52];
+const DIMENSION_FACTORS = [1, 0.82, 0.65];
 
 interface DecodedImage {
   width: number;
@@ -90,27 +91,45 @@ export async function convertAndOptimizeToWebp(
   const decoded = await decodeImage(file);
 
   try {
-    const scale = Math.min(1, maxDimension / Math.max(decoded.width, decoded.height, 1));
-    const targetWidth = Math.max(1, Math.round(decoded.width * scale));
-    const targetHeight = Math.max(1, Math.round(decoded.height * scale));
+    const baseScale = Math.min(1, maxDimension / Math.max(decoded.width, decoded.height, 1));
+    let smallestBlob: Blob | null = null;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = targetWidth;
-    canvas.height = targetHeight;
+    for (const dimFactor of DIMENSION_FACTORS) {
+      const effectiveScale = baseScale * dimFactor;
+      const targetWidth = Math.max(1, Math.round(decoded.width * effectiveScale));
+      const targetHeight = Math.max(1, Math.round(decoded.height * effectiveScale));
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new Error('Unable to initialize image optimizer');
+      const canvas = document.createElement('canvas');
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Unable to initialize image optimizer');
+      }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      decoded.draw(ctx, targetWidth, targetHeight);
+
+      for (const quality of QUALITY_STEPS) {
+        const candidate = await encodeCanvasToWebp(canvas, quality);
+        if (!smallestBlob || candidate.size < smallestBlob.size) {
+          smallestBlob = candidate;
+        }
+        if (candidate.size <= targetMaxBytes) {
+          smallestBlob = candidate;
+          break;
+        }
+      }
+
+      if (smallestBlob && smallestBlob.size <= targetMaxBytes) {
+        break;
+      }
     }
 
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    decoded.draw(ctx, targetWidth, targetHeight);
-
-    let bestBlob = await encodeCanvasToWebp(canvas, QUALITY_STEPS[0] ?? 0.86);
-    for (const quality of QUALITY_STEPS.slice(1)) {
-      if (bestBlob.size <= targetMaxBytes) break;
-      bestBlob = await encodeCanvasToWebp(canvas, quality);
+    if (!smallestBlob) {
+      throw new Error('Failed to encode WebP image');
     }
 
     const canReuseOriginalWebp =
@@ -118,19 +137,60 @@ export async function convertAndOptimizeToWebp(
       decoded.width <= maxDimension &&
       decoded.height <= maxDimension &&
       file.size <= targetMaxBytes &&
-      file.size <= bestBlob.size;
+      file.size <= smallestBlob.size;
 
     if (canReuseOriginalWebp) {
       return file;
     }
 
-    return new File([bestBlob], getWebpFilename(file.name), {
+    return new File([smallestBlob], getWebpFilename(file.name), {
       type: 'image/webp',
       lastModified: Date.now(),
     });
   } finally {
     decoded.cleanup();
   }
+}
+
+async function uploadViaDirectEndpoint(
+  optimizedFile: File,
+  accessToken: string,
+  apiBaseUrl: string,
+  fileType: 'food_image' | 'profile_image'
+): Promise<{
+  imageKey: string;
+  previewUrl: string;
+  originalBytes: number;
+  compressedBytes: number;
+}> {
+  const formData = new FormData();
+  formData.append('file', optimizedFile, optimizedFile.name);
+  formData.append('file_type', fileType);
+
+  const directRes = await fetch(`${apiBaseUrl}/api/v1/uploads/direct`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: formData,
+  });
+
+  const directBody = await directRes.json();
+  if (!directRes.ok || !directBody.success) {
+    throw new Error(directBody.error?.message || `Direct R2 upload failed (HTTP ${directRes.status})`);
+  }
+
+  const key = directBody.data?.object_key || directBody.data?.key;
+  if (!key) {
+    throw new Error('Storage upload succeeded without returning object key');
+  }
+
+  return {
+    imageKey: key,
+    previewUrl: URL.createObjectURL(optimizedFile),
+    originalBytes: optimizedFile.size,
+    compressedBytes: optimizedFile.size,
+  };
 }
 
 export async function uploadOptimizedFoodImage(
@@ -140,10 +200,13 @@ export async function uploadOptimizedFoodImage(
 ): Promise<{
   imageKey: string;
   previewUrl: string;
+  originalBytes: number;
+  compressedBytes: number;
 }> {
+  const originalBytes = file.size;
   const optimizedFile = await convertAndOptimizeToWebp(file);
   if (optimizedFile.size > MAX_UPLOAD_BYTES) {
-    throw new Error('Optimized WebP image exceeds 5MB limit');
+    throw new Error('Optimized WebP image exceeds 2MB limit');
   }
 
   const presignRes = await fetch(`${apiBaseUrl}/api/v1/uploads/presign`, {
@@ -168,24 +231,43 @@ export async function uploadOptimizedFoodImage(
 
   const uploadUrl = presignBody.data?.uploadUrl || presignBody.data?.upload_url;
   const key = presignBody.data?.key || presignBody.data?.object_key;
-  const publicUrl = presignBody.data?.publicUrl || presignBody.data?.public_url;
   const signedHeaders = presignBody.data?.headers as Record<string, string> | undefined;
 
-  const uploadRes = await fetch(uploadUrl, {
-    method: 'PUT',
-    headers: {
-      ...signedHeaders,
-      'Content-Type': 'image/webp',
-    },
-    body: optimizedFile,
-  });
+  let presignedSucceeded = false;
+  if (uploadUrl) {
+    try {
+      const uploadRes = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: {
+          ...signedHeaders,
+          'Content-Type': 'image/webp',
+        },
+        body: optimizedFile,
+      });
+      presignedSucceeded = uploadRes.ok;
+    } catch {
+      presignedSucceeded = false;
+    }
+  }
 
-  if (!uploadRes.ok) {
-    throw new Error(`Upload to storage bucket failed (HTTP ${uploadRes.status})`);
+  if (!presignedSucceeded) {
+    const fallbackResult = await uploadViaDirectEndpoint(
+      optimizedFile,
+      accessToken,
+      apiBaseUrl,
+      'food_image'
+    );
+    return {
+      ...fallbackResult,
+      originalBytes,
+      compressedBytes: optimizedFile.size,
+    };
   }
 
   return {
-    imageKey: publicUrl || key,
+    imageKey: key,
     previewUrl: URL.createObjectURL(optimizedFile),
+    originalBytes,
+    compressedBytes: optimizedFile.size,
   };
 }

@@ -54,14 +54,24 @@ describe('Storage Provider & Security Test Suite', () => {
     vi.restoreAllMocks();
   });
 
-  it('defaults to SupabaseStorageProvider when STORAGE_PROVIDER is unset or "supabase"', () => {
-    const providerDefault = getStorageProvider({});
-    expect(providerDefault.providerName).toBe('supabase');
-    expect(providerDefault).toBeInstanceOf(SupabaseStorageProvider);
+  it('defaults to R2StorageProvider when STORAGE_PROVIDER is unset and requires R2 credentials', () => {
+    expect(() => getStorageProvider({})).toThrowError(
+      /Cloudflare R2 storage provider is missing required credentials/
+    );
 
-    const providerExplicit = getStorageProvider({ STORAGE_PROVIDER: 'supabase' });
-    expect(providerExplicit.providerName).toBe('supabase');
-    expect(providerExplicit).toBeInstanceOf(SupabaseStorageProvider);
+    const providerExplicitSupabase = getStorageProvider({ STORAGE_PROVIDER: 'supabase' });
+    expect(providerExplicitSupabase.providerName).toBe('supabase');
+    expect(providerExplicitSupabase).toBeInstanceOf(SupabaseStorageProvider);
+
+    const r2Env: Env = {
+      R2_ACCOUNT_ID: 'acc-123',
+      R2_ACCESS_KEY_ID: 'key-123',
+      R2_SECRET_ACCESS_KEY: 'sec-123',
+      R2_BUCKET_NAME: 'cafeteriacev',
+    };
+    const providerDefaultR2 = getStorageProvider(r2Env);
+    expect(providerDefaultR2.providerName).toBe('r2');
+    expect(providerDefaultR2).toBeInstanceOf(R2StorageProvider);
   });
 
   it('selects R2StorageProvider when STORAGE_PROVIDER="r2" and credentials are provided', () => {
@@ -147,11 +157,17 @@ describe('Storage Provider & Security Test Suite', () => {
     }
   });
 
-  it('rejects forbidden MIME types', async () => {
-    const provider = new SupabaseStorageProvider({});
+  it('rejects non-WebP MIME types on R2StorageProvider', async () => {
+    const provider = new R2StorageProvider({
+      STORAGE_PROVIDER: 'r2',
+      R2_ACCOUNT_ID: 'acc-123',
+      R2_ACCESS_KEY_ID: 'key-123',
+      R2_SECRET_ACCESS_KEY: 'sec-123',
+      R2_BUCKET_NAME: 'cafeteriacev',
+    });
     const result = await provider.createUploadAuthorization({
       fileType: 'food_image',
-      contentType: 'application/pdf',
+      contentType: 'image/png',
       fileSize: 1024,
       userId: 'adm-100',
       isAdmin: true,
@@ -164,12 +180,18 @@ describe('Storage Provider & Security Test Suite', () => {
     }
   });
 
-  it('rejects oversized food image files exceeding 5MB', async () => {
-    const provider = new SupabaseStorageProvider({});
+  it('rejects oversized food image files exceeding 2MB on R2StorageProvider', async () => {
+    const provider = new R2StorageProvider({
+      STORAGE_PROVIDER: 'r2',
+      R2_ACCOUNT_ID: 'acc-123',
+      R2_ACCESS_KEY_ID: 'key-123',
+      R2_SECRET_ACCESS_KEY: 'sec-123',
+      R2_BUCKET_NAME: 'cafeteriacev',
+    });
     const result = await provider.createUploadAuthorization({
       fileType: 'food_image',
-      contentType: 'image/jpeg',
-      fileSize: 6 * 1024 * 1024,
+      contentType: 'image/webp',
+      fileSize: 3 * 1024 * 1024,
       userId: 'adm-100',
       isAdmin: true,
     });
@@ -181,12 +203,18 @@ describe('Storage Provider & Security Test Suite', () => {
     }
   });
 
-  it('rejects oversized profile image files exceeding 2MB', async () => {
-    const provider = new SupabaseStorageProvider({});
+  it('rejects oversized profile image files exceeding 1MB on R2StorageProvider', async () => {
+    const provider = new R2StorageProvider({
+      STORAGE_PROVIDER: 'r2',
+      R2_ACCOUNT_ID: 'acc-123',
+      R2_ACCESS_KEY_ID: 'key-123',
+      R2_SECRET_ACCESS_KEY: 'sec-123',
+      R2_BUCKET_NAME: 'cafeteriacev',
+    });
     const result = await provider.createUploadAuthorization({
       fileType: 'profile_image',
       contentType: 'image/webp',
-      fileSize: 3 * 1024 * 1024,
+      fileSize: 1.5 * 1024 * 1024,
       userId: 'usr-200',
       isAdmin: false,
     });
@@ -198,47 +226,61 @@ describe('Storage Provider & Security Test Suite', () => {
     }
   });
 
-  it('resolves public image URL appropriately for both Supabase and R2', () => {
-    const supabaseUrl = getPublicImageUrl('food/dosa.jpg', {
-      STORAGE_PROVIDER: 'supabase',
-      SUPABASE_URL: 'https://test.supabase.co',
-    });
-    expect(supabaseUrl).toBe('https://test.supabase.co/storage/v1/object/public/food-images/food/dosa.jpg');
-
-    const r2Url = getPublicImageUrl('food/dosa.jpg', {
+  it('resolves public image URL appropriately for R2 relative keys, Worker proxy fallback, and legacy HTTP URLs', () => {
+    const r2CustomDomain = getPublicImageUrl('food/dosa.webp', {
       STORAGE_PROVIDER: 'r2',
-      R2_PUBLIC_URL: 'https://cdn.cafteria.app',
+      R2_PUBLIC_URL: 'https://storage.shibili.xyz',
     });
-    expect(r2Url).toBe('https://cdn.cafteria.app/food/dosa.jpg');
+    expect(r2CustomDomain).toBe('https://storage.shibili.xyz/food/dosa.webp');
+
+    const r2WorkerFallback = getPublicImageUrl('food/dosa.webp', {});
+    expect(r2WorkerFallback).toBe('/api/v1/uploads/media/food/dosa.webp');
+
+    const legacyUrl = getPublicImageUrl('https://tfwodhnfxcynnjqvpbsy.supabase.co/storage/v1/object/public/food-images/food/dosa.png', {
+      STORAGE_PROVIDER: 'r2',
+      R2_PUBLIC_URL: 'https://storage.shibili.xyz',
+    });
+    expect(legacyUrl).toBe('https://tfwodhnfxcynnjqvpbsy.supabase.co/storage/v1/object/public/food-images/food/dosa.png');
   });
 
-  it('POST /api/v1/uploads/presign maintains unified API contract across providers', async () => {
+  it('POST /api/v1/uploads/presign returns R2 upload contract with WebP object key', async () => {
     vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
       success: true,
       user: mockAdminUser,
       profile: mockAdminProfile,
     });
 
-    const res = await app.request('/api/v1/uploads/presign', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer admin-token',
+    const res = await app.request(
+      '/api/v1/uploads/presign',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer admin-token',
+        },
+        body: JSON.stringify({
+          file_type: 'food_image',
+          content_type: 'image/webp',
+          file_size: 1024 * 120,
+        }),
       },
-      body: JSON.stringify({
-        file_type: 'food_image',
-        content_type: 'image/webp',
-        file_size: 1024 * 200,
-      }),
-    });
+      {
+        STORAGE_PROVIDER: 'r2',
+        R2_ACCOUNT_ID: 'acc-123',
+        R2_ACCESS_KEY_ID: 'key-123',
+        R2_SECRET_ACCESS_KEY: 'sec-123',
+        R2_BUCKET_NAME: 'cafeteriacev',
+        R2_PUBLIC_URL: 'https://storage.shibili.xyz',
+      } as Env
+    );
 
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
     expect(body.data).toHaveProperty('upload_url');
-    expect(body.data).toHaveProperty('object_key');
-    expect(body.data).toHaveProperty('bucket', 'food-images');
-    expect(body.data).toHaveProperty('provider', 'supabase');
+    expect(body.data.object_key).toMatch(/^food\/.*\.webp$/);
+    expect(body.data).toHaveProperty('bucket', 'cafeteriacev');
+    expect(body.data).toHaveProperty('provider', 'r2');
     expect(body.data).toHaveProperty('method', 'PUT');
     expect(body.data).toHaveProperty('expires_in', 300);
   });
@@ -257,7 +299,7 @@ describe('Storage Provider & Security Test Suite', () => {
         Authorization: 'Bearer customer-token',
       },
       body: JSON.stringify({
-        object_key: 'profiles/usr-attacker-victim/malicious.jpg',
+        object_key: 'profiles/usr-attacker-victim/malicious.webp',
         file_type: 'profile_image',
       }),
     });
@@ -274,16 +316,27 @@ describe('Storage Provider & Security Test Suite', () => {
       profile: mockCustomerProfile,
     });
 
-    const res = await app.request('/api/v1/uploads/avatar', {
-      headers: {
-        Authorization: 'Bearer customer-token',
+    const res = await app.request(
+      '/api/v1/uploads/avatar',
+      {
+        headers: {
+          Authorization: 'Bearer customer-token',
+        },
       },
-    });
+      {
+        STORAGE_PROVIDER: 'r2',
+        R2_ACCOUNT_ID: 'acc-123',
+        R2_ACCESS_KEY_ID: 'key-123',
+        R2_SECRET_ACCESS_KEY: 'sec-123',
+        R2_BUCKET_NAME: 'cafeteriacev',
+        R2_PUBLIC_URL: 'https://storage.shibili.xyz',
+      } as Env
+    );
 
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
     expect(body.data.avatar_key).toBe('profiles/usr-200/avatar.jpg');
-    expect(body.data.display_url).toBeTruthy();
+    expect(body.data.display_url).toBe('https://storage.shibili.xyz/profiles/usr-200/avatar.jpg');
   });
 });

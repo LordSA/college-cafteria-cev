@@ -95,6 +95,7 @@ export default function AdminMenuPage() {
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imageUploadError, setImageUploadError] = useState<string | null>(null);
+  const [imageUploadStats, setImageUploadStats] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
 
@@ -127,6 +128,7 @@ export default function AdminMenuPage() {
   const [editPreviewImageUrl, setEditPreviewImageUrl] = useState<string | null>(null);
   const [editUploadingImage, setEditUploadingImage] = useState(false);
   const [editImageUploadError, setEditImageUploadError] = useState<string | null>(null);
+  const [editImageUploadStats, setEditImageUploadStats] = useState<string | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const editFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -210,15 +212,24 @@ export default function AdminMenuPage() {
 
     setUploadingImage(true);
     setImageUploadError(null);
+    setImageUploadStats(null);
 
     try {
-      const { imageKey, previewUrl } = await uploadOptimizedFoodImage(
+      const { imageKey, previewUrl, originalBytes, compressedBytes } = await uploadOptimizedFoodImage(
         file,
         session.access_token,
         API_BASE_URL || ''
       );
+      if (previewImageUrl && previewImageUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(previewImageUrl);
+      }
       setUploadedImageKey(imageKey);
       setPreviewImageUrl(previewUrl);
+      const kb = Math.max(1, Math.round(compressedBytes / 1024));
+      const savedPct = originalBytes > compressedBytes
+        ? Math.round(((originalBytes - compressedBytes) / originalBytes) * 100)
+        : 0;
+      setImageUploadStats(savedPct > 0 ? `WebP • ${kb} KB (${savedPct}% smaller)` : `WebP • ${kb} KB`);
     } catch (err: any) {
       setImageUploadError(err.message || 'Image upload failed');
     } finally {
@@ -273,6 +284,7 @@ export default function AdminMenuPage() {
       setLowStockThreshold(5);
       setUploadedImageKey(null);
       setPreviewImageUrl(null);
+      setImageUploadStats(null);
       setShowAddForm(false);
       setSuccess('Menu item created successfully.');
       setTimeout(() => setSuccess(null), 3000);
@@ -356,6 +368,7 @@ export default function AdminMenuPage() {
     setEditUploadedImageKey(item.image_key);
     setEditPreviewImageUrl(item.image_url);
     setEditImageUploadError(null);
+    setEditImageUploadStats(null);
   };
 
   const handleEditImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -369,15 +382,24 @@ export default function AdminMenuPage() {
 
     setEditUploadingImage(true);
     setEditImageUploadError(null);
+    setEditImageUploadStats(null);
 
     try {
-      const { imageKey, previewUrl } = await uploadOptimizedFoodImage(
+      const { imageKey, previewUrl, originalBytes, compressedBytes } = await uploadOptimizedFoodImage(
         file,
         session.access_token,
         API_BASE_URL || ''
       );
+      if (editPreviewImageUrl && editPreviewImageUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(editPreviewImageUrl);
+      }
       setEditUploadedImageKey(imageKey);
       setEditPreviewImageUrl(previewUrl);
+      const kb = Math.max(1, Math.round(compressedBytes / 1024));
+      const savedPct = originalBytes > compressedBytes
+        ? Math.round(((originalBytes - compressedBytes) / originalBytes) * 100)
+        : 0;
+      setEditImageUploadStats(savedPct > 0 ? `WebP • ${kb} KB (${savedPct}% smaller)` : `WebP • ${kb} KB`);
     } catch (err: any) {
       setEditImageUploadError(err.message || 'Image upload failed');
     } finally {
@@ -893,6 +915,11 @@ export default function AdminMenuPage() {
                               <p className="text-[11px] text-[#666666] leading-tight">
                                 Any image format (auto-converted to optimized WebP).
                               </p>
+                              {imageUploadStats && (
+                                <p className="text-[11px] text-[#269B62] font-medium">
+                                  {imageUploadStats}
+                                </p>
+                              )}
                               {uploadedImageKey && (
                                 <p className="text-[10px] text-[#269B62] font-mono truncate max-w-[200px]">
                                   {uploadedImageKey}
@@ -1679,6 +1706,11 @@ export default function AdminMenuPage() {
                                   Remove current image
                                 </button>
                               </div>
+                            )}
+                            {editImageUploadStats && (
+                              <p className="text-[11px] text-[#269B62] font-medium">
+                                {editImageUploadStats}
+                              </p>
                             )}
                             <p className="text-[11px] text-[#666666] leading-tight">
                               Any image format (auto-converted to optimized WebP).

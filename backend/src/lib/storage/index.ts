@@ -11,11 +11,7 @@ export { SupabaseStorageProvider } from './supabaseProvider';
 export { R2StorageProvider } from './r2Provider';
 
 export function getStorageProvider(env?: Env): IStorageProvider {
-  const provider = (env?.STORAGE_PROVIDER || 'supabase').toLowerCase() as StorageProviderType;
-
-  if (provider === 'supabase') {
-    return new SupabaseStorageProvider(env);
-  }
+  const provider = (env?.STORAGE_PROVIDER || 'r2').toLowerCase() as StorageProviderType;
 
   if (provider === 'r2') {
     const r2 = new R2StorageProvider(env);
@@ -23,7 +19,11 @@ export function getStorageProvider(env?: Env): IStorageProvider {
     return r2;
   }
 
-  throw new Error(`Unsupported storage provider: "${provider}". Expected "supabase" or "r2"`);
+  if (provider === 'supabase') {
+    return new SupabaseStorageProvider(env);
+  }
+
+  throw new Error(`Unsupported storage provider: "${provider}". Expected "r2" or "supabase"`);
 }
 
 export function getPublicImageUrl(objectKey: string, env?: Env): string {
@@ -32,11 +32,14 @@ export function getPublicImageUrl(objectKey: string, env?: Env): string {
     return objectKey;
   }
 
-  const provider = (env?.STORAGE_PROVIDER || 'supabase').toLowerCase();
+  const provider = (env?.STORAGE_PROVIDER || 'r2').toLowerCase();
   const cleanKey = objectKey.startsWith('/') ? objectKey.slice(1) : objectKey;
 
   if (provider === 'r2') {
-    const baseUrl = env?.R2_PUBLIC_URL || 'https://images.cafteria.local';
+    const baseUrl = env?.R2_PUBLIC_URL;
+    if (!baseUrl) {
+      return `/api/v1/uploads/media/${cleanKey}`;
+    }
     const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
     return `${cleanBase}/${cleanKey}`;
   }
