@@ -18,6 +18,47 @@ const OrderStatusUpdateSchema = z.object({
   ]),
 });
 
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+function resolveIstDayBoundsIso(dateParam: string): { startIso: string; endIso: string; date: string } | null {
+  const trimmed = dateParam.trim().toLowerCase();
+  let year: number;
+  let monthIdx: number;
+  let day: number;
+  let resolvedDate: string;
+
+  if (trimmed === 'today') {
+    const nowIst = new Date(Date.now() + IST_OFFSET_MS);
+    year = nowIst.getUTCFullYear();
+    monthIdx = nowIst.getUTCMonth();
+    day = nowIst.getUTCDate();
+    resolvedDate = nowIst.toISOString().slice(0, 10);
+  } else {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+    if (!match) return null;
+    year = Number(match[1]);
+    monthIdx = Number(match[2]) - 1;
+    day = Number(match[3]);
+    const check = new Date(Date.UTC(year, monthIdx, day));
+    if (
+      check.getUTCFullYear() !== year ||
+      check.getUTCMonth() !== monthIdx ||
+      check.getUTCDate() !== day
+    ) {
+      return null;
+    }
+    resolvedDate = trimmed;
+  }
+
+  const startMs = Date.UTC(year, monthIdx, day, 0, 0, 0, 0) - IST_OFFSET_MS;
+  const endMs = startMs + 24 * 60 * 60 * 1000 - 1;
+  return {
+    startIso: new Date(startMs).toISOString(),
+    endIso: new Date(endMs).toISOString(),
+    date: resolvedDate,
+  };
+}
+
 export const adminOrdersRouter = new Hono<{
   Bindings: Env;
   Variables: AuthContextVariables;
@@ -37,12 +78,31 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
 
   const stageFilter = c.req.query('stage') || c.req.query('status') || 'all';
   const search = c.req.query('search')?.trim();
+  const dateParam = c.req.query('date')?.trim();
   const limit = Math.min(Math.max(parseInt(c.req.query('limit') || '200', 10), 1), 1000);
   const offset = Math.max(parseInt(c.req.query('offset') || '0', 10), 0);
+
+  let dateRange: { startIso: string; endIso: string; date: string } | null = null;
+  if (dateParam && dateParam.toLowerCase() !== 'all') {
+    dateRange = resolveIstDayBoundsIso(dateParam);
+    if (!dateRange) {
+      return c.json(
+        {
+          success: false,
+          error: { code: 'INVALID_DATE', message: 'Expected date as "today" or YYYY-MM-DD' },
+        },
+        400
+      );
+    }
+  }
 
   let query = adminClient
     .from('orders')
     .select('*, order_items(*)');
+
+  if (dateRange) {
+    query = query.gte('created_at', dateRange.startIso).lte('created_at', dateRange.endIso);
+  }
 
   if (stageFilter !== 'all') {
     if (stageFilter === 'ORDER_PLACED') {
@@ -121,6 +181,7 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
       offset,
       count: formatted.length,
       total_items_count: totalItemsCount,
+      date: dateRange?.date || null,
     },
   });
 });

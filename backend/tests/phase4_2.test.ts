@@ -642,6 +642,46 @@ describe('Phase 4.2: Strict Order Stages, QR Lifecycle and Collection Flow', () 
     expect(body.data[0].order_stage).toBe('ORDER_PLACED');
   });
 
+  it('GET /api/v1/admin/orders filters IST calendar date bounds when date param is passed and rejects invalid dates', async () => {
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValue({
+      success: true,
+      user: mockAdminUser,
+      profile: mockAdminProfile,
+    });
+
+    const gteMock = vi.fn().mockReturnThis();
+    const lteMock = vi.fn().mockReturnThis();
+    const queryBuilder = {
+      select: vi.fn().mockReturnThis(),
+      gte: gteMock,
+      lte: lteMock,
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn().mockResolvedValue({
+        data: [],
+        error: null,
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue({
+      from: vi.fn().mockReturnValue(queryBuilder),
+    } as any);
+
+    const badRes = await app.request('/api/v1/admin/orders?date=2026-02-30', {
+      headers: { Authorization: 'Bearer valid-admin-token' },
+    });
+    expect(badRes.status).toBe(400);
+
+    const dateRes = await app.request('/api/v1/admin/orders?date=2026-12-20', {
+      headers: { Authorization: 'Bearer valid-admin-token' },
+    });
+
+    expect(dateRes.status).toBe(200);
+    expect(gteMock).toHaveBeenCalledWith('created_at', '2026-12-19T18:30:00.000Z');
+    expect(lteMock).toHaveBeenCalledWith('created_at', '2026-12-20T18:29:59.999Z');
+    const body = await dateRes.json();
+    expect(body.pagination.date).toBe('2026-12-20');
+  });
+
   it('GET /api/v1/orders/me returns order_stage for customer orders', async () => {
     vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
       success: true,

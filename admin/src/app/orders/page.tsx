@@ -18,6 +18,7 @@ import {
   ChevronDown,
   ChevronUp,
   Printer,
+  Calendar,
 } from 'lucide-react';
 
 interface OrderItem {
@@ -48,10 +49,30 @@ interface AdminOrder {
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+function getIstYmd(offsetDays = 0): string {
+  const istNow = new Date(Date.now() + IST_OFFSET_MS + offsetDays * 24 * 60 * 60 * 1000);
+  return istNow.toISOString().slice(0, 10);
+}
+
+function formatIstDateHeading(ymd: string): string {
+  const [y, m, d] = ymd.split('-').map(Number);
+  if (!y || !m || !d) return ymd;
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-IN', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
 export default function AdminOrdersPage() {
   const router = useRouter();
   const { adminUser, isUnauthorized, loading: authLoading, session, canManageOrders, role } = useAdminAuth();
+
+  const todayIstYmd = getIstYmd(0);
+  const yesterdayIstYmd = getIstYmd(-1);
 
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [totalItemsCount, setTotalItemsCount] = useState<number>(0);
@@ -59,6 +80,8 @@ export default function AdminOrdersPage() {
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [dateMode, setDateMode] = useState<'today' | 'custom'>('today');
+  const [selectedDate, setSelectedDate] = useState<string>(yesterdayIstYmd);
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -85,7 +108,8 @@ export default function AdminOrdersPage() {
 
     try {
       const url = new URL(`${API_BASE_URL}/api/v1/admin/orders`);
-      url.searchParams.set('limit', '500');
+      url.searchParams.set('limit', '1000');
+      url.searchParams.set('date', dateMode === 'today' ? 'today' : selectedDate);
       if (statusFilter !== 'all') {
         url.searchParams.set('stage', statusFilter);
       }
@@ -97,6 +121,7 @@ export default function AdminOrdersPage() {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
+        cache: 'no-store',
       });
 
       const data = await res.json();
@@ -117,7 +142,7 @@ export default function AdminOrdersPage() {
     } finally {
       setLoading(false);
     }
-  }, [session?.access_token, statusFilter, searchQuery]);
+  }, [session?.access_token, statusFilter, searchQuery, dateMode, selectedDate]);
 
   useEffect(() => {
     if (adminUser && !isUnauthorized) {
@@ -176,17 +201,71 @@ export default function AdminOrdersPage() {
                   Orders
                 </h1>
                 <p className="mt-1 text-xs text-[#666666]">
-                  Monitor incoming orders &bull; <span className="font-bold text-[#252525]">{orders.length}</span> orders &bull; <span className="font-bold text-[#F47721]">{totalItemsCount}</span> items total
+                  {dateMode === 'today'
+                    ? `Today's orders (${formatIstDateHeading(todayIstYmd)})`
+                    : `Past orders for ${formatIstDateHeading(selectedDate)}`}{' '}
+                  &bull; <span className="font-bold text-[#252525]">{orders.length}</span> orders &bull;{' '}
+                  <span className="font-bold text-[#F47721]">{totalItemsCount}</span> items total
                 </p>
               </div>
 
-              <button
-                onClick={loadOrders}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-xs self-start sm:self-auto"
-              >
-                <RefreshCw className="h-3.5 w-3.5 text-[#F47721]" />
-                <span>Refresh Queue</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <div className="inline-flex items-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setDateMode('today')}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${dateMode === 'today'
+                      ? 'bg-[#F47721] text-white shadow-xs'
+                      : 'text-[#666666] hover:text-[#252525]'
+                      }`}
+                  >
+                    Today
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDateMode('custom')}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${dateMode === 'custom'
+                      ? 'bg-[#F47721] text-white shadow-xs'
+                      : 'text-[#666666] hover:text-[#252525]'
+                      }`}
+                  >
+                    <Calendar className="h-3.5 w-3.5" />
+                    <span>Date Mode</span>
+                  </button>
+                </div>
+
+                {dateMode === 'custom' && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDate(yesterdayIstYmd)}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${selectedDate === yesterdayIstYmd
+                        ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
+                        : 'border-[#EEEEEE] bg-white text-[#666666] hover:text-[#252525]'
+                        }`}
+                    >
+                      Yesterday
+                    </button>
+                    <input
+                      type="date"
+                      value={selectedDate}
+                      max={todayIstYmd}
+                      onChange={(e) => {
+                        if (e.target.value) setSelectedDate(e.target.value);
+                      }}
+                      className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                    />
+                  </div>
+                )}
+
+                <button
+                  onClick={loadOrders}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-xs"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 text-[#F47721]" />
+                  <span>Refresh</span>
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -234,12 +313,34 @@ export default function AdminOrdersPage() {
             ) : orders.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center space-y-3">
                 <ReceiptText className="mx-auto h-8 w-8 text-[#888888]" />
-                <h2 className="text-sm font-bold text-[#252525]">No orders found</h2>
+                <h2 className="text-sm font-bold text-[#252525]">
+                  {dateMode === 'today' ? 'No orders placed today' : `No orders on ${formatIstDateHeading(selectedDate)}`}
+                </h2>
                 <p className="text-xs text-[#666666]">
-                  {statusFilter === 'all'
-                    ? 'No canteen orders have been recorded yet.'
-                    : `No orders currently in "${statusFilter}" status.`}
+                  {statusFilter !== 'all'
+                    ? `No orders found in "${statusFilter}" status for this date.`
+                    : dateMode === 'today'
+                      ? 'Only today\'s orders are shown here. Switch to Date Mode to check past days.'
+                      : 'Select another date or switch back to Today.'}
                 </p>
+                {dateMode === 'today' ? (
+                  <button
+                    type="button"
+                    onClick={() => setDateMode('custom')}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition"
+                  >
+                    <Calendar className="h-3.5 w-3.5 text-[#F47721]" />
+                    <span>View Past Orders</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setDateMode('today')}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white transition"
+                  >
+                    <span>Back to Today</span>
+                  </button>
+                )}
               </div>
             ) : (
               <div className="space-y-4">
@@ -276,8 +377,8 @@ export default function AdminOrdersPage() {
                           </div>
                           <div className="flex items-center gap-3 text-xs text-[#666666]">
                             <span>
-                              Placed: {new Date(order.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} •{' '}
-                              {new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                              Placed: {new Date(order.created_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} •{' '}
+                              {new Date(order.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}
                             </span>
                           </div>
                         </div>

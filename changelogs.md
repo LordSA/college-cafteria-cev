@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Admin Orders Today Default & Past Date Selector (`2026-12-24`, `backend/src/routes/adminOrders.ts`, `admin/src/app/orders/page.tsx`)**:
+  - Added IST calendar-day `date` filtering (`today` or `YYYY-MM-DD`, returning `400 INVALID_DATE` on malformed dates) to `GET /api/v1/admin/orders` and exposed `pagination.date`.
+  - Updated `admin/src/app/orders/page.tsx` to load only today's IST orders by default and added a `Today` / `Date Mode` toggle with `Yesterday` quick select and calendar `<input type="date">` picker for reviewing past days' orders.
 - **Permanent Cloudflare R2 Storage Migration & Low-Size WebP Optimization (`2026-12-24`, `backend/`, `admin/`)**:
   - Switched backend default and active `STORAGE_PROVIDER` permanently to Cloudflare R2 (`'r2'`) across `backend/src/lib/storage/index.ts`, `backend/wrangler.toml`, `backend/.dev.vars`, and `GET /api/v1/admin/system/diagnostics` (plus updated storage telemetry card in `admin/src/app/developer/page.tsx`).
   - Upgraded `R2StorageProvider` (`backend/src/lib/storage/r2Provider.ts`, `types.ts`) and `backend/src/routes/uploads.ts` to enforce `image/webp` uploads, resolve single-bucket `R2_BUCKET_NAME` cleanly in `verifyObject` and `deleteObject`, add `POST /api/v1/uploads/direct` fallback + `GET /api/v1/uploads/media/*` edge-cached R2 proxy with `public, max-age=31536000, immutable`, disable `/mock-sink` in production, and auto-delete replaced/removed `food/` R2 objects in `backend/src/routes/menu.ts`.
