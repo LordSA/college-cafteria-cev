@@ -54,8 +54,12 @@ describe('Storage Provider & Security Test Suite', () => {
     vi.restoreAllMocks();
   });
 
-  it('defaults to R2StorageProvider when STORAGE_PROVIDER is unset and requires R2 credentials', () => {
-    expect(() => getStorageProvider({})).toThrowError(
+  it('defaults to R2StorageProvider when STORAGE_PROVIDER is unset and requires R2 credentials in production or explicit r2 mode', () => {
+    const providerDefaultDev = getStorageProvider({});
+    expect(providerDefaultDev.providerName).toBe('r2');
+    expect(providerDefaultDev).toBeInstanceOf(R2StorageProvider);
+
+    expect(() => getStorageProvider({ ENVIRONMENT: 'production' })).toThrowError(
       /Cloudflare R2 storage provider is missing required credentials/
     );
 

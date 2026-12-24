@@ -11,11 +11,14 @@ export { SupabaseStorageProvider } from './supabaseProvider';
 export { R2StorageProvider } from './r2Provider';
 
 export function getStorageProvider(env?: Env): IStorageProvider {
-  const provider = (env?.STORAGE_PROVIDER || 'r2').toLowerCase() as StorageProviderType;
+  const explicitProvider = env?.STORAGE_PROVIDER?.toLowerCase();
+  const provider = (explicitProvider || 'r2') as StorageProviderType;
 
   if (provider === 'r2') {
     const r2 = new R2StorageProvider(env);
-    r2.assertConfigured();
+    if (explicitProvider === 'r2' || env?.ENVIRONMENT === 'production') {
+      r2.assertConfigured();
+    }
     return r2;
   }
 

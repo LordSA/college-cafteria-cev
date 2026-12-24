@@ -50,7 +50,12 @@ interface SystemHealthData {
     api_root: { status: string; latency_ms: number };
     database: { status: string; latency_ms: number };
     razorpay_gateway: { status: string; configured: boolean; message: string; latency_ms: number };
-    storage_provider: { provider: string; status: string };
+    storage_provider: {
+      provider: string;
+      bucket?: string | null;
+      public_url?: string | null;
+      status: string;
+    };
     smtp_mailer: {
       configured: boolean;
       host: string | null;

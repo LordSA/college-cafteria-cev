@@ -236,15 +236,15 @@ describe('Phase 3: Staff Approvals, Menu Management & R2 Uploads Test Suite', ()
       },
       body: JSON.stringify({
         file_type: 'food_image',
-        content_type: 'image/png',
-        file_size: 1024 * 500,
+        content_type: 'image/webp',
+        file_size: 1024 * 150,
       }),
     });
 
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
-    expect(body.data.object_key).toMatch(/^food\/.*\.png$/);
+    expect(body.data.object_key).toMatch(/^food\/.*\.webp$/);
     expect(body.data.upload_url).toBeTruthy();
   });
 
