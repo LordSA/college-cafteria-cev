@@ -24,7 +24,7 @@ Cafteria cleanly separates client interfaces, backend edge business logic, and d
 
 - **Customer Ordering Portal (`customer/`)** — Mobile-first web app with light/dark glassmorphic theming, live search & category filtering, 5-minute atomic stock-locked cart, Razorpay checkout & Faculty Pay Later credit, live order tracking, 3-inch printable receipts, and automatic Canteen Closed portal handling.
 - **Operations & Kitchen Dashboard (`admin/`)** — Pure-white and warm-orange management suite supporting 5 operational roles (`developer`, `admin`, `staff`, `retail`, `printer`), tactile Open/Closed store toggle, revenue velocity charts & Razorpay settlement logs, Excel reporting, full-bleed photo inventory cards with Unlimited/Stock and Available/Sold Out sliders, GPay-style optical QR camera scanners, 3-inch (`76.2mm`) hardware thermal printer dashboard & device auto-detection settings, and developer QR expiration policy controls.
-- **Cloudflare Workers Edge API (`backend/`)** — Strict Zod-validated REST API powering authentication, server-authoritative pricing, cart stock locks, Razorpay checkout & HMAC-SHA256 webhook deduplication, role-based access control, automated 12:00 AM IST category stock resets, raw socket SMTP support emails, and S3/R2/Supabase Storage presigned uploads.
+- **Cloudflare Workers Edge API (`backend/`)** — Strict Zod-validated REST API powering authentication, server-authoritative pricing, cart stock locks, Razorpay checkout & HMAC-SHA256 webhook deduplication, role-based access control, automated 12:00 AM IST category stock resets, raw socket SMTP support emails, and Cloudflare R2 presigned/direct WebP media uploads.
 
 ---
 
@@ -56,7 +56,7 @@ Cafteria cleanly separates client interfaces, backend edge business logic, and d
 | **Admin Portal** | Next.js 16.4.6 (App Router, Static Export), React 19, TypeScript 5.7, Tailwind CSS 3.4, Lucide React, `jsqr`, `qrcode` | Cloudflare Pages |
 | **Backend API** | Hono 4.6, TypeScript 5.7, Zod 3.24, `@hono/zod-validator`, Vitest 2.1, `xlsx` | Cloudflare Workers |
 | **Database & Auth** | Supabase PostgreSQL (RLS, Stored Procedures & Triggers), Supabase Auth (Email/OTP + Google OAuth) | Supabase |
-| **Storage & Media** | Provider-agnostic presigned adapter (Active: Supabase Storage; R2-ready via `@aws-sdk/client-s3`) | Supabase Storage / R2 |
+| **Storage & Media** | Cloudflare R2 (`@aws-sdk/client-s3` + automatic low-size WebP conversion) | Cloudflare R2 |
 | **Payments & Mail** | Razorpay Orders & Webhooks (Web Crypto HMAC SHA-256), Raw Socket SMTP (`node:tls`, STARTTLS/TLS) | Razorpay / SMTP |
 
 ---

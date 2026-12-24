@@ -1,9 +1,9 @@
-# Storage Provider Architecture: Supabase Storage & Cloudflare R2
+# Storage Provider Architecture: Cloudflare R2 (Permanent WebP Storage)
 
-> **Active Temporary Provider:** Supabase Storage (`STORAGE_PROVIDER=supabase`)  
-> **Preserved Future Provider:** Cloudflare R2 (`STORAGE_PROVIDER=r2`)  
-> **Status:** Phase 3 Migration Completed  
-> **Date:** 2026-10-20  
+> **Active Permanent Provider:** Cloudflare R2 (`STORAGE_PROVIDER=r2`)  
+> **Bucket:** `cafeteriacev`  
+> **Status:** Migrated to Cloudflare R2 + Mandatory Low-Size WebP  
+> **Date:** 2026-12-24  
 
 ---
 
@@ -12,8 +12,10 @@
 The original architecture for Cafteria designated Cloudflare R2 as the primary object storage for food catalog images and customer profile avatars. Due to a temporary Cloudflare account configuration issue, the active storage provider has been temporarily shifted to **Supabase Storage**.
 
 This change is an operational abstraction rather than a permanent architectural departure:
-- **Supabase Storage is the ACTIVE TEMPORARY provider.**
-- **Cloudflare R2 remains the PRESERVED FUTURE production provider**, pending resolution of the Cloudflare account issue and validation in subsequent phases.
+- **Active Provider:** `R2StorageProvider` (`STORAGE_PROVIDER=r2`, default in `getStorageProvider(env)`).
+- **WebP Enforcement:** Admin uploads (`admin/src/lib/imageUpload.ts`) convert any image (`image/*`) to `<= 160 KB`, `1080px`-capped `image/webp` before calling `/api/v1/uploads/presign` (with automatic `/api/v1/uploads/direct` Worker fallback).
+- **R2 Vars (`backend/wrangler.toml` / `.dev.vars`):** `STORAGE_PROVIDER=r2`, `R2_BUCKET_NAME=cafeteriacev`, `R2_PUBLIC_URL`, plus secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
+- **Legacy Cleanup & Migration:** `backend/scripts/migrate-supabase-to-r2.mjs` migrates existing Supabase `food-images` assets into R2 as compressed `.webp` files with `public, max-age=31536000, immutable` caching.
 - Both frontends (`customer/` and `admin/`) communicate exclusively with the backend REST endpoints (`/api/v1/uploads/*`) and never bind directly to provider-specific storage SDKs.
 
 ```
