@@ -68,17 +68,17 @@ export default function AdminMenuPage() {
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const filteredMenuItems = normalizedSearch
     ? menuItems.filter((item) =>
-        [item.name, item.description, item.category_name]
-          .filter(Boolean)
-          .some((field) => String(field).toLowerCase().includes(normalizedSearch))
-      )
+      [item.name, item.description, item.category_name]
+        .filter(Boolean)
+        .some((field) => String(field).toLowerCase().includes(normalizedSearch))
+    )
     : menuItems;
   const filteredCategories = normalizedSearch
     ? categories.filter((cat) =>
-        [cat.name, cat.description]
-          .filter(Boolean)
-          .some((field) => String(field).toLowerCase().includes(normalizedSearch))
-      )
+      [cat.name, cat.description]
+        .filter(Boolean)
+        .some((field) => String(field).toLowerCase().includes(normalizedSearch))
+    )
     : categories;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -732,11 +732,10 @@ export default function AdminMenuPage() {
                   setActiveTab('dishes');
                   setShowAddForm(false);
                 }}
-                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${
-                  activeTab === 'dishes'
+                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${activeTab === 'dishes'
                     ? 'border-[#F47721] text-[#F47721]'
                     : 'border-transparent text-[#666666] hover:text-[#252525]'
-                }`}
+                  }`}
               >
                 <Utensils className="h-4 w-4" />
                 <span>Menu Dishes ({menuItems.length})</span>
@@ -747,11 +746,10 @@ export default function AdminMenuPage() {
                   setActiveTab('categories');
                   setShowAddForm(false);
                 }}
-                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${
-                  activeTab === 'categories'
+                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${activeTab === 'categories'
                     ? 'border-[#F47721] text-[#F47721]'
                     : 'border-transparent text-[#666666] hover:text-[#252525]'
-                }`}
+                  }`}
               >
                 <Layers className="h-4 w-4" />
                 <span>Categories ({categories.length})</span>
@@ -957,9 +955,8 @@ export default function AdminMenuPage() {
                               className="relative grid grid-cols-2 items-center w-40 h-9 rounded-full bg-white p-1 border border-[#EEEEEE] cursor-pointer transition-colors flex-shrink-0"
                             >
                               <span
-                                className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${
-                                  trackInventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
-                                }`}
+                                className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${trackInventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                                  }`}
                               />
                               <span className={`relative z-10 text-center text-[11px] font-bold ${!trackInventory ? 'text-white' : 'text-[#666666]'}`}>
                                 Unlimited
@@ -1069,14 +1066,12 @@ export default function AdminMenuPage() {
                             role="switch"
                             aria-checked={catDailyReset}
                             onClick={() => setCatDailyReset(!catDailyReset)}
-                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47721] focus:ring-offset-2 ${
-                              catDailyReset ? 'bg-[#F47721]' : 'bg-gray-200'
-                            }`}
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47721] focus:ring-offset-2 ${catDailyReset ? 'bg-[#F47721]' : 'bg-gray-200'
+                              }`}
                           >
                             <span
-                              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                                catDailyReset ? 'translate-x-5' : 'translate-x-0'
-                              }`}
+                              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${catDailyReset ? 'translate-x-5' : 'translate-x-0'
+                                }`}
                             />
                           </button>
                         </div>
@@ -1189,11 +1184,10 @@ export default function AdminMenuPage() {
                             type="button"
                             onClick={() => handleToggleAvailability(item)}
                             disabled={actionInProgress === item.id || item.is_archived}
-                            className={`w-full inline-flex items-center justify-center gap-1 rounded-xl py-1 px-2 text-[10px] font-bold transition shadow-2xs ${
-                              item.is_available
+                            className={`w-full inline-flex items-center justify-center gap-1 rounded-xl py-1 px-2 text-[10px] font-bold transition shadow-2xs ${item.is_available
                                 ? 'bg-green-50 border border-green-200 text-[#269B62]'
                                 : 'bg-red-50 border border-red-200 text-[#D94A43]'
-                            }`}
+                              }`}
                           >
                             {item.is_available ? (
                               <>
@@ -1216,9 +1210,8 @@ export default function AdminMenuPage() {
                             title="Switch between Unlimited and Stock mode"
                           >
                             <span
-                              className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${
-                                item.track_inventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
-                              }`}
+                              className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${item.track_inventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                                }`}
                             />
                             <span className={`relative z-10 text-center text-[10px] font-bold ${!item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
                               Unlimited
@@ -1243,11 +1236,10 @@ export default function AdminMenuPage() {
                               type="button"
                               onClick={() => handleToggleArchive(item)}
                               disabled={actionInProgress === item.id}
-                              className={`p-1 rounded-lg border text-[10px] transition disabled:opacity-30 ${
-                                item.is_archived
+                              className={`p-1 rounded-lg border text-[10px] transition disabled:opacity-30 ${item.is_archived
                                   ? 'border-green-200 bg-green-50 text-[#269B62]'
                                   : 'border-amber-200 bg-amber-50 text-[#F59E0B]'
-                              }`}
+                                }`}
                               title={item.is_archived ? 'Show dish' : 'Hide dish'}
                             >
                               {item.is_archived ? <RotateCcw className="h-3 w-3" /> : <Archive className="h-3 w-3" />}
@@ -1268,141 +1260,140 @@ export default function AdminMenuPage() {
                   </div>
 
                   <div className="hidden md:block overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-[#252525]">
-                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
-                        <tr>
-                          <th className="px-6 py-3.5 font-bold">Dish Details</th>
-                          <th className="px-6 py-3.5 font-bold">Category</th>
-                          <th className="px-6 py-3.5 font-bold">Price (₹)</th>
-                          <th className="px-6 py-3.5 font-bold">Stock Mode</th>
-                          <th className="px-6 py-3.5 font-bold">Kitchen Availability</th>
-                          <th className="px-6 py-3.5 font-bold text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
-                        {filteredMenuItems.map((item) => (
-                          <tr key={item.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                            <td className="px-6 py-4">
-                              <div className="flex items-center gap-3">
-                                <div className="h-12 w-12 rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center flex-shrink-0">
-                                  {item.image_url ? (
-                                    <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
-                                  ) : (
-                                    <Utensils className="h-5 w-5 text-[#888888]" />
-                                  )}
-                                </div>
-                                <div>
-                                  <div className="font-bold text-[#252525] text-sm">{item.name}</div>
-                                  {item.description && (
-                                    <p className="text-[11px] text-[#666666] line-clamp-1 max-w-xs mt-0.5">
-                                      {item.description}
-                                    </p>
-                                  )}
-                                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                                    {item.is_archived && (
-                                      <span className="inline-block rounded-full bg-red-50 border border-red-200 text-[#D94A43] text-[10px] font-bold px-2 py-0.5">
-                                        Hidden
-                                      </span>
-                                    )}
-                                    {item.track_inventory && (
-                                      <span className="inline-block rounded-full bg-amber-50 border border-amber-200 text-[#B45309] text-[10px] font-bold px-2 py-0.5">
-                                        Alert ≤ {item.low_stock_threshold ?? 5}
-                                      </span>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs text-[#252525]">
+                        <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                          <tr>
+                            <th className="px-6 py-3.5 font-bold">Dish Details</th>
+                            <th className="px-6 py-3.5 font-bold">Category</th>
+                            <th className="px-6 py-3.5 font-bold">Price (₹)</th>
+                            <th className="px-6 py-3.5 font-bold">Stock Mode</th>
+                            <th className="px-6 py-3.5 font-bold">Kitchen Availability</th>
+                            <th className="px-6 py-3.5 font-bold text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                          {filteredMenuItems.map((item) => (
+                            <tr key={item.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                              <td className="px-6 py-4">
+                                <div className="flex items-center gap-3">
+                                  <div className="h-12 w-12 rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center flex-shrink-0">
+                                    {item.image_url ? (
+                                      <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
+                                    ) : (
+                                      <Utensils className="h-5 w-5 text-[#888888]" />
                                     )}
                                   </div>
+                                  <div>
+                                    <div className="font-bold text-[#252525] text-sm">{item.name}</div>
+                                    {item.description && (
+                                      <p className="text-[11px] text-[#666666] line-clamp-1 max-w-xs mt-0.5">
+                                        {item.description}
+                                      </p>
+                                    )}
+                                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                      {item.is_archived && (
+                                        <span className="inline-block rounded-full bg-red-50 border border-red-200 text-[#D94A43] text-[10px] font-bold px-2 py-0.5">
+                                          Hidden
+                                        </span>
+                                      )}
+                                      {item.track_inventory && (
+                                        <span className="inline-block rounded-full bg-amber-50 border border-amber-200 text-[#B45309] text-[10px] font-bold px-2 py-0.5">
+                                          Alert ≤ {item.low_stock_threshold ?? 5}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
                                 </div>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4">
-                              <span className="rounded-full bg-[#FAFAFA] px-2.5 py-0.5 text-[11px] font-semibold text-[#252525] border border-[#EEEEEE]">
-                                {item.category_name || 'Uncategorized'}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#252525] tabular-nums">
-                              ₹{(item.price / 100).toFixed(2)}
-                            </td>
-                            <td className="px-6 py-4">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleTrackInventory(item)}
-                                disabled={actionInProgress === item.id}
-                                className="relative grid grid-cols-2 items-center w-36 h-8 rounded-full bg-[#F4F4F5] p-0.5 border border-[#EEEEEE] cursor-pointer transition-colors disabled:opacity-40"
-                                title="Switch between Unlimited and Stock mode"
-                              >
-                                <span
-                                  className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${
-                                    item.track_inventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
-                                  }`}
-                                />
-                                <span className={`relative z-10 text-center text-[11px] font-bold ${!item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
-                                  Unlimited
+                              </td>
+                              <td className="px-6 py-4">
+                                <span className="rounded-full bg-[#FAFAFA] px-2.5 py-0.5 text-[11px] font-semibold text-[#252525] border border-[#EEEEEE]">
+                                  {item.category_name || 'Uncategorized'}
                                 </span>
-                                <span className={`relative z-10 text-center text-[11px] font-bold ${item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
-                                  Stock
-                                </span>
-                              </button>
-                            </td>
-                            <td className="px-6 py-4">
-                              <button
-                                onClick={() => handleToggleAvailability(item)}
-                                disabled={actionInProgress === item.id || item.is_archived}
-                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition shadow-xs ${item.is_available
-                                  ? 'bg-green-50 border border-green-200 text-[#269B62] hover:bg-green-100'
-                                  : 'bg-red-50 border border-red-200 text-[#D94A43] hover:bg-red-100'
-                                  }`}
-                              >
-                                {item.is_available ? (
-                                  <>
-                                    <CheckCircle2 className="h-3.5 w-3.5 text-[#269B62]" />
-                                    <span>Available</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <XCircle className="h-3.5 w-3.5 text-[#D94A43]" />
-                                    <span>Sold Out (86)</span>
-                                  </>
-                                )}
-                              </button>
-                            </td>
-                            <td className="px-6 py-4 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
+                              </td>
+                              <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#252525] tabular-nums">
+                                ₹{(item.price / 100).toFixed(2)}
+                              </td>
+                              <td className="px-6 py-4">
                                 <button
-                                  onClick={() => openEditModal(item)}
+                                  type="button"
+                                  onClick={() => handleToggleTrackInventory(item)}
                                   disabled={actionInProgress === item.id}
-                                  title="Edit dish"
-                                  className="inline-flex items-center justify-center rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-2 text-[#666666] hover:text-[#F47721] hover:bg-[#FFF7F0] disabled:opacity-30 transition"
+                                  className="relative grid grid-cols-2 items-center w-36 h-8 rounded-full bg-[#F4F4F5] p-0.5 border border-[#EEEEEE] cursor-pointer transition-colors disabled:opacity-40"
+                                  title="Switch between Unlimited and Stock mode"
                                 >
-                                  <Edit3 className="h-3.5 w-3.5" />
+                                  <span
+                                    className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${item.track_inventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                                      }`}
+                                  />
+                                  <span className={`relative z-10 text-center text-[11px] font-bold ${!item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                                    Unlimited
+                                  </span>
+                                  <span className={`relative z-10 text-center text-[11px] font-bold ${item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                                    Stock
+                                  </span>
                                 </button>
+                              </td>
+                              <td className="px-6 py-4">
                                 <button
-                                  onClick={() => handleToggleArchive(item)}
-                                  disabled={actionInProgress === item.id}
-                                  title={item.is_archived ? 'Show dish' : 'Hide dish'}
-                                  className={`inline-flex items-center justify-center rounded-xl border p-2 transition disabled:opacity-30 ${item.is_archived
-                                    ? 'border-green-200 bg-green-50 text-[#269B62] hover:bg-green-100'
-                                    : 'border-amber-200 bg-amber-50 text-[#F59E0B] hover:bg-amber-100'
+                                  onClick={() => handleToggleAvailability(item)}
+                                  disabled={actionInProgress === item.id || item.is_archived}
+                                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition shadow-xs ${item.is_available
+                                    ? 'bg-green-50 border border-green-200 text-[#269B62] hover:bg-green-100'
+                                    : 'bg-red-50 border border-red-200 text-[#D94A43] hover:bg-red-100'
                                     }`}
                                 >
-                                  {item.is_archived ? <RotateCcw className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
+                                  {item.is_available ? (
+                                    <>
+                                      <CheckCircle2 className="h-3.5 w-3.5 text-[#269B62]" />
+                                      <span>Available</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <XCircle className="h-3.5 w-3.5 text-[#D94A43]" />
+                                      <span>Sold Out</span>
+                                    </>
+                                  )}
                                 </button>
-                                <button
-                                  onClick={() => handleRemoveItem(item)}
-                                  disabled={actionInProgress === item.id}
-                                  title="Permanently remove dish"
-                                  className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                              </td>
+                              <td className="px-6 py-4 text-right">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <button
+                                    onClick={() => openEditModal(item)}
+                                    disabled={actionInProgress === item.id}
+                                    title="Edit dish"
+                                    className="inline-flex items-center justify-center rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-2 text-[#666666] hover:text-[#F47721] hover:bg-[#FFF7F0] disabled:opacity-30 transition"
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => handleToggleArchive(item)}
+                                    disabled={actionInProgress === item.id}
+                                    title={item.is_archived ? 'Show dish' : 'Hide dish'}
+                                    className={`inline-flex items-center justify-center rounded-xl border p-2 transition disabled:opacity-30 ${item.is_archived
+                                      ? 'border-green-200 bg-green-50 text-[#269B62] hover:bg-green-100'
+                                      : 'border-amber-200 bg-amber-50 text-[#F59E0B] hover:bg-amber-100'
+                                      }`}
+                                  >
+                                    {item.is_archived ? <RotateCcw className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
+                                  </button>
+                                  <button
+                                    onClick={() => handleRemoveItem(item)}
+                                    disabled={actionInProgress === item.id}
+                                    title="Permanently remove dish"
+                                    className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
-              </>
+                </>
               )
             ) : (
               loading ? (
@@ -1439,11 +1430,10 @@ export default function AdminMenuPage() {
                               type="button"
                               onClick={() => handleToggleCategoryActive(cat)}
                               disabled={catTogglingId === cat.id}
-                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold transition shadow-xs ${
-                                cat.is_active
+                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold transition shadow-xs ${cat.is_active
                                   ? 'bg-green-50 border border-green-200 text-[#269B62]'
                                   : 'bg-stone-100 border border-stone-200 text-stone-500'
-                              }`}
+                                }`}
                             >
                               {cat.is_active ? (
                                 <>
@@ -1501,84 +1491,83 @@ export default function AdminMenuPage() {
                   <div className="hidden md:block overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs text-[#252525]">
-                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
-                        <tr>
-                          <th className="px-6 py-3.5 font-bold">Sort Order</th>
-                          <th className="px-6 py-3.5 font-bold">Category Name</th>
-                          <th className="px-6 py-3.5 font-bold">Description</th>
-                          <th className="px-6 py-3.5 font-bold">Status</th>
-                          <th className="px-6 py-3.5 font-bold text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
-                        {filteredCategories.map((cat) => (
-                          <tr key={cat.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                            <td className="px-6 py-4 font-mono font-bold text-[#252525]">
-                              {cat.sort_order ?? 0}
-                            </td>
-                            <td className="px-6 py-4 font-bold text-[#252525] text-sm">
-                              <div className="flex items-center gap-2">
-                                <span>{cat.name}</span>
-                                {cat.daily_reset && (
-                                  <span className="rounded-full bg-orange-50 border border-orange-200 text-[#F47721] px-2 py-0.5 text-[10px] font-bold">
-                                    Reset 12 AM
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 text-[#666666] max-w-xs truncate">
-                              {cat.description || '-'}
-                            </td>
-                            <td className="px-6 py-4">
-                              <button
-                                onClick={() => handleToggleCategoryActive(cat)}
-                                disabled={catTogglingId === cat.id}
-                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition shadow-xs ${
-                                  cat.is_active
-                                    ? 'bg-green-50 border border-green-200 text-[#269B62] hover:bg-green-100'
-                                    : 'bg-stone-100 border border-stone-200 text-stone-500 hover:bg-stone-200'
-                                }`}
-                              >
-                                {cat.is_active ? (
-                                  <>
-                                    <CheckCircle2 className="h-3.5 w-3.5 text-[#269B62]" />
-                                    <span>Active</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <XCircle className="h-3.5 w-3.5 text-stone-500" />
-                                    <span>Disabled</span>
-                                  </>
-                                )}
-                              </button>
-                            </td>
-                            <td className="px-6 py-4 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <button
-                                  onClick={() => openEditCategoryModal(cat)}
-                                  title="Edit category"
-                                  className="inline-flex items-center justify-center rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-2 text-[#666666] hover:text-[#F47721] hover:bg-[#FFF7F0] transition"
-                                >
-                                  <Edit3 className="h-3.5 w-3.5" />
-                                </button>
-                                <button
-                                  onClick={() => handleDeleteCategory(cat)}
-                                  disabled={deletingCatId === cat.id}
-                                  title="Delete category"
-                                  className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </td>
+                        <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                          <tr>
+                            <th className="px-6 py-3.5 font-bold">Sort Order</th>
+                            <th className="px-6 py-3.5 font-bold">Category Name</th>
+                            <th className="px-6 py-3.5 font-bold">Description</th>
+                            <th className="px-6 py-3.5 font-bold">Status</th>
+                            <th className="px-6 py-3.5 font-bold text-right">Actions</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                          {filteredCategories.map((cat) => (
+                            <tr key={cat.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                              <td className="px-6 py-4 font-mono font-bold text-[#252525]">
+                                {cat.sort_order ?? 0}
+                              </td>
+                              <td className="px-6 py-4 font-bold text-[#252525] text-sm">
+                                <div className="flex items-center gap-2">
+                                  <span>{cat.name}</span>
+                                  {cat.daily_reset && (
+                                    <span className="rounded-full bg-orange-50 border border-orange-200 text-[#F47721] px-2 py-0.5 text-[10px] font-bold">
+                                      Reset 12 AM
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 text-[#666666] max-w-xs truncate">
+                                {cat.description || '-'}
+                              </td>
+                              <td className="px-6 py-4">
+                                <button
+                                  onClick={() => handleToggleCategoryActive(cat)}
+                                  disabled={catTogglingId === cat.id}
+                                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition shadow-xs ${cat.is_active
+                                      ? 'bg-green-50 border border-green-200 text-[#269B62] hover:bg-green-100'
+                                      : 'bg-stone-100 border border-stone-200 text-stone-500 hover:bg-stone-200'
+                                    }`}
+                                >
+                                  {cat.is_active ? (
+                                    <>
+                                      <CheckCircle2 className="h-3.5 w-3.5 text-[#269B62]" />
+                                      <span>Active</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <XCircle className="h-3.5 w-3.5 text-stone-500" />
+                                      <span>Disabled</span>
+                                    </>
+                                  )}
+                                </button>
+                              </td>
+                              <td className="px-6 py-4 text-right">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <button
+                                    onClick={() => openEditCategoryModal(cat)}
+                                    title="Edit category"
+                                    className="inline-flex items-center justify-center rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-2 text-[#666666] hover:text-[#F47721] hover:bg-[#FFF7F0] transition"
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteCategory(cat)}
+                                    disabled={deletingCatId === cat.id}
+                                    title="Delete category"
+                                    className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
-              </>
-            )
+                </>
+              )
             )}
 
             {editingItem && (
@@ -1747,14 +1736,12 @@ export default function AdminMenuPage() {
                               aria-checked={editIsArchived}
                               aria-label="Toggle Show or Hide dish"
                               onClick={() => setEditIsArchived((prev) => !prev)}
-                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-                                editIsArchived ? 'bg-[#D94A43]' : 'bg-[#28965A]'
-                              }`}
+                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${editIsArchived ? 'bg-[#D94A43]' : 'bg-[#28965A]'
+                                }`}
                             >
                               <span
-                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                                  editIsArchived ? 'translate-x-5' : 'translate-x-0.5'
-                                }`}
+                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${editIsArchived ? 'translate-x-5' : 'translate-x-0.5'
+                                  }`}
                               />
                             </button>
                             <span className={`text-[11px] font-medium ${editIsArchived ? 'text-[#D94A43]' : 'text-[#999999]'}`}>
@@ -1780,9 +1767,8 @@ export default function AdminMenuPage() {
                             className="relative grid grid-cols-2 items-center w-40 h-9 rounded-full bg-white p-1 border border-[#EEEEEE] cursor-pointer transition-colors flex-shrink-0"
                           >
                             <span
-                              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${
-                                editTrackInventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
-                              }`}
+                              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${editTrackInventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                                }`}
                             />
                             <span className={`relative z-10 text-center text-[11px] font-bold ${!editTrackInventory ? 'text-white' : 'text-[#666666]'}`}>
                               Unlimited
@@ -1927,14 +1913,12 @@ export default function AdminMenuPage() {
                         role="switch"
                         aria-checked={editCatDailyReset}
                         onClick={() => setEditCatDailyReset(!editCatDailyReset)}
-                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47721] focus:ring-offset-2 ${
-                          editCatDailyReset ? 'bg-[#F47721]' : 'bg-gray-200'
-                        }`}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47721] focus:ring-offset-2 ${editCatDailyReset ? 'bg-[#F47721]' : 'bg-gray-200'
+                          }`}
                       >
                         <span
-                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                            editCatDailyReset ? 'translate-x-5' : 'translate-x-0'
-                          }`}
+                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${editCatDailyReset ? 'translate-x-5' : 'translate-x-0'
+                            }`}
                         />
                       </button>
                     </div>
