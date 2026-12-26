@@ -15,7 +15,13 @@ function PayContent() {
   const orderId = q.get('order') || q.get('order_id') || '';
   const amount = q.get('amount') || '';
   const orderNumber = q.get('order_number') || '';
-  const paymentType = q.get('type') === 'settlement' ? 'settlement' : 'order';
+  const rawType = q.get('type');
+  const paymentType =
+    rawType === 'settlement'
+      ? 'settlement'
+      : rawType === 'wallet_topup'
+        ? 'wallet_topup'
+        : 'order';
   const source = q.get('source') || 'app';
   const name = q.get('name') || '';
   const email = q.get('email') || '';
@@ -75,9 +81,11 @@ function PayContent() {
       description:
         paymentType === 'settlement'
           ? 'Pay Later Faculty Dues Settlement'
-          : orderNumber
-            ? `Takeaway Order #${orderNumber}`
-            : 'Cafeteria CEV Order',
+          : paymentType === 'wallet_topup'
+            ? 'Cafeteria Wallet Recharge'
+            : orderNumber
+              ? `Takeaway Order #${orderNumber}`
+              : 'Cafeteria CEV Order',
       order_id: razorpayOrderId,
       redirect: true,
       callback_url: `${API_BASE_URL}/api/v1/orders/razorpay-callback?${callbackParams.toString()}`,
@@ -127,7 +135,9 @@ function PayContent() {
           <h1 className="text-xl font-black text-stone-900 dark:text-white">Payment Confirmed</h1>
           <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
             {paymentType === 'settlement'
-              ? 'Your Pay Later dues settlement is verified. Return to Cafeteria CEV to view your updated balance.'
+            ? 'Your Pay Later dues settlement is verified. Return to Cafeteria CEV to view your updated balance.'
+            : paymentType === 'wallet_topup'
+              ? 'Your wallet recharge payment is authorized. Return to Cafeteria CEV to see the credited balance.'
               : 'Your payment is verified and your kitchen order is placed. Return to Cafeteria CEV to view your QR pass.'}
           </p>
         </div>

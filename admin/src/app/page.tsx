@@ -96,8 +96,8 @@ export default function AdminDashboardPage() {
     if (!loading && adminUser) {
       if (role === 'staff') {
         router.push('/staff');
-      } else if (role === 'retail') {
-        router.push('/inventory');
+      } else if (role === 'recharge') {
+        router.push('/recharge');
       } else if (role === 'printer') {
         router.push('/printer');
       }

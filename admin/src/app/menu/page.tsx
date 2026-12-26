@@ -137,8 +137,8 @@ export default function AdminMenuPage() {
       if (!adminUser) {
         router.push('/login');
       } else if (isUnauthorized || !canManageMenu) {
-        if (role === 'retail') {
-          router.push('/inventory');
+        if (role === 'recharge') {
+          router.push('/recharge');
         } else if (role === 'printer') {
           router.push('/printer');
         } else {

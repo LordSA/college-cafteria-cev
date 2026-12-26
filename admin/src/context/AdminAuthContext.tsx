@@ -4,8 +4,8 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 
-export type AppRole = 'developer' | 'admin' | 'retail' | 'staff' | 'printer' | 'customer';
-export type AdminRole = 'developer' | 'admin' | 'retail' | 'staff' | 'printer';
+export type AppRole = 'developer' | 'admin' | 'recharge' | 'staff' | 'printer' | 'customer';
+export type AdminRole = 'developer' | 'admin' | 'recharge' | 'staff' | 'printer';
 
 export interface AdminProfile {
   id: string;
@@ -27,14 +27,14 @@ interface AdminAuthContextType {
   role: AdminRole | null;
   isDeveloper: boolean;
   isAdmin: boolean;
-  isRetail: boolean;
+  isRecharge: boolean;
   isStaff: boolean;
   isPrinter: boolean;
   canAccessDeveloper: boolean;
   canAccessDashboard: boolean;
   canManageUsers: boolean;
   canManageInventory: boolean;
-  canUpdateStockOnly: boolean;
+  canAccessRecharge: boolean;
   canManageMenu: boolean;
   canManageOrders: boolean;
   canScanQr: boolean;
@@ -69,7 +69,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         const json = await res.json();
         const profile = json.data?.profile as AdminProfile;
         const role = profile?.app_role;
-        const isAllowed = ['developer', 'admin', 'retail', 'staff', 'printer'].includes(role);
+        const isAllowed = ['developer', 'admin', 'recharge', 'staff', 'printer'].includes(role);
         return { isAllowed, profile: isAllowed ? profile : null };
       }
 
@@ -85,7 +85,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         .eq('id', userId)
         .maybeSingle();
 
-      if (!profileErr && data && ['developer', 'admin', 'retail', 'staff', 'printer'].includes(data.app_role)) {
+      if (!profileErr && data && ['developer', 'admin', 'recharge', 'staff', 'printer'].includes(data.app_role)) {
         return { isAllowed: true, profile: data as AdminProfile };
       }
     } catch { }
@@ -207,7 +207,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const role = (adminProfile?.app_role as AdminRole) || null;
   const isDeveloper = role === 'developer';
   const isAdmin = role === 'admin';
-  const isRetail = role === 'retail';
+  const isRecharge = role === 'recharge';
   const isStaff = role === 'staff';
   const isPrinter = role === 'printer';
 
@@ -215,7 +215,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const canAccessDashboard = isDeveloper || isAdmin;
   const canManageUsers = isDeveloper;
   const canManageInventory = isDeveloper || isAdmin || isStaff;
-  const canUpdateStockOnly = isRetail;
+  const canAccessRecharge = isDeveloper || isAdmin || isRecharge;
   const canManageMenu = isDeveloper || isAdmin || isStaff;
   const canManageOrders = isDeveloper || isAdmin || isStaff;
   const canScanQr = isDeveloper || isAdmin || isStaff || isPrinter;
@@ -234,14 +234,14 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         role,
         isDeveloper,
         isAdmin,
-        isRetail,
+        isRecharge,
         isStaff,
         isPrinter,
         canAccessDeveloper,
         canAccessDashboard,
         canManageUsers,
         canManageInventory,
-        canUpdateStockOnly,
+        canAccessRecharge,
         canManageMenu,
         canManageOrders,
         canScanQr,

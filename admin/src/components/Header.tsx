@@ -21,10 +21,10 @@ export function Header() {
             ADMIN
           </span>
         );
-      case 'retail':
+      case 'recharge':
         return (
           <span className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-700">
-            RETAIL
+            RECHARGE
           </span>
         );
       case 'staff':

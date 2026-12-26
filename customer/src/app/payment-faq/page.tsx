@@ -7,15 +7,23 @@ import { Footer } from '../../components/Footer';
 const FAQS = [
   {
     q: 'What payment methods are accepted?',
-    a: 'You can pay online via Razorpay using UPI, debit/credit cards, netbanking, or wallets. Registered Faculty accounts also have access to the Faculty Pay Later option.',
+    a: 'You can pay using your Cafeteria CEV Wallet balance (zero gateway fees), online via Razorpay (UPI, debit/credit cards, netbanking, or wallets), or via Faculty Pay Later for registered Faculty accounts.',
   },
   {
-    q: 'Can I cancel a completed order or request a refund?',
-    a: 'No. Completed and confirmed orders cannot be cancelled or refunded once payment is verified or a Faculty Pay Later order is placed.',
+    q: 'How does the Cafeteria CEV Wallet work and can I withdraw funds?',
+    a: 'Cafeteria CEV Wallet is a closed-loop prepaid meal credit system redeemable exclusively for orders inside Cafeteria CEV. Wallet balances are strictly non-withdrawable and cannot be transferred back to a bank account or UPI ID.',
   },
   {
-    q: 'What happens if money was debited, but my order was not confirmed?',
-    a: 'Uncaptured or failed Razorpay payments where an order was not created are automatically reversed by Razorpay and your bank within 5 to 7 business days. If you still need help, submit a ticket on the Support Desk or email cafeteriacev@gmail.com with your payment ID.',
+    q: 'How can I recharge my wallet (Store QR vs Friend QR)?',
+    a: 'Open the Wallet page and switch between Store and Friend QR modes. Show your Store QR to an authorized canteen Recharge operator, Admin, or Developer to load cash at the counter, or let another student scan your Friend QR to recharge online via Razorpay (minimum ₹10; standard Razorpay gateway charges of ~2% + GST apply). Wallet credits via Razorpay reflect only after verified webhook confirmation.',
+  },
+  {
+    q: 'What happens when a paid order is cancelled or refunded?',
+    a: 'Completed and collected orders cannot be refunded. If an uncollected paid order is cancelled by canteen administration prior to collection, the order value is refunded directly to your closed-loop Cafeteria CEV Wallet for future meals.',
+  },
+  {
+    q: 'What happens if money was debited, but my order or recharge was not confirmed?',
+    a: 'Uncaptured or failed Razorpay payments where an order or wallet credit was not completed are automatically reversed by Razorpay and your bank within 5 to 7 business days. If you still need help, submit a ticket on the Support Desk or email cafeteriacev@gmail.com with your payment ID.',
   },
   {
     q: 'Why does my cart have a 5-minute countdown?',

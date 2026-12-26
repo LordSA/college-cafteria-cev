@@ -37,6 +37,8 @@ interface SalesSheetApiResponse {
   orders_count: number;
   items: TodaySalesSheetRow[];
   total_income_paise: number;
+  razorpay_food_paise?: number;
+  wallet_spent_paise?: number;
 }
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
@@ -197,6 +199,8 @@ export function DeveloperPrintDatasheetTab({
         ordersCount: Number(sheetData.orders_count || 0),
         items: Array.isArray(sheetData.items) ? sheetData.items : [],
         totalIncomePaise: Number(sheetData.total_income_paise || 0),
+        razorpayFoodPaise: Number(sheetData.razorpay_food_paise ?? 0),
+        walletSpentPaise: Number(sheetData.wallet_spent_paise ?? 0),
       },
       printerSettings.printMarginMm
     ).then(({ dataUrl }) => {
@@ -226,6 +230,8 @@ export function DeveloperPrintDatasheetTab({
           ordersCount: Number(sheetData.orders_count || 0),
           items: Array.isArray(sheetData.items) ? sheetData.items : [],
           totalIncomePaise: Number(sheetData.total_income_paise || 0),
+          razorpayFoodPaise: Number(sheetData.razorpay_food_paise ?? 0),
+          walletSpentPaise: Number(sheetData.wallet_spent_paise ?? 0),
         },
         dispatchOverride
       );

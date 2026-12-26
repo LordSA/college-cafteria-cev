@@ -34,7 +34,7 @@ export function buildTauriPayUrl(params: {
   orderId?: string;
   amountPaise?: number;
   orderNumber?: string;
-  type: 'order' | 'settlement';
+  type: 'order' | 'settlement' | 'wallet_topup';
   prefill?: { name?: string; email?: string; contact?: string };
 }): string {
   const q = new URLSearchParams();

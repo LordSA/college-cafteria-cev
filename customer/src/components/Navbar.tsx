@@ -63,6 +63,7 @@ export function Navbar() {
   const navLinks = [
     { label: 'Home', href: '/', isActive: normalizedPath === '/' },
     { label: 'Menu', href: '/menu', isActive: normalizedPath === '/menu' || normalizedPath.startsWith('/menu/') },
+    ...(user ? [{ label: 'Wallet', href: '/wallet', isActive: normalizedPath === '/wallet' || normalizedPath.startsWith('/wallet/') }] : []),
     ...(!inTauri
       ? [{ label: 'Download App', href: '/download', isActive: normalizedPath === '/download' || normalizedPath.startsWith('/download/') }]
       : []),

@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   Printer,
   Clock,
+  XCircle,
 } from 'lucide-react';
 
 interface OrderItem {
@@ -31,7 +32,7 @@ interface OrderDetail {
   id: string;
   order_number: string;
   order_status?: string;
-  order_stage?: 'ORDER_PLACED' | 'COLLECTED';
+  order_stage?: 'ORDER_PLACED' | 'COLLECTED' | 'CANCELLED';
   qr_consumed_at?: string | null;
   collected_at?: string | null;
   collected_by?: string | null;
@@ -119,9 +120,16 @@ function OrderTrackerContent() {
     );
   }
 
-  const stage = order.order_stage || (order.order_status === 'completed' || order.order_status === 'COLLECTED' ? 'COLLECTED' : 'ORDER_PLACED');
-  const isCollected = stage === 'COLLECTED' || Boolean(order.qr_consumed_at);
-  const isPlaced = stage === 'ORDER_PLACED';
+  const stage = order.order_stage || (
+    order.order_status === 'cancelled' || order.order_status === 'CANCELLED'
+      ? 'CANCELLED'
+      : order.order_status === 'completed' || order.order_status === 'COLLECTED'
+        ? 'COLLECTED'
+        : 'ORDER_PLACED'
+  );
+  const isCancelled = stage === 'CANCELLED' || order.order_status === 'cancelled';
+  const isCollected = !isCancelled && (stage === 'COLLECTED' || Boolean(order.qr_consumed_at));
+  const isPlaced = !isCancelled && stage === 'ORDER_PLACED';
 
   return (
     <div className="space-y-6">
@@ -167,19 +175,31 @@ function OrderTrackerContent() {
         <h2 className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-4">
           Order Status
         </h2>
-        <div className="grid grid-cols-2 gap-3">
-          <div className={`p-3.5 rounded-2xl text-center border ${isPlaced || isCollected ? 'border-orange-300 dark:border-orange-500/40 bg-orange-50/70 dark:bg-orange-950/20 text-[#ff5e3a]' : 'border-stone-100 dark:border-white/5 bg-stone-50 dark:bg-white/5 text-stone-400 dark:text-stone-500'}`}>
-            <Clock className="h-5 w-5 mx-auto mb-1 text-current" />
-            <p className="text-xs font-bold">Order Placed</p>
+        {isCancelled ? (
+          <div className="p-4 rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-center space-y-1.5">
+            <XCircle className="h-6 w-6 mx-auto text-rose-600 dark:text-rose-400" />
+            <p className="text-xs font-bold text-rose-900 dark:text-rose-200">Order Cancelled</p>
+            <p className="text-[11px] text-rose-700 dark:text-rose-300">
+              {order.payment_status === 'refunded'
+                ? 'This paid order was refunded directly to your Cafeteria Wallet.'
+                : 'This order was cancelled before collection.'}
+            </p>
           </div>
-          <div className={`p-3.5 rounded-2xl text-center border ${isCollected ? 'border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400' : 'border-stone-100 dark:border-white/5 bg-stone-50 dark:bg-white/5 text-stone-400 dark:text-stone-500'}`}>
-            <CheckCircle2 className="h-5 w-5 mx-auto mb-1 text-current" />
-            <p className="text-xs font-bold">Collected</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            <div className={`p-3.5 rounded-2xl text-center border ${isPlaced || isCollected ? 'border-orange-300 dark:border-orange-500/40 bg-orange-50/70 dark:bg-orange-950/20 text-[#ff5e3a]' : 'border-stone-100 dark:border-white/5 bg-stone-50 dark:bg-white/5 text-stone-400 dark:text-stone-500'}`}>
+              <Clock className="h-5 w-5 mx-auto mb-1 text-current" />
+              <p className="text-xs font-bold">Order Placed</p>
+            </div>
+            <div className={`p-3.5 rounded-2xl text-center border ${isCollected ? 'border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400' : 'border-stone-100 dark:border-white/5 bg-stone-50 dark:bg-white/5 text-stone-400 dark:text-stone-500'}`}>
+              <CheckCircle2 className="h-5 w-5 mx-auto mb-1 text-current" />
+              <p className="text-xs font-bold">Collected</p>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      {(order.qr_verification_token || (order.order_number && (order.payment_status === 'paid' || order.payment_method === 'pay_later'))) && (
+      {!isCancelled && (order.qr_verification_token || (order.order_number && (order.payment_status === 'paid' || order.payment_method === 'pay_later'))) && (
         <div className="rounded-3xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-6 sm:p-8 text-center shadow-xs space-y-4">
           {isCollected ? (
             <div className="space-y-2 py-4">

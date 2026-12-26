@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Utensils,
   CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 
 interface OrderItem {
@@ -28,7 +29,7 @@ interface Order {
   id: string;
   order_number: string;
   order_status?: string;
-  order_stage?: 'ORDER_PLACED' | 'COLLECTED';
+  order_stage?: 'ORDER_PLACED' | 'COLLECTED' | 'CANCELLED';
   payment_status: string;
   subtotal: number;
   total: number;
@@ -107,6 +108,7 @@ export default function CustomerOrdersPage() {
 
   const renderStatusBadge = (order: Order) => {
     const stage = order.order_stage || (
+      order.order_status === 'cancelled' || order.order_status === 'CANCELLED' ? 'CANCELLED' :
       order.order_status === 'completed' || order.order_status === 'COLLECTED' ? 'COLLECTED' :
         'ORDER_PLACED'
     );
@@ -124,6 +126,13 @@ export default function CustomerOrdersPage() {
           <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 dark:bg-white/10 border border-stone-200/80 dark:border-white/15 px-2.5 py-0.5 text-[11px] font-bold text-stone-700 dark:text-stone-200">
             <CheckCircle2 className="h-3 w-3" />
             <span>Collected</span>
+          </span>
+        );
+      case 'CANCELLED':
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-500/30 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+            <XCircle className="h-3 w-3" />
+            <span>{order.payment_status === 'refunded' ? 'Cancelled · Refunded' : 'Cancelled'}</span>
           </span>
         );
       default:

@@ -38,7 +38,7 @@ interface ManagedUser {
   id: string;
   email: string;
   display_name: string | null;
-  app_role: 'developer' | 'admin' | 'retail' | 'staff' | 'printer' | 'customer';
+  app_role: 'developer' | 'admin' | 'recharge' | 'staff' | 'printer' | 'customer';
   account_type: 'student' | 'staff_t' | string;
   created_at: string;
 }
@@ -209,12 +209,12 @@ export default function DeveloperPage() {
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [newAdminPassword, setNewAdminPassword] = useState('');
   const [newAdminName, setNewAdminName] = useState('');
-  const [newAdminRole, setNewAdminRole] = useState<'admin' | 'staff' | 'retail' | 'printer' | 'developer'>('admin');
+  const [newAdminRole, setNewAdminRole] = useState<'admin' | 'staff' | 'recharge' | 'printer' | 'developer'>('admin');
   const [creatingAdmin, setCreatingAdmin] = useState(false);
 
   const [showAssignAdminModal, setShowAssignAdminModal] = useState(false);
   const [assignCandidateId, setAssignCandidateId] = useState('');
-  const [assignRole, setAssignRole] = useState<'admin' | 'staff' | 'retail' | 'printer' | 'developer'>('admin');
+  const [assignRole, setAssignRole] = useState<'admin' | 'staff' | 'recharge' | 'printer' | 'developer'>('admin');
   const [assigningAdmin, setAssigningAdmin] = useState(false);
 
   const [inspectingPayment, setInspectingPayment] = useState<any | null>(null);
@@ -1274,7 +1274,7 @@ export default function DeveloperPage() {
                                     <option value="developer">Developer (Full Control)</option>
                                     <option value="admin">Admin (Operations & Menu)</option>
                                     <option value="staff">Staff (Scan & Inventory)</option>
-                                    <option value="retail">Retail (Inventory Only)</option>
+                                    <option value="recharge">Recharge (Wallet Top-up Operator)</option>
                                     <option value="printer">Printer (Hardware Kiosk)</option>
                                     <option value="customer">Revoke (Demote to Customer)</option>
                                   </select>
@@ -2860,7 +2860,7 @@ export default function DeveloperPage() {
                         >
                           <option value="customer">Customer</option>
                           <option value="staff">Staff</option>
-                          <option value="retail">Retail</option>
+                          <option value="recharge">Recharge</option>
                           <option value="printer">Printer</option>
                           <option value="admin">Admin</option>
                           <option value="developer">Developer</option>
@@ -2953,7 +2953,7 @@ export default function DeveloperPage() {
                       >
                         <option value="admin">Admin (Operations & Menu)</option>
                         <option value="staff">Staff (Kitchen Dispatch & Inventory)</option>
-                        <option value="retail">Retail (Inventory Control Only)</option>
+                        <option value="recharge">Recharge (Wallet Top-up Operator)</option>
                         <option value="printer">Printer (Hardware Bill & QR Kiosk)</option>
                         <option value="developer">Developer (Full Control & Debug)</option>
                       </select>
@@ -3025,7 +3025,7 @@ export default function DeveloperPage() {
                       >
                         <option value="admin">Admin (Operations & Menu)</option>
                         <option value="staff">Staff (Kitchen Dispatch & Inventory)</option>
-                        <option value="retail">Retail (Inventory Control Only)</option>
+                        <option value="recharge">Recharge (Wallet Top-up Operator)</option>
                         <option value="printer">Printer (Hardware Bill & QR Kiosk)</option>
                         <option value="developer">Developer (Full Control & Debug)</option>
                       </select>

@@ -19,6 +19,8 @@ import {
   ChevronUp,
   Printer,
   Calendar,
+  XCircle,
+  X,
 } from 'lucide-react';
 
 interface OrderItem {
@@ -32,7 +34,7 @@ interface OrderItem {
 interface AdminOrder {
   id: string;
   order_number: string;
-  order_stage?: 'ORDER_PLACED' | 'COLLECTED';
+  order_stage?: 'ORDER_PLACED' | 'COLLECTED' | 'CANCELLED';
   order_status: string;
   payment_status: string;
   payment_method?: string;
@@ -83,14 +85,17 @@ export default function AdminOrdersPage() {
   const [dateMode, setDateMode] = useState<'today' | 'custom'>('today');
   const [selectedDate, setSelectedDate] = useState<string>(yesterdayIstYmd);
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
+  const [cancelTargetOrder, setCancelTargetOrder] = useState<AdminOrder | null>(null);
+  const [cancelReason, setCancelReason] = useState<string>('');
+  const [cancellingOrder, setCancellingOrder] = useState(false);
 
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
         router.push('/login');
       } else if (isUnauthorized || !canManageOrders) {
-        if (role === 'retail') {
-          router.push('/inventory');
+        if (role === 'recharge') {
+          router.push('/recharge');
         } else if (role === 'printer') {
           router.push('/printer');
         } else {
@@ -159,12 +164,43 @@ export default function AdminOrdersPage() {
     });
   };
 
-  const getOrderStage = (order: AdminOrder): 'ORDER_PLACED' | 'COLLECTED' => {
+  const handleCancelOrder = async () => {
+    if (!cancelTargetOrder || !session?.access_token) return;
+    setCancellingOrder(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/orders/${cancelTargetOrder.id}/cancel`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          reason: cancelReason.trim() || 'Cancelled by canteen counter',
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error?.message || 'Failed to cancel order');
+      }
+      setCancelTargetOrder(null);
+      setCancelReason('');
+      await loadOrders();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to cancel order';
+      setError(msg);
+    } finally {
+      setCancellingOrder(false);
+    }
+  };
+
+  const getOrderStage = (order: AdminOrder): 'ORDER_PLACED' | 'COLLECTED' | 'CANCELLED' => {
+    if (order.order_status === 'cancelled' || order.order_status === 'CANCELLED' || order.order_stage === 'CANCELLED') return 'CANCELLED';
     if (order.order_status === 'completed' || order.order_status === 'COLLECTED' || order.order_stage === 'COLLECTED') return 'COLLECTED';
     return 'ORDER_PLACED';
   };
 
-  const renderStageBadge = (stage: 'ORDER_PLACED' | 'COLLECTED') => {
+  const renderStageBadge = (stage: 'ORDER_PLACED' | 'COLLECTED' | 'CANCELLED') => {
     switch (stage) {
       case 'ORDER_PLACED':
         return (
@@ -180,6 +216,13 @@ export default function AdminOrdersPage() {
             <span>Collected</span>
           </span>
         );
+      case 'CANCELLED':
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-[11px] font-bold text-[#D94A43]">
+            <XCircle className="h-3 w-3" />
+            <span>Cancelled</span>
+          </span>
+        );
     }
   };
 
@@ -187,6 +230,7 @@ export default function AdminOrdersPage() {
     { key: 'all', label: 'All Orders' },
     { key: 'ORDER_PLACED', label: 'Order Placed' },
     { key: 'COLLECTED', label: 'Collected' },
+    { key: 'CANCELLED', label: 'Cancelled' },
   ];
 
   return (
@@ -362,7 +406,9 @@ export default function AdminOrdersPage() {
                             {renderStageBadge(stage)}
                             <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${order.payment_status === 'paid'
                               ? 'bg-green-50 text-[#269B62] border-green-200'
-                              : 'bg-amber-50 text-amber-700 border-amber-200'
+                              : order.payment_status === 'refunded'
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : 'bg-amber-50 text-amber-700 border-amber-200'
                               }`}>
                               {order.payment_status}
                             </span>
@@ -371,7 +417,7 @@ export default function AdminOrdersPage() {
                             </span>
                             {order.payment_method && (
                               <span className="text-[10px] text-[#666666]">
-                                via {order.payment_method === 'pay_later' ? 'Pay Later (Staff Credit)' : 'UPI'}
+                                via {order.payment_method === 'pay_later' ? 'Pay Later (Staff Credit)' : order.payment_method === 'wallet' ? 'Cafeteria Wallet' : 'UPI'}
                               </span>
                             )}
                           </div>
@@ -413,13 +459,28 @@ export default function AdminOrdersPage() {
 
                       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EEEEEE]">
                         {stage === 'ORDER_PLACED' && (
-                          <Link
-                            href={`/scan?token=${encodeURIComponent(order.order_number || order.qr_verification_token || '')}`}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition"
-                          >
-                            <QrCode className="h-3.5 w-3.5" />
-                            <span>Scan QR</span>
-                          </Link>
+                          <>
+                            <Link
+                              href={`/scan?token=${encodeURIComponent(order.order_number || order.qr_verification_token || '')}`}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition"
+                            >
+                              <QrCode className="h-3.5 w-3.5" />
+                              <span>Scan QR</span>
+                            </Link>
+                            {(role === 'admin' || role === 'developer') && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCancelTargetOrder(order);
+                                  setCancelReason('');
+                                }}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 px-3.5 py-1.5 text-xs font-bold text-[#D94A43] transition"
+                              >
+                                <XCircle className="h-3.5 w-3.5" />
+                                <span>{order.payment_status === 'paid' ? 'Cancel & Refund to Wallet' : 'Cancel Order'}</span>
+                              </button>
+                            )}
+                          </>
                         )}
 
                         {stage === 'COLLECTED' && (
@@ -427,6 +488,17 @@ export default function AdminOrdersPage() {
                             <CheckCircle2 className="h-3.5 w-3.5 text-[#269B62]" />
                             <span>
                               Collected {order.collected_at ? `at ${new Date(order.collected_at).toLocaleTimeString()}` : ''}
+                            </span>
+                          </span>
+                        )}
+
+                        {stage === 'CANCELLED' && (
+                          <span className="inline-flex items-center gap-1.5 text-[11px] text-[#D94A43] font-semibold">
+                            <XCircle className="h-3.5 w-3.5" />
+                            <span>
+                              {order.payment_status === 'refunded'
+                                ? 'Cancelled and credited back to student wallet'
+                                : 'Order cancelled prior to collection'}
                             </span>
                           </span>
                         )}
@@ -461,6 +533,66 @@ export default function AdminOrdersPage() {
             )}
           </div>
         </main>
+
+        {cancelTargetOrder && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+            <div className="w-full max-w-md rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-xl space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-black text-[#252525]">
+                    Cancel Order #{cancelTargetOrder.order_number}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#666666]">
+                    {cancelTargetOrder.payment_status === 'paid'
+                      ? `₹${(cancelTargetOrder.total / 100).toFixed(2)} will be refunded immediately into ${cancelTargetOrder.customer_name || 'the student'}'s Cafeteria Wallet.`
+                      : 'This unpaid Pay Later order will be marked cancelled.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCancelTargetOrder(null)}
+                  className="rounded-lg p-1.5 text-[#888888] hover:text-[#252525] hover:bg-[#FAFAFA]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#252525] mb-1.5">
+                  Cancellation Reason
+                </label>
+                <input
+                  type="text"
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="e.g., Item out of stock at counter"
+                  className="w-full rounded-xl border border-[#EEEEEE] px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EEEEEE]">
+                <button
+                  type="button"
+                  onClick={() => setCancelTargetOrder(null)}
+                  disabled={cancellingOrder}
+                  className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-[#FAFAFA]"
+                >
+                  Keep Order
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelOrder}
+                  disabled={cancellingOrder}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#D94A43] hover:bg-red-700 px-4 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-60"
+                >
+                  {cancellingOrder ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}
+                  <span>{cancellingOrder ? 'Refunding...' : 'Confirm Cancel'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <Footer />
       </div>
     </div>

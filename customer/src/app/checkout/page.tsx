@@ -17,6 +17,7 @@ import {
   Building2,
   ExternalLink,
   RefreshCw,
+  Wallet,
 } from 'lucide-react';
 
 import { loadRazorpayScript } from '../../lib/razorpay';
@@ -51,7 +52,9 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [validating, setValidating] = useState(true);
   const [unavailableItems, setUnavailableItems] = useState<string[]>([]);
-  const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'pay_later'>('razorpay');
+  const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'wallet' | 'pay_later'>('razorpay');
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [loadingWallet, setLoadingWallet] = useState(false);
   const [pendingPayLater, setPendingPayLater] = useState<number>(0);
   const [pendingTauriOrder, setPendingTauriOrder] = useState<PendingTauriCheckoutOrder | null>(null);
   const [checkingTauriPayment, setCheckingTauriPayment] = useState(false);
@@ -382,6 +385,30 @@ export default function CheckoutPage() {
     loadPayLater();
   }, [session, isFacultyOrStaff]);
 
+  useEffect(() => {
+    async function loadWallet() {
+      if (!session?.access_token) return;
+      setLoadingWallet(true);
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/wallet/me`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            setWalletBalance(Number(json.data.balance_paise || 0));
+          }
+        }
+      } catch {
+      } finally {
+        setLoadingWallet(false);
+      }
+    }
+
+    loadWallet();
+  }, [session?.access_token]);
+
   const completeServerOrderVerification = useCallback(
     async (
       orderId: string | null | undefined,
@@ -669,6 +696,11 @@ export default function CheckoutPage() {
         );
       } catch {}
 
+      if (paymentMethod === 'wallet' && (walletBalance ?? 0) < subtotal) {
+        setError('Insufficient Cafeteria Wallet balance. Recharge your wallet or select Online Payment.');
+        return;
+      }
+
       if (paymentMethod === 'pay_later') {
         clearCart();
         router.replace(`/checkout/success/?order_id=${orderId}`);
@@ -838,6 +870,44 @@ export default function CheckoutPage() {
                 </div>
               </label>
 
+              <label
+                className={`relative flex items-start gap-3.5 rounded-2xl border p-4 cursor-pointer transition ${paymentMethod === 'wallet'
+                  ? 'border-[#ff5e3a] bg-orange-50/50 dark:bg-orange-950/20 ring-1 ring-[#ff5e3a]'
+                  : 'border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 bg-white dark:bg-white/[0.02]'
+                  }`}
+              >
+                <input
+                  type="radio"
+                  name="payment_method"
+                  value="wallet"
+                  checked={paymentMethod === 'wallet'}
+                  onChange={() => setPaymentMethod('wallet')}
+                  className="mt-1 h-4 w-4 text-[#ff5e3a] focus:ring-orange-500"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <Wallet className="h-4 w-4 text-[#ff5e3a]" />
+                      <span className="text-xs font-bold text-stone-900 dark:text-white">Cafeteria Wallet</span>
+                      <span className="rounded bg-emerald-100 dark:bg-emerald-950/40 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                        Zero Fee
+                      </span>
+                    </div>
+                    <span className="font-mono text-xs font-extrabold text-stone-800 dark:text-stone-200 tabular-nums">
+                      {loadingWallet ? '...' : `₹${(((walletBalance ?? 0) as number) / 100).toFixed(2)}`}
+                    </span>
+                  </div>
+                  {!loadingWallet && walletBalance !== null && walletBalance < subtotal && (
+                    <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-rose-600 dark:text-rose-400">
+                      <span>Insufficient wallet balance for ₹{(subtotal / 100).toFixed(2)}.</span>
+                      <Link href="/wallet" className="font-bold text-[#ff5e3a] hover:underline whitespace-nowrap">
+                        Recharge Wallet
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </label>
+
               {isFacultyOrStaff && (
                 <label
                   className={`relative flex items-start gap-3.5 rounded-2xl border p-4 cursor-pointer transition ${paymentMethod === 'pay_later'
@@ -925,7 +995,13 @@ export default function CheckoutPage() {
 
           <button
             onClick={handlePlaceOrder}
-            disabled={submitting || validating || unavailableItems.length > 0 || Boolean(pendingTauriOrder)}
+            disabled={
+              submitting ||
+              validating ||
+              unavailableItems.length > 0 ||
+              Boolean(pendingTauriOrder) ||
+              (paymentMethod === 'wallet' && (loadingWallet || (walletBalance ?? 0) < subtotal))
+            }
             className="w-full inline-flex items-center justify-center gap-2 rounded-full py-4 text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95 disabled:opacity-50 disabled:pointer-events-none bg-[#ff5e3a] hover:bg-[#ff4b4b] shadow-orange-500/25"
           >
             {submitting ? (
@@ -936,6 +1012,10 @@ export default function CheckoutPage() {
             ) : paymentMethod === 'razorpay' ? (
               <>
                 <span>Pay ₹{(subtotal / 100).toFixed(2)}</span>
+              </>
+            ) : paymentMethod === 'wallet' ? (
+              <>
+                <span>Pay ₹{(subtotal / 100).toFixed(2)} from Wallet</span>
               </>
             ) : (
               <>

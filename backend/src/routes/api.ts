@@ -15,6 +15,8 @@ import { webhooksRouter } from './webhooks';
 import { supportRouter, adminSupportRouter } from './support';
 import { publicStoreStatusRouter, adminStoreStatusRouter } from './storeStatus';
 import { notificationsRouter } from './notifications';
+import { walletRouter } from './wallet';
+import { adminWalletRouter } from './adminWallet';
 
 export const apiV1Router = new Hono<{
   Bindings: Env;
@@ -40,6 +42,8 @@ apiV1Router.route('/admin/support', adminSupportRouter);
 apiV1Router.route('/store-status', publicStoreStatusRouter);
 apiV1Router.route('/admin/store-status', adminStoreStatusRouter);
 apiV1Router.route('/notifications', notificationsRouter);
+apiV1Router.route('/wallet', walletRouter);
+apiV1Router.route('/admin/wallet', adminWalletRouter);
 
 apiV1Router.get('/', (c) => {
   return c.json(

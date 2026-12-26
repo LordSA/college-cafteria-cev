@@ -20,6 +20,10 @@ import {
   reconcileUserPendingIntents,
   sanitizeReceiptItems,
 } from '../lib/razorpayOrderPayment';
+import {
+  debitWalletForOrder,
+  getOrCreateWalletBalance,
+} from '../lib/walletLedger';
 
 const OrderItemInputSchema = z.object({
   menu_item_id: z.string().uuid('Invalid menu item ID format'),
@@ -29,7 +33,7 @@ const OrderItemInputSchema = z.object({
 const OrderCreateSchema = z.object({
   items: z.array(OrderItemInputSchema).min(1, 'At least one item is required'),
   idempotency_key: z.string().max(100).optional().nullable(),
-  payment_method: z.enum(['razorpay', 'pay_later', 'counter_cash']).optional().default('razorpay'),
+  payment_method: z.enum(['razorpay', 'pay_later', 'wallet', 'counter_cash']).optional().default('razorpay'),
   session_id: z.string().optional().nullable(),
 });
 
@@ -56,7 +60,13 @@ customerOrdersRouter.use('*', async (c, next) => {
 customerOrdersRouter.post('/razorpay-callback', async (c) => {
   const webBaseUrl = (c.env?.CUSTOMER_APP_URL || 'https://cafeteria.cev.ac.in').replace(/\/+$/, '');
   const orderId = c.req.query('order_id')?.trim() || '';
-  const paymentType = c.req.query('type') === 'settlement' ? 'settlement' : 'order';
+  const rawType = c.req.query('type');
+  const paymentType =
+    rawType === 'settlement'
+      ? 'settlement'
+      : rawType === 'wallet_topup'
+        ? 'wallet_topup'
+        : 'order';
   const source = c.req.query('source') === 'app' ? 'app' : 'web';
 
   let body: Record<string, any> = {};
@@ -88,6 +98,12 @@ customerOrdersRouter.post('/razorpay-callback', async (c) => {
         303
       );
     }
+    if (paymentType === 'wallet_topup') {
+      return c.redirect(
+        `${webBaseUrl}/wallet/?topup=failed&reason=${encodeURIComponent(reason)}`,
+        303
+      );
+    }
     return c.redirect(
       `${webBaseUrl}/checkout/?payment=failed&reason=${encodeURIComponent(reason)}`,
       303
@@ -96,6 +112,31 @@ customerOrdersRouter.post('/razorpay-callback', async (c) => {
 
   if (!rzpOrderId || !rzpPaymentId || !rzpSignature) {
     return redirectFailure(errorDesc || 'Payment could not be completed');
+  }
+
+  if (paymentType === 'wallet_topup') {
+    const keySecret = c.env?.RAZORPAY_KEY_SECRET;
+    if (keySecret) {
+      const sigOk = await verifyRazorpayCheckoutSignature(
+        keySecret,
+        rzpOrderId,
+        rzpPaymentId,
+        rzpSignature
+      );
+      if (!sigOk) {
+        return redirectFailure('Invalid payment signature');
+      }
+    }
+    if (source === 'app') {
+      return c.redirect(
+        `${webBaseUrl}/pay/?status=success&type=wallet_topup&rzp_order=${encodeURIComponent(rzpOrderId)}`,
+        303
+      );
+    }
+    return c.redirect(
+      `${webBaseUrl}/wallet/?topup=processing&rzp_order=${encodeURIComponent(rzpOrderId)}`,
+      303
+    );
   }
 
   const adminClient = getSupabaseAdminClient(c.env);
@@ -569,8 +610,41 @@ customerOrdersRouter.post(
       );
     }
 
+    const isWallet = paymentMethod === 'wallet';
     const isPayLater = paymentMethod === 'pay_later';
-    const qrVerificationToken = isPayLater ? orderNumber : null;
+
+    let walletBalanceAfterDebit: number | null = null;
+    if (isWallet) {
+      try {
+        const currentWallet = await getOrCreateWalletBalance(adminClient, user.id);
+        if (currentWallet.balance_paise < calculatedTotal) {
+          return c.json(
+            {
+              success: false,
+              error: {
+                code: 'INSUFFICIENT_WALLET_BALANCE',
+                message: `Insufficient Cafeteria Wallet balance (Available: ₹${(currentWallet.balance_paise / 100).toFixed(2)}, Required: ₹${(calculatedTotal / 100).toFixed(2)})`,
+              },
+            },
+            400
+          );
+        }
+      } catch (err: any) {
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: 'WALLET_CHECK_FAILED',
+              message: err?.message || 'Unable to verify wallet balance',
+            },
+          },
+          500
+        );
+      }
+    }
+
+    const qrVerificationToken = isPayLater || isWallet ? orderNumber : null;
+    const nowIso = new Date().toISOString();
 
     const { data: createdOrder, error: orderErr } = await adminClient
       .from('orders')
@@ -578,15 +652,15 @@ customerOrdersRouter.post(
         customer_id: user.id,
         order_number: orderNumber,
         order_stage: 'ORDER_PLACED',
-        order_status: isPayLater ? 'ORDER_PLACED' : 'pending',
-        payment_status: 'unpaid',
+        order_status: isPayLater || isWallet ? 'ORDER_PLACED' : 'pending',
+        payment_status: isWallet ? 'paid' : 'unpaid',
         payment_method: paymentMethod,
-        paid_at: null,
+        paid_at: isWallet ? nowIso : null,
         qr_verification_token: qrVerificationToken,
         subtotal: calculatedTotal,
         total: calculatedTotal,
         idempotency_key: idempotencyKey,
-        confirmed_at: isPayLater ? new Date().toISOString() : null,
+        confirmed_at: isPayLater || isWallet ? nowIso : null,
         razorpay_order_id: razorpayOrderId,
       })
       .select('*')
@@ -597,6 +671,37 @@ customerOrdersRouter.post(
         { success: false, error: { code: 'ORDER_CREATION_FAILED', message: orderErr?.message || 'Failed to place order' } },
         500
       );
+    }
+
+    if (isWallet && calculatedTotal > 0) {
+      try {
+        const debitRes = await debitWalletForOrder(adminClient, {
+          userId: user.id,
+          orderId: createdOrder.id,
+          amountPaise: calculatedTotal,
+          referenceCode: orderNumber,
+          note: `Canteen Order #${orderNumber}`,
+        });
+        walletBalanceAfterDebit = debitRes.balancePaise;
+      } catch (debitErr: any) {
+        try {
+          await adminClient.from('orders').delete().eq('id', createdOrder.id);
+        } catch {}
+        const msg = debitErr?.message || 'Wallet debit failed';
+        const isInsufficient = msg.includes('ERR_INSUFFICIENT_WALLET_BALANCE');
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: isInsufficient ? 'INSUFFICIENT_WALLET_BALANCE' : 'WALLET_DEBIT_FAILED',
+              message: isInsufficient
+                ? 'Insufficient Cafeteria Wallet balance. Please recharge your wallet and try again.'
+                : msg,
+            },
+          },
+          isInsufficient ? 400 : 500
+        );
+      }
     }
 
     const insertedItems = await ensureOrderItemsRecorded(
@@ -665,6 +770,7 @@ customerOrdersRouter.post(
           key_id: c.env?.RAZORPAY_KEY_ID || null,
           amount: calculatedTotal,
           currency: 'INR',
+          ...(walletBalanceAfterDebit !== null ? { wallet_balance_paise: walletBalanceAfterDebit } : {}),
         },
       },
       201
@@ -860,14 +966,27 @@ customerOrdersRouter.get('/me', async (c) => {
   }
 
   const validOrders = (orders || []).filter(
-    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+    (o: any) =>
+      o.payment_status === 'paid' ||
+      o.payment_status === 'refunded' ||
+      o.order_status === 'cancelled' ||
+      o.order_stage === 'CANCELLED' ||
+      o.payment_method === 'pay_later'
   );
 
-  const formatted = validOrders.map((o: any) => ({
-    ...o,
-    order_stage: o.order_stage === 'COLLECTED' || o.order_status === 'completed' || o.order_status === 'COLLECTED' ? 'COLLECTED' : 'ORDER_PLACED',
-    items: sanitizeReceiptItems(o.order_items || [], o.subtotal ?? o.total),
-  }));
+  const formatted = validOrders.map((o: any) => {
+    const stage =
+      o.order_stage === 'CANCELLED' || o.order_status === 'cancelled'
+        ? 'CANCELLED'
+        : o.order_stage === 'COLLECTED' || o.order_status === 'completed' || o.order_status === 'COLLECTED'
+          ? 'COLLECTED'
+          : 'ORDER_PLACED';
+    return {
+      ...o,
+      order_stage: stage,
+      items: sanitizeReceiptItems(o.order_items || [], o.subtotal ?? o.total),
+    };
+  });
 
   return c.json({ success: true, data: formatted });
 });
@@ -917,6 +1036,7 @@ customerOrdersRouter.get('/me/monthly-spending', async (c) => {
       shortLabel,
       totalPaise: 0,
       onlinePaise: 0,
+      walletPaise: 0,
       payLaterPaise: 0,
       orderCount: 0,
     };
@@ -961,6 +1081,7 @@ customerOrdersRouter.get('/me/monthly-spending', async (c) => {
   }
 
   for (const ord of allOrders) {
+    if (ord.order_status === 'cancelled' || ord.payment_status === 'refunded') continue;
     const isValid = ord.payment_status === 'paid' || ord.payment_method === 'pay_later';
     if (!isValid) continue;
 
@@ -976,6 +1097,8 @@ customerOrdersRouter.get('/me/monthly-spending', async (c) => {
     bucket.orderCount += 1;
     if (ord.payment_method === 'pay_later') {
       bucket.payLaterPaise += amount;
+    } else if (ord.payment_method === 'wallet') {
+      bucket.walletPaise += amount;
     } else {
       bucket.onlinePaise += amount;
     }
@@ -1390,7 +1513,12 @@ customerOrdersRouter.get('/:id', async (c) => {
     success: true,
     data: {
       ...order,
-      order_stage: order.order_stage === 'COLLECTED' || order.order_status === 'completed' || order.order_status === 'COLLECTED' ? 'COLLECTED' : 'ORDER_PLACED',
+      order_stage:
+        order.order_stage === 'CANCELLED' || order.order_status === 'cancelled'
+          ? 'CANCELLED'
+          : order.order_stage === 'COLLECTED' || order.order_status === 'completed' || order.order_status === 'COLLECTED'
+            ? 'COLLECTED'
+            : 'ORDER_PLACED',
       items: sanitizeReceiptItems(order.order_items || [], order.subtotal ?? order.total),
     },
   });
@@ -1422,7 +1550,7 @@ customerOrdersRouter.get('/:id/receipt', async (c) => {
     );
   }
 
-  if (order.customer_id !== user.id && !['developer', 'admin', 'retail'].includes(profile.app_role)) {
+  if (order.customer_id !== user.id && !['developer', 'admin', 'recharge'].includes(profile.app_role)) {
     return c.json(
       { success: false, error: { code: 'FORBIDDEN', message: 'Access denied: You do not own this order' } },
       403

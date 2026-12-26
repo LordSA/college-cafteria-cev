@@ -32,6 +32,7 @@ import {
   Pen,
   ExternalLink,
   RefreshCw,
+  Wallet,
 } from 'lucide-react';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -579,6 +580,27 @@ export default function ProfilePage() {
               </div>
             </div>
           )}
+
+          <div className="rounded-3xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100 dark:bg-orange-950/40 text-[#ff5e3a] shrink-0">
+                <Wallet className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-black text-stone-900 dark:text-white">Cafeteria Wallet</h2>
+                <p className="text-xs text-stone-500 dark:text-stone-400">
+                  Prepaid meal credit with Store &amp; Friend QR codes
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/wallet"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition"
+            >
+              <Wallet className="h-3.5 w-3.5" />
+              <span>Open Wallet</span>
+            </Link>
+          </div>
 
           <MonthlySpendingChart accessToken={session?.access_token} />
 

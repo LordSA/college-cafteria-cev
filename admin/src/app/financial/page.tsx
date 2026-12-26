@@ -69,11 +69,57 @@ interface RevenueSummary {
   total_collected_paise: number;
   razorpay_paid_paise: number;
   razorpay_count: number;
+  wallet_paid_paise?: number;
+  wallet_count?: number;
   pay_later_settled_paise: number;
   pay_later_settled_count: number;
   pay_later_unpaid_paise: number;
   pay_later_unpaid_count: number;
   pay_later_total_paise: number;
+}
+
+interface WalletAccountingData {
+  range: string;
+  unspent_wallet_liability: {
+    total_paise: number;
+    active_wallets_count: number;
+    total_wallets_count: number;
+  };
+  cash_intake: {
+    total_paise: number;
+    store_cash_paise: number;
+    store_cash_count: number;
+    online_razorpay_paise: number;
+    online_friend_paise: number;
+    online_self_paise: number;
+    online_razorpay_count: number;
+    estimated_gateway_fee_paise: number;
+  };
+  realized_food_sales: {
+    total_paise: number;
+    direct_razorpay_paise: number;
+    direct_razorpay_count: number;
+    wallet_orders_paise: number;
+    wallet_orders_count: number;
+    pay_later_settled_paise: number;
+    pay_later_unpaid_paise: number;
+  };
+  refunded_to_wallet_paise: number;
+  refunded_count: number;
+  recent_transactions: Array<{
+    id: string;
+    wallet_user_id: string;
+    wallet_user_name: string;
+    actor_name: string | null;
+    entry_type: string;
+    direction: 'credit' | 'debit';
+    amount_paise: number;
+    balance_after_paise: number;
+    source_channel: string;
+    reference_code: string | null;
+    note: string | null;
+    created_at: string;
+  }>;
 }
 
 interface PayLaterFinancialLog {
@@ -136,11 +182,17 @@ export default function AdminFinancialPage() {
   const router = useRouter();
   const { adminUser, isUnauthorized, loading: authLoading, session, canAccessDashboard } = useAdminAuth();
 
-  const [activeTab, setActiveTab] = useState<'razorpay' | 'database' | 'settlement' | 'pay_later'>('razorpay');
+  const [activeTab, setActiveTab] = useState<'razorpay' | 'database' | 'wallet' | 'settlement' | 'pay_later'>('razorpay');
   const [razorpayRange, setRazorpayRange] = useState<'today' | 'all'>('today');
   const [razorpayPayments, setRazorpayPayments] = useState<RazorpayPaymentRecord[]>([]);
   const [razorpayLoading, setRazorpayLoading] = useState(false);
   const [razorpayTotalCapturedPaise, setRazorpayTotalCapturedPaise] = useState<number>(0);
+
+  const [walletAccounting, setWalletAccounting] = useState<WalletAccountingData | null>(null);
+  const [walletAccountingLoading, setWalletAccountingLoading] = useState(false);
+  const [walletRange, setWalletRange] = useState<'today' | '7d' | '30d' | 'all' | 'custom'>('all');
+  const [walletFromDate, setWalletFromDate] = useState<string>('');
+  const [walletToDate, setWalletToDate] = useState<string>('');
 
   const [settlements, setSettlements] = useState<SettlementRecord[]>([]);
   const [settlementsLoading, setSettlementsLoading] = useState(false);
@@ -154,7 +206,7 @@ export default function AdminFinancialPage() {
   const [dbRange, setDbRange] = useState<'today' | '7d' | '30d' | 'all' | 'custom'>('all');
   const [dbFromDate, setDbFromDate] = useState<string>('');
   const [dbToDate, setDbToDate] = useState<string>('');
-  const [dbMethodFilter, setDbMethodFilter] = useState<'all' | 'razorpay' | 'pay_later'>('all');
+  const [dbMethodFilter, setDbMethodFilter] = useState<'all' | 'razorpay' | 'wallet' | 'pay_later'>('all');
   const [dbStatusFilter, setDbStatusFilter] = useState<'all' | 'paid' | 'unpaid'>('all');
   const [dbHasMore, setDbHasMore] = useState(false);
   const [dbTotalCount, setDbTotalCount] = useState(0);
@@ -176,6 +228,8 @@ export default function AdminFinancialPage() {
       const tabParam = params.get('tab');
       if (tabParam === 'database') {
         setActiveTab('database');
+      } else if (tabParam === 'wallet') {
+        setActiveTab('wallet');
       } else if (tabParam === 'settlement') {
         setActiveTab('settlement');
       } else if (tabParam === 'pay_later') {
@@ -354,10 +408,44 @@ export default function AdminFinancialPage() {
     }
   };
 
+  const loadWalletAccounting = useCallback(async () => {
+    if (!session?.access_token) return;
+    if (walletRange === 'custom' && !walletFromDate) return;
+
+    setWalletAccountingLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({
+        range: walletRange,
+        t: String(Date.now()),
+      });
+      if (walletRange === 'custom' && walletFromDate) {
+        params.set('from', walletFromDate);
+        params.set('to', walletToDate || walletFromDate);
+      }
+
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/wallet-accounting?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: 'no-store',
+      });
+      const body = await res.json();
+      if (!res.ok || !body.success) {
+        throw new Error(body.error?.message || 'Failed to load wallet accounting');
+      }
+      setWalletAccounting(body.data || null);
+    } catch (err: any) {
+      setError(err.message || 'Error loading wallet accounting');
+    } finally {
+      setWalletAccountingLoading(false);
+    }
+  }, [session?.access_token, walletRange, walletFromDate, walletToDate]);
+
   useEffect(() => {
     if (adminUser && !isUnauthorized) {
       if (activeTab === 'razorpay') {
         loadRazorpayPayments(razorpayRange);
+      } else if (activeTab === 'wallet') {
+        loadWalletAccounting();
       } else if (activeTab === 'settlement') {
         loadSettlements();
       } else if (activeTab === 'pay_later') {
@@ -366,7 +454,7 @@ export default function AdminFinancialPage() {
         loadDatabasePayments(true);
       }
     }
-  }, [adminUser, isUnauthorized, session?.access_token, activeTab, razorpayRange, loadDatabasePayments]);
+  }, [adminUser, isUnauthorized, session?.access_token, activeTab, razorpayRange, loadDatabasePayments, loadWalletAccounting]);
 
   useEffect(() => {
     if (activeTab !== 'database' || !dbHasMore || loading) return;
@@ -458,6 +546,7 @@ export default function AdminFinancialPage() {
 
   const totalCollectedPaise = dbSummary?.total_collected_paise ?? payments.reduce((acc, p) => acc + (p.payment_status === 'paid' ? p.amount_paise : 0), 0);
   const razorpayPaidPaise = dbSummary?.razorpay_paid_paise ?? payments.reduce((acc, p) => acc + (p.payment_method === 'razorpay' && p.payment_status === 'paid' ? p.amount_paise : 0), 0);
+  const walletPaidPaise = dbSummary?.wallet_paid_paise ?? payments.reduce((acc, p) => acc + (p.payment_method === 'wallet' && p.payment_status === 'paid' ? p.amount_paise : 0), 0);
   const payLaterSettledPaise = dbSummary?.pay_later_settled_paise ?? payments.reduce((acc, p) => acc + (p.payment_method === 'pay_later' && p.payment_status === 'paid' ? p.amount_paise : 0), 0);
   const payLaterUnpaidPaise = dbSummary?.pay_later_unpaid_paise ?? payments.reduce((acc, p) => acc + (p.payment_method === 'pay_later' && p.payment_status !== 'paid' ? p.amount_paise : 0), 0);
 
@@ -495,16 +584,18 @@ export default function AdminFinancialPage() {
                   onClick={() => (
                     activeTab === 'razorpay'
                       ? loadRazorpayPayments(razorpayRange)
-                      : activeTab === 'settlement'
-                        ? loadSettlements()
-                        : activeTab === 'pay_later'
-                          ? loadPayLaterFinancialLogs()
-                          : loadDatabasePayments(true)
+                      : activeTab === 'wallet'
+                        ? loadWalletAccounting()
+                        : activeTab === 'settlement'
+                          ? loadSettlements()
+                          : activeTab === 'pay_later'
+                            ? loadPayLaterFinancialLogs()
+                            : loadDatabasePayments(true)
                   )}
-                  disabled={loading || razorpayLoading || settlementsLoading || payLaterLoading}
+                  disabled={loading || razorpayLoading || walletAccountingLoading || settlementsLoading || payLaterLoading}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${(loading || razorpayLoading || settlementsLoading || payLaterLoading) ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${(loading || razorpayLoading || walletAccountingLoading || settlementsLoading || payLaterLoading) ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
                 </button>
 
@@ -540,11 +631,11 @@ export default function AdminFinancialPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 border-b border-[#EEEEEE] pb-3">
+            <div className="flex items-center gap-3 border-b border-[#EEEEEE] pb-3 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setActiveTab('razorpay')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs ${activeTab === 'razorpay'
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'razorpay'
                   ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
                   : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
                   }`}
@@ -558,7 +649,7 @@ export default function AdminFinancialPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('database')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs ${activeTab === 'database'
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'database'
                   ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
                   : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
                   }`}
@@ -571,8 +662,19 @@ export default function AdminFinancialPage() {
 
               <button
                 type="button"
+                onClick={() => setActiveTab('wallet')}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'wallet'
+                  ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
+                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
+                  }`}
+              >
+                <span>Wallet Accounting</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setActiveTab('settlement')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs ${activeTab === 'settlement'
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'settlement'
                   ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
                   : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
                   }`}
@@ -586,7 +688,7 @@ export default function AdminFinancialPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('pay_later')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs ${activeTab === 'pay_later'
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'pay_later'
                   ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
                   : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
                   }`}
@@ -605,10 +707,7 @@ export default function AdminFinancialPage() {
                     <span className="text-xs font-bold text-[#666666]">Filter Range:</span>
                     <button
                       type="button"
-                      onClick={() => {
-                        setRazorpayRange('today');
-                        loadRazorpayPayments('today');
-                      }}
+                      onClick={() => setRazorpayRange('today')}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${razorpayRange === 'today'
                         ? 'bg-[#F47721] text-white shadow-xs'
                         : 'bg-white border border-[#EEEEEE] text-[#666666] hover:text-[#252525]'
@@ -618,10 +717,7 @@ export default function AdminFinancialPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setRazorpayRange('all');
-                        loadRazorpayPayments('all');
-                      }}
+                      onClick={() => setRazorpayRange('all')}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${razorpayRange === 'all'
                         ? 'bg-[#F47721] text-white shadow-xs'
                         : 'bg-white border border-[#EEEEEE] text-[#666666] hover:text-[#252525]'
@@ -722,6 +818,11 @@ export default function AdminFinancialPage() {
                                     {p.payment_purpose === 'pay_later_settlement' && (
                                       <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700 border border-indigo-200">
                                         Pay Later Settlement
+                                      </span>
+                                    )}
+                                    {p.payment_purpose === 'wallet_recharge' && (
+                                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-[#269B62] border border-emerald-200">
+                                        Wallet Recharge
                                       </span>
                                     )}
                                   </div>
@@ -826,11 +927,12 @@ export default function AdminFinancialPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <select
                         value={dbMethodFilter}
-                        onChange={(e) => setDbMethodFilter(e.target.value as 'all' | 'razorpay' | 'pay_later')}
+                        onChange={(e) => setDbMethodFilter(e.target.value as 'all' | 'razorpay' | 'wallet' | 'pay_later')}
                         className="rounded-xl bg-white border border-[#EEEEEE] px-3 py-2 text-xs font-semibold text-[#252525] focus:outline-none focus:border-[#F47721]"
                       >
                         <option value="all">All Methods</option>
                         <option value="razorpay">Razorpay / UPI</option>
+                        <option value="wallet">Cafeteria Wallet</option>
                         <option value="pay_later">Faculty Pay Later</option>
                       </select>
 
@@ -894,28 +996,40 @@ export default function AdminFinancialPage() {
                   </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-[#666666] tracking-wide uppercase">
-                      Total Collected Revenue (Paid)
+                      Realized Food Sales (Paid)
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#252525] font-mono">
                       ₹{(totalCollectedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                     <p className="mt-1 text-[11px] font-semibold text-[#666666]">
-                      {(dbSummary?.razorpay_count || 0) + (dbSummary?.pay_later_settled_count || 0)} paid orders in selection
+                      {(dbSummary?.razorpay_count || 0) + (dbSummary?.wallet_count || 0) + (dbSummary?.pay_later_settled_count || 0)} paid food orders
                     </p>
                   </div>
 
                   <div className="rounded-2xl bg-orange-50/50 border border-orange-200/80 p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-[#F47721] tracking-wide uppercase">
-                      Razorpay Revenue
+                      Direct Razorpay Sales
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#F47721] font-mono">
                       ₹{(razorpayPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                     <p className="mt-1 text-[11px] font-semibold text-[#F47721]/80">
-                      {dbSummary?.razorpay_count || 0} online orders captured
+                      {dbSummary?.razorpay_count || 0} direct food orders
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-emerald-50/50 border border-emerald-200/80 p-5 shadow-xs">
+                    <span className="text-[11px] font-bold text-[#269B62] tracking-wide uppercase">
+                      Wallet Food Sales
+                    </span>
+                    <div className="mt-2 text-2xl font-black text-[#269B62] font-mono">
+                      ₹{(walletPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </div>
+                    <p className="mt-1 text-[11px] font-semibold text-[#269B62]/80">
+                      {dbSummary?.wallet_count || 0} wallet food orders
                     </p>
                   </div>
 
@@ -1045,9 +1159,11 @@ export default function AdminFinancialPage() {
                                   <span className="inline-block uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/30">
                                     {p.payment_method === 'razorpay'
                                       ? 'Razorpay / UPI'
-                                      : p.payment_method === 'pay_later'
-                                        ? 'Pay Later'
-                                        : p.payment_method}
+                                      : p.payment_method === 'wallet'
+                                        ? 'Wallet'
+                                        : p.payment_method === 'pay_later'
+                                          ? 'Pay Later'
+                                          : p.payment_method}
                                   </span>
                                   <div className="text-[10px] text-[#888888] mt-1 font-semibold">
                                     {p.order_stage === 'COLLECTED' ? 'Collected' : 'Order Placed'}
@@ -1296,6 +1412,217 @@ export default function AdminFinancialPage() {
               </div>
             )}
 
+            {activeTab === 'wallet' && (
+              <div className="space-y-6">
+                <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#666666] mr-1">
+                      <Calendar className="h-3.5 w-3.5 text-[#F47721]" />
+                      <span>Accounting Period:</span>
+                    </span>
+                    {(
+                      [
+                        { key: 'today', label: 'Today' },
+                        { key: '7d', label: '7 Days' },
+                        { key: '30d', label: '30 Days' },
+                        { key: 'all', label: 'All Time' },
+                        { key: 'custom', label: 'Custom Date' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => {
+                          setWalletRange(opt.key);
+                          if (opt.key === 'custom' && !walletFromDate) {
+                            const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+                            setWalletFromDate(todayIst);
+                            setWalletToDate(todayIst);
+                          }
+                        }}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                          walletRange === opt.key
+                            ? 'bg-[#F47721] text-white shadow-xs'
+                            : 'bg-white border border-[#EEEEEE] text-[#666666] hover:text-[#252525]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {walletRange === 'custom' && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="date"
+                        value={walletFromDate}
+                        onChange={(e) => {
+                          setWalletFromDate(e.target.value);
+                          if (!walletToDate || e.target.value > walletToDate) {
+                            setWalletToDate(e.target.value);
+                          }
+                        }}
+                        className="rounded-xl border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs font-semibold text-[#252525]"
+                      />
+                      <span className="text-xs text-[#888888]">to</span>
+                      <input
+                        type="date"
+                        value={walletToDate || walletFromDate}
+                        min={walletFromDate || undefined}
+                        onChange={(e) => setWalletToDate(e.target.value)}
+                        className="rounded-xl border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs font-semibold text-[#252525]"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {walletAccountingLoading ? (
+                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                    <p className="text-xs font-semibold">Reconciling closed-loop wallet ledger...</p>
+                  </div>
+                ) : walletAccounting ? (
+                  <>
+                    <div className="grid gap-4 md:grid-cols-3">
+                      <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 shadow-xs space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                          1. Unspent Wallet Liability
+                        </span>
+                        <div className="text-2xl font-black font-mono text-amber-900">
+                          ₹{(walletAccounting.unspent_wallet_liability.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </div>
+                        <p className="text-[11px] text-amber-800/90 font-semibold">
+                          Current sum across {walletAccounting.unspent_wallet_liability.active_wallets_count} funded wallet(s) (non-withdrawable prepaid credit)
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-5 shadow-xs space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800">
+                          2. Cash Intake (Top-ups)
+                        </span>
+                        <div className="text-2xl font-black font-mono text-blue-900">
+                          ₹{(walletAccounting.cash_intake.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </div>
+                        <div className="text-[11px] text-blue-800 font-semibold space-y-0.5">
+                          <p>
+                            Offline Store Cash: ₹{(walletAccounting.cash_intake.store_cash_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.store_cash_count})
+                          </p>
+                          <p>
+                            Online Razorpay Top-ups: ₹{(walletAccounting.cash_intake.online_razorpay_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.online_razorpay_count})
+                          </p>
+                          <p className="text-[10px] text-blue-700/80">
+                            Est. gateway fee (~2%+GST): ₹{(walletAccounting.cash_intake.estimated_gateway_fee_paise / 100).toFixed(2)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-xs space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#269B62]">
+                          3. Realized Food Sales
+                        </span>
+                        <div className="text-2xl font-black font-mono text-[#269B62]">
+                          ₹{(walletAccounting.realized_food_sales.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </div>
+                        <div className="text-[11px] text-emerald-900 font-semibold space-y-0.5">
+                          <p>
+                            Direct Razorpay Orders: ₹{(walletAccounting.realized_food_sales.direct_razorpay_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.direct_razorpay_count})
+                          </p>
+                          <p>
+                            Wallet Orders: ₹{(walletAccounting.realized_food_sales.wallet_orders_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.wallet_orders_count})
+                          </p>
+                          <p className="text-[10px] text-emerald-800/80">
+                            Order Refunds to Wallet: ₹{(walletAccounting.refunded_to_wallet_paise / 100).toFixed(2)} ({walletAccounting.refunded_count})
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                      <div className="border-b border-[#EEEEEE] bg-[#FAFAFA] px-6 py-3.5 flex items-center justify-between">
+                        <h3 className="text-xs font-black uppercase tracking-wider text-[#252525]">
+                          Immutable Wallet Ledger Entries
+                        </h3>
+                        <span className="text-[11px] font-semibold text-[#666666]">
+                          Latest {walletAccounting.recent_transactions.length} entries
+                        </span>
+                      </div>
+                      {walletAccounting.recent_transactions.length === 0 ? (
+                        <div className="p-10 text-center text-xs text-[#666666]">
+                          No wallet transactions recorded in this period.
+                        </div>
+                      ) : (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left text-xs text-[#252525]">
+                            <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                              <tr>
+                                <th className="px-5 py-3 font-bold">Student Wallet</th>
+                                <th className="px-5 py-3 font-bold">Type &amp; Channel</th>
+                                <th className="px-5 py-3 font-bold">Actor / Ref</th>
+                                <th className="px-5 py-3 font-bold">Date &amp; Time (IST)</th>
+                                <th className="px-5 py-3 font-bold text-right">Amount</th>
+                                <th className="px-5 py-3 font-bold text-right">Balance After</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                              {walletAccounting.recent_transactions.map((tx) => (
+                                <tr key={tx.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                                  <td className="px-5 py-3.5 font-bold text-[#252525]">
+                                    {tx.wallet_user_name}
+                                  </td>
+                                  <td className="px-5 py-3.5">
+                                    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                                      tx.entry_type === 'topup_store_cash'
+                                        ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                        : tx.entry_type === 'order_refund'
+                                          ? 'bg-purple-50 text-purple-700 border-purple-200'
+                                          : tx.direction === 'debit'
+                                            ? 'bg-orange-50 text-[#F47721] border-orange-200'
+                                            : 'bg-emerald-50 text-[#269B62] border-emerald-200'
+                                    }`}>
+                                      {tx.entry_type === 'topup_store_cash'
+                                        ? 'Store Cash Top-up'
+                                        : tx.entry_type === 'topup_friend_razorpay'
+                                          ? 'Friend Razorpay Top-up'
+                                          : tx.entry_type === 'topup_self_razorpay'
+                                            ? 'Online Self Top-up'
+                                            : tx.entry_type === 'order_refund'
+                                              ? 'Order Refund'
+                                              : 'Order Payment'}
+                                    </span>
+                                  </td>
+                                  <td className="px-5 py-3.5 text-[11px] text-[#666666]">
+                                    <div>{tx.actor_name || 'System'}</div>
+                                    {tx.reference_code && (
+                                      <div className="font-mono text-[10px] text-[#888888]">{tx.reference_code}</div>
+                                    )}
+                                  </td>
+                                  <td className="px-5 py-3.5 text-[11px] text-[#666666]">
+                                    {new Date(tx.created_at).toLocaleString('en-IN', {
+                                      timeZone: 'Asia/Kolkata',
+                                      dateStyle: 'medium',
+                                      timeStyle: 'short',
+                                    })}
+                                  </td>
+                                  <td className={`px-5 py-3.5 text-right font-mono font-extrabold tabular-nums ${
+                                    tx.direction === 'credit' ? 'text-[#269B62]' : 'text-[#F47721]'
+                                  }`}>
+                                    {tx.direction === 'credit' ? '+' : '-'}₹{(tx.amount_paise / 100).toFixed(2)}
+                                  </td>
+                                  <td className="px-5 py-3.5 text-right font-mono font-bold text-[#252525] tabular-nums">
+                                    ₹{(tx.balance_after_paise / 100).toFixed(2)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            )}
+
             {activeTab === 'settlement' && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1365,6 +1692,7 @@ export default function AdminFinancialPage() {
                               </td>
                               <td className="px-6 py-4 text-right text-[11px] text-[#666666]">
                                 {new Date(s.created_at).toLocaleString('en-IN', {
+                                  timeZone: 'Asia/Kolkata',
                                   dateStyle: 'medium',
                                   timeStyle: 'short',
                                 })}
@@ -1424,6 +1752,7 @@ export default function AdminFinancialPage() {
                               </td>
                               <td className="px-4 py-4 text-[11px] text-[#666666]">
                                 {new Date(log.created_at).toLocaleString('en-IN', {
+                                  timeZone: 'Asia/Kolkata',
                                   dateStyle: 'medium',
                                   timeStyle: 'short',
                                 })}

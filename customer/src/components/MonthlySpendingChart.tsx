@@ -9,6 +9,7 @@ interface MonthlySpendingBucket {
   shortLabel: string;
   totalPaise: number;
   onlinePaise: number;
+  walletPaise?: number;
   payLaterPaise: number;
   orderCount: number;
 }
@@ -219,6 +220,11 @@ export function MonthlySpendingChart({ accessToken }: { accessToken?: string | n
                 <span className="text-stone-600 dark:text-stone-300">
                   Online: <strong className="text-stone-900 dark:text-white">₹{(activeBucket.onlinePaise / 100).toFixed(2)}</strong>
                 </span>
+                {(activeBucket.walletPaise || 0) > 0 && (
+                  <span className="text-emerald-600 dark:text-emerald-400">
+                    Wallet: <strong>₹{((activeBucket.walletPaise || 0) / 100).toFixed(2)}</strong>
+                  </span>
+                )}
                 {activeBucket.payLaterPaise > 0 && (
                   <span className="text-indigo-600 dark:text-indigo-300">
                     Pay Later: <strong>₹{(activeBucket.payLaterPaise / 100).toFixed(2)}</strong>

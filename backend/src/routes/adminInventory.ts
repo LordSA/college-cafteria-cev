@@ -19,7 +19,7 @@ export const adminInventoryRouter = new Hono<{
 }>();
 
 adminInventoryRouter.use('*', requireAuth);
-adminInventoryRouter.use('*', requireRole(['developer', 'admin', 'retail', 'staff']));
+adminInventoryRouter.use('*', requireRole(['developer', 'admin', 'recharge', 'staff']));
 
 adminInventoryRouter.get('/', async (c) => {
   const adminClient = getSupabaseAdminClient(c.env);

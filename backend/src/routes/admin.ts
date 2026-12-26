@@ -56,7 +56,7 @@ const QrExpiryConfigSchema = z.object({
 });
 
 const RoleUpdateSchema = z.object({
-  role: z.enum(['developer', 'admin', 'retail', 'staff', 'printer', 'customer']),
+  role: z.enum(['developer', 'admin', 'recharge', 'staff', 'printer', 'customer']),
 });
 
 const CreateUserSchema = z.object({
@@ -64,7 +64,7 @@ const CreateUserSchema = z.object({
   password: z.string().min(6),
   display_name: z.string().optional(),
   account_type: z.enum(['student', 'staff_t']).default('student'),
-  app_role: z.enum(['developer', 'admin', 'retail', 'staff', 'printer', 'customer']).default('customer'),
+  app_role: z.enum(['developer', 'admin', 'recharge', 'staff', 'printer', 'customer']).default('customer'),
 });
 
 const UpdateUserSchema = z.object({
@@ -72,7 +72,7 @@ const UpdateUserSchema = z.object({
   password: z.string().min(6).optional(),
   display_name: z.string().optional(),
   account_type: z.enum(['student', 'staff_t']).optional(),
-  app_role: z.enum(['developer', 'admin', 'retail', 'staff', 'printer', 'customer']).optional(),
+  app_role: z.enum(['developer', 'admin', 'recharge', 'staff', 'printer', 'customer']).optional(),
 });
 
 const CreateAdminSchema = z.object({
@@ -80,7 +80,7 @@ const CreateAdminSchema = z.object({
   email: z.string().email().optional(),
   password: z.string().min(6).optional(),
   display_name: z.string().optional(),
-  role: z.enum(['developer', 'admin', 'retail', 'staff', 'printer']).default('admin'),
+  role: z.enum(['developer', 'admin', 'recharge', 'staff', 'printer']).default('admin'),
 });
 
 export const adminRouter = new Hono<{
@@ -90,7 +90,7 @@ export const adminRouter = new Hono<{
 
 adminRouter.use('*', requireAuth);
 
-adminRouter.get('/me', requireRole(['developer', 'admin', 'retail', 'staff', 'printer']), (c) => {
+adminRouter.get('/me', requireRole(['developer', 'admin', 'recharge', 'staff', 'printer']), (c) => {
   const user = c.get('user');
   const profile = c.get('profile');
 

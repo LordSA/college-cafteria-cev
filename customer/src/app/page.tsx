@@ -26,6 +26,7 @@ import {
   ShoppingBag,
   ArrowRight,
   X,
+  Wallet,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -367,7 +368,17 @@ export default function CustomerHomePage() {
                 <span>Cafteria CEV</span>
               </div>
             </div>
-            <NotificationBell variant="mobile" />
+            <div className="flex items-center gap-2">
+              <Link
+                href="/wallet"
+                aria-label="Open Cafeteria Wallet"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/30 transition"
+              >
+                <Wallet className="h-3.5 w-3.5" />
+                <span>Wallet</span>
+              </Link>
+              <NotificationBell variant="mobile" />
+            </div>
           </div>
 
           <div className="mt-5 flex items-center justify-between gap-3 rounded-full bg-white dark:bg-[#161822]/90 dark:border dark:border-white/10 px-4 py-3 text-stone-800 dark:text-white shadow-xl shadow-black/5 dark:shadow-black/40">

@@ -23,8 +23,8 @@ export default function AdminLoginPage() {
           router.push('/');
         } else if (adminProfile.app_role === 'staff') {
           router.push('/staff');
-        } else if (adminProfile.app_role === 'retail') {
-          router.push('/inventory');
+        } else if (adminProfile.app_role === 'recharge') {
+          router.push('/recharge');
         } else if (adminProfile.app_role === 'printer') {
           router.push('/printer');
         }

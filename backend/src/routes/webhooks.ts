@@ -9,6 +9,11 @@ import {
   materializeOrderFromIntent,
   readRazorpayOrderIntent,
 } from '../lib/razorpayOrderPayment';
+import {
+  creditWalletAtomic,
+  deleteWalletRechargeIntent,
+  readWalletRechargeIntent,
+} from '../lib/walletLedger';
 
 export const webhooksRouter = new Hono<{
   Bindings: Env;
@@ -153,35 +158,95 @@ webhooksRouter.post('/razorpay', async (c) => {
               paymentPayload: paymentEntity || event.payload,
             });
           } else {
-            let settlementCustomerId =
-              paymentEntity?.notes?.type === 'pay_later_settlement'
-                ? String(paymentEntity?.notes?.customer_id || '')
-                : '';
-            let settlementAmount = Number(paymentEntity?.amount || 0);
+            const notes = paymentEntity?.notes || event.payload?.order?.entity?.notes || {};
+            const isWalletTopup =
+              notes?.type === 'wallet_recharge' ||
+              notes?.purpose === 'wallet_topup_friend' ||
+              notes?.purpose === 'wallet_topup_self';
+            const walletIntent = await readWalletRechargeIntent(adminClient, razorpayOrderId);
 
-            try {
-              const { data: paymentRow } = await adminClient
-                .from('payments')
-                .select('customer_id, amount')
-                .eq('razorpay_order_id', razorpayOrderId)
-                .maybeSingle();
+            if ((isWalletTopup || walletIntent) && razorpayPaymentId) {
+              const targetUserId = walletIntent?.target_user_id || String(notes?.target_user_id || '');
+              const payerUserId = walletIntent?.payer_user_id || String(notes?.payer_user_id || '');
+              const amountPaise = Number(walletIntent?.amount_paise || paymentEntity?.amount || 0);
+              const sourceChannel =
+                walletIntent?.source_channel ||
+                (notes?.source_channel === 'razorpay_self' ? 'razorpay_self' : 'razorpay_friend');
+              const entryType =
+                sourceChannel === 'razorpay_self' ? 'topup_self_razorpay' : 'topup_friend_razorpay';
+              const referenceCode =
+                walletIntent?.reference_code ||
+                (notes?.reference_code ? String(notes.reference_code) : `WLT-${razorpayOrderId.slice(-8)}`);
+              const payerLabel = walletIntent?.payer_name || notes?.payer_name || 'Friend';
 
-              if (paymentRow?.customer_id) {
-                settlementCustomerId = paymentRow.customer_id;
+              if (targetUserId && amountPaise > 0) {
+                await creditWalletAtomic(adminClient, {
+                  targetUserId,
+                  amountPaise,
+                  entryType,
+                  sourceChannel,
+                  actorUserId: payerUserId || null,
+                  razorpayOrderId,
+                  razorpayPaymentId,
+                  referenceCode,
+                  note:
+                    sourceChannel === 'razorpay_friend'
+                      ? `Friend recharge via Razorpay by ${payerLabel}`
+                      : 'Self wallet top-up via Razorpay',
+                  metadata: {
+                    payer_user_id: payerUserId || null,
+                    payer_name: payerLabel,
+                    purpose: notes?.purpose || 'wallet_topup_friend',
+                  },
+                });
               }
-              if (paymentRow?.amount && paymentRow.amount > 0) {
-                settlementAmount = paymentRow.amount;
-              }
-            } catch {}
 
-            if (settlementCustomerId && settlementAmount > 0 && razorpayPaymentId) {
-              await applyPayLaterSettlementOrders({
-                adminClient,
-                customerId: settlementCustomerId,
-                amount: settlementAmount,
-                razorpayOrderId,
-                razorpayPaymentId,
-              });
+              if (walletIntent) {
+                await deleteWalletRechargeIntent(adminClient, razorpayOrderId);
+              }
+
+              try {
+                await adminClient
+                  .from('payments')
+                  .update({
+                    status: 'captured',
+                    razorpay_payment_id: razorpayPaymentId,
+                    captured_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString(),
+                  })
+                  .eq('razorpay_order_id', razorpayOrderId);
+              } catch {}
+            } else {
+              let settlementCustomerId =
+                notes?.type === 'pay_later_settlement'
+                  ? String(notes?.customer_id || '')
+                  : '';
+              let settlementAmount = Number(paymentEntity?.amount || 0);
+
+              try {
+                const { data: paymentRow } = await adminClient
+                  .from('payments')
+                  .select('customer_id, amount')
+                  .eq('razorpay_order_id', razorpayOrderId)
+                  .maybeSingle();
+
+                if (paymentRow?.customer_id) {
+                  settlementCustomerId = paymentRow.customer_id;
+                }
+                if (paymentRow?.amount && paymentRow.amount > 0) {
+                  settlementAmount = paymentRow.amount;
+                }
+              } catch {}
+
+              if (settlementCustomerId && settlementAmount > 0 && razorpayPaymentId) {
+                await applyPayLaterSettlementOrders({
+                  adminClient,
+                  customerId: settlementCustomerId,
+                  amount: settlementAmount,
+                  razorpayOrderId,
+                  razorpayPaymentId,
+                });
+              }
             }
           }
         }

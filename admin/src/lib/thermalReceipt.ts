@@ -831,6 +831,8 @@ export interface TodaySalesSheetInput {
   ordersCount: number;
   items: TodaySalesSheetRow[];
   totalIncomePaise: number;
+  razorpayFoodPaise?: number;
+  walletSpentPaise?: number;
   logoSrc?: string;
 }
 
@@ -877,7 +879,9 @@ export async function renderTodaySalesSheetPng(
       estimatedHeight += Math.max(1, entry.nameLines.length) * 26 * S + 10 * S;
     }
   }
-  estimatedHeight += 86 * S;
+  const showWalletBreakdown =
+    input.razorpayFoodPaise !== undefined || input.walletSpentPaise !== undefined;
+  estimatedHeight += (showWalletBreakdown ? 148 : 86) * S;
   estimatedHeight += 44 * S;
 
   const canvas = document.createElement('canvas');
@@ -989,8 +993,14 @@ export async function renderTodaySalesSheetPng(
   const incomeText = `₹${(input.totalIncomePaise / 100).toFixed(2)}`;
   ctx.strokeText(incomeText, rightX, y);
   ctx.fillText(incomeText, rightX, y);
-  y += 38 * S;
+  y += 34 * S;
 
+  if (showWalletBreakdown) {
+    drawKv('Fund through Razorpay:', `₹${((input.razorpayFoodPaise ?? 0) / 100).toFixed(2)}`);
+    drawKv('Wallet Spent:', `₹${((input.walletSpentPaise ?? 0) / 100).toFixed(2)}`);
+  }
+
+  y += 4 * S;
   drawDashedLine(ctx, sidePad, rightX, y);
 
   snapCanvasToPureMonochrome(canvas, W, estimatedHeight);
@@ -1047,6 +1057,10 @@ export function buildTodaySalesPlainTextLines(input: TodaySalesSheetInput): stri
 
   lines.push(divider);
   lines.push(kvLine('TOTAL INCOME:', `Rs.${(input.totalIncomePaise / 100).toFixed(2)}`));
+  if (input.razorpayFoodPaise !== undefined || input.walletSpentPaise !== undefined) {
+    lines.push(kvLine('Fund through Razorpay:', `Rs.${((input.razorpayFoodPaise ?? 0) / 100).toFixed(2)}`));
+    lines.push(kvLine('Wallet Spent:', `Rs.${((input.walletSpentPaise ?? 0) / 100).toFixed(2)}`));
+  }
   lines.push(divider);
   lines.push('\n\n\n');
   return lines.join('\n');
@@ -1183,6 +1197,8 @@ export async function fetchAndPrintTodaySalesSheet(
     ordersCount: Number(json.data.orders_count || 0),
     items: Array.isArray(json.data.items) ? json.data.items : [],
     totalIncomePaise: Number(json.data.total_income_paise || 0),
+    razorpayFoodPaise: Number(json.data.razorpay_food_paise ?? 0),
+    walletSpentPaise: Number(json.data.wallet_spent_paise ?? 0),
   });
 }
 

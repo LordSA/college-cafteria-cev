@@ -61,10 +61,13 @@ export default function TermsPage() {
 
             <section className="space-y-2">
               <h2 className="text-base font-bold text-stone-900 dark:text-white">
-                4. Payments &amp; Faculty Pay Later
+                4. Payments, Closed-Loop Digital Wallet &amp; Faculty Pay Later
               </h2>
               <p>
                 All prices are stated in Indian Rupees (₹). Online payments are processed via Razorpay (UPI, debit/credit cards, netbanking, and supported wallets).
+              </p>
+              <p>
+                <strong>Cafeteria CEV Closed-Loop Wallet:</strong> Wallet balances represent prepaid meal credits issued solely for purchasing food and beverages at Cafeteria CEV. Wallet credits are strictly <strong>non-withdrawable, non-encashable, and non-transferable to bank accounts or UPI IDs</strong>. Students may load wallet credits at the canteen counter (offline cash via Store QR) or through Friend QR recharges funded via Razorpay (minimum online recharge ₹10; standard Razorpay domestic gateway fees of approximately 2% plus GST apply per Razorpay merchant terms). Wallet food purchases inside Cafeteria CEV incur zero gateway fees.
               </p>
               <p>
                 Eligible faculty accounts have access to the Faculty Pay Later option. Faculty members using Pay Later agree to settle accrued balances periodically with Cafeteria CEV.
@@ -76,10 +79,10 @@ export default function TermsPage() {
                 5. Cancellations &amp; Refunds
               </h2>
               <p>
-                Completed and confirmed orders (whether paid online or confirmed via Faculty Pay Later) are final and cannot be cancelled, modified, or refunded.
+                Customer-initiated cancellations of confirmed orders are not permitted once preparation begins. If an administrator cancels a paid order before collection due to item unavailability or operational issues, the full order value is refunded directly into your closed-loop Cafeteria CEV Wallet as non-withdrawable meal credit.
               </p>
               <p>
-                If an online payment is debited from your bank or UPI app without an order being confirmed (an uncaptured or failed transaction), Razorpay and your issuing bank automatically reverse the uncaptured amount within standard banking timelines (typically 5 to 7 business days). If an issue persists, report it through our Support Desk with your payment reference.
+                If an online Razorpay payment is debited from your bank or UPI app without an order or wallet top-up being confirmed (an uncaptured or failed transaction), Razorpay and your issuing bank automatically reverse the uncaptured amount within standard banking timelines (typically 5 to 7 business days). If an issue persists, report it through our Support Desk with your payment reference.
               </p>
             </section>
 

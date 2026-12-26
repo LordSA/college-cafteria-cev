@@ -7,7 +7,7 @@ import { loginWithGoogle, setupTauriDeepLinkListener } from '@/lib/tauriAuth';
 
 export type AccountType = 'student' | 'staff_t';
 export type StaffApprovalStatus = 'not_requested' | 'pending' | 'approved' | 'rejected';
-export type AppRole = 'developer' | 'admin' | 'retail' | 'staff' | 'printer' | 'customer';
+export type AppRole = 'developer' | 'admin' | 'recharge' | 'staff' | 'printer' | 'customer';
 
 export interface UserProfile {
   id: string;

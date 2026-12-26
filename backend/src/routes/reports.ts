@@ -167,7 +167,11 @@ adminReportsRouter.get('/stats', async (c) => {
   }
 
   const allFetchedOrders = (ordersRes.data || []).filter(
-    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+    (o: any) =>
+      o.order_status !== 'cancelled' &&
+      o.order_stage !== 'CANCELLED' &&
+      o.payment_status !== 'refunded' &&
+      (o.payment_status === 'paid' || o.payment_method === 'pay_later')
   );
   const startMs = startDate.getTime();
   const orderList = allFetchedOrders.filter((o: any) => new Date(o.created_at).getTime() >= startMs);
@@ -184,17 +188,20 @@ adminReportsRouter.get('/stats', async (c) => {
   const razorpayPaise = paidOrders
     .filter((o: any) => o.payment_method === 'razorpay')
     .reduce((sum, o: any) => sum + (o.total || 0), 0);
+  const walletPaise = paidOrders
+    .filter((o: any) => o.payment_method === 'wallet')
+    .reduce((sum, o: any) => sum + (o.total || 0), 0);
   const payLaterPaise = orderList
     .filter((o: any) => o.payment_method === 'pay_later')
     .reduce((sum, o: any) => sum + (o.total || 0), 0);
 
   const paymentBreakdown = {
     razorpay: orderList.filter((o: any) => o.payment_method === 'razorpay').length,
-    wallet: 0,
+    wallet: orderList.filter((o: any) => o.payment_method === 'wallet').length,
     pay_later: orderList.filter((o: any) => o.payment_method === 'pay_later').length,
     counter_cash: orderList.filter((o: any) => o.payment_method === 'counter_cash').length,
     razorpayPaise,
-    walletPaise: 0,
+    walletPaise,
     payLaterPaise,
   };
 
@@ -391,14 +398,21 @@ adminReportsRouter.get('/razorpay-payments', async (c) => {
 
           const { data: matchedPayments } = await adminClient
             .from('payments')
-            .select('razorpay_order_id, payment_method, orders(order_number)')
+            .select('razorpay_order_id, payment_method, purpose, orders(order_number)')
             .in('razorpay_order_id', rzpOrderIds.slice(0, 500));
 
           for (const pay of matchedPayments || []) {
             if (!pay.razorpay_order_id) continue;
             const ordRef = Array.isArray(pay.orders) ? pay.orders[0] : pay.orders;
             const existing = orderMapByRzpOrderId.get(pay.razorpay_order_id);
-            const purpose = pay.payment_method === 'pay_later_settlement' ? 'pay_later_settlement' : (existing?.payment_purpose || 'order');
+            const isWalletTopup =
+              pay.payment_method === 'wallet_recharge' ||
+              String(pay.purpose || '').startsWith('wallet_topup');
+            const purpose = isWalletTopup
+              ? 'wallet_recharge'
+              : pay.payment_method === 'pay_later_settlement'
+                ? 'pay_later_settlement'
+                : existing?.payment_purpose || 'order';
             orderMapByRzpOrderId.set(pay.razorpay_order_id, {
               order_number: existing?.order_number || ordRef?.order_number || null,
               customer_name: existing?.customer_name || null,
@@ -413,9 +427,13 @@ adminReportsRouter.get('/razorpay-payments', async (c) => {
       const dbMatch = p.order_id ? orderMapByRzpOrderId.get(p.order_id) : undefined;
       const resolvedOrderNo = p.notes?.order_number || dbMatch?.order_number || null;
       const purpose =
-        p.notes?.type === 'pay_later_settlement' || dbMatch?.payment_purpose === 'pay_later_settlement'
-          ? 'pay_later_settlement'
-          : 'order';
+        p.notes?.type === 'wallet_recharge' ||
+        String(p.notes?.purpose || '').startsWith('wallet_topup') ||
+        dbMatch?.payment_purpose === 'wallet_recharge'
+          ? 'wallet_recharge'
+          : p.notes?.type === 'pay_later_settlement' || dbMatch?.payment_purpose === 'pay_later_settlement'
+            ? 'pay_later_settlement'
+            : 'order';
       const refundedPaise = Number(p.amount_refunded || 0);
       const isCaptured = p.status === 'captured' || Boolean(p.captured);
       const netCapturedPaise = isCaptured ? Math.max(0, Number(p.amount || 0) - refundedPaise) : 0;
@@ -667,7 +685,11 @@ adminReportsRouter.get('/payments', async (c) => {
   }
 
   let validOrders = (rawOrders || []).filter(
-    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+    (o: any) =>
+      o.order_status !== 'cancelled' &&
+      o.order_stage !== 'CANCELLED' &&
+      o.payment_status !== 'refunded' &&
+      (o.payment_status === 'paid' || o.payment_method === 'pay_later')
   );
 
   if (methodFilter !== 'all') {
@@ -726,6 +748,10 @@ adminReportsRouter.get('/payments', async (c) => {
     (o: any) => o.payment_method === 'razorpay' && o.payment_status === 'paid'
   );
   const razorpayPaidPaise = razorpayPaidOrders.reduce((sum: number, o: any) => sum + Number(o.total || 0), 0);
+  const walletPaidOrders = enrichedOrders.filter(
+    (o: any) => o.payment_method === 'wallet' && o.payment_status === 'paid'
+  );
+  const walletPaidPaise = walletPaidOrders.reduce((sum: number, o: any) => sum + Number(o.total || 0), 0);
   const payLaterSettledOrders = enrichedOrders.filter(
     (o: any) => o.payment_method === 'pay_later' && o.payment_status === 'paid'
   );
@@ -835,6 +861,8 @@ adminReportsRouter.get('/payments', async (c) => {
         total_collected_paise: totalCollectedPaise,
         razorpay_paid_paise: razorpayPaidPaise,
         razorpay_count: razorpayPaidOrders.length,
+        wallet_paid_paise: walletPaidPaise,
+        wallet_count: walletPaidOrders.length,
         pay_later_settled_paise: payLaterSettledPaise,
         pay_later_settled_count: payLaterSettledOrders.length,
         pay_later_unpaid_paise: payLaterUnpaidPaise,
@@ -907,7 +935,11 @@ adminReportsRouter.get('/teachers/:id/ledger', async (c) => {
   } catch {}
 
   const orderList = (orders || []).filter(
-    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+    (o: any) =>
+      o.order_status !== 'cancelled' &&
+      o.order_stage !== 'CANCELLED' &&
+      o.payment_status !== 'refunded' &&
+      (o.payment_status === 'paid' || o.payment_method === 'pay_later')
   );
   const payLaterOrders = orderList.filter((o: any) => o.payment_method === 'pay_later');
   const payLaterUnpaidPaise = payLaterOrders
@@ -977,11 +1009,21 @@ adminReportsRouter.get('/funds', async (c) => {
 
   const { data: onlinePayments } = await adminClient
     .from('payments')
-    .select('amount, status, provider')
+    .select('amount, status, payment_method, purpose')
     .eq('status', 'captured');
 
-  const totalOnlineCollectedPaise = (onlinePayments || []).reduce((acc, p: any) => acc + (p.amount || 0), 0);
-  const totalWalletPaidPaise = 0;
+  const directOnlineOrderPayments = (onlinePayments || []).filter(
+    (p: any) => p.payment_method !== 'wallet_recharge' && !String(p.purpose || '').startsWith('wallet_topup')
+  );
+  const totalOnlineCollectedPaise = directOnlineOrderPayments.reduce((acc, p: any) => acc + (p.amount || 0), 0);
+
+  const { data: walletPaidOrders } = await adminClient
+    .from('orders')
+    .select('total')
+    .eq('payment_method', 'wallet')
+    .eq('payment_status', 'paid');
+
+  const totalWalletPaidPaise = (walletPaidOrders || []).reduce((acc, o: any) => acc + Number(o.total || 0), 0);
 
   const { data: payLaterPending } = await adminClient
     .from('orders')
@@ -1042,7 +1084,11 @@ adminReportsRouter.get('/export', async (c) => {
   }
 
   const orderList = (orders || []).filter(
-    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+    (o: any) =>
+      o.order_status !== 'cancelled' &&
+      o.order_stage !== 'CANCELLED' &&
+      o.payment_status !== 'refunded' &&
+      (o.payment_status === 'paid' || o.payment_method === 'pay_later')
   );
   const customerIds = Array.from(new Set(orderList.map((o: any) => o.customer_id).filter(Boolean)));
   const customerMap = new Map<string, any>();
@@ -1171,8 +1217,20 @@ function formatShortIstDate(dateStr: string): string {
 
 function aggregateSalesSheet(orders: any[]) {
   const validOrders = (orders || []).filter(
-    (o: any) => o.payment_status === 'paid' || o.payment_method === 'pay_later'
+    (o: any) =>
+      o.order_status !== 'cancelled' &&
+      o.order_stage !== 'CANCELLED' &&
+      o.payment_status !== 'refunded' &&
+      (o.payment_status === 'paid' || o.payment_method === 'pay_later')
   );
+
+  const razorpayFoodPaise = validOrders
+    .filter((o: any) => o.payment_method === 'razorpay' && o.payment_status === 'paid')
+    .reduce((sum, o: any) => sum + Number(o.total || 0), 0);
+
+  const walletSpentPaise = validOrders
+    .filter((o: any) => o.payment_method === 'wallet' && o.payment_status === 'paid')
+    .reduce((sum, o: any) => sum + Number(o.total || 0), 0);
 
   const grouped = new Map<
     string,
@@ -1219,6 +1277,8 @@ function aggregateSalesSheet(orders: any[]) {
     ordersCount: validOrders.length,
     items,
     totalIncomePaise,
+    razorpayFoodPaise,
+    walletSpentPaise,
   };
 }
 
@@ -1272,6 +1332,8 @@ adminReportsRouter.get('/today-sales-sheet', async (c) => {
       orders_count: summary.ordersCount,
       items: summary.items,
       total_income_paise: summary.totalIncomePaise,
+      razorpay_food_paise: summary.razorpayFoodPaise,
+      wallet_spent_paise: summary.walletSpentPaise,
     },
   });
 });
@@ -1431,6 +1493,167 @@ adminReportsRouter.get('/sales-sheet', async (c) => {
       orders_count: summary.ordersCount,
       items: summary.items,
       total_income_paise: summary.totalIncomePaise,
+      razorpay_food_paise: summary.razorpayFoodPaise,
+      wallet_spent_paise: summary.walletSpentPaise,
+    },
+  });
+});
+
+adminReportsRouter.get('/wallet-accounting', async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const range = c.req.query('range') || 'all';
+  const from = c.req.query('from');
+  const to = c.req.query('to');
+  const effectiveRange = range === 'custom' && !from ? 'all' : range;
+  const { startDate, endDate } = getDateRangeBounds(effectiveRange, from, to);
+
+  const [walletsRes, txRes, ordersRes] = await Promise.all([
+    fetchAllQueryRows(() =>
+      adminClient
+        .from('wallets')
+        .select('user_id, balance_paise, total_topped_up_paise, total_spent_paise, total_refunded_paise, updated_at')
+    ),
+    fetchAllQueryRows(() => {
+      let q = adminClient
+        .from('wallet_transactions')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (effectiveRange !== 'all' || from || to) {
+        q = q.gte('created_at', startDate.toISOString()).lte('created_at', endDate.toISOString());
+      }
+      return q;
+    }),
+    fetchAllQueryRows(() => {
+      let q = adminClient
+        .from('orders')
+        .select('id, total, payment_method, payment_status, order_status, order_stage, created_at');
+      if (effectiveRange !== 'all' || from || to) {
+        q = q.gte('created_at', startDate.toISOString()).lte('created_at', endDate.toISOString());
+      }
+      return q;
+    }),
+  ]);
+
+  if (walletsRes.error || txRes.error || ordersRes.error) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'QUERY_FAILED',
+          message: walletsRes.error?.message || txRes.error?.message || ordersRes.error?.message || 'Query failed',
+        },
+      },
+      500
+    );
+  }
+
+  const walletRows = walletsRes.data || [];
+  const unspentLiabilityPaise = walletRows.reduce((sum: number, w: any) => sum + Number(w.balance_paise || 0), 0);
+  const activeWalletsCount = walletRows.filter((w: any) => Number(w.balance_paise || 0) > 0).length;
+
+  const txRows = txRes.data || [];
+  const storeCashTopups = txRows.filter((t: any) => t.entry_type === 'topup_store_cash');
+  const onlineFriendTopups = txRows.filter((t: any) => t.entry_type === 'topup_friend_razorpay');
+  const onlineSelfTopups = txRows.filter((t: any) => t.entry_type === 'topup_self_razorpay');
+  const refundEntries = txRows.filter((t: any) => t.entry_type === 'order_refund');
+
+  const storeCashPaise = storeCashTopups.reduce((s: number, t: any) => s + Number(t.amount_paise || 0), 0);
+  const onlineFriendPaise = onlineFriendTopups.reduce((s: number, t: any) => s + Number(t.amount_paise || 0), 0);
+  const onlineSelfPaise = onlineSelfTopups.reduce((s: number, t: any) => s + Number(t.amount_paise || 0), 0);
+  const onlineTopupPaise = onlineFriendPaise + onlineSelfPaise;
+  const totalCashIntakePaise = storeCashPaise + onlineTopupPaise;
+  const estimatedGatewayFeePaise = Math.round(onlineTopupPaise * 0.0236);
+  const refundedToWalletPaise = refundEntries.reduce((s: number, t: any) => s + Number(t.amount_paise || 0), 0);
+
+  const validOrders = (ordersRes.data || []).filter(
+    (o: any) =>
+      o.order_status !== 'cancelled' &&
+      o.order_stage !== 'CANCELLED' &&
+      o.payment_status !== 'refunded' &&
+      (o.payment_status === 'paid' || o.payment_method === 'pay_later')
+  );
+  const directRazorpaySales = validOrders.filter(
+    (o: any) => o.payment_method === 'razorpay' && o.payment_status === 'paid'
+  );
+  const walletSales = validOrders.filter(
+    (o: any) => o.payment_method === 'wallet' && o.payment_status === 'paid'
+  );
+  const payLaterSettled = validOrders.filter(
+    (o: any) => o.payment_method === 'pay_later' && o.payment_status === 'paid'
+  );
+  const payLaterPending = validOrders.filter(
+    (o: any) => o.payment_method === 'pay_later' && o.payment_status !== 'paid'
+  );
+
+  const directRazorpayPaise = directRazorpaySales.reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+  const walletOrderPaise = walletSales.reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+  const payLaterSettledPaise = payLaterSettled.reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+  const payLaterPendingPaise = payLaterPending.reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+  const realizedFoodSalesPaise = directRazorpayPaise + walletOrderPaise + payLaterSettledPaise;
+
+  const recentTopupsSlice = txRows.slice(0, 60);
+  const profileIds = Array.from(
+    new Set(recentTopupsSlice.flatMap((r: any) => [r.wallet_user_id, r.actor_user_id]).filter(Boolean))
+  );
+  const nameMap = new Map<string, { display_name?: string; email?: string }>();
+  if (profileIds.length > 0) {
+    try {
+      const { data: profs } = await adminClient
+        .from('profiles')
+        .select('id, display_name, email')
+        .in('id', profileIds);
+      for (const p of profs || []) nameMap.set(p.id, p);
+    } catch {}
+  }
+
+  const recentTransactions = recentTopupsSlice.map((t: any) => {
+    const owner = nameMap.get(t.wallet_user_id);
+    const actor = t.actor_user_id ? nameMap.get(t.actor_user_id) : null;
+    return {
+      ...t,
+      wallet_user_name: owner?.display_name || (owner?.email ? owner.email.split('@')[0] : 'Student'),
+      actor_name: actor?.display_name || (actor?.email ? actor.email.split('@')[0] : null),
+    };
+  });
+
+  return c.json({
+    success: true,
+    data: {
+      range: effectiveRange,
+      unspent_wallet_liability: {
+        total_paise: unspentLiabilityPaise,
+        active_wallets_count: activeWalletsCount,
+        total_wallets_count: walletRows.length,
+      },
+      cash_intake: {
+        total_paise: totalCashIntakePaise,
+        store_cash_paise: storeCashPaise,
+        store_cash_count: storeCashTopups.length,
+        online_razorpay_paise: onlineTopupPaise,
+        online_friend_paise: onlineFriendPaise,
+        online_self_paise: onlineSelfPaise,
+        online_razorpay_count: onlineFriendTopups.length + onlineSelfTopups.length,
+        estimated_gateway_fee_paise: estimatedGatewayFeePaise,
+      },
+      realized_food_sales: {
+        total_paise: realizedFoodSalesPaise,
+        direct_razorpay_paise: directRazorpayPaise,
+        direct_razorpay_count: directRazorpaySales.length,
+        wallet_orders_paise: walletOrderPaise,
+        wallet_orders_count: walletSales.length,
+        pay_later_settled_paise: payLaterSettledPaise,
+        pay_later_unpaid_paise: payLaterPendingPaise,
+      },
+      refunded_to_wallet_paise: refundedToWalletPaise,
+      refunded_count: refundEntries.length,
+      recent_transactions: recentTransactions,
     },
   });
 });
