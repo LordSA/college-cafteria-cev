@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from './AuthContext';
+import { useIsTauriApp } from '../lib/tauriAuth';
 
 export type NotificationCategory =
   | 'order_updates'
@@ -60,7 +61,8 @@ const NotificationContext = createContext<NotificationContextValue | undefined>(
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const { user, session, loading: authLoading } = useAuth();
-  const isAuthenticated = Boolean(!authLoading && user && session?.access_token);
+  const inTauri = useIsTauriApp();
+  const isAuthenticated = Boolean(inTauri && !authLoading && user && session?.access_token);
   const [config, setConfig] = useState<CustomerNotificationConfig>(DEFAULT_CONFIG);
   const [rawItems, setRawItems] = useState<NotificationFeedItem[]>([]);
   const [seenList, setSeenList] = useState<string[]>([]);

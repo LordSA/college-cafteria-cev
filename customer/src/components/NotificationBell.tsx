@@ -18,6 +18,7 @@ import {
   type NotificationFeedItem,
 } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
+import { useIsTauriApp } from '../lib/tauriAuth';
 
 function getCategoryIcon(category: NotificationCategory) {
   switch (category) {
@@ -46,12 +47,13 @@ function getSeverityBadge(severity: NotificationFeedItem['severity']) {
 
 export function NotificationBell({ variant = 'header' }: { variant?: 'header' | 'mobile' }) {
   const router = useRouter();
+  const inTauri = useIsTauriApp();
   const { user, session, loading: authLoading } = useAuth();
   const { config, items, unreadCount, markAsRead, markAllAsRead, activeToast, dismissToast } =
     useNotifications();
   const [open, setOpen] = useState(false);
 
-  if (authLoading || !user || !session?.access_token || !config.enabled) {
+  if (!inTauri || authLoading || !user || !session?.access_token || !config.enabled) {
     return null;
   }
 

@@ -43,20 +43,21 @@ function getIstYmd(offsetDays = 0): string {
 }
 
 interface VerifiedStudentTarget {
-  user_id: string;
+  qr_token: string;
+  expires_at: string;
+  id: string;
   display_name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   account_type: string;
   balance_paise: number;
-  qr_expires_at: string;
 }
 
 interface RechargeLedgerRow {
   id: string;
-  user_id: string;
+  wallet_user_id: string;
   student_name: string;
-  student_email: string;
+  student_email: string | null;
   entry_type: string;
   source_channel: string;
   amount_paise: number;
@@ -70,8 +71,7 @@ interface RechargeLedgerRow {
 interface RechargeSummary {
   total_count: number;
   store_cash_paise: number;
-  online_friend_paise: number;
-  online_self_paise: number;
+  online_topup_paise: number;
   total_recharged_paise: number;
 }
 
@@ -184,8 +184,13 @@ export default function AdminRechargePage() {
       });
       const json = await res.json();
       if (res.ok && json.success && json.data) {
-        setHistoryRows(json.data.recharges || []);
-        setHistorySummary(json.data.summary || null);
+        setHistoryRows(Array.isArray(json.data.items) ? json.data.items : []);
+        setHistorySummary({
+          total_count: Number(json.data.count || 0),
+          store_cash_paise: Number(json.data.store_cash_total_paise || 0),
+          online_topup_paise: Number(json.data.online_topup_total_paise || 0),
+          total_recharged_paise: Number(json.data.total_intake_paise || 0),
+        });
       }
     } catch {
     } finally {
@@ -219,11 +224,25 @@ export default function AdminRechargePage() {
           body: JSON.stringify({ qr_token: cleaned }),
         });
         const json = await res.json();
-        if (!res.ok || !json.success || !json.data) {
-          throw new Error(json.error?.message || 'Unable to verify Student Store QR.');
+        if (!res.ok || !json.success || !json.data?.student) {
+          throw new Error(
+            json.error?.message ||
+              json.error?.issues?.[0]?.message ||
+              'Unable to verify Student Store QR.'
+          );
         }
 
-        setVerifiedStudent(json.data);
+        const student = json.data.student;
+        setVerifiedStudent({
+          qr_token: String(json.data.qr_token || cleaned),
+          expires_at: String(json.data.expires_at || ''),
+          id: String(student.id || ''),
+          display_name: String(student.display_name || student.email || 'Student'),
+          email: student.email ? String(student.email) : null,
+          phone: student.phone ? String(student.phone) : null,
+          account_type: String(student.account_type || 'student'),
+          balance_paise: Number(student.balance_paise || 0),
+        });
         setQrInput('');
         stopCamera();
       } catch (err: unknown) {
@@ -429,24 +448,30 @@ export default function AdminRechargePage() {
           Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          user_id: verifiedStudent.user_id,
+          qr_token: verifiedStudent.qr_token,
           amount_paise: parsedAmountPaise,
           note: cashNote.trim() || undefined,
         }),
       });
       const json = await res.json();
       if (!res.ok || !json.success || !json.data) {
-        throw new Error(json.error?.message || 'Store cash recharge failed.');
+        throw new Error(
+          json.error?.message ||
+            json.error?.issues?.[0]?.message ||
+            'Store cash recharge failed.'
+        );
       }
 
       setRechargeSuccess({
-        studentName: verifiedStudent.display_name || verifiedStudent.email,
+        studentName: verifiedStudent.display_name || verifiedStudent.email || 'Student',
         creditedPaise: parsedAmountPaise,
-        newBalancePaise: Number(json.data.balance_paise || 0),
-        txId: String(json.data.transaction_id || ''),
+        newBalancePaise: Number(json.data.balance_paise ?? 0),
+        txId: String(json.data.transaction?.id || json.data.reference_code || ''),
       });
       setVerifiedStudent((prev) =>
-        prev ? { ...prev, balance_paise: Number(json.data.balance_paise || prev.balance_paise) } : null
+        prev
+          ? { ...prev, balance_paise: Number(json.data.balance_paise ?? prev.balance_paise) }
+          : null
       );
       setCashNote('');
       await loadHistory();
@@ -796,8 +821,7 @@ export default function AdminRechargePage() {
                   >
                     <option value="all">All Sources</option>
                     <option value="store_cash">Store Cash</option>
-                    <option value="razorpay_friend">Friend Razorpay</option>
-                    <option value="razorpay_self">Self Razorpay</option>
+                    <option value="online">Online Top-ups</option>
                   </select>
                   <div className="relative">
                     <Search className="absolute left-3 top-2 h-3.5 w-3.5 text-[#888888]" />
@@ -823,21 +847,21 @@ export default function AdminRechargePage() {
               {historySummary && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
+                    <span className="text-[10px] font-bold uppercase text-[#666666]">Entries</span>
+                    <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
+                      {historySummary.total_count}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
                     <span className="text-[10px] font-bold uppercase text-[#666666]">Store Cash Collected</span>
                     <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
                       ₹{(historySummary.store_cash_paise / 100).toFixed(2)}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
-                    <span className="text-[10px] font-bold uppercase text-[#666666]">Friend Online Top-ups</span>
+                    <span className="text-[10px] font-bold uppercase text-[#666666]">Online Top-ups</span>
                     <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
-                      ₹{(historySummary.online_friend_paise / 100).toFixed(2)}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
-                    <span className="text-[10px] font-bold uppercase text-[#666666]">Self Online Top-ups</span>
-                    <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
-                      ₹{(historySummary.online_self_paise / 100).toFixed(2)}
+                      ₹{(historySummary.online_topup_paise / 100).toFixed(2)}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-[#F47721]/25 bg-[#FFF7F0] p-3.5">
