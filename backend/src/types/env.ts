@@ -23,6 +23,7 @@ export interface Env {
   SMTP_PASS?: string;
   SMTP_FROM?: string;
   DEVELOPER_EMAIL?: string;
+  WALLET_QR_SECRET?: string;
 }
 
 export interface SupportTicket {
@@ -46,8 +47,8 @@ export interface SupportTicket {
 export type StorageProviderType = 'supabase' | 'r2';
 export type AccountType = 'student' | 'staff_t';
 export type StaffApprovalStatus = 'not_requested' | 'pending' | 'approved' | 'rejected';
-export type AppRole = 'customer' | 'developer' | 'admin' | 'retail' | 'staff' | 'printer';
-export type AdminRole = 'developer' | 'admin' | 'retail' | 'staff' | 'printer';
+export type AppRole = 'customer' | 'developer' | 'admin' | 'recharge' | 'staff' | 'printer';
+export type AdminRole = 'developer' | 'admin' | 'recharge' | 'staff' | 'printer';
 
 export interface UserProfile {
   id: string;
@@ -104,10 +105,10 @@ export interface MenuItem {
   updated_at: string;
 }
 
-export type OrderStage = 'ORDER_PLACED' | 'COLLECTED';
-export type OrderStatus = OrderStage | 'pending' | 'confirmed' | 'preparing' | 'ready_for_pickup' | 'completed';
+export type OrderStage = 'ORDER_PLACED' | 'READY_TO_PICK' | 'COLLECTED' | 'CANCELLED';
+export type OrderStatus = OrderStage | 'pending' | 'confirmed' | 'preparing' | 'ready_for_pickup' | 'completed' | 'cancelled';
 export type PaymentStatus = 'unpaid' | 'pending' | 'paid' | 'failed' | 'refunded';
-export type PaymentMethod = 'razorpay' | 'pay_later' | 'counter_cash';
+export type PaymentMethod = 'razorpay' | 'pay_later' | 'wallet' | 'counter_cash';
 
 export interface OrderItem {
   id: string;
@@ -182,8 +183,51 @@ export interface InventoryLog {
   id: string;
   menu_item_id: string;
   quantity_change: number;
-  reason: 'order_placed' | 'manual_adjustment' | 'restock';
+  reason: 'order_placed' | 'order_cancelled' | 'manual_adjustment' | 'restock' | 'daily_reset';
   order_id?: string | null;
   actor_id?: string | null;
+  created_at: string;
+}
+
+export type WalletEntryType =
+  | 'topup_store_cash'
+  | 'topup_friend_razorpay'
+  | 'topup_self_razorpay'
+  | 'order_debit'
+  | 'order_refund';
+
+export type WalletSourceChannel =
+  | 'store_cash'
+  | 'razorpay_friend'
+  | 'razorpay_self'
+  | 'canteen_order'
+  | 'order_refund';
+
+export interface WalletAccount {
+  user_id: string;
+  balance_paise: number;
+  total_topped_up_paise: number;
+  total_spent_paise: number;
+  total_refunded_paise: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WalletTransaction {
+  id: string;
+  wallet_user_id: string;
+  entry_type: WalletEntryType;
+  direction: 'credit' | 'debit';
+  amount_paise: number;
+  balance_before_paise: number;
+  balance_after_paise: number;
+  source_channel: WalletSourceChannel;
+  actor_user_id?: string | null;
+  order_id?: string | null;
+  razorpay_order_id?: string | null;
+  razorpay_payment_id?: string | null;
+  reference_code?: string | null;
+  note?: string | null;
+  metadata?: Record<string, unknown>;
   created_at: string;
 }

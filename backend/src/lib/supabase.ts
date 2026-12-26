@@ -129,7 +129,7 @@ export async function verifySupabaseToken(
   };
 
   const mapAppRole = (role?: string | null): AppRole => {
-    const validRoles: AppRole[] = ['customer', 'developer', 'admin', 'retail', 'staff', 'printer'];
+    const validRoles: AppRole[] = ['customer', 'developer', 'admin', 'recharge', 'staff', 'printer'];
     if (role && validRoles.includes(role as AppRole)) {
       return role as AppRole;
     }
