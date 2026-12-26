@@ -23,7 +23,7 @@
 Cafteria cleanly separates client interfaces, backend edge business logic, and database security across three decoupled applications:
 
 - **Customer Ordering Portal (`customer/`)** — Mobile-first web app with light/dark glassmorphic theming, live search & category filtering, 5-minute atomic stock-locked cart, Razorpay checkout & Faculty Pay Later credit, live order tracking, 3-inch printable receipts, and automatic Canteen Closed portal handling.
-- **Operations & Kitchen Dashboard (`admin/`)** — Pure-white and warm-orange management suite supporting 5 operational roles (`developer`, `admin`, `staff`, `retail`, `printer`), tactile Open/Closed store toggle, revenue velocity charts & Razorpay settlement logs, Excel reporting, full-bleed photo inventory cards with Unlimited/Stock and Available/Sold Out sliders, GPay-style optical QR camera scanners, 3-inch (`76.2mm`) hardware thermal printer dashboard & device auto-detection settings, and developer QR expiration policy controls.
+- **Operations & Kitchen Dashboard (`admin/`)** — Pure-white and warm-orange management suite supporting 5 operational roles (`developer`, `admin`, `staff`, `recharge`, `printer`), tactile Open/Closed store toggle, revenue velocity charts, **Wallet Recharge** counter terminal & **Wallet Accounting** ledger, Excel reporting, full-bleed photo inventory cards, GPay-style optical QR camera scanners, 3-inch (`80mm`) hardware thermal printer dashboard & device auto-detection settings, and developer QR expiration policy controls.
 - **Cloudflare Workers Edge API (`backend/`)** — Strict Zod-validated REST API powering authentication, server-authoritative pricing, cart stock locks, Razorpay checkout & HMAC-SHA256 webhook deduplication, role-based access control, automated 12:00 AM IST category stock resets, raw socket SMTP support emails, and Cloudflare R2 presigned/direct WebP media uploads.
 
 ---
@@ -38,7 +38,7 @@ Cafteria cleanly separates client interfaces, backend edge business logic, and d
 - **Store Closed Guard & Support Desk:** Automatically switches to `CanteenClosedView` with operating hours when closed, and provides a campus support ticket portal with email notifications.
 
 ### Admin, Staff & Hardware Operations
-- **5-Tier Role-Based Access Control:** Scoped navigation and API authorization across `developer`, `admin`, `staff`, `retail`, and `printer` roles.
+- **5-Tier Role-Based Access Control:** Scoped navigation and API authorization across `developer`, `admin`, `staff`, `recharge`, and `printer` roles.
 - **Dedicated Staff Home Portal (`/staff`):** Embedded camera QR scanner, live Today's Order queue, and pantry stock summary designed for counter staff.
 - **GPay-Style QR Scanner (`/scan`):** Auto-starting rear camera viewfinder (`BarcodeDetector` + `jsQR`), invalid QR popups, `Order Completed` / `Expired` alerts, and interactive item packing checklists.
 - **3-Inch (`76.2mm`) Printer Terminal (`/printer` & `/printer/settings`):** Hardware printer (WebUSB, Web Serial, System Print) and barcode/camera scanner auto-detection, 3-inch calibration test slip printing, and silent collection & receipt printing for both paid and unpaid faculty `pay_later` orders.
@@ -92,7 +92,7 @@ college-canteen-cev/
 | **Developer (`developer`)** | Admin Portal | Full platform authority, system diagnostics, SMTP mail tester, role assignment, QR expiry policy |
 | **Admin (`admin`)** | Admin Portal | Open/Closed store switcher, orders, menu & categories, inventory, teacher accounts, support, financials & Excel export |
 | **Staff (`staff`)** | Admin Portal | Dedicated Staff dashboard (`/staff`), QR camera verification & collection (`/scan`), pantry inventory (`/inventory`) |
-| **Retail (`retail`)** | Admin Portal | Scoped pantry stock and availability management (`/inventory`) |
+| **Recharge (`recharge`)** | Admin Portal | Dedicated Store Wallet Recharge terminal (`/recharge`) and counter cash top-up ledger |
 | **Printer (`printer`)** | Admin Portal | Scoped hardware printer terminal (`/printer`) and device detection settings (`/printer/settings`) |
 
 ---

@@ -50,12 +50,12 @@ describe('Phase 4.1: Testing Wallet, QR Order Verification and Bill Printing Tes
     vi.restoreAllMocks();
   });
 
-  it('GET /api/v1/wallet/me returns 404 (wallet architecture removed)', async () => {
+  it('GET /api/v1/wallet/me requires authentication (401 without token)', async () => {
     const res = await app.request('/api/v1/wallet/me');
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(401);
   });
 
-  it('GET /api/v1/admin/wallets returns 404 when authenticated (wallet architecture removed)', async () => {
+  it('GET /api/v1/admin/wallets remains removed (404), while /api/v1/admin/wallet/recharges serves recharge ops', async () => {
     vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
       success: true,
       user: mockAdminUser,

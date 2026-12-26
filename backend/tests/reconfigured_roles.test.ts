@@ -78,7 +78,7 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     expect(adminRes.status).toBe(403);
   });
 
-  it('Allows staff (store worker) to view orders and collect QR, but forbids retail from orders', async () => {
+  it('Allows staff (store worker) to view orders and collect QR, but forbids recharge from orders', async () => {
     const staffUser = createMockUser('staff-worker-1', 'staff@campus.edu');
     const staffProfile = createMockProfile('staff-worker-1', 'staff');
 
@@ -107,19 +107,19 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     });
     expect(staffOrdersRes.status).toBe(200);
 
-    const retailUser = createMockUser('retail-1', 'retail@campus.edu');
-    const retailProfile = createMockProfile('retail-1', 'retail');
+    const rechargeUser = createMockUser('recharge-1', 'recharge@campus.edu');
+    const rechargeProfile = createMockProfile('recharge-1', 'recharge');
 
     vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
       success: true,
-      user: retailUser,
-      profile: retailProfile,
+      user: rechargeUser,
+      profile: rechargeProfile,
     });
 
-    const retailOrdersRes = await app.request('/api/v1/admin/orders', {
-      headers: { Authorization: 'Bearer retail-token' },
+    const rechargeOrdersRes = await app.request('/api/v1/admin/orders', {
+      headers: { Authorization: 'Bearer recharge-token' },
     });
-    expect(retailOrdersRes.status).toBe(403);
+    expect(rechargeOrdersRes.status).toBe(403);
   });
 
   it('Allows staff and printer to scan and collect QR orders', async () => {
@@ -180,20 +180,20 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     expect(printerRes.status).toBe(200);
   });
 
-  it('Allows retail to update inventory portions, but forbids adding new items', async () => {
-    const retailUser = createMockUser('retail-1', 'retail@campus.edu');
-    const retailProfile = createMockProfile('retail-1', 'retail');
+  it('Allows recharge to access wallet/inventory controls, but forbids adding new menu items', async () => {
+    const rechargeUser = createMockUser('recharge-1', 'recharge@campus.edu');
+    const rechargeProfile = createMockProfile('recharge-1', 'recharge');
 
     vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
       success: true,
-      user: retailUser,
-      profile: retailProfile,
+      user: rechargeUser,
+      profile: rechargeProfile,
     });
 
     const postNewDishRes = await app.request('/api/v1/admin/menu', {
       method: 'POST',
       headers: {
-        Authorization: 'Bearer retail-token',
+        Authorization: 'Bearer recharge-token',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -206,8 +206,8 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
 
     vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
       success: true,
-      user: retailUser,
-      profile: retailProfile,
+      user: rechargeUser,
+      profile: rechargeProfile,
     });
 
     const mockDb = {
@@ -238,7 +238,7 @@ describe('Reconfigured Roles & Authorization Architecture', () => {
     const patchStockRes = await app.request('/api/v1/admin/inventory/item-1', {
       method: 'PATCH',
       headers: {
-        Authorization: 'Bearer retail-token',
+        Authorization: 'Bearer recharge-token',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ stock_quantity: 15 }),

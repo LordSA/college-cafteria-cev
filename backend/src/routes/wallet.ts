@@ -268,12 +268,16 @@ walletRouter.post('/friend/create-order', zValidator('json', FriendRechargeOrder
     );
   }
 
-  const targetName =
+  const targetName: string = String(
     targetProfile.display_name ||
-    (targetProfile.email ? targetProfile.email.split('@')[0] : 'Student');
-  const payerName =
+      (targetProfile.email ? targetProfile.email.split('@')[0] : 'Student') ||
+      'Student'
+  );
+  const payerName: string = String(
     payerProfile?.display_name ||
-    (user.email ? user.email.split('@')[0] : 'Student');
+      (user.email ? user.email.split('@')[0] : 'Student') ||
+      'Student'
+  );
 
   const dateTag = new Date().toISOString().slice(2, 10).replace(/-/g, '');
   const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();

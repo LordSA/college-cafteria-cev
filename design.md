@@ -117,6 +117,7 @@ For full color scales, component anatomy, layout grids, and interactive states:
 - **Canonical Stages:**
   - `ORDER_PLACED`: Amber status badge (`bg-amber-100 text-amber-800`), active waiting state.
   - `COLLECTED`: Neutral slate badge (`bg-stone-100 text-stone-700`), permanently fulfilled and expired QR state.
+  - `CANCELLED`: Rose status badge (`bg-rose-100 text-rose-700`), uncollected order cancelled by Admin/Developer with full refund credited to student's Cafeteria Wallet.
 - **Scanner Pre-flight Safety UX:**
   - Scanning a QR code displays full customer details and order item checklist without mutating state.
   - If scanned in `ORDER_PLACED`, displays active order checklist with 1-click `"Dispatch Meal (Mark as Collected)"` action.
@@ -143,7 +144,7 @@ For full color scales, component anatomy, layout grids, and interactive states:
 - **Admin 5-Tier Role Badges:** Color-coded role pills:
   - Developer: Purple/Indigo pill (`bg-purple-500/15 border-purple-500/30 text-purple-300`)
   - Admin: Rose/Pink pill (`bg-pink-500/15 border-pink-500/30 text-pink-300`)
-  - Retail: Amber pill (`bg-amber-500/15 border-amber-500/30 text-amber-300`)
+  - Retail -> **Recharge**: Amber pill (`bg-amber-50 border-amber-200 text-amber-700`) for wallet counter operators (`recharge`)
   - Staff: Emerald pill (`bg-emerald-500/15 border-emerald-500/30 text-emerald-300`)
   - Printer: Cyan/Blue pill (`bg-cyan-500/15 border-cyan-500/30 text-cyan-300`)
 - **Developer Console (`/developer`):** Obsidian dark system telemetry cards, user role assignment dropdowns, SMTP mailer verification tester, and diagnostic metrics.

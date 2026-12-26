@@ -1016,6 +1016,7 @@ customerOrdersRouter.get('/me/monthly-spending', async (c) => {
     shortLabel: string;
     totalPaise: number;
     onlinePaise: number;
+    walletPaise: number;
     payLaterPaise: number;
     orderCount: number;
   }> = [];
@@ -1051,7 +1052,7 @@ customerOrdersRouter.get('/me/monthly-spending', async (c) => {
   const allOrders: any[] = [];
   const baseQuery = adminClient
     .from('orders')
-    .select('id, total, payment_status, payment_method, created_at')
+    .select('id, total, payment_status, payment_method, order_status, created_at')
     .eq('customer_id', user.id)
     .gte('created_at', oldestStartUtc.toISOString())
     .order('created_at', { ascending: true });
