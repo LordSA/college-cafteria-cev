@@ -7,7 +7,6 @@ import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import jsQR from 'jsqr';
 import {
-  Wallet,
   Camera,
   Image as ImageIcon,
   CheckCircle2,

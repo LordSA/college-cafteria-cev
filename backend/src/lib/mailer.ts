@@ -2,6 +2,12 @@ import net from 'node:net';
 import tls from 'node:tls';
 import type { Env, SupportTicket } from '../types/env';
 
+export interface EmailAttachment {
+  filename: string;
+  contentType: string;
+  content: Uint8Array | string;
+}
+
 export interface EmailOptions {
   to: string;
   subject: string;
@@ -9,6 +15,7 @@ export interface EmailOptions {
   html?: string;
   from?: string;
   replyTo?: string;
+  attachments?: EmailAttachment[];
 }
 
 export interface MailResult {
@@ -28,6 +35,28 @@ function parseRecipientList(addresses: string): string[] {
     .split(',')
     .map((entry) => extractEmail(entry))
     .filter((email) => email.length > 0 && email.includes('@'));
+}
+
+function wrapBase64Lines(base64: string): string {
+  const chunks: string[] = [];
+  for (let i = 0; i < base64.length; i += 76) {
+    chunks.push(base64.slice(i, i + 76));
+  }
+  return chunks.join('\r\n');
+}
+
+function encodeAttachmentBase64(content: Uint8Array | string): string {
+  if (typeof content === 'string') {
+    return wrapBase64Lines(encodeBase64Utf8(content));
+  }
+  if (typeof Buffer !== 'undefined') {
+    return wrapBase64Lines(Buffer.from(content).toString('base64'));
+  }
+  let binary = '';
+  for (let i = 0; i < content.length; i++) {
+    binary += String.fromCharCode(content[i]!);
+  }
+  return wrapBase64Lines(btoa(binary));
 }
 
 function encodeBase64Utf8(value: string): string {
@@ -59,7 +88,8 @@ function sendRawSmtp(
   pass: string,
   from: string,
   recipients: string[],
-  rawMessage: string
+  rawMessage: string,
+  timeoutMs = 7000
 ): Promise<MailResult> {
   const envelopeFrom = extractEmail(from);
   const ehloDomain = envelopeFrom.split('@')[1] || host;
@@ -82,7 +112,7 @@ function sendRawSmtp(
         } catch { }
         resolve({ success: false, error: 'SMTP connection timed out' });
       }
-    }, 7000);
+    }, timeoutMs);
 
     function cleanup(res: MailResult) {
       if (!finished) {
@@ -235,33 +265,57 @@ export async function sendEmail(env: Env, options: EmailOptions): Promise<MailRe
   }
 
   const messageId = `<${Date.now()}.${Math.random().toString(36).substring(2)}@${host}>`;
-  const boundary = `====_Boundary_${Date.now()}_====`;
+  const altBoundary = `====_Alt_${Date.now()}_====`;
+  const mixedBoundary = `====_Mixed_${Date.now()}_====`;
+  const attachments = options.attachments || [];
 
-  let body = '';
-  if (options.html) {
+  const textOrAltBody = options.html
+    ? [
+        `Content-Type: multipart/alternative; boundary="${altBoundary}"`,
+        '',
+        `--${altBoundary}`,
+        'Content-Type: text/plain; charset=utf-8',
+        'Content-Transfer-Encoding: 7bit',
+        '',
+        options.text,
+        '',
+        `--${altBoundary}`,
+        'Content-Type: text/html; charset=utf-8',
+        'Content-Transfer-Encoding: 7bit',
+        '',
+        options.html,
+        '',
+        `--${altBoundary}--`,
+      ].join('\r\n')
+    : [
+        'Content-Type: text/plain; charset=utf-8',
+        'Content-Transfer-Encoding: 7bit',
+        '',
+        options.text,
+      ].join('\r\n');
+
+  let body = textOrAltBody;
+  if (attachments.length > 0) {
+    const attachmentParts = attachments.map((att) =>
+      [
+        `--${mixedBoundary}`,
+        `Content-Type: ${att.contentType}; name="${att.filename}"`,
+        'Content-Transfer-Encoding: base64',
+        `Content-Disposition: attachment; filename="${att.filename}"`,
+        '',
+        encodeAttachmentBase64(att.content),
+      ].join('\r\n')
+    );
+
     body = [
-      `Content-Type: multipart/alternative; boundary="${boundary}"`,
+      `Content-Type: multipart/mixed; boundary="${mixedBoundary}"`,
       '',
-      `--${boundary}`,
-      'Content-Type: text/plain; charset=utf-8',
-      'Content-Transfer-Encoding: 7bit',
+      `--${mixedBoundary}`,
+      textOrAltBody,
       '',
-      options.text,
+      ...attachmentParts,
       '',
-      `--${boundary}`,
-      'Content-Type: text/html; charset=utf-8',
-      'Content-Transfer-Encoding: 7bit',
-      '',
-      options.html,
-      '',
-      `--${boundary}--`,
-    ].join('\r\n');
-  } else {
-    body = [
-      'Content-Type: text/plain; charset=utf-8',
-      'Content-Transfer-Encoding: 7bit',
-      '',
-      options.text,
+      `--${mixedBoundary}--`,
     ].join('\r\n');
   }
 
@@ -278,7 +332,16 @@ export async function sendEmail(env: Env, options: EmailOptions): Promise<MailRe
   const rawMessage = [...headers, body].join('\r\n');
 
   try {
-    return await sendRawSmtp(host, port, user, pass, from, recipients, rawMessage);
+    return await sendRawSmtp(
+      host,
+      port,
+      user,
+      pass,
+      from,
+      recipients,
+      rawMessage,
+      attachments.length > 0 ? 15000 : 7000
+    );
   } catch (err: any) {
     return { success: false, error: err.message || 'SMTP dispatch failed' };
   }

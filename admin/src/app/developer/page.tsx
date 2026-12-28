@@ -252,6 +252,36 @@ export default function DeveloperPage() {
   const [newRelNotes, setNewRelNotes] = useState('');
   const [newRelNotifyUpdate, setNewRelNotifyUpdate] = useState(true);
 
+  const [wbMode, setWbMode] = useState<'day' | 'month' | 'week' | 'range' | 'all'>('month');
+  const [wbDate, setWbDate] = useState<string>(() =>
+    new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  );
+  const [wbMonth, setWbMonth] = useState<string>(() =>
+    new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 7)
+  );
+  const [wbFrom, setWbFrom] = useState<string>(() =>
+    new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  );
+  const [wbTo, setWbTo] = useState<string>(() =>
+    new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  );
+  const [downloadingWorkbook, setDownloadingWorkbook] = useState(false);
+  const [monthlyArchiveInfo, setMonthlyArchiveInfo] = useState<{
+    status: {
+      last_emailed_month: string | null;
+      last_purged_month: string | null;
+      emailed_to: string[];
+      last_run_at: string | null;
+      last_deleted_orders_count: number;
+      last_preserved_pay_later_count: number;
+      last_error: string | null;
+    };
+    next_ended_month_key: string;
+    next_purge_month_key: string;
+    recipients: string[];
+  } | null>(null);
+  const [runningMonthlyArchive, setRunningMonthlyArchive] = useState(false);
+
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
@@ -270,12 +300,13 @@ export default function DeveloperPage() {
     try {
       const headers = { Authorization: `Bearer ${session.access_token}` };
 
-      const [usersRes, healthRes, payRes, qrRes, downloadRes] = await Promise.all([
+      const [usersRes, healthRes, payRes, qrRes, downloadRes, archiveRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/v1/admin/users?t=${Date.now()}`, { headers }).catch(() => null),
         fetch(`${API_BASE_URL}/api/v1/admin/system/health?t=${Date.now()}`, { headers }).catch(() => null),
         fetch(`${API_BASE_URL}/api/v1/admin/system/payments?t=${Date.now()}`, { headers }).catch(() => null),
         fetch(`${API_BASE_URL}/api/v1/admin/system/qr-expiry?t=${Date.now()}`, { headers }).catch(() => null),
         fetch(`${API_BASE_URL}/api/v1/admin/system/download-config?t=${Date.now()}`, { headers }).catch(() => null),
+        fetch(`${API_BASE_URL}/api/v1/admin/system/monthly-archive-status?t=${Date.now()}`, { headers }).catch(() => null),
       ]);
 
       if (usersRes && usersRes.ok) {
@@ -321,6 +352,13 @@ export default function DeveloperPage() {
           setPreviousReleases(Array.isArray(dJson.data.previous_releases) ? dJson.data.previous_releases : []);
           setGooglePlayUrl(dJson.data.google_play_url || '');
           setAppStoreUrl(dJson.data.app_store_url || '');
+        }
+      }
+
+      if (archiveRes && archiveRes.ok) {
+        const aJson = await archiveRes.json();
+        if (aJson.success && aJson.data) {
+          setMonthlyArchiveInfo(aJson.data);
         }
       }
     } catch (err: any) {
@@ -1432,6 +1470,84 @@ export default function DeveloperPage() {
                 }
               };
 
+              const handleDownloadWorkbook = async () => {
+                if (!session?.access_token) return;
+                setDownloadingWorkbook(true);
+                setErrorMessage(null);
+                try {
+                  const params = new URLSearchParams({ mode: wbMode, t: String(Date.now()) });
+                  if (wbMode === 'day' || wbMode === 'week') params.set('date', wbDate);
+                  else if (wbMode === 'month') params.set('month', wbMonth);
+                  else if (wbMode === 'range') {
+                    params.set('from', wbFrom);
+                    params.set('to', wbTo || wbFrom);
+                  }
+                  const res = await fetch(
+                    `${API_BASE_URL}/api/v1/admin/system/payments-workbook?${params.toString()}`,
+                    { headers: { Authorization: `Bearer ${session.access_token}` } }
+                  );
+                  if (!res.ok) {
+                    const errJson = await res.json().catch(() => null);
+                    throw new Error(errJson?.error?.message || 'Failed to generate multi-sheet export');
+                  }
+                  const blob = await res.blob();
+                  const cd = res.headers.get('Content-Disposition') || '';
+                  const fnameMatch = /filename="([^"]+)"/.exec(cd);
+                  const filename = fnameMatch?.[1] || `cafeteria-cev-ledger-${wbMode}.xlsx`;
+                  const dlUrl = window.URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = dlUrl;
+                  a.download = filename;
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                  window.URL.revokeObjectURL(dlUrl);
+                  setSuccessMessage(`Downloaded ${filename} with multi-sheet operational logs.`);
+                  setTimeout(() => setSuccessMessage(null), 3500);
+                } catch (err: any) {
+                  setErrorMessage(err?.message || 'Failed to download multi-sheet workbook');
+                } finally {
+                  setDownloadingWorkbook(false);
+                }
+              };
+
+              const handleTriggerMonthlyArchive = async () => {
+                if (!session?.access_token) return;
+                setRunningMonthlyArchive(true);
+                setErrorMessage(null);
+                try {
+                  const res = await fetch(`${API_BASE_URL}/api/v1/admin/system/monthly-archive-run`, {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${session.access_token}`,
+                    },
+                    body: JSON.stringify({ force: false }),
+                  });
+                  const json = await res.json();
+                  if (!res.ok || !json.success) {
+                    throw new Error(json?.error?.message || 'Monthly archive email run failed');
+                  }
+                  setSuccessMessage(
+                    json.data?.skipped
+                      ? json.data.reason
+                      : `Emailed ${json.data?.endedMonthKey} workbook to ${(json.data?.emailedTo || []).length} recipients.`
+                  );
+                  const statusRes = await fetch(
+                    `${API_BASE_URL}/api/v1/admin/system/monthly-archive-status?t=${Date.now()}`,
+                    { headers: { Authorization: `Bearer ${session.access_token}` } }
+                  );
+                  if (statusRes.ok) {
+                    const sJson = await statusRes.json();
+                    if (sJson.success) setMonthlyArchiveInfo(sJson.data);
+                  }
+                } catch (err: any) {
+                  setErrorMessage(err?.message || 'Failed to execute monthly archive email');
+                } finally {
+                  setRunningMonthlyArchive(false);
+                }
+              };
+
               return (
               <div className="space-y-6">
                 {paymentTelemetry?.razorpay_error && (
@@ -1443,6 +1559,124 @@ export default function DeveloperPage() {
                     </div>
                   </div>
                 )}
+
+                <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs space-y-4">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-4">
+                    <div>
+                      <h3 className="text-sm font-black text-[#252525]">
+                        Multi-Sheet Operational Export (.xlsx)
+                      </h3>
+                      <p className="text-[11px] text-[#666666] mt-0.5">
+                        Downloads one Google Sheets / Excel workbook containing separate sheets (Summary, Order Logs, Item Sales, Payment Logs, Wallet Ledger, Pay Later — excluding user PII and system logs).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleDownloadWorkbook}
+                      disabled={downloadingWorkbook}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2.5 text-xs font-black text-white shadow-sm disabled:opacity-50 transition whitespace-nowrap self-start lg:self-auto"
+                    >
+                      {downloadingWorkbook ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                      <span>{downloadingWorkbook ? 'Preparing Workbook...' : 'Download Sheet (.xlsx)'}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(
+                      [
+                        { key: 'day', label: 'Single Day' },
+                        { key: 'month', label: 'Month' },
+                        { key: 'week', label: '7-Day Week' },
+                        { key: 'range', label: 'Custom Range' },
+                        { key: 'all', label: 'All Time' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => setWbMode(opt.key)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition ${
+                          wbMode === opt.key
+                            ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
+                            : 'border-[#EEEEEE] bg-[#FAFAFA] text-[#666666] hover:text-[#252525]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+
+                    {(wbMode === 'day' || wbMode === 'week') && (
+                      <input
+                        type="date"
+                        value={wbDate}
+                        onChange={(e) => e.target.value && setWbDate(e.target.value)}
+                        className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                      />
+                    )}
+
+                    {wbMode === 'month' && (
+                      <input
+                        type="month"
+                        value={wbMonth}
+                        onChange={(e) => e.target.value && setWbMonth(e.target.value)}
+                        className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                      />
+                    )}
+
+                    {wbMode === 'range' && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="date"
+                          value={wbFrom}
+                          onChange={(e) => {
+                            if (e.target.value) {
+                              setWbFrom(e.target.value);
+                              if (!wbTo || e.target.value > wbTo) setWbTo(e.target.value);
+                            }
+                          }}
+                          className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                        />
+                        <span className="text-xs text-[#888888]">to</span>
+                        <input
+                          type="date"
+                          value={wbTo}
+                          min={wbFrom}
+                          onChange={(e) => e.target.value && setWbTo(e.target.value)}
+                          className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {monthlyArchiveInfo && (
+                    <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px]">
+                      <div className="space-y-0.5 text-[#666666]">
+                        <p className="font-bold text-[#252525]">
+                          Month-End Auto-Email &amp; Cleanup ({monthlyArchiveInfo.recipients.length} Developer/Admin recipients)
+                        </p>
+                        <p>
+                          Last Emailed: <strong>{monthlyArchiveInfo.status.last_emailed_month || 'Not yet run'}</strong>
+                          {' · '}Last Purged Prev Month: <strong>{monthlyArchiveInfo.status.last_purged_month || 'None'}</strong>
+                          {' · '}Deleted: <strong>{monthlyArchiveInfo.status.last_deleted_orders_count}</strong>
+                        </p>
+                        {monthlyArchiveInfo.status.last_error && (
+                          <p className="text-[#D94A43] font-semibold">
+                            Last Mail Error: {monthlyArchiveInfo.status.last_error}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleTriggerMonthlyArchive}
+                        disabled={runningMonthlyArchive}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition self-start sm:self-auto"
+                      >
+                        {runningMonthlyArchive ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3 text-[#F47721]" />}
+                        <span>Send {monthlyArchiveInfo.next_ended_month_key} Now</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
 
                 <div className="rounded-2xl bg-white border border-[#EEEEEE] p-4 shadow-xs space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3">

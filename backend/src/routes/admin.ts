@@ -14,6 +14,14 @@ import {
   normalizeNotificationConfig,
 } from '../utils/notificationConfig';
 import { fetchAllRazorpayPayments } from '../lib/razorpay';
+import {
+  collectDeveloperAndAdminEmails,
+  generateMultiSheetWorkbook,
+  readMonthlyArchiveStatus,
+  resolveWorkbookTimeframe,
+  runMonthEndArchiveAndPurge,
+  shiftYearMonth,
+} from '../lib/monthlyWorkbook';
 
 const OptionalHttpUrlSchema = z
   .string()
@@ -1047,5 +1055,132 @@ adminRouter.delete('/system/notifications/announcements/:id', requireDeveloper, 
     success: true,
     data: nextList,
     message: 'Announcement removed',
+  });
+});
+
+adminRouter.get('/system/payments-workbook', requireDeveloper, async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const timeframe = resolveWorkbookTimeframe({
+    mode: c.req.query('mode'),
+    date: c.req.query('date'),
+    month: c.req.query('month'),
+    from: c.req.query('from'),
+    to: c.req.query('to'),
+  });
+
+  if (!timeframe) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'INVALID_TIMEFRAME',
+          message: 'Provide valid mode (day, month, week, range, all) and matching YYYY-MM-DD / YYYY-MM dates.',
+        },
+      },
+      400
+    );
+  }
+
+  try {
+    const generated = await generateMultiSheetWorkbook({
+      adminClient,
+      startDate: timeframe.startDate,
+      endDate: timeframe.endDate,
+      periodLabel: timeframe.periodLabel,
+      fileSlug: timeframe.fileSlug,
+    });
+
+    const binary = new Uint8Array(generated.buffer).buffer;
+    return new Response(binary, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': `attachment; filename="${generated.filename}"`,
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+      },
+    });
+  } catch (err: any) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'WORKBOOK_EXPORT_FAILED',
+          message: err?.message || 'Failed to generate multi-sheet workbook',
+        },
+      },
+      500
+    );
+  }
+});
+
+adminRouter.get('/system/monthly-archive-status', requireDeveloper, async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const istYear = istNow.getUTCFullYear();
+  const istMonth = istNow.getUTCMonth() + 1;
+  const ended = shiftYearMonth(istYear, istMonth, -1);
+  const previousOfEnded = shiftYearMonth(istYear, istMonth, -2);
+
+  const [status, recipients] = await Promise.all([
+    readMonthlyArchiveStatus(adminClient),
+    collectDeveloperAndAdminEmails(adminClient, c.env),
+  ]);
+
+  return c.json({
+    success: true,
+    data: {
+      status,
+      next_ended_month_key: ended.monthKey,
+      next_purge_month_key: previousOfEnded.monthKey,
+      recipients,
+    },
+  });
+});
+
+adminRouter.post('/system/monthly-archive-run', requireDeveloper, async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  if (!adminClient) {
+    return c.json(
+      { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+      500
+    );
+  }
+
+  let force = false;
+  try {
+    const body = await c.req.json();
+    force = Boolean(body?.force);
+  } catch {}
+
+  const result = await runMonthEndArchiveAndPurge({
+    adminClient,
+    env: c.env,
+    force,
+  });
+
+  if (result.error) {
+    return c.json(
+      { success: false, error: { code: 'MONTHLY_ARCHIVE_FAILED', message: result.error }, data: result },
+      500
+    );
+  }
+
+  return c.json({
+    success: true,
+    data: result,
   });
 });
