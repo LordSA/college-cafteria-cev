@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import jsQR from 'jsqr';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
@@ -17,7 +16,6 @@ import {
 } from '../../lib/tauriPayment';
 import {
   RefreshCw,
-  QrCode,
   Camera,
   X,
   Loader2,
