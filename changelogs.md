@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Comprehensive Backend REST Endpoint Verification Suite (`2026-12-28`, `backend/tests/all_endpoints.test.ts`)**:
+  - Added unified endpoint sweep suite `backend/tests/all_endpoints.test.ts` exercising 116 endpoint invocations across root/health/meta, auth, public catalog & store status, notifications, Cloudflare R2 uploads, cart locks/pause/resume, closed-loop wallet & friend recharge, customer orders & faculty Pay Later flows, support tickets, Razorpay webhooks, and admin/operations/reports/developer endpoints (`15` test files / `141` Vitest tests passing cleanly alongside `tsc --noEmit`).
 - **Automated Month-End Multi-Sheet Report Email, Dev Timeframe Workbook Download & Safe Order Archival (`2026-12-28`, `supabase/migrations/`, `backend/`, `admin/`)**:
   - Added migration `supabase/migrations/20261228000000_monthly_archive_and_order_purge.sql` (`backend/migrations/0021_monthly_archive_and_order_purge.sql`) updating `payments.order_id` to `ON DELETE SET NULL`, updating `prevent_wallet_tx_mutation` so FK `ON DELETE SET NULL` keeps financial columns strictly immutable when old orders are removed, and adding `public.purge_orders_in_window` (preserving unpaid `pay_later` dues).
   - Extended `backend/src/lib/mailer.ts` with RFC 2045/2046 MIME `multipart/mixed` file attachment encoding, and created `backend/src/lib/monthlyWorkbook.ts` building a single 6-sheet Google Sheets / Excel `.xlsx` workbook (`Summary`, `Order Logs`, `Item Sales`, `Payment Logs`, `Wallet Ledger`, `Pay Later` — excluding user PII and system logs).
