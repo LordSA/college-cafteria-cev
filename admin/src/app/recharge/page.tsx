@@ -19,7 +19,7 @@ import {
   X,
 } from 'lucide-react';
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const AMOUNT_PRESETS_RUPEES = [50, 100, 200, 500, 1000];
 
 interface VerifiedStudentTarget {
@@ -40,7 +40,7 @@ function extractWalletToken(raw: string): string {
       const parsed = JSON.parse(trimmed);
       if (parsed.qr_token) return String(parsed.qr_token).trim();
       if (parsed.token) return String(parsed.token).trim();
-    } catch {}
+    } catch { }
   }
   const unifiedMatch = trimmed.match(/CEV-WLT-1\.[0-9a-f-]+\.[0-9a-f]+/i);
   if (unifiedMatch) return unifiedMatch[0];
@@ -67,7 +67,7 @@ function playScanBeep() {
     gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.15);
     osc.start(ctx.currentTime);
     osc.stop(ctx.currentTime + 0.15);
-  } catch {}
+  } catch { }
 }
 
 function RechargeContent() {
@@ -168,8 +168,8 @@ function RechargeContent() {
         if (!res.ok || !json.success || !json.data?.student) {
           throw new Error(
             json.error?.message ||
-              json.error?.issues?.[0]?.message ||
-              'Unrecognized Wallet QR code.'
+            json.error?.issues?.[0]?.message ||
+            'Unrecognized Wallet QR code.'
           );
         }
 
@@ -235,8 +235,8 @@ function RechargeContent() {
                   onCodeDetected(barcodes[0].rawValue);
                 }
               })
-              .catch(() => {});
-          } catch {}
+              .catch(() => { });
+          } catch { }
         }
 
         try {
@@ -248,7 +248,7 @@ function RechargeContent() {
             onCodeDetected(decoded.data);
             return;
           }
-        } catch {}
+        } catch { }
       }
     }
     animFrameRef.current = requestAnimationFrame(scanCameraFrame);
@@ -282,7 +282,7 @@ function RechargeContent() {
         try {
           const caps = (track.getCapabilities?.() || {}) as { torch?: boolean };
           setTorchSupported(Boolean(caps.torch));
-        } catch {}
+        } catch { }
       }
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -348,7 +348,7 @@ function RechargeContent() {
         advanced: [{ torch: next }] as unknown as MediaTrackConstraintSet[],
       });
       setTorchOn(next);
-    } catch {}
+    } catch { }
   };
 
   const handleImageFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
@@ -416,8 +416,8 @@ function RechargeContent() {
       if (!res.ok || !json.success || !json.data) {
         throw new Error(
           json.error?.message ||
-            json.error?.issues?.[0]?.message ||
-            'Store cash recharge failed.'
+          json.error?.issues?.[0]?.message ||
+          'Store cash recharge failed.'
         );
       }
 
@@ -451,10 +451,10 @@ function RechargeContent() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#EEEEEE] pb-5">
               <div>
                 <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#252525]">
-                  Wallet Recharge Mode
+                  Wallet Recharge
                 </h1>
                 <p className="mt-1 text-xs text-[#666666]">
-                  Scan a student&apos;s Wallet QR code to open the cash recharge popup.
+                  Scan Wallet QR code
                 </p>
               </div>
               <button
@@ -462,8 +462,7 @@ function RechargeContent() {
                 onClick={handleClosePopupAndResume}
                 className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition self-start sm:self-auto"
               >
-                <RotateCcw className="h-3.5 w-3.5 text-[#F47721]" />
-                <span>Restart Camera</span>
+                <RotateCcw className="h-3.5 w-3.5" />
               </button>
             </div>
 
@@ -512,11 +511,10 @@ function RechargeContent() {
                   <button
                     type="button"
                     onClick={toggleTorch}
-                    className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md border transition ${
-                      torchOn
-                        ? 'bg-amber-400 border-amber-300 text-stone-900'
-                        : 'bg-black/55 border-white/20 text-white hover:bg-black/75'
-                    }`}
+                    className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md border transition ${torchOn
+                      ? 'bg-amber-400 border-amber-300 text-stone-900'
+                      : 'bg-black/55 border-white/20 text-white hover:bg-black/75'
+                      }`}
                     title="Toggle Flashlight"
                   >
                     {torchOn ? <Flashlight className="h-4 w-4" /> : <FlashlightOff className="h-4 w-4" />}
@@ -548,7 +546,7 @@ function RechargeContent() {
               {!cameraActive && !cameraError && (
                 <div className="flex flex-col items-center gap-3 p-6 text-center text-white/80">
                   <Camera className="h-10 w-10 text-[#F47721]" />
-                  <p className="text-xs font-semibold">Starting wallet QR scanner...</p>
+                  <p className="text-xs font-semibold">Starting QR scanner...</p>
                 </div>
               )}
 
@@ -561,7 +559,7 @@ function RechargeContent() {
                     onClick={() => startCamera()}
                     className="rounded-full bg-[#F47721] px-4 py-2 text-xs font-bold text-white"
                   >
-                    Retry Camera
+                    Retry
                   </button>
                 </div>
               )}
@@ -569,7 +567,7 @@ function RechargeContent() {
               {verifyingQr && (
                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/75 text-white">
                   <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-                  <p className="text-xs font-bold">Verifying student wallet QR...</p>
+                  <p className="text-xs font-bold">Verifying...</p>
                 </div>
               )}
             </div>
@@ -584,7 +582,7 @@ function RechargeContent() {
               <AlertCircle className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="text-base font-black text-[#252525]">Invalid Wallet QR</h3>
+              <h3 className="text-base font-black text-[#252525]">Invalid QR</h3>
               <p className="mt-1 text-xs text-[#666666]">{verifyError}</p>
             </div>
             <button
@@ -603,11 +601,8 @@ function RechargeContent() {
           <div className="w-full max-w-md rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl space-y-5">
             <div className="flex items-start justify-between gap-3 border-b border-[#EEEEEE] pb-3.5">
               <div className="flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7F0] text-[#F47721]">
-                  <Wallet className="h-4 w-4" />
-                </div>
                 <div>
-                  <h2 className="text-sm font-black text-[#252525]">Store Cash Recharge</h2>
+                  <h2 className="text-sm font-black text-[#252525]">Cash Recharge</h2>
                   <p className="text-[11px] text-[#666666]">Collect cash and confirm wallet credit</p>
                 </div>
               </div>
@@ -659,11 +654,10 @@ function RechargeContent() {
                     key={preset}
                     type="button"
                     onClick={() => setAmountRupees(String(preset))}
-                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                      Number(amountRupees) === preset
-                        ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
-                        : 'border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100'
-                    }`}
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${Number(amountRupees) === preset
+                      ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
+                      : 'border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100'
+                      }`}
                   >
                     +₹{preset}
                   </button>
@@ -682,7 +676,7 @@ function RechargeContent() {
 
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
-                Counter Note (Optional)
+                Note (Optional)
               </label>
               <input
                 type="text"
@@ -708,10 +702,9 @@ function RechargeContent() {
                 disabled={submittingRecharge || parsedAmountPaise < 100 || parsedAmountPaise > 500000}
                 className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] py-3 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50"
               >
-                {submittingRecharge ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                 <span>
                   {submittingRecharge
-                    ? 'Crediting...'
+                    ? <Loader2 className="h-4 w-4 animate-spin" />
                     : `Credit ₹${Math.max(0, parsedAmountRupees || 0).toFixed(2)}`}
                 </span>
               </button>
@@ -725,7 +718,7 @@ function RechargeContent() {
 
 export default function AdminRechargePage() {
   return (
-    <Suspense fallback={<AdminLoadingScreen message="Loading Wallet Recharge Mode..." />}>
+    <Suspense fallback={<AdminLoadingScreen message="Loading..." />}>
       <RechargeContent />
     </Suspense>
   );
