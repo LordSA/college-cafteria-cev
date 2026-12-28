@@ -42,7 +42,7 @@ interface VerifiedFriendTarget {
   };
 }
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const AMOUNT_PRESETS_RUPEES = [50, 100, 200, 500];
 
 export default function CustomerWalletPage() {
@@ -213,7 +213,7 @@ export default function CustomerWalletPage() {
                   return;
                 }
               }
-            } catch {}
+            } catch { }
           }
           if (!cancelled) {
             scanTimerRef.current = window.setTimeout(tick, 220);
@@ -266,7 +266,7 @@ export default function CustomerWalletPage() {
     async (razorpayOrderId: string, targetName: string, amountPaise: number) => {
       if (!session?.access_token) return;
       setFriendFlowNotice(
-        `Payment received for ${targetName}. Waiting for Razorpay webhook confirmation...`
+        `Payment received for ${targetName}. Waiting for Razorpay confirmation...`
       );
       for (let i = 0; i < 15; i++) {
         try {
@@ -293,11 +293,11 @@ export default function CustomerWalletPage() {
               return;
             }
           }
-        } catch {}
+        } catch { }
         await new Promise((r) => setTimeout(r, 2000));
       }
       setFriendFlowNotice(
-        `Payment submitted for ${targetName}. Wallet updates once Razorpay webhook confirms.`
+        `Payment submitted for ${targetName}. Wallet updates once Razorpay confirms.`
       );
       setVerifiedFriend(null);
       await loadWallet();
@@ -325,8 +325,8 @@ export default function CustomerWalletPage() {
       setFriendFlowError('Minimum online recharge amount is ₹10.00');
       return;
     }
-    if (rupees > 5000) {
-      setFriendFlowError('Maximum single online recharge is ₹5,000.00');
+    if (rupees > 1000) {
+      setFriendFlowError('Maximum single online recharge is ₹1,000.00');
       return;
     }
 
@@ -456,10 +456,10 @@ export default function CustomerWalletPage() {
         <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-black tracking-tight text-white mt-0.5">
-              Cafeteria Wallet
+              My Wallet
             </h1>
             <p className="mt-1 text-xs text-orange-100">
-              Cafeteria CEV Prepaid Credit
+              Cafeteria CEV
             </p>
           </div>
           <button
@@ -479,10 +479,10 @@ export default function CustomerWalletPage() {
             <div className="rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-7 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-black tracking-tight text-white">
-                  Cafeteria Wallet
+                  My Wallet
                 </h1>
                 <p className="mt-1 text-xs text-orange-100">
-                  Prepaid meal credit redeemable at Cafeteria CEV
+                  Cafeteria CEV
                 </p>
               </div>
               <button
@@ -524,9 +524,6 @@ export default function CustomerWalletPage() {
                   <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
                     Available Balance
                   </span>
-                  <span className="rounded-full bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-500/30 px-2.5 py-0.5 text-[10px] font-bold text-[#ff5e3a]">
-                    Non-Withdrawable
-                  </span>
                 </div>
 
                 {loading ? (
@@ -539,10 +536,6 @@ export default function CustomerWalletPage() {
                     ₹{((wallet?.balance_paise || 0) / 100).toFixed(2)}
                   </div>
                 )}
-
-                <p className="text-xs text-stone-500 dark:text-stone-400">
-                  Use directly at checkout with zero gateway fees.
-                </p>
               </div>
 
               <div className="pt-2 flex flex-wrap gap-2">
@@ -720,11 +713,10 @@ export default function CustomerWalletPage() {
                     key={amt}
                     type="button"
                     onClick={() => setRechargeRupees(String(amt))}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition ${
-                      Number(rechargeRupees) === amt
-                        ? 'border-[#ff5e3a] bg-[#ff5e3a] text-white'
-                        : 'border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-[#ff5e3a]'
-                    }`}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition ${Number(rechargeRupees) === amt
+                      ? 'border-[#ff5e3a] bg-[#ff5e3a] text-white'
+                      : 'border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-[#ff5e3a]'
+                      }`}
                   >
                     ₹{amt}
                   </button>

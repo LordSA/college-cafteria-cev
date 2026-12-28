@@ -310,6 +310,14 @@ export default function StaffHomePage() {
     if (now - lastScanTimestamp.current < 2000) return;
     lastScanTimestamp.current = now;
 
+    if (/CEV-W(?:LT|ST|FR)-1\.[0-9a-f-]+/i.test(rawCode.trim())) {
+      playScanBeep();
+      triggerHaptic();
+      isPaused.current = true;
+      setInvalidPopup('Wallet QR detected. Please use a Recharge, Admin, or Developer account on /recharge.');
+      return;
+    }
+
     const token = parseToken(rawCode);
     if (!token) {
       playScanBeep();
@@ -700,7 +708,7 @@ export default function StaffHomePage() {
           </div>
         </header>
 
-        <main className="xl:col-span-8 space-y-6">
+        <main className="xl:col-span-8 space-y-6 min-w-0">
           <div className="rounded-2xl bg-gradient-to-br from-[#FFF7F0] via-white to-white border-2 border-[#F47721]/30 p-6 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F47721]/15 pb-4">
               <div className="flex items-center gap-3">

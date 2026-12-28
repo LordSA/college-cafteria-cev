@@ -490,8 +490,8 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
       <AdminSidebar />
 
-      <div className="flex-1 p-5 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-7 overflow-x-hidden min-w-0">
-        <main className="xl:col-span-8 space-y-6">
+      <div className="flex-1 p-4 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-7 overflow-x-hidden min-w-0">
+        <main className="xl:col-span-8 space-y-6 min-w-0">
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-[#252525] mt-1">
@@ -757,16 +757,23 @@ export default function AdminDashboardPage() {
                   })}
                 </div>
 
-                <div className="relative h-6 text-[11px] font-mono text-[#888888] pt-2">
-                  {points.map((pt, idx) => (
-                    <span
-                      key={idx}
-                      style={{ left: `${(pt.x / 1000) * 100}%` }}
-                      className="absolute -translate-x-1/2 whitespace-nowrap"
-                    >
-                      {pt.label}
-                    </span>
-                  ))}
+                <div className="relative h-6 text-[10px] sm:text-[11px] font-mono text-[#888888] pt-2 overflow-hidden">
+                  {points.map((pt, idx) => {
+                    const mobileStride = points.length > 10 ? Math.ceil(points.length / 5) : 1;
+                    const hideOnMobile =
+                      mobileStride > 1 && idx % mobileStride !== 0 && idx !== points.length - 1;
+                    return (
+                      <span
+                        key={idx}
+                        style={{ left: `${(pt.x / 1000) * 100}%` }}
+                        className={`absolute -translate-x-1/2 whitespace-nowrap ${
+                          hideOnMobile ? 'hidden sm:inline' : ''
+                        }`}
+                      >
+                        {pt.label}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -915,7 +922,7 @@ export default function AdminDashboardPage() {
           </div>
         </main>
 
-        <aside className="xl:col-span-4 space-y-6">
+        <aside className="xl:col-span-4 space-y-6 min-w-0">
           <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
               <div className="flex items-center gap-2">

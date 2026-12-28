@@ -125,7 +125,7 @@ For full color scales, component anatomy, layout grids, and interactive states:
 - **Customer QR Invalidation:**
   - When in `COLLECTED` stage, customer tracking and receipt pages replace the scannable SVG QR code with an `"Order Already Collected"` badge to prevent confusion or double pickup attempts.
 - **Zero Cancellation Policy:**
-  - Strict No-Refund & No-Cancellation notice displayed prominently on checkout, order tracking, and receipt screens. Customer and admin cancellation paths have been eliminated.
+  - Student self-cancellation remains disabled. Uncollected paid orders cancelled by Admin/Developer automatically refund back into the student's closed-loop Cafeteria Wallet (`CANCELLED` / `refunded`), while Customer & Admin Wallet Recharge transactions use popup confirmation modals.
 
 ### 4.5 Obsidian Admin Dashboard & Faculty Pay Later
 - **Obsidian Dark Surface Tokens:** Deep black base (`#0d0e12`), dark card surfaces (`#16171d`), high border radius (`rounded-3xl`), and ultra-subtle borders (`border-white/[0.04]`).

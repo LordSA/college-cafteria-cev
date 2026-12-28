@@ -141,7 +141,7 @@ function AdminScanContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tokenParam = searchParams.get('token');
-  const { adminUser, isUnauthorized, loading: authLoading, session, canScanQr } = useAdminAuth();
+  const { adminUser, isUnauthorized, loading: authLoading, session, canScanQr, role } = useAdminAuth();
 
   const [manualToken, setManualToken] = useState(tokenParam || '');
   const [verifying, setVerifying] = useState(false);
@@ -213,10 +213,41 @@ function AdminScanContent() {
     }
   }, [session?.access_token]);
 
+  const stopCamera = useCallback(() => {
+    if (animFrameRef.current) {
+      cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = null;
+    }
+
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+
+    setCameraActive(false);
+    setTorchOn(false);
+    setTorchSupported(false);
+  }, []);
+
   const onCodeDetected = useCallback((rawCode: string) => {
     const now = Date.now();
     if (now - lastScanTimestamp.current < 2000) return;
     lastScanTimestamp.current = now;
+
+    const walletMatch = rawCode.trim().match(/CEV-W(?:LT|ST|FR)-1\.[0-9a-f-]+(?:\.\d+)?\.[0-9a-f]+/i);
+    if (walletMatch) {
+      stopCamera();
+      if (role === 'admin' || role === 'developer' || role === 'recharge') {
+        router.push(`/recharge?token=${encodeURIComponent(walletMatch[0])}`);
+      } else {
+        setInvalidPopupMessage('Wallet QR detected. Please open Recharge Mode with a Recharge, Admin, or Developer account.');
+      }
+      return;
+    }
 
     const token = parseToken(rawCode);
     playScanBeep();
@@ -231,7 +262,7 @@ function AdminScanContent() {
 
     setManualToken(token);
     handleVerify(token);
-  }, [handleVerify]);
+  }, [handleVerify, role, router, stopCamera]);
 
   const scanFrame = useCallback(() => {
     if (!cameraActive || isPaused.current || !videoRef.current) return;
@@ -277,26 +308,6 @@ function AdminScanContent() {
 
     animFrameRef.current = requestAnimationFrame(scanFrame);
   }, [cameraActive, onCodeDetected]);
-
-  const stopCamera = useCallback(() => {
-    if (animFrameRef.current) {
-      cancelAnimationFrame(animFrameRef.current);
-      animFrameRef.current = null;
-    }
-
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-
-    setCameraActive(false);
-    setTorchOn(false);
-    setTorchSupported(false);
-  }, []);
 
   const startCamera = useCallback(async () => {
     stopCamera();

@@ -102,50 +102,52 @@ export function AdminSidebar() {
       </aside>
 
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#EEEEEE] px-2 py-1.5 shadow-2xl safe-area-bottom print:hidden">
-        <div className="flex items-center justify-around gap-1 overflow-x-auto no-scrollbar max-w-lg mx-auto">
-          {visibleLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = isLinkActive(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex flex-col items-center justify-center flex-1 min-w-[56px] py-1 px-1 rounded-xl transition active:scale-95 ${isActive
-                  ? 'text-[#F47721]'
-                  : 'text-[#666666] hover:text-[#252525]'
-                  }`}
-              >
-                <div
-                  className={`flex items-center justify-center h-8 w-8 rounded-xl transition ${isActive ? 'bg-[#FFF7F0] text-[#F47721]' : ''
+        <div className="w-full overflow-x-auto no-scrollbar">
+          <div className="flex w-max min-w-full items-center justify-around gap-1 mx-auto px-1">
+            {visibleLinks.map((link) => {
+              const Icon = link.icon;
+              const isActive = isLinkActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`flex flex-col items-center justify-center min-w-[58px] py-1 px-1.5 rounded-xl transition active:scale-95 ${isActive
+                    ? 'text-[#F47721]'
+                    : 'text-[#666666] hover:text-[#252525]'
                     }`}
                 >
-                  <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
-                </div>
-                <span
-                  className={`text-[9px] font-medium tracking-tight mt-0.5 truncate max-w-[62px] ${isActive ? 'font-bold text-[#F47721]' : ''
-                    }`}
-                >
-                  {link.shortLabel}
-                </span>
-              </Link>
-            );
-          })}
+                  <div
+                    className={`flex items-center justify-center h-8 w-8 rounded-xl transition ${isActive ? 'bg-[#FFF7F0] text-[#F47721]' : ''
+                      }`}
+                  >
+                    <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
+                  </div>
+                  <span
+                    className={`text-[9px] font-medium tracking-tight mt-0.5 truncate max-w-[64px] ${isActive ? 'font-bold text-[#F47721]' : ''
+                      }`}
+                  >
+                    {link.shortLabel}
+                  </span>
+                </Link>
+              );
+            })}
 
-          {role && role !== 'staff' && (
-            <button
-              type="button"
-              onClick={signOut}
-              title="Sign Out"
-              className="flex flex-col items-center justify-center flex-1 min-w-[56px] py-1 px-1 rounded-xl text-[#666666] hover:text-[#D94A43] transition active:scale-95"
-            >
-              <div className="flex items-center justify-center h-8 w-8 rounded-xl">
-                <LogOut className="h-5 w-5 stroke-2" />
-              </div>
-              <span className="text-[9px] font-medium tracking-tight mt-0.5 truncate max-w-[62px]">
-                Sign Out
-              </span>
-            </button>
-          )}
+            {role && role !== 'staff' && (
+              <button
+                type="button"
+                onClick={signOut}
+                title="Sign Out"
+                className="flex flex-col items-center justify-center min-w-[58px] py-1 px-1.5 rounded-xl text-[#666666] hover:text-[#D94A43] transition active:scale-95"
+              >
+                <div className="flex items-center justify-center h-8 w-8 rounded-xl">
+                  <LogOut className="h-5 w-5 stroke-2" />
+                </div>
+                <span className="text-[9px] font-medium tracking-tight mt-0.5 truncate max-w-[64px]">
+                  Sign Out
+                </span>
+              </button>
+            )}
+          </div>
         </div>
       </nav>
     </>

@@ -122,6 +122,28 @@ interface WalletAccountingData {
   }>;
 }
 
+interface WalletRechargeRow {
+  id: string;
+  wallet_user_id: string;
+  student_name: string;
+  student_email: string | null;
+  entry_type: string;
+  source_channel: string;
+  amount_paise: number;
+  balance_after_paise: number;
+  actor_name: string | null;
+  razorpay_payment_id: string | null;
+  note: string | null;
+  created_at: string;
+}
+
+interface WalletRechargeSummary {
+  total_count: number;
+  store_cash_paise: number;
+  online_topup_paise: number;
+  total_recharged_paise: number;
+}
+
 interface PayLaterFinancialLog {
   id: string;
   order_number: string;
@@ -193,6 +215,14 @@ export default function AdminFinancialPage() {
   const [walletRange, setWalletRange] = useState<'today' | '7d' | '30d' | 'all' | 'custom'>('all');
   const [walletFromDate, setWalletFromDate] = useState<string>('');
   const [walletToDate, setWalletToDate] = useState<string>('');
+  const [rechargeDate, setRechargeDate] = useState<string>(() =>
+    new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  );
+  const [rechargeSource, setRechargeSource] = useState<'all' | 'store_cash' | 'online'>('all');
+  const [rechargeSearch, setRechargeSearch] = useState<string>('');
+  const [rechargeRows, setRechargeRows] = useState<WalletRechargeRow[]>([]);
+  const [rechargeSummary, setRechargeSummary] = useState<WalletRechargeSummary | null>(null);
+  const [loadingRecharges, setLoadingRecharges] = useState(false);
 
   const [settlements, setSettlements] = useState<SettlementRecord[]>([]);
   const [settlementsLoading, setSettlementsLoading] = useState(false);
@@ -440,12 +470,43 @@ export default function AdminFinancialPage() {
     }
   }, [session?.access_token, walletRange, walletFromDate, walletToDate]);
 
+  const loadWalletRecharges = useCallback(async () => {
+    if (!session?.access_token) return;
+    setLoadingRecharges(true);
+    try {
+      const url = new URL(`${API_BASE_URL}/api/v1/admin/wallet/recharges`);
+      url.searchParams.set('date', rechargeDate || 'all');
+      if (rechargeSource !== 'all') url.searchParams.set('source', rechargeSource);
+      if (rechargeSearch.trim()) url.searchParams.set('search', rechargeSearch.trim());
+      url.searchParams.set('limit', '150');
+
+      const res = await fetch(url.toString(), {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data) {
+        setRechargeRows(Array.isArray(json.data.items) ? json.data.items : []);
+        setRechargeSummary({
+          total_count: Number(json.data.count || 0),
+          store_cash_paise: Number(json.data.store_cash_total_paise || 0),
+          online_topup_paise: Number(json.data.online_topup_total_paise || 0),
+          total_recharged_paise: Number(json.data.total_intake_paise || 0),
+        });
+      }
+    } catch {
+    } finally {
+      setLoadingRecharges(false);
+    }
+  }, [session?.access_token, rechargeDate, rechargeSource, rechargeSearch]);
+
   useEffect(() => {
     if (adminUser && !isUnauthorized) {
       if (activeTab === 'razorpay') {
         loadRazorpayPayments(razorpayRange);
       } else if (activeTab === 'wallet') {
         loadWalletAccounting();
+        loadWalletRecharges();
       } else if (activeTab === 'settlement') {
         loadSettlements();
       } else if (activeTab === 'pay_later') {
@@ -454,7 +515,7 @@ export default function AdminFinancialPage() {
         loadDatabasePayments(true);
       }
     }
-  }, [adminUser, isUnauthorized, session?.access_token, activeTab, razorpayRange, loadDatabasePayments, loadWalletAccounting]);
+  }, [adminUser, isUnauthorized, session?.access_token, activeTab, razorpayRange, loadDatabasePayments, loadWalletAccounting, loadWalletRecharges]);
 
   useEffect(() => {
     if (activeTab !== 'database' || !dbHasMore || loading) return;
@@ -581,21 +642,24 @@ export default function AdminFinancialPage() {
 
               <div className="flex items-center gap-2 flex-wrap">
                 <button
-                  onClick={() => (
-                    activeTab === 'razorpay'
-                      ? loadRazorpayPayments(razorpayRange)
-                      : activeTab === 'wallet'
-                        ? loadWalletAccounting()
-                        : activeTab === 'settlement'
-                          ? loadSettlements()
-                          : activeTab === 'pay_later'
-                            ? loadPayLaterFinancialLogs()
-                            : loadDatabasePayments(true)
-                  )}
-                  disabled={loading || razorpayLoading || walletAccountingLoading || settlementsLoading || payLaterLoading}
+                  onClick={() => {
+                    if (activeTab === 'razorpay') {
+                      loadRazorpayPayments(razorpayRange);
+                    } else if (activeTab === 'wallet') {
+                      loadWalletAccounting();
+                      loadWalletRecharges();
+                    } else if (activeTab === 'settlement') {
+                      loadSettlements();
+                    } else if (activeTab === 'pay_later') {
+                      loadPayLaterFinancialLogs();
+                    } else {
+                      loadDatabasePayments(true);
+                    }
+                  }}
+                  disabled={loading || razorpayLoading || walletAccountingLoading || loadingRecharges || settlementsLoading || payLaterLoading}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${(loading || razorpayLoading || walletAccountingLoading || settlementsLoading || payLaterLoading) ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${(loading || razorpayLoading || walletAccountingLoading || loadingRecharges || settlementsLoading || payLaterLoading) ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
                 </button>
 
@@ -702,7 +766,7 @@ export default function AdminFinancialPage() {
 
             {activeTab === 'razorpay' && (
               <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAFAFA] border border-[#EEEEEE] p-3.5 rounded-full">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAFAFA] border border-[#EEEEEE] p-3.5 rounded-2xl sm:rounded-full">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-[#666666]">Filter Range:</span>
                     <button
@@ -1535,6 +1599,197 @@ export default function AdminFinancialPage() {
                           </p>
                         </div>
                       </div>
+                    </div>
+
+                    <div className="rounded-3xl border border-[#EEEEEE] bg-white p-5 sm:p-6 shadow-xs space-y-5">
+                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-4">
+                        <div>
+                          <h3 className="text-base font-black text-[#252525]">Wallet Recharge Ledger</h3>
+                          <p className="text-xs text-[#666666]">
+                            Filter store cash counter credits and online top-ups by IST date
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="date"
+                            value={rechargeDate === 'all' ? '' : rechargeDate}
+                            onChange={(e) => setRechargeDate(e.target.value || 'all')}
+                            className="rounded-full border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setRechargeDate(rechargeDate === 'all' ? new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10) : 'all')}
+                            className={`rounded-full px-3 py-1.5 text-xs font-bold border transition ${
+                              rechargeDate === 'all'
+                                ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
+                                : 'border-[#EEEEEE] bg-[#FAFAFA] text-[#666666] hover:text-[#252525]'
+                            }`}
+                          >
+                            All Dates
+                          </button>
+                          <select
+                            value={rechargeSource}
+                            onChange={(e) => setRechargeSource(e.target.value as 'all' | 'store_cash' | 'online')}
+                            className="rounded-full border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                          >
+                            <option value="all">All Sources</option>
+                            <option value="store_cash">Store Cash</option>
+                            <option value="online">Online Top-ups</option>
+                          </select>
+                          <div className="relative flex-1 min-w-[180px]">
+                            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#888888]" />
+                            <input
+                              type="text"
+                              value={rechargeSearch}
+                              onChange={(e) => setRechargeSearch(e.target.value)}
+                              placeholder="Student, operator or payment ID..."
+                              className="w-full rounded-full border border-[#EEEEEE] bg-[#FAFAFA] pl-8 pr-3.5 py-1.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {rechargeSummary && (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                          <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
+                            <span className="text-[10px] font-bold uppercase text-[#666666]">Recharges</span>
+                            <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
+                              {rechargeSummary.total_count}
+                            </p>
+                          </div>
+                          <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
+                            <span className="text-[10px] font-bold uppercase text-[#666666]">Store Cash</span>
+                            <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
+                              ₹{(rechargeSummary.store_cash_paise / 100).toFixed(2)}
+                            </p>
+                          </div>
+                          <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
+                            <span className="text-[10px] font-bold uppercase text-[#666666]">Online Top-ups</span>
+                            <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
+                              ₹{(rechargeSummary.online_topup_paise / 100).toFixed(2)}
+                            </p>
+                          </div>
+                          <div className="rounded-2xl border border-[#F47721]/25 bg-[#FFF7F0] p-3.5">
+                            <span className="text-[10px] font-bold uppercase text-[#F47721]">Total Credited</span>
+                            <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
+                              ₹{(rechargeSummary.total_recharged_paise / 100).toFixed(2)}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {loadingRecharges ? (
+                        <div className="py-10 flex justify-center">
+                          <Loader2 className="h-6 w-6 animate-spin text-[#F47721]" />
+                        </div>
+                      ) : rechargeRows.length === 0 ? (
+                        <p className="py-8 text-center text-xs text-[#666666]">
+                          No wallet recharges matched the selected filters.
+                        </p>
+                      ) : (
+                        <>
+                          <div className="hidden sm:block overflow-x-auto">
+                            <table className="w-full text-left text-xs text-[#252525]">
+                              <thead>
+                                <tr className="border-b border-[#EEEEEE] bg-[#FAFAFA] text-[10px] font-bold uppercase tracking-wider text-[#666666]">
+                                  <th className="px-4 py-3">Date &amp; Time (IST)</th>
+                                  <th className="px-4 py-3">Student</th>
+                                  <th className="px-4 py-3">Channel</th>
+                                  <th className="px-4 py-3">Operator / Ref</th>
+                                  <th className="px-4 py-3 text-right">Amount</th>
+                                  <th className="px-4 py-3 text-right">New Balance</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-[#EEEEEE]">
+                                {rechargeRows.map((row) => (
+                                  <tr key={row.id} className="hover:bg-[#FFF7F0]/30">
+                                    <td className="px-4 py-3 font-mono text-[11px] text-[#666666] whitespace-nowrap">
+                                      {new Date(row.created_at).toLocaleString('en-IN', {
+                                        timeZone: 'Asia/Kolkata',
+                                        dateStyle: 'medium',
+                                        timeStyle: 'short',
+                                      })}
+                                    </td>
+                                    <td className="px-4 py-3">
+                                      <div className="font-bold text-[#252525]">{row.student_name}</div>
+                                      {row.student_email && (
+                                        <div className="text-[11px] text-[#888888]">{row.student_email}</div>
+                                      )}
+                                    </td>
+                                    <td className="px-4 py-3">
+                                      <span
+                                        className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase border ${
+                                          row.source_channel === 'store_cash'
+                                            ? 'bg-green-50 text-[#269B62] border-green-200'
+                                            : 'bg-orange-50 text-[#F47721] border-orange-200'
+                                        }`}
+                                      >
+                                        {row.source_channel === 'store_cash'
+                                          ? 'Store Cash'
+                                          : row.source_channel === 'razorpay_friend'
+                                            ? 'Friend Online'
+                                            : 'Online'}
+                                      </span>
+                                    </td>
+                                    <td className="px-4 py-3 text-[11px] text-[#666666]">
+                                      {row.razorpay_payment_id ? (
+                                        <span className="font-mono">{row.razorpay_payment_id}</span>
+                                      ) : (
+                                        <span>
+                                          {row.actor_name || 'Counter'}
+                                          {row.note ? ` · ${row.note}` : ''}
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td className="px-4 py-3 text-right font-mono font-bold text-[#269B62] tabular-nums">
+                                      +₹{(row.amount_paise / 100).toFixed(2)}
+                                    </td>
+                                    <td className="px-4 py-3 text-right font-mono font-bold text-[#252525] tabular-nums">
+                                      ₹{(row.balance_after_paise / 100).toFixed(2)}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+
+                          <div className="sm:hidden space-y-2.5">
+                            {rechargeRows.map((row) => (
+                              <div key={row.id} className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 text-xs space-y-1.5">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <p className="font-bold text-[#252525] truncate">{row.student_name}</p>
+                                    <p className="text-[10px] text-[#666666]">
+                                      {new Date(row.created_at).toLocaleString('en-IN', {
+                                        timeZone: 'Asia/Kolkata',
+                                        dateStyle: 'medium',
+                                        timeStyle: 'short',
+                                      })}
+                                    </p>
+                                  </div>
+                                  <div className="text-right shrink-0">
+                                    <p className="font-mono font-black text-[#269B62]">
+                                      +₹{(row.amount_paise / 100).toFixed(2)}
+                                    </p>
+                                    <p className="font-mono text-[10px] text-[#666666]">
+                                      Bal ₹{(row.balance_after_paise / 100).toFixed(2)}
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EEEEEE] text-[10px]">
+                                  <span className="font-bold text-[#F47721] uppercase">
+                                    {row.source_channel === 'store_cash' ? 'Store Cash' : 'Online Top-up'}
+                                  </span>
+                                  <span className="text-[#666666] truncate">
+                                    {row.razorpay_payment_id || row.actor_name || 'Counter'}
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )}
                     </div>
 
                     <div className="overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
