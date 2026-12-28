@@ -213,7 +213,7 @@ function ReceiptContent() {
               Payment & Order Stage
             </span>
             <p className="font-bold text-emerald-700 dark:text-emerald-400 uppercase">
-              {receipt.payment_status} • {receipt.order_stage || receipt.order_status || 'ORDER_PLACED'}
+              {receipt.payment_status} • {receipt.payment_method === 'wallet' ? 'WALLET' : receipt.payment_method === 'pay_later' ? 'PAY LATER' : 'ONLINE'} • {receipt.order_stage || receipt.order_status || 'ORDER_PLACED'}
             </p>
             {receipt.paid_at && (
               <p className="text-[10px] text-stone-400 dark:text-stone-400">

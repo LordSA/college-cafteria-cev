@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
-import { MonthlySpendingChart } from '../../components/MonthlySpendingChart';
 import { useAuth } from '../../context/AuthContext';
 import { loadRazorpayScript } from '../../lib/razorpay';
 import { isTauriApp, type TauriPaymentDeepLinkDetail } from '../../lib/tauriAuth';
@@ -601,8 +600,6 @@ export default function ProfilePage() {
               <span>Open Wallet</span>
             </Link>
           </div>
-
-          <MonthlySpendingChart accessToken={session?.access_token} />
 
           <div className="rounded-3xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs">
             <h2 className="text-base font-black text-stone-900 dark:text-white flex items-center gap-2 mb-4">

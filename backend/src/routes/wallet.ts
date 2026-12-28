@@ -14,7 +14,7 @@ import {
 } from '../lib/walletLedger';
 
 const QrRequestSchema = z.object({
-  mode: z.enum(['store', 'friend']),
+  mode: z.enum(['store', 'friend', 'unified']).optional().default('unified'),
 });
 
 const VerifyFriendQrSchema = z.object({
@@ -107,6 +107,11 @@ walletRouter.get('/me', async (c) => {
           : nameMap.get(tx.wallet_user_id) || 'Student',
     }));
 
+    const signed = await signWalletQrToken({
+      userId: user.id,
+      env: c.env,
+    });
+
     return c.json({
       success: true,
       data: {
@@ -114,6 +119,8 @@ walletRouter.get('/me', async (c) => {
           ...wallet,
           balance_inr: (wallet.balance_paise / 100).toFixed(2),
         },
+        qr_token: signed.qrToken,
+        permanent: true,
         transactions,
         policy: WALLET_POLICY,
       },
@@ -128,21 +135,20 @@ walletRouter.get('/me', async (c) => {
 
 walletRouter.post('/qr', zValidator('json', QrRequestSchema), async (c) => {
   const user = c.get('user');
-  const { mode } = c.req.valid('json');
 
   const signed = await signWalletQrToken({
     userId: user.id,
-    mode,
     env: c.env,
   });
 
   return c.json({
     success: true,
     data: {
-      mode: signed.mode,
+      mode: 'unified',
       qr_token: signed.qrToken,
-      expires_at: new Date(signed.expiresAt * 1000).toISOString(),
-      expires_in_seconds: signed.expiresInSeconds,
+      expires_at: null,
+      expires_in_seconds: null,
+      permanent: true,
     },
   });
 });
@@ -161,7 +167,6 @@ walletRouter.post('/friend/verify-qr', zValidator('json', VerifyFriendQrSchema),
 
   const verified = await verifyWalletQrToken({
     rawToken: qr_token,
-    expectedMode: 'friend',
     env: c.env,
   });
 
@@ -178,7 +183,7 @@ walletRouter.post('/friend/verify-qr', zValidator('json', VerifyFriendQrSchema),
         success: false,
         error: {
           code: 'SELF_RECHARGE_FORBIDDEN',
-          message: 'Friend QR can only be scanned by another student. Use Store QR at the counter to load your own wallet.',
+          message: 'You cannot pay your own Wallet QR via Friend Recharge. Show your QR at the counter or to a friend.',
         },
       },
       400
@@ -202,7 +207,7 @@ walletRouter.post('/friend/verify-qr', zValidator('json', VerifyFriendQrSchema),
     success: true,
     data: {
       qr_token: verified.normalizedToken,
-      expires_at: new Date(verified.expiresAt * 1000).toISOString(),
+      expires_at: null,
       target_user: {
         id: targetProfile.id,
         display_name:
@@ -231,7 +236,6 @@ walletRouter.post('/friend/create-order', zValidator('json', FriendRechargeOrder
 
   const verified = await verifyWalletQrToken({
     rawToken: qr_token,
-    expectedMode: 'friend',
     env: c.env,
   });
 

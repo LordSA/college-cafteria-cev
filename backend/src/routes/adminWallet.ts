@@ -81,7 +81,6 @@ adminWalletRouter.post('/verify-store-qr', zValidator('json', VerifyStoreQrSchem
 
   const verified = await verifyWalletQrToken({
     rawToken: qr_token,
-    expectedMode: 'store',
     env: c.env,
   });
 
@@ -118,7 +117,7 @@ adminWalletRouter.post('/verify-store-qr', zValidator('json', VerifyStoreQrSchem
       success: true,
       data: {
         qr_token: verified.normalizedToken,
-        expires_at: new Date(verified.expiresAt * 1000).toISOString(),
+        expires_at: null,
         student: {
           id: studentProfile.id,
           display_name:
@@ -156,7 +155,6 @@ adminWalletRouter.post('/recharge', zValidator('json', StoreCashRechargeSchema),
 
   const verified = await verifyWalletQrToken({
     rawToken: qr_token,
-    expectedMode: 'store',
     env: c.env,
   });
 

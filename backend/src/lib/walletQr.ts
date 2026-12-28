@@ -1,9 +1,10 @@
 import type { Env } from '../types/env';
 
-export type WalletQrMode = 'store' | 'friend';
+export type WalletQrMode = 'store' | 'friend' | 'unified';
 
-const STORE_PREFIX = 'CEV-WST-1';
-const FRIEND_PREFIX = 'CEV-WFR-1';
+const UNIFIED_PREFIX = 'CEV-WLT-1';
+const LEGACY_STORE_PREFIX = 'CEV-WST-1';
+const LEGACY_FRIEND_PREFIX = 'CEV-WFR-1';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function getSigningSecret(env?: Env): string {
@@ -62,49 +63,58 @@ export function extractWalletQrToken(raw: string): string {
     } catch {}
   }
 
-  const tokenMatch = trimmed.match(/CEV-W(?:ST|FR)-1\.[0-9a-f-]+\.\d+\.[0-9a-f]+/i);
-  if (tokenMatch) {
-    return tokenMatch[0];
+  const unifiedMatch = trimmed.match(/CEV-WLT-1\.[0-9a-f-]+\.[0-9a-f]+/i);
+  if (unifiedMatch) {
+    return unifiedMatch[0];
+  }
+
+  const legacyMatch = trimmed.match(/CEV-W(?:ST|FR)-1\.[0-9a-f-]+\.\d+\.[0-9a-f]+/i);
+  if (legacyMatch) {
+    return legacyMatch[0];
   }
 
   return trimmed;
 }
 
+export function isWalletQrToken(raw: string): boolean {
+  const token = extractWalletQrToken(raw);
+  return /^CEV-W(?:LT|ST|FR)-1\.[0-9a-f-]+/i.test(token);
+}
+
 export async function signWalletQrToken(params: {
   userId: string;
-  mode: WalletQrMode;
+  mode?: WalletQrMode;
   ttlSeconds?: number;
   env?: Env;
 }): Promise<{
   qrToken: string;
   mode: WalletQrMode;
-  expiresAt: number;
-  expiresInSeconds: number;
+  expiresAt: null;
+  expiresInSeconds: null;
+  permanent: true;
 }> {
-  const ttl = params.ttlSeconds ?? (params.mode === 'store' ? 900 : 3600);
-  const expiresAt = Math.floor(Date.now() / 1000) + ttl;
-  const prefix = params.mode === 'store' ? STORE_PREFIX : FRIEND_PREFIX;
-  const canonical = `${params.mode}:${params.userId}:${expiresAt}`;
+  const canonical = `wallet:${params.userId}`;
   const sig = await computeHmacHex(getSigningSecret(params.env), canonical);
 
   return {
-    qrToken: `${prefix}.${params.userId}.${expiresAt}.${sig}`,
-    mode: params.mode,
-    expiresAt,
-    expiresInSeconds: ttl,
+    qrToken: `${UNIFIED_PREFIX}.${params.userId}.${sig}`,
+    mode: 'unified',
+    expiresAt: null,
+    expiresInSeconds: null,
+    permanent: true,
   };
 }
 
 export async function verifyWalletQrToken(params: {
   rawToken: string;
-  expectedMode: WalletQrMode;
+  expectedMode?: WalletQrMode;
   env?: Env;
 }): Promise<
   | {
       ok: true;
       userId: string;
       mode: WalletQrMode;
-      expiresAt: number;
+      expiresAt: null;
       normalizedToken: string;
     }
   | {
@@ -125,86 +135,83 @@ export async function verifyWalletQrToken(params: {
   }
 
   const parts = clean.split('.');
-  if (parts.length !== 4) {
+  const secret = getSigningSecret(params.env);
+
+  if (parts.length === 3 && parts[0] === UNIFIED_PREFIX) {
+    const [, userId, providedSig] = parts as [string, string, string];
+    if (!UUID_REGEX.test(userId)) {
+      return {
+        ok: false,
+        code: 'INVALID_QR_TOKEN',
+        message: 'Malformed student identifier in wallet QR',
+        status: 400,
+      };
+    }
+
+    const expectedSig = await computeHmacHex(secret, `wallet:${userId}`);
+    if (!timingSafeEqualStr(providedSig.toLowerCase(), expectedSig.toLowerCase())) {
+      return {
+        ok: false,
+        code: 'INVALID_QR_SIGNATURE',
+        message: 'Wallet QR security signature verification failed',
+        status: 400,
+      };
+    }
+
     return {
-      ok: false,
-      code: 'INVALID_QR_TOKEN',
-      message: 'Unrecognized wallet QR format',
-      status: 400,
+      ok: true,
+      userId,
+      mode: 'unified',
+      expiresAt: null,
+      normalizedToken: clean,
     };
   }
 
-  const [prefix, userId, expiresRaw, providedSig] = parts as [string, string, string, string];
-  let detectedMode: WalletQrMode | null = null;
-  if (prefix === STORE_PREFIX) detectedMode = 'store';
-  else if (prefix === FRIEND_PREFIX) detectedMode = 'friend';
+  if (parts.length === 4 && (parts[0] === LEGACY_STORE_PREFIX || parts[0] === LEGACY_FRIEND_PREFIX)) {
+    const [prefix, userId, expiresRaw, providedSig] = parts as [string, string, string, string];
+    if (!UUID_REGEX.test(userId)) {
+      return {
+        ok: false,
+        code: 'INVALID_QR_TOKEN',
+        message: 'Malformed student identifier in wallet QR',
+        status: 400,
+      };
+    }
 
-  if (!detectedMode) {
-    return {
-      ok: false,
-      code: 'INVALID_QR_TOKEN',
-      message: 'Unrecognized wallet QR prefix',
-      status: 400,
-    };
-  }
+    const legacyMode = prefix === LEGACY_STORE_PREFIX ? 'store' : 'friend';
+    const expiresAt = Number(expiresRaw);
+    if (!Number.isFinite(expiresAt) || expiresAt <= 0) {
+      return {
+        ok: false,
+        code: 'INVALID_QR_TOKEN',
+        message: 'Malformed timestamp in wallet QR',
+        status: 400,
+      };
+    }
 
-  if (detectedMode !== params.expectedMode) {
-    return {
-      ok: false,
-      code: 'WRONG_QR_MODE',
-      message:
-        params.expectedMode === 'store'
-          ? 'This is a Friend QR. Ask the student to toggle their Wallet QR to Store mode.'
-          : 'This is a Store Recharge QR. Ask your friend to toggle their Wallet QR to Friend mode.',
-      status: 400,
-    };
-  }
+    const expectedSig = await computeHmacHex(secret, `${legacyMode}:${userId}:${expiresAt}`);
+    if (!timingSafeEqualStr(providedSig.toLowerCase(), expectedSig.toLowerCase())) {
+      return {
+        ok: false,
+        code: 'INVALID_QR_SIGNATURE',
+        message: 'Wallet QR security signature verification failed',
+        status: 400,
+      };
+    }
 
-  if (!UUID_REGEX.test(userId)) {
     return {
-      ok: false,
-      code: 'INVALID_QR_TOKEN',
-      message: 'Malformed student identifier in wallet QR',
-      status: 400,
-    };
-  }
-
-  const expiresAt = Number(expiresRaw);
-  if (!Number.isFinite(expiresAt) || expiresAt <= 0) {
-    return {
-      ok: false,
-      code: 'INVALID_QR_TOKEN',
-      message: 'Malformed expiry timestamp in wallet QR',
-      status: 400,
-    };
-  }
-
-  const canonical = `${detectedMode}:${userId}:${expiresAt}`;
-  const expectedSig = await computeHmacHex(getSigningSecret(params.env), canonical);
-  if (!timingSafeEqualStr(providedSig.toLowerCase(), expectedSig.toLowerCase())) {
-    return {
-      ok: false,
-      code: 'INVALID_QR_SIGNATURE',
-      message: 'Wallet QR security signature verification failed',
-      status: 400,
-    };
-  }
-
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (nowSec > expiresAt) {
-    return {
-      ok: false,
-      code: 'QR_EXPIRED',
-      message: 'Wallet QR has expired. Ask the student to tap Refresh QR.',
-      status: 400,
+      ok: true,
+      userId,
+      mode: 'unified',
+      expiresAt: null,
+      normalizedToken: clean,
     };
   }
 
   return {
-    ok: true,
-    userId,
-    mode: detectedMode,
-    expiresAt,
-    normalizedToken: clean,
+    ok: false,
+    code: 'INVALID_QR_TOKEN',
+    message: 'Unrecognized wallet QR format',
+    status: 400,
   };
 }

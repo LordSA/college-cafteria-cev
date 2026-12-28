@@ -397,7 +397,7 @@ export default function CheckoutPage() {
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) {
-            setWalletBalance(Number(json.data.balance_paise || 0));
+            setWalletBalance(Number(json.data.wallet?.balance_paise ?? json.data.balance_paise ?? 0));
           }
         }
       } catch {
@@ -469,6 +469,11 @@ export default function CheckoutPage() {
 
     if (unavailableItems.length > 0) {
       setError(`Please remove unavailable dishes: ${unavailableItems.join(', ')}`);
+      return;
+    }
+
+    if (paymentMethod === 'wallet' && (walletBalance ?? 0) < subtotal) {
+      setError('Insufficient Cafeteria Wallet balance. Recharge your wallet or select Online Payment.');
       return;
     }
 
@@ -696,19 +701,10 @@ export default function CheckoutPage() {
         );
       } catch {}
 
-      if (paymentMethod === 'wallet' && (walletBalance ?? 0) < subtotal) {
-        setError('Insufficient Cafeteria Wallet balance. Recharge your wallet or select Online Payment.');
-        return;
-      }
-
-      if (paymentMethod === 'pay_later') {
-        clearCart();
-        router.replace(`/checkout/success/?order_id=${orderId}`);
-        return;
-      }
-
+      idempotencyKeyRef.current = null;
       clearCart();
       router.replace(`/checkout/success/?order_id=${orderId}`);
+      return;
     } catch (err: any) {
       await resumeTimer();
       setError(err?.message || 'Network error occurred while creating order');

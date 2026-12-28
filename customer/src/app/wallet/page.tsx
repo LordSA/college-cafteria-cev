@@ -23,8 +23,6 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  ArrowUpRight,
-  ArrowDownLeft,
   Image as ImageIcon,
 } from 'lucide-react';
 
@@ -32,29 +30,10 @@ interface WalletSummary {
   user_id: string;
   balance_paise: number;
   balance_inr: string;
-  total_topped_up_paise: number;
-  total_spent_paise: number;
-  total_refunded_paise: number;
-}
-
-interface WalletTx {
-  id: string;
-  entry_type: 'topup_store_cash' | 'topup_friend_razorpay' | 'topup_self_razorpay' | 'order_debit' | 'order_refund';
-  direction: 'credit' | 'debit';
-  amount_paise: number;
-  balance_before_paise: number;
-  balance_after_paise: number;
-  source_channel: string;
-  reference_code?: string | null;
-  note?: string | null;
-  counterparty_name?: string | null;
-  is_incoming_to_me?: boolean;
-  created_at: string;
 }
 
 interface VerifiedFriendTarget {
   qr_token: string;
-  expires_at: string;
   target_user: {
     id: string;
     display_name: string;
@@ -71,19 +50,12 @@ export default function CustomerWalletPage() {
   const { user, profile, loading: authLoading, session } = useAuth();
 
   const [wallet, setWallet] = useState<WalletSummary | null>(null);
-  const [transactions, setTransactions] = useState<WalletTx[]>([]);
+  const [qrToken, setQrToken] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [qrMode, setQrMode] = useState<'store' | 'friend'>('store');
-  const [qrToken, setQrToken] = useState<string>('');
-  const [qrExpiresAt, setQrExpiresAt] = useState<number>(0);
-  const [qrCountdownSec, setQrCountdownSec] = useState<number>(0);
-  const [qrLoading, setQrLoading] = useState(false);
-
   const [showFriendScanner, setShowFriendScanner] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
-  const [manualFriendToken, setManualFriendToken] = useState('');
   const [verifyingFriend, setVerifyingFriend] = useState(false);
   const [verifiedFriend, setVerifiedFriend] = useState<VerifiedFriendTarget | null>(null);
   const [rechargeRupees, setRechargeRupees] = useState('100');
@@ -116,7 +88,22 @@ export default function CustomerWalletPage() {
         throw new Error(json.error?.message || 'Failed to load wallet');
       }
       setWallet(json.data.wallet);
-      setTransactions(Array.isArray(json.data.transactions) ? json.data.transactions : []);
+      if (json.data.qr_token) {
+        setQrToken(String(json.data.qr_token));
+      } else {
+        const qrRes = await fetch(`${API_BASE_URL}/api/v1/wallet/qr`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({}),
+        });
+        const qrJson = await qrRes.json();
+        if (qrRes.ok && qrJson.success && qrJson.data?.qr_token) {
+          setQrToken(String(qrJson.data.qr_token));
+        }
+      }
     } catch (err: any) {
       setError(err?.message || 'Unable to load wallet');
     } finally {
@@ -124,47 +111,11 @@ export default function CustomerWalletPage() {
     }
   }, [session?.access_token]);
 
-  const fetchWalletQr = useCallback(
-    async (mode: 'store' | 'friend') => {
-      if (!session?.access_token) return;
-      setQrLoading(true);
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/wallet/qr`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({ mode }),
-        });
-        const json = await res.json();
-        if (res.ok && json.success && json.data?.qr_token) {
-          setQrToken(json.data.qr_token);
-          const expMs = new Date(json.data.expires_at).getTime();
-          setQrExpiresAt(expMs);
-          setQrCountdownSec(Math.max(0, Math.floor((expMs - Date.now()) / 1000)));
-        }
-      } catch {}
-      setQrLoading(false);
-    },
-    [session?.access_token]
-  );
-
   useEffect(() => {
     if (!authLoading && session?.access_token) {
       loadWallet();
-      fetchWalletQr(qrMode);
     }
-  }, [authLoading, session?.access_token, qrMode, loadWallet, fetchWalletQr]);
-
-  useEffect(() => {
-    if (!qrExpiresAt) return;
-    const id = window.setInterval(() => {
-      const rem = Math.max(0, Math.floor((qrExpiresAt - Date.now()) / 1000));
-      setQrCountdownSec(rem);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [qrExpiresAt]);
+  }, [authLoading, session?.access_token, loadWallet]);
 
   const stopCamera = useCallback(() => {
     if (scanTimerRef.current !== null) {
@@ -195,13 +146,13 @@ export default function CustomerWalletPage() {
         });
         const json = await res.json();
         if (!res.ok || !json.success) {
-          throw new Error(json.error?.message || 'Invalid Friend QR code');
+          throw new Error(json.error?.message || 'Invalid Wallet QR code');
         }
         stopCamera();
-        setVerifiedFriend(json.data);
         setShowFriendScanner(false);
+        setVerifiedFriend(json.data);
       } catch (err: any) {
-        setFriendFlowError(err?.message || 'Unable to verify Friend QR');
+        setFriendFlowError(err?.message || 'Unable to verify Wallet QR');
       } finally {
         setVerifyingFriend(false);
       }
@@ -272,7 +223,7 @@ export default function CustomerWalletPage() {
         scanTimerRef.current = window.setTimeout(tick, 250);
       } catch {
         if (!cancelled) {
-          setCameraError('Camera access unavailable. You can upload a QR image or paste your friend QR code below.');
+          setCameraError('Camera unavailable. Upload your friend Wallet QR image below.');
         }
       }
     }
@@ -315,7 +266,7 @@ export default function CustomerWalletPage() {
     async (razorpayOrderId: string, targetName: string, amountPaise: number) => {
       if (!session?.access_token) return;
       setFriendFlowNotice(
-        `Payment received for ${targetName}. Waiting for Razorpay webhook verification...`
+        `Payment received for ${targetName}. Waiting for Razorpay webhook confirmation...`
       );
       for (let i = 0; i < 15; i++) {
         try {
@@ -346,8 +297,9 @@ export default function CustomerWalletPage() {
         await new Promise((r) => setTimeout(r, 2000));
       }
       setFriendFlowNotice(
-        `Payment submitted for ${targetName}. Their wallet updates automatically once Razorpay webhook settles.`
+        `Payment submitted for ${targetName}. Wallet updates once Razorpay webhook confirms.`
       );
+      setVerifiedFriend(null);
       await loadWallet();
     },
     [session?.access_token, loadWallet]
@@ -453,6 +405,7 @@ export default function CustomerWalletPage() {
         });
         await openExternalPaymentUrl(payUrl);
         setFriendFlowNotice('Complete Razorpay payment in your browser. Your friend wallet will credit once confirmed.');
+        setVerifiedFriend(null);
         setPayingFriend(false);
         return;
       }
@@ -496,42 +449,27 @@ export default function CustomerWalletPage() {
     }
   };
 
-  const formatCountdown = (sec: number) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  };
-
-  const getTxLabel = (tx: WalletTx) => {
-    switch (tx.entry_type) {
-      case 'topup_store_cash':
-        return 'Counter Cash Top-up';
-      case 'topup_friend_razorpay':
-        return tx.is_incoming_to_me
-          ? `Friend Recharge${tx.counterparty_name ? ` from ${tx.counterparty_name}` : ''}`
-          : `Sent Friend Recharge${tx.counterparty_name ? ` to ${tx.counterparty_name}` : ''}`;
-      case 'topup_self_razorpay':
-        return 'Online Top-up';
-      case 'order_refund':
-        return 'Order Cancelled Refund';
-      case 'order_debit':
-        return 'Canteen Order Paid';
-      default:
-        return 'Wallet Transaction';
-    }
-  };
-
   return (
     <>
       <Header />
       <div className="md:hidden">
-        <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15">
-          <h1 className="text-2xl font-black tracking-tight text-white mt-0.5">
-            Cafeteria Wallet
-          </h1>
-          <p className="mt-1 text-xs text-orange-100">
-            Closed-loop prepaid meal credit · Cafeteria CEV
-          </p>
+        <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-black tracking-tight text-white mt-0.5">
+              Cafeteria Wallet
+            </h1>
+            <p className="mt-1 text-xs text-orange-100">
+              Cafeteria CEV Prepaid Credit
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={loadWallet}
+            aria-label="Refresh wallet balance"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 transition active:scale-95"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
         </header>
       </div>
 
@@ -544,7 +482,7 @@ export default function CustomerWalletPage() {
                   Cafeteria Wallet
                 </h1>
                 <p className="mt-1 text-xs text-orange-100">
-                  Closed-loop prepaid meal credit redeemable exclusively inside Cafeteria CEV
+                  Prepaid meal credit redeemable at Cafeteria CEV
                 </p>
               </div>
               <button
@@ -572,7 +510,7 @@ export default function CustomerWalletPage() {
             </div>
           )}
 
-          {friendFlowError && (
+          {friendFlowError && !showFriendScanner && !verifiedFriend && (
             <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-4 text-xs text-rose-800 dark:text-rose-300 flex items-center gap-2">
               <AlertCircle className="h-4 w-4 flex-shrink-0" />
               <span>{friendFlowError}</span>
@@ -580,7 +518,7 @@ export default function CustomerWalletPage() {
           )}
 
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs flex flex-col justify-between space-y-5">
+            <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs flex flex-col justify-between space-y-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
@@ -602,33 +540,12 @@ export default function CustomerWalletPage() {
                   </div>
                 )}
 
-                <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-                  Zero gateway fees when paying for canteen orders using your wallet. Credits are usable only inside Cafeteria CEV.
+                <p className="text-xs text-stone-500 dark:text-stone-400">
+                  Use directly at checkout with zero gateway fees.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-stone-100 dark:border-white/10 text-xs">
-                <div className="rounded-2xl bg-stone-50 dark:bg-white/[0.03] p-3">
-                  <span className="text-[10px] font-bold text-stone-400 block">Loaded</span>
-                  <span className="mt-0.5 block font-mono font-bold text-stone-900 dark:text-white tabular-nums">
-                    ₹{((wallet?.total_topped_up_paise || 0) / 100).toFixed(0)}
-                  </span>
-                </div>
-                <div className="rounded-2xl bg-stone-50 dark:bg-white/[0.03] p-3">
-                  <span className="text-[10px] font-bold text-stone-400 block">Spent</span>
-                  <span className="mt-0.5 block font-mono font-bold text-stone-900 dark:text-white tabular-nums">
-                    ₹{((wallet?.total_spent_paise || 0) / 100).toFixed(0)}
-                  </span>
-                </div>
-                <div className="rounded-2xl bg-stone-50 dark:bg-white/[0.03] p-3">
-                  <span className="text-[10px] font-bold text-stone-400 block">Refunded</span>
-                  <span className="mt-0.5 block font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                    ₹{((wallet?.total_refunded_paise || 0) / 100).toFixed(0)}
-                  </span>
-                </div>
-              </div>
-
-              <div className="pt-1 flex flex-wrap gap-2">
+              <div className="pt-2 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -650,234 +567,32 @@ export default function CustomerWalletPage() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs flex flex-col items-center text-center space-y-4">
+            <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs flex flex-col items-center justify-center text-center space-y-4">
               <div className="w-full flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
                   <QrCode className="h-4 w-4 text-[#ff5e3a]" />
                   <span>My Wallet QR</span>
                 </span>
-
-                <div className="inline-flex rounded-full border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 p-1 text-xs font-bold">
-                  <button
-                    type="button"
-                    onClick={() => setQrMode('store')}
-                    className={`rounded-full px-3.5 py-1 transition ${
-                      qrMode === 'store'
-                        ? 'bg-[#ff5e3a] text-white shadow-xs'
-                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
-                    }`}
-                  >
-                    Store
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQrMode('friend')}
-                    className={`rounded-full px-3.5 py-1 transition ${
-                      qrMode === 'friend'
-                        ? 'bg-[#ff5e3a] text-white shadow-xs'
-                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
-                    }`}
-                  >
-                    Friend
-                  </button>
-                </div>
+                <span className="rounded-full bg-stone-100 dark:bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-stone-600 dark:text-stone-300">
+                  Store &amp; Friend
+                </span>
               </div>
 
               <div className="p-4 bg-white rounded-3xl border border-stone-200 shadow-sm min-h-[212px] flex items-center justify-center">
-                {qrLoading || !qrToken ? (
+                {loading || !qrToken ? (
                   <div className="flex flex-col items-center gap-2 text-stone-400">
                     <Loader2 className="h-6 w-6 animate-spin text-[#ff5e3a]" />
-                    <span className="text-[11px] font-medium">Signing QR...</span>
+                    <span className="text-[11px] font-medium">Loading QR...</span>
                   </div>
                 ) : (
                   <QRCodeSvg value={qrToken} size={184} />
                 )}
               </div>
 
-              <div className="space-y-1">
-                <p className="text-xs font-bold text-stone-900 dark:text-white">
-                  {qrMode === 'store'
-                    ? 'Store Cash Recharge Mode'
-                    : 'Friend Online Recharge Mode'}
-                </p>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400 max-w-xs">
-                  {qrMode === 'store'
-                    ? 'Show this QR to a canteen Recharge operator, Admin, or Developer to load cash at the counter.'
-                    : 'Let another student scan this QR in their Cafeteria app to pay via Razorpay into your wallet.'}
-                </p>
-              </div>
-
-              <div className="w-full flex items-center justify-between pt-2 border-t border-stone-100 dark:border-white/10 text-[11px] text-stone-500 dark:text-stone-400">
-                <span className="font-mono">
-                  {qrCountdownSec > 0 ? `Expires in ${formatCountdown(qrCountdownSec)}` : 'QR expired'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => fetchWalletQr(qrMode)}
-                  disabled={qrLoading}
-                  className="inline-flex items-center gap-1 font-bold text-[#ff5e3a] hover:underline disabled:opacity-50"
-                >
-                  <RefreshCw className={`h-3 w-3 ${qrLoading ? 'animate-spin' : ''}`} />
-                  <span>Refresh QR</span>
-                </button>
-              </div>
+              <p className="text-[11px] text-stone-500 dark:text-stone-400 max-w-xs">
+                Show at the counter for cash recharge or to a friend for online top-up.
+              </p>
             </div>
-          </div>
-
-          {verifiedFriend && (
-            <div className="rounded-3xl border-2 border-[#ff5e3a]/50 bg-white dark:bg-[#161822] p-6 shadow-md space-y-5">
-              <div className="flex items-start justify-between gap-3 border-b border-stone-100 dark:border-white/10 pb-4">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#ff5e3a]">
-                    Friend Verified
-                  </span>
-                  <h2 className="text-lg font-black text-stone-900 dark:text-white">
-                    Recharge {verifiedFriend.target_user.display_name}
-                  </h2>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
-                    Online payment via Razorpay credits this student&apos;s closed-loop wallet after webhook confirmation.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setVerifiedFriend(null)}
-                  className="rounded-full p-1.5 text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
-                  Amount (₹10 minimum · ₹5,000 maximum)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 font-mono text-base font-bold text-stone-400">
-                    ₹
-                  </span>
-                  <input
-                    type="number"
-                    min="10"
-                    max="5000"
-                    step="1"
-                    value={rechargeRupees}
-                    onChange={(e) => setRechargeRupees(e.target.value)}
-                    className="w-full rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#12131a] pl-9 pr-4 py-3 text-base font-mono font-black text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {AMOUNT_PRESETS_RUPEES.map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => setRechargeRupees(String(amt))}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition ${
-                        Number(rechargeRupees) === amt
-                          ? 'border-[#ff5e3a] bg-[#ff5e3a] text-white'
-                          : 'border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-[#ff5e3a]'
-                      }`}
-                    >
-                      ₹{amt}
-                    </button>
-                  ))}
-                </div>
-
-                <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                  Minimum ₹10 online recharge applies. Standard Razorpay gateway fees (~2% + GST) apply per payment gateway terms. Wallet credit is non-withdrawable.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={handlePayFriendRecharge}
-                disabled={payingFriend}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-orange-500/20 hover:opacity-95 disabled:opacity-50 transition"
-              >
-                {payingFriend ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Processing Razorpay...</span>
-                  </>
-                ) : (
-                  <span>Pay ₹{(Number(rechargeRupees) || 0).toFixed(2)} to Recharge Friend</span>
-                )}
-              </button>
-            </div>
-          )}
-
-          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-xs overflow-hidden">
-            <div className="border-b border-stone-100 dark:border-white/10 px-6 py-4 flex items-center justify-between">
-              <h2 className="text-sm font-black text-stone-900 dark:text-white">
-                Wallet Activity
-              </h2>
-              <span className="text-[11px] font-semibold text-stone-400">
-                {transactions.length} recent entries
-              </span>
-            </div>
-
-            {transactions.length === 0 ? (
-              <div className="p-10 text-center text-xs text-stone-500 dark:text-stone-400">
-                No wallet transactions yet. Show your Store QR at the counter or Friend QR to a friend to get started.
-              </div>
-            ) : (
-              <div className="divide-y divide-stone-100 dark:divide-white/10">
-                {transactions.map((tx) => {
-                  const isIncomingCredit = tx.direction === 'credit' && tx.is_incoming_to_me !== false;
-                  return (
-                    <div key={tx.id} className="px-6 py-4 flex items-center justify-between gap-4">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div
-                          className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${
-                            isIncomingCredit
-                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
-                              : 'bg-orange-50 dark:bg-orange-950/40 text-[#ff5e3a]'
-                          }`}
-                        >
-                          {isIncomingCredit ? (
-                            <ArrowDownLeft className="h-4 w-4" />
-                          ) : (
-                            <ArrowUpRight className="h-4 w-4" />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-stone-900 dark:text-white truncate">
-                            {getTxLabel(tx)}
-                          </p>
-                          <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                            {new Date(tx.created_at).toLocaleString('en-IN', {
-                              timeZone: 'Asia/Kolkata',
-                              day: 'numeric',
-                              month: 'short',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
-                            {tx.reference_code ? ` · ${tx.reference_code}` : ''}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="text-right flex-shrink-0">
-                        <span
-                          className={`font-mono text-sm font-black tabular-nums block ${
-                            isIncomingCredit
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : 'text-[#ff5e3a]'
-                          }`}
-                        >
-                          {isIncomingCredit ? '+' : '-'}₹{(tx.amount_paise / 100).toFixed(2)}
-                        </span>
-                        {tx.is_incoming_to_me !== false && (
-                          <span className="font-mono text-[10px] text-stone-400">
-                            Bal ₹{(tx.balance_after_paise / 100).toFixed(2)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </div>
       </main>
@@ -888,10 +603,10 @@ export default function CustomerWalletPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-black text-stone-900 dark:text-white">
-                  Scan Friend QR Code
+                  Scan Friend Wallet QR
                 </h3>
                 <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                  Ask your friend to switch their Wallet QR to Friend mode
+                  Point camera at your friend&apos;s Wallet QR code
                 </p>
               </div>
               <button
@@ -924,7 +639,7 @@ export default function CustomerWalletPage() {
               {verifyingFriend && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/70 text-white gap-2 text-xs font-bold">
                   <Loader2 className="h-5 w-5 animate-spin text-[#ff5e3a]" />
-                  <span>Verifying Friend QR...</span>
+                  <span>Verifying QR...</span>
                 </div>
               )}
             </div>
@@ -946,24 +661,92 @@ export default function CustomerWalletPage() {
                 className="hidden"
               />
             </div>
+          </div>
+        </div>
+      )}
 
-            <div className="flex gap-2 pt-1">
-              <input
-                type="text"
-                value={manualFriendToken}
-                onChange={(e) => setManualFriendToken(e.target.value)}
-                placeholder="Or paste Friend QR code..."
-                className="flex-1 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#12131a] px-3 py-2 text-xs text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none"
-              />
+      {verifiedFriend && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#161822] border border-stone-200 dark:border-white/10 p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-3 border-b border-stone-100 dark:border-white/10 pb-4">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#ff5e3a]">
+                  Wallet Verified
+                </span>
+                <h2 className="text-lg font-black text-stone-900 dark:text-white">
+                  Recharge {verifiedFriend.target_user.display_name}
+                </h2>
+                <p className="text-xs text-stone-500 dark:text-stone-400">
+                  Online payment via Razorpay credits after webhook settlement.
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => verifyFriendQrPayload(manualFriendToken)}
-                disabled={verifyingFriend || !manualFriendToken.trim()}
-                className="rounded-xl bg-[#ff5e3a] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                onClick={() => setVerifiedFriend(null)}
+                className="rounded-full p-1.5 text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
               >
-                Verify
+                <X className="h-4 w-4" />
               </button>
             </div>
+
+            {friendFlowError && (
+              <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300">
+                {friendFlowError}
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+                Amount (₹10 min · ₹5,000 max)
+              </label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-mono text-base font-bold text-stone-400">
+                  ₹
+                </span>
+                <input
+                  type="number"
+                  min="10"
+                  max="5000"
+                  step="1"
+                  value={rechargeRupees}
+                  onChange={(e) => setRechargeRupees(e.target.value)}
+                  className="w-full rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#12131a] pl-9 pr-4 py-3 text-base font-mono font-black text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {AMOUNT_PRESETS_RUPEES.map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setRechargeRupees(String(amt))}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition ${
+                      Number(rechargeRupees) === amt
+                        ? 'border-[#ff5e3a] bg-[#ff5e3a] text-white'
+                        : 'border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-[#ff5e3a]'
+                    }`}
+                  >
+                    ₹{amt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handlePayFriendRecharge}
+              disabled={payingFriend}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-orange-500/20 hover:opacity-95 disabled:opacity-50 transition"
+            >
+              {payingFriend ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Processing Razorpay...</span>
+                </>
+              ) : (
+                <span>Pay ₹{(Number(rechargeRupees) || 0).toFixed(2)}</span>
+              )}
+            </button>
           </div>
         </div>
       )}

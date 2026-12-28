@@ -80,57 +80,55 @@ describe('Closed-Loop Wallet System & Role Controls', () => {
     vi.restoreAllMocks();
   });
 
-  it('Enforces dual-mode HMAC QR boundaries between Store and Friend modes', async () => {
-    const storeSigned = await signWalletQrToken({
+  it('Generates a single non-expiring HMAC Wallet QR accepted by both Friend and Store verification without expiry', async () => {
+    const unified = await signWalletQrToken({
       userId: STUDENT_B_ID,
-      mode: 'store',
-      ttlSeconds: 300,
-    });
-    const friendSigned = await signWalletQrToken({
-      userId: STUDENT_B_ID,
-      mode: 'friend',
-      ttlSeconds: 300,
     });
 
-    expect(storeSigned.qrToken.startsWith('CEV-WST-1.')).toBe(true);
-    expect(friendSigned.qrToken.startsWith('CEV-WFR-1.')).toBe(true);
+    expect(unified.qrToken.startsWith('CEV-WLT-1.')).toBe(true);
+    expect(unified.expiresAt).toBeNull();
+    expect(unified.permanent).toBe(true);
 
-    const storeCheckOk = await verifyWalletQrToken({
-      rawToken: storeSigned.qrToken,
-      expectedMode: 'store',
+    const checkOk = await verifyWalletQrToken({
+      rawToken: unified.qrToken,
     });
-    expect(storeCheckOk.ok).toBe(true);
-    if (storeCheckOk.ok) {
-      expect(storeCheckOk.userId).toBe(STUDENT_B_ID);
+    expect(checkOk.ok).toBe(true);
+    if (checkOk.ok) {
+      expect(checkOk.userId).toBe(STUDENT_B_ID);
+      expect(checkOk.expiresAt).toBeNull();
     }
 
-    const storeScannedAsFriend = await verifyWalletQrToken({
-      rawToken: storeSigned.qrToken,
-      expectedMode: 'friend',
-    });
-    expect(storeScannedAsFriend.ok).toBe(false);
-    if (!storeScannedAsFriend.ok) {
-      expect(storeScannedAsFriend.code).toBe('WRONG_QR_MODE');
-    }
-
-    const friendScannedAsStore = await verifyWalletQrToken({
-      rawToken: friendSigned.qrToken,
-      expectedMode: 'store',
-    });
-    expect(friendScannedAsStore.ok).toBe(false);
-    if (!friendScannedAsStore.ok) {
-      expect(friendScannedAsStore.code).toBe('WRONG_QR_MODE');
-    }
-
-    const tampered = `${storeSigned.qrToken.slice(0, -4)}ffff`;
+    const tampered = `${unified.qrToken.slice(0, -4)}ffff`;
     const tamperedResult = await verifyWalletQrToken({
       rawToken: tampered,
-      expectedMode: 'store',
     });
     expect(tamperedResult.ok).toBe(false);
     if (!tamperedResult.ok) {
       expect(tamperedResult.code).toBe('INVALID_QR_SIGNATURE');
     }
+
+    const studentB = createMockUser(STUDENT_B_ID, 'studentb@campus.edu');
+    const studentBProfile = createMockProfile(STUDENT_B_ID, 'customer', 'Student B');
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: studentB,
+      profile: studentBProfile,
+    });
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue({
+      from: vi.fn(() => createQueryChain(null)),
+    } as any);
+
+    const selfFriendRes = await app.request('/api/v1/wallet/friend/verify-qr', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer studentb-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ qr_token: unified.qrToken }),
+    });
+    expect(selfFriendRes.status).toBe(400);
+    const selfJson = (await selfFriendRes.json()) as any;
+    expect(selfJson.error?.code).toBe('SELF_RECHARGE_FORBIDDEN');
   });
 
   it('Blocks customer and staff roles from offline store cash recharge, allows recharge role', async () => {
@@ -437,6 +435,120 @@ describe('Closed-Loop Wallet System & Role Controls', () => {
         p_order_id: 'ord-cancel-1',
         p_actor_user_id: ADMIN_ID,
         p_reason: 'Item sold out',
+      })
+    );
+  });
+
+  it('Processes food checkout via Cafeteria Wallet atomically and sets paid ORDER_PLACED state', async () => {
+    const studentA = createMockUser(STUDENT_A_ID, 'studenta@campus.edu');
+    const studentAProfile = createMockProfile(STUDENT_A_ID, 'customer', 'Student A');
+    const menuId = '55555555-5555-4555-8555-555555555555';
+    const orderId = '66666666-6666-4666-8666-666666666666';
+
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: studentA,
+      profile: studentAProfile,
+    });
+
+    const rpcMock = vi.fn().mockResolvedValue({
+      data: {
+        already_processed: false,
+        balance_paise: 12000,
+        transaction: { id: 'tx-order-debit-1', amount_paise: 8000 },
+      },
+      error: null,
+    });
+
+    const mockDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'store_settings') {
+          return createQueryChain({ value: { is_open: true } });
+        }
+        if (table === 'menu_items') {
+          return createQueryChain([
+            {
+              id: menuId,
+              name: 'Masala Dosa',
+              price: 4000,
+              is_available: true,
+              is_archived: false,
+              track_inventory: false,
+              stock_quantity: 0,
+            },
+          ]);
+        }
+        if (table === 'cart_item_locks') {
+          return createQueryChain([]);
+        }
+        if (table === 'wallets') {
+          return createQueryChain({
+            user_id: STUDENT_A_ID,
+            balance_paise: 20000,
+            total_topped_up_paise: 20000,
+            total_spent_paise: 0,
+            total_refunded_paise: 0,
+          });
+        }
+        if (table === 'orders') {
+          return createQueryChain({
+            id: orderId,
+            order_number: 'CAF-261228-WLT1',
+            customer_id: STUDENT_A_ID,
+            order_stage: 'ORDER_PLACED',
+            order_status: 'ORDER_PLACED',
+            payment_status: 'paid',
+            payment_method: 'wallet',
+            qr_verification_token: 'CAF-261228-WLT1',
+            subtotal: 8000,
+            total: 8000,
+          });
+        }
+        if (table === 'order_items') {
+          return createQueryChain([
+            {
+              id: 'oi-1',
+              order_id: orderId,
+              menu_item_id: menuId,
+              item_name: 'Masala Dosa',
+              unit_price: 4000,
+              quantity: 2,
+              line_total: 8000,
+            },
+          ]);
+        }
+        return createQueryChain([]);
+      }),
+      rpc: rpcMock,
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDb as any);
+
+    const res = await app.request('/api/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer studenta-token',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        items: [{ menu_item_id: menuId, quantity: 2 }],
+        payment_method: 'wallet',
+      }),
+    });
+
+    expect(res.status).toBe(201);
+    const json = (await res.json()) as any;
+    expect(json.success).toBe(true);
+    expect(json.data.payment_method).toBe('wallet');
+    expect(json.data.payment_status).toBe('paid');
+    expect(json.data.order_stage).toBe('ORDER_PLACED');
+    expect(json.data.wallet_balance_paise).toBe(12000);
+    expect(rpcMock).toHaveBeenCalledWith(
+      'debit_wallet_for_order',
+      expect.objectContaining({
+        p_user_id: STUDENT_A_ID,
+        p_order_id: orderId,
+        p_amount_paise: 8000,
       })
     );
   });

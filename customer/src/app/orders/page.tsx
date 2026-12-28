@@ -31,6 +31,7 @@ interface Order {
   order_status?: string;
   order_stage?: 'ORDER_PLACED' | 'COLLECTED' | 'CANCELLED';
   payment_status: string;
+  payment_method?: string;
   subtotal: number;
   total: number;
   created_at: string;
@@ -233,6 +234,11 @@ export default function CustomerOrdersPage() {
                           {order.order_number}
                         </span>
                         {renderStatusBadge(order)}
+                        {order.payment_method === 'wallet' && (
+                          <span className="rounded-full bg-orange-50 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-500/30 px-2 py-0.5 text-[10px] font-bold text-[#ff5e3a]">
+                            Wallet
+                          </span>
+                        )}
                       </div>
 
                       <p className="text-xs text-stone-500 dark:text-stone-400 flex items-center gap-1.5">

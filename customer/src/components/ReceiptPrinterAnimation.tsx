@@ -238,7 +238,9 @@ function ThermalReceiptPaper({ order }: { order: Order }) {
           <span className="text-[10px] text-gray-500 block uppercase font-sans">Payment</span>
           <span className={`font-bold text-[11px] uppercase font-sans ${order.payment_status === 'paid' ? 'text-[#269B62]' : 'text-[#F47721]'}`}>
             {order.payment_status === 'paid'
-              ? 'PAID'
+              ? order.payment_method === 'wallet'
+                ? 'PAID · WALLET'
+                : 'PAID'
               : order.payment_method === 'pay_later'
                 ? 'FACULTY CREDIT'
                 : 'PAYMENT PENDING'}
