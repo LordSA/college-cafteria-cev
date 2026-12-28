@@ -378,9 +378,9 @@ export default function ProfilePage() {
         if (nativeResult.status === 'cancelled' || nativeResult.status === 'failed') {
           setSettleError(
             nativeResult.message ||
-              (nativeResult.status === 'cancelled'
-                ? 'Settlement payment was cancelled.'
-                : 'Payment was cancelled or declined by your bank')
+            (nativeResult.status === 'cancelled'
+              ? 'Settlement payment was cancelled.'
+              : 'Payment was cancelled or declined by your bank')
           );
           setSettling(false);
           return;
@@ -581,24 +581,23 @@ export default function ProfilePage() {
           )}
 
           <div className="rounded-3xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100 dark:bg-orange-950/40 text-[#ff5e3a] shrink-0">
-                <Wallet className="h-5 w-5" />
+            <div className="flex justify-between items-center gap-3.0">
+              <div className="flex items-center gap-3.0">
+                <div className="flex h-11 w-11 items-center justify-center text-[#ff5e3a] shrink-0">
+                  <Wallet className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-black text-stone-900 dark:text-white">My Wallet</h2>
+                </div>
               </div>
-              <div>
-                <h2 className="text-sm font-black text-stone-900 dark:text-white">Cafeteria Wallet</h2>
-                <p className="text-xs text-stone-500 dark:text-stone-400">
-                  Prepaid meal credit with Store &amp; Friend QR codes
-                </p>
-              </div>
+              <Link
+                href="/wallet"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition"
+              >
+                <span>Open Wallet</span>
+              </Link>
             </div>
-            <Link
-              href="/wallet"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition"
-            >
-              <Wallet className="h-3.5 w-3.5" />
-              <span>Open Wallet</span>
-            </Link>
+
           </div>
 
           <div className="rounded-3xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs">
@@ -838,11 +837,10 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setPayAmountInput(totalPendingRupees.toFixed(2))}
-                    className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${
-                      parsedPayAmount === totalPendingRupees
-                        ? 'border-[#ff5e3a] bg-[#ff5e3a] text-white'
-                        : 'border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-orange-300'
-                    }`}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${parsedPayAmount === totalPendingRupees
+                      ? 'border-[#ff5e3a] bg-[#ff5e3a] text-white'
+                      : 'border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-orange-300'
+                      }`}
                   >
                     Pay Full (₹{totalPendingRupees.toFixed(2)})
                   </button>
@@ -853,11 +851,10 @@ export default function ProfilePage() {
                         key={val}
                         type="button"
                         onClick={() => setPayAmountInput(val.toString())}
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${
-                          parsedPayAmount === val
-                            ? 'border-[#ff5e3a] bg-[#ff5e3a] text-white'
-                            : 'border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-orange-300'
-                        }`}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${parsedPayAmount === val
+                          ? 'border-[#ff5e3a] bg-[#ff5e3a] text-white'
+                          : 'border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-orange-300'
+                          }`}
                       >
                         ₹{val}
                       </button>

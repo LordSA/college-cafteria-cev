@@ -89,7 +89,7 @@ export default function CheckoutPage() {
           JSON.stringify(confirmedOrder)
         );
         window.localStorage.removeItem(PENDING_WEB_ORDER_KEY);
-      } catch {}
+      } catch { }
       clearPendingTauriPayment('order');
       setPendingTauriOrder(null);
       idempotencyKeyRef.current = null;
@@ -119,7 +119,7 @@ export default function CheckoutPage() {
         if (json.success && json.data?.paid && json.data?.order) {
           return json.data.order;
         }
-      } catch {}
+      } catch { }
       return null;
     },
     [getAccessToken]
@@ -158,7 +158,7 @@ export default function CheckoutPage() {
             window.localStorage.removeItem(PENDING_WEB_ORDER_KEY);
           }
         }
-      } catch {}
+      } catch { }
 
       try {
         const res = await fetch(`${API_BASE_URL}/api/v1/orders/reconcile-pending`, {
@@ -175,7 +175,7 @@ export default function CheckoutPage() {
             finishPaidOrder(recoveredOrders[0]);
           }
         }
-      } catch {}
+      } catch { }
     };
 
     recoverPendingWebPayment();
@@ -219,7 +219,7 @@ export default function CheckoutPage() {
             return json.data.order;
           }
         }
-      } catch {}
+      } catch { }
       return null;
     },
     [getAccessToken]
@@ -252,7 +252,7 @@ export default function CheckoutPage() {
                   `cafteria_receipt_preview_${target.orderId}`,
                   JSON.stringify(json.data)
                 );
-              } catch {}
+              } catch { }
               clearPendingTauriPayment('order');
               setPendingTauriOrder(null);
               clearCart();
@@ -279,7 +279,7 @@ export default function CheckoutPage() {
                   `cafteria_receipt_preview_${paidOrderId}`,
                   JSON.stringify(json.data.order)
                 );
-              } catch {}
+              } catch { }
               clearPendingTauriPayment('order');
               setPendingTauriOrder(null);
               clearCart();
@@ -628,7 +628,7 @@ export default function CheckoutPage() {
               createdAt: Date.now(),
             })
           );
-        } catch {}
+        } catch { }
 
         await pauseTimer();
 
@@ -699,7 +699,7 @@ export default function CheckoutPage() {
           `cafteria_receipt_preview_${orderId}`,
           JSON.stringify(data.data)
         );
-      } catch {}
+      } catch { }
 
       idempotencyKeyRef.current = null;
       clearCart();
@@ -821,7 +821,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between items-center text-xs text-stone-500 dark:text-stone-400">
                 <span>Canteen Service Fee</span>
-                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">FREE (₹0.00)</span>
+                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">₹0.00</span>
               </div>
               <div className="flex justify-between items-center pt-2 border-t border-dashed border-stone-200 dark:border-white/10">
                 <span className="text-sm font-bold text-stone-900 dark:text-white">Total Payable</span>
@@ -884,10 +884,7 @@ export default function CheckoutPage() {
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
                       <Wallet className="h-4 w-4 text-[#ff5e3a]" />
-                      <span className="text-xs font-bold text-stone-900 dark:text-white">Cafeteria Wallet</span>
-                      <span className="rounded bg-emerald-100 dark:bg-emerald-950/40 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                        Zero Fee
-                      </span>
+                      <span className="text-xs font-bold text-stone-900 dark:text-white">Wallet</span>
                     </div>
                     <span className="font-mono text-xs font-extrabold text-stone-800 dark:text-stone-200 tabular-nums">
                       {loadingWallet ? '...' : `₹${(((walletBalance ?? 0) as number) / 100).toFixed(2)}`}
