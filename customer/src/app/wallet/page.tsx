@@ -551,23 +551,19 @@ export default function CustomerWalletPage() {
                   <Camera className="h-4 w-4" />
                   <span>Recharge a Friend</span>
                 </button>
-                <Link
+                {/* <Link
                   href="/menu"
                   className="inline-flex items-center justify-center rounded-full border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 px-4 py-3 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 transition"
                 >
                   Order Food
-                </Link>
+                </Link> */}
               </div>
             </div>
 
             <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs flex flex-col items-center justify-center text-center space-y-4">
               <div className="w-full flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
-                  <QrCode className="h-4 w-4 text-[#ff5e3a]" />
-                  <span>My Wallet QR</span>
-                </span>
-                <span className="rounded-full bg-stone-100 dark:bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-stone-600 dark:text-stone-300">
-                  Store &amp; Friend
+                  <span>QR Code</span>
                 </span>
               </div>
 
@@ -583,7 +579,7 @@ export default function CustomerWalletPage() {
               </div>
 
               <p className="text-[11px] text-stone-500 dark:text-stone-400 max-w-xs">
-                Show at the counter for cash recharge or to a friend for online top-up.
+                Show this to cash recharge or to a friend for online top-up.
               </p>
             </div>
           </div>
@@ -596,10 +592,10 @@ export default function CustomerWalletPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-black text-stone-900 dark:text-white">
-                  Scan Friend Wallet QR
+                  Scan Friend QR
                 </h3>
                 <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                  Point camera at your friend&apos;s Wallet QR code
+                  Point camera at QR code
                 </p>
               </div>
               <button
