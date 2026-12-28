@@ -41,3 +41,5 @@ Thumbs.db
 .vscode/
 *.tsbuildinfo
 next-env.d.ts
+
+/backend/tests/all_endpoints.test.ts
