@@ -264,7 +264,7 @@ export default function CartPage() {
                           : 'Held for you, then released'}
                       </span>
                     </div>
-                    <span className="font-mono font-black text-stone-900 dark:text-white tabular-nums">
+                    <span className="font-extrabold text-stone-900 dark:text-white tabular-nums">
                       {formatTimer(remainingSeconds)}
                     </span>
                   </div>
@@ -310,7 +310,7 @@ export default function CartPage() {
                             <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 truncate">
                               {item.name}
                             </h3>
-                            <p className="font-mono text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
+                            <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
                               <span>₹{(item.price / 100).toFixed(0)}</span>
                               {isOutOfStock ? (
                                 <span className="text-rose-600 dark:text-rose-400 font-sans font-bold">
@@ -334,7 +334,7 @@ export default function CartPage() {
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="min-w-[18px] text-center font-mono text-xs font-black text-stone-900 dark:text-orange-100 tabular-nums">
+                          <span className="min-w-[18px] text-center text-xs font-extrabold text-stone-900 dark:text-orange-100 tabular-nums">
                             {item.quantity}
                           </span>
                           <button

@@ -81,7 +81,7 @@ function renderStockBalancePill(
   const balanceStock = Math.max(0, availableToCaller - inCartQty);
   return (
     <span
-      className={`inline-flex items-center rounded-full border font-mono font-bold ${compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-0.5 text-[10px]'
+      className={`inline-flex items-center rounded-full border font-bold tabular-nums ${compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
         } ${balanceStock <= 5
           ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
           : 'border-stone-200/80 dark:border-white/15 bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200'
@@ -712,7 +712,7 @@ export default function CustomerHomePage() {
                             </p>
                           )}
                           <div className="mt-2 flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-sm sm:text-base font-black text-stone-900 dark:text-white tabular-nums">
+                            <span className="text-sm sm:text-base font-extrabold text-stone-900 dark:text-white tabular-nums">
                               ₹{(product.price / 100).toFixed(0)}
                             </span>
                             {isTracked && (!isOutOfStock || inCartQty > 0) &&
@@ -884,7 +884,7 @@ export default function CustomerHomePage() {
 
                               {Boolean(product.track_inventory) && product.stock_quantity !== undefined && (
                                 <span
-                                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-black tabular-nums border backdrop-blur-md transition-colors duration-200 ${balanceStock <= 5
+                                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums border backdrop-blur-md transition-colors duration-200 ${balanceStock <= 5
                                     ? 'bg-amber-500/90 text-white border-amber-300/50'
                                     : 'bg-white/20 text-white border-white/25'
                                     }`}
@@ -907,7 +907,7 @@ export default function CustomerHomePage() {
                               </div>
 
                               <div className="pt-2.5 border-t border-white/15 flex items-center justify-between gap-2">
-                                <span className="font-mono text-base font-black text-white tabular-nums drop-shadow-xs">
+                                <span className="text-base font-extrabold text-white tabular-nums drop-shadow-xs">
                                   ₹{(product.price / 100).toFixed(0)}
                                 </span>
 
@@ -997,7 +997,7 @@ export default function CustomerHomePage() {
                                     {product.description}
                                   </p>
                                 )}
-                                <p className="mt-1.5 font-mono text-sm font-black text-stone-900 dark:text-white tabular-nums">
+                                <p className="mt-1.5 text-sm font-extrabold text-stone-900 dark:text-white tabular-nums">
                                   ₹{(product.price / 100).toFixed(0)}
                                 </p>
                               </div>

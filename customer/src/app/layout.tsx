@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { DM_Sans, Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google';
 import { AuthProvider } from '../context/AuthContext';
 import { CartProvider } from '../context/CartContext';
 import { NotificationProvider } from '../context/NotificationContext';
@@ -14,6 +15,24 @@ import {
   SITE_URL,
 } from '../lib/siteConfig';
 import './globals.css';
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const bricolageDisplay = Bricolage_Grotesque({
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -128,7 +147,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${dmSans.variable} ${bricolageDisplay.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="flex min-h-screen flex-col antialiased bg-[#fafaf9] dark:bg-[#0d0e12] text-stone-900 dark:text-stone-100 transition-colors duration-200">
         <script
           type="application/ld+json"

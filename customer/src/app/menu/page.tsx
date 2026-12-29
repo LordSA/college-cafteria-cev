@@ -379,7 +379,7 @@ export default function MenuPage() {
                 <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0 animate-pulse" />
                 <span>Items in your cart are locked for you</span>
               </div>
-              <span className="font-mono font-black text-amber-700 dark:text-amber-300 bg-white dark:bg-[#202230] px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-500/40 tabular-nums">
+              <span className="font-extrabold text-amber-700 dark:text-amber-300 bg-white dark:bg-[#202230] px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-500/40 tabular-nums">
                 {formatTimer(remainingSeconds)}
               </span>
             </div>
@@ -481,7 +481,7 @@ export default function MenuPage() {
                         )}
 
                         <div className="mt-1.5 flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-sm sm:text-base font-extrabold text-stone-900 dark:text-white tabular-nums">
+                          <span className="text-sm sm:text-base font-extrabold text-stone-900 dark:text-white tabular-nums">
                             ₹{(item.price / 100).toFixed(0)}
                           </span>
 
@@ -507,7 +507,7 @@ export default function MenuPage() {
                             const balanceStock = Math.max(0, availableToCaller - inCartQuantity);
                             return (
                               <span
-                                className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${
+                                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                                   balanceStock <= 5
                                     ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
                                     : 'border-stone-200/80 dark:border-white/15 bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200'
