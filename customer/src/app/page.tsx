@@ -84,13 +84,11 @@ function renderStockBalancePill(
   const balanceStock = Math.max(0, availableToCaller - inCartQty);
   return (
     <span
-      className={`inline-flex items-center rounded-full border font-mono font-bold ${
-        compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-0.5 text-[10px]'
-      } ${
-        balanceStock <= 5
+      className={`inline-flex items-center rounded-full border font-mono font-bold ${compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-0.5 text-[10px]'
+        } ${balanceStock <= 5
           ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
           : 'border-stone-200/80 dark:border-white/15 bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200'
-      }`}
+        }`}
     >
       {balanceStock} left
     </span>
@@ -364,8 +362,7 @@ export default function CustomerHomePage() {
                 Hi {displayName}
               </h1>
               <div className="mt-1 flex items-center gap-1.5 text-xs font-bold text-orange-100">
-                <UtensilsCrossed className="h-3.5 w-3.5" />
-                <span>Cafteria CEV</span>
+                <span>What are you having today?</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -698,10 +695,9 @@ export default function CustomerHomePage() {
                                 other_locked_quantity: product.other_locked_quantity,
                               });
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition active:scale-95"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition active:scale-95"
                           >
-                            <Plus className="h-3.5 w-3.5" />
-                            <span>Add</span>
+                            <Plus className="h-4 w-4" />
                           </button>
                         )}
                       </div>
@@ -714,19 +710,6 @@ export default function CustomerHomePage() {
         ) : (
           <>
             <section className="mt-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base sm:text-lg font-black tracking-tight text-stone-900 dark:text-white">
-                  Categories
-                </h2>
-                <Link
-                  href="/menu"
-                  className="text-xs font-bold text-[#ff5e3a] hover:text-orange-600 flex items-center gap-0.5"
-                >
-                  <span>See Menu</span>
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-
               <div className="mt-2 flex items-center gap-4 overflow-x-auto py-4 px-3 -mx-3 scrollbar-none">
                 <button
                   type="button"
@@ -775,14 +758,14 @@ export default function CustomerHomePage() {
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20 text-stone-400 gap-3">
                 <Loader2 className="h-8 w-8 animate-spin text-[#ff5e3a]" />
-                <p className="text-xs font-semibold">Loading freshly prepared canteen menu...</p>
+                <p className="text-xs font-semibold">Loading...</p>
               </div>
             ) : menuItems.length === 0 ? (
               <section className="mt-12 rounded-3xl border border-dashed border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822]/60 p-12 text-center">
                 <UtensilsCrossed className="mx-auto h-12 w-12 text-stone-300 dark:text-stone-600" />
-                <h3 className="mt-4 text-base font-bold text-stone-800 dark:text-stone-200">Canteen Menu Updating</h3>
+                <h3 className="mt-4 text-base font-bold text-stone-800 dark:text-stone-200">Updating</h3>
                 <p className="mt-1 text-xs text-stone-500 dark:text-stone-400 max-w-sm mx-auto">
-                  Our kitchen team is currently refreshing today&apos;s menu. Check back shortly!
+                  Currently refreshing today&apos;s menu. Check back shortly!
                 </p>
                 <Link
                   href="/menu"
@@ -798,9 +781,8 @@ export default function CustomerHomePage() {
                   <section className="mt-8">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <Flame className="h-4 w-4 text-[#ff5e3a] fill-[#ff5e3a]" />
                         <h2 className="text-base sm:text-lg font-black tracking-tight text-stone-900 dark:text-white">
-                          Hot Products
+                          Popular
                         </h2>
                       </div>
                       <Link
@@ -853,11 +835,10 @@ export default function CustomerHomePage() {
 
                               {Boolean(product.track_inventory) && product.stock_quantity !== undefined && (
                                 <span
-                                  className={`rounded-lg px-2 py-0.5 font-mono text-[10px] font-black tabular-nums border backdrop-blur-md ${
-                                    balanceStock <= 5
-                                      ? 'bg-amber-500/90 text-white border-amber-300/50'
-                                      : 'bg-white/20 text-white border-white/25'
-                                  }`}
+                                  className={`rounded-lg px-2 py-0.5 font-mono text-[10px] font-black tabular-nums border backdrop-blur-md ${balanceStock <= 5
+                                    ? 'bg-amber-500/90 text-white border-amber-300/50'
+                                    : 'bg-white/20 text-white border-white/25'
+                                    }`}
                                 >
                                   {balanceStock} left
                                 </span>
@@ -884,14 +865,14 @@ export default function CustomerHomePage() {
                                 {inCartQty > 0 ? (
                                   <div
                                     onClick={(e) => e.stopPropagation()}
-                                    className="flex items-center gap-2 rounded-xl border border-white/25 bg-black/55 backdrop-blur-md px-2 py-1 shadow-xs"
+                                    className="flex items-center gap-2 rounded-full  border border-white/25 bg-black/55 backdrop-blur-md px-2 py-1 shadow-xs"
                                   >
                                     <button
                                       type="button"
                                       onClick={() => handleUpdateQty(product.id, inCartQty - 1)}
-                                      className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/15 text-white hover:bg-white/25 active:scale-95 transition"
+                                      className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 active:scale-95 transition"
                                     >
-                                      <Minus className="h-3 w-3" />
+                                      <Minus className="h-4 w-4" />
                                     </button>
                                     <span className="min-w-[16px] text-center font-mono text-xs font-bold text-white">
                                       {inCartQty}
@@ -904,14 +885,14 @@ export default function CustomerHomePage() {
                                           handleUpdateQty(product.id, inCartQty + 1);
                                         }
                                       }}
-                                      className={`flex h-6 w-6 items-center justify-center rounded-lg active:scale-95 transition ${cannotIncrement ? 'bg-white/10 text-white/35 cursor-not-allowed' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs hover:opacity-90'}`}
+                                      className={`flex h-6 w-6 items-center justify-center rounded-full active:scale-95 transition ${cannotIncrement ? 'bg-white/10 text-white/35 cursor-not-allowed' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs hover:opacity-90'}`}
                                       title={cannotIncrement ? 'Max stock reached' : 'Increase'}
                                     >
-                                      <Plus className="h-3 w-3" />
+                                      <Plus className="h-4 w-4" />
                                     </button>
                                   </div>
                                 ) : isOutOfStock ? (
-                                  <span className="rounded-xl bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/80">
+                                  <span className="rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/80">
                                     Sold Out
                                   </span>
                                 ) : (
@@ -930,10 +911,9 @@ export default function CustomerHomePage() {
                                         other_locked_quantity: product.other_locked_quantity,
                                       });
                                     }}
-                                    className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
+                                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
                                   >
-                                    <Plus className="h-3.5 w-3.5" />
-                                    <span>Add</span>
+                                    <Plus className="h-4 w-4" />
                                   </button>
                                 )}
                               </div>
@@ -1079,7 +1059,7 @@ export default function CustomerHomePage() {
                                           stockQuantity: product.stock_quantity,
                                         });
                                       }}
-                                      className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 px-3 py-1 text-xs font-bold text-white shadow-sm hover:opacity-90 transition active:scale-95"
+                                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-3 py-1 text-xs font-bold text-white shadow-sm hover:opacity-90 transition active:scale-95"
                                     >
                                       <Plus className="h-3 w-3" />
                                       <span>Add</span>
