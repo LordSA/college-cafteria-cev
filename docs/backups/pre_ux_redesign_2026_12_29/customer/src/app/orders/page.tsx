@@ -1,0 +1,319 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Header } from '../../components/Header';
+import { Footer } from '../../components/Footer';
+import { useAuth } from '../../context/AuthContext';
+import {
+  ReceiptText,
+  Clock,
+  ArrowRight,
+  Loader2,
+  AlertCircle,
+  Utensils,
+  CheckCircle2,
+  XCircle,
+} from 'lucide-react';
+
+interface OrderItem {
+  id: string;
+  item_name: string;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+}
+
+interface Order {
+  id: string;
+  order_number: string;
+  order_status?: string;
+  order_stage?: 'ORDER_PLACED' | 'COLLECTED' | 'CANCELLED';
+  payment_status: string;
+  payment_method?: string;
+  subtotal: number;
+  total: number;
+  created_at: string;
+  items: OrderItem[];
+}
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+
+export default function CustomerOrdersPage() {
+  const router = useRouter();
+  const { user, loading: authLoading, session } = useAuth();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showPastOrders, setShowPastOrders] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push('/login?redirect=/orders');
+    }
+  }, [user, authLoading, router]);
+
+  const fetchOrders = useCallback(async () => {
+    if (!session?.access_token) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/orders/me?t=${Date.now()}`, {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        cache: 'no-store',
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error?.message || 'Failed to load order history');
+      }
+
+      setOrders(data.data || []);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Error retrieving orders';
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
+  }, [session?.access_token]);
+
+  useEffect(() => {
+    if (!authLoading) {
+      if (session) {
+        fetchOrders();
+      } else {
+        setLoading(false);
+      }
+    }
+  }, [session, authLoading, fetchOrders]);
+
+  useEffect(() => {
+    if (!session?.access_token) return;
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        fetchOrders();
+      }
+    };
+    window.addEventListener('focus', fetchOrders);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', fetchOrders);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [session?.access_token, fetchOrders]);
+
+  const renderStatusBadge = (order: Order) => {
+    const stage = order.order_stage || (
+      order.order_status === 'cancelled' || order.order_status === 'CANCELLED' ? 'CANCELLED' :
+      order.order_status === 'completed' || order.order_status === 'COLLECTED' ? 'COLLECTED' :
+        'ORDER_PLACED'
+    );
+
+    switch (stage) {
+      case 'ORDER_PLACED':
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+            <Clock className="h-3 w-3" />
+            <span>Order Placed</span>
+          </span>
+        );
+      case 'COLLECTED':
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 dark:bg-white/10 border border-stone-200/80 dark:border-white/15 px-2.5 py-0.5 text-[11px] font-bold text-stone-700 dark:text-stone-200">
+            <CheckCircle2 className="h-3 w-3" />
+            <span>Collected</span>
+          </span>
+        );
+      case 'CANCELLED':
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-500/30 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+            <XCircle className="h-3 w-3" />
+            <span>{order.payment_status === 'refunded' ? 'Cancelled · Refunded' : 'Cancelled'}</span>
+          </span>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <>
+      <Header />
+
+      <div className="md:hidden">
+        <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15">
+          <h1 className="text-2xl font-black tracking-tight text-white mt-0.5">
+            My Orders
+          </h1>
+          <p className="mt-1 text-xs text-orange-100">
+            Cafeteria CEV
+          </p>
+        </header>
+      </div>
+
+      <main className="flex-1 py-6 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12">
+        <div className="mx-auto max-w-4xl space-y-6">
+          <div className="hidden md:block">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-7 text-white shadow-xl shadow-orange-500/15">
+              <h1 className="mt-1 text-3xl font-black tracking-tight text-white">
+                My Orders
+              </h1>
+              <p className="mt-1 text-xs text-orange-100">
+                Cafeteria CEV
+              </p>
+            </div>
+          </div>
+
+          {!user && !authLoading ? (
+            <div className="rounded-3xl border border-dashed border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822]/60 p-12 text-center space-y-4">
+              <ReceiptText className="mx-auto h-10 w-10 text-stone-300 dark:text-stone-600" />
+              <h2 className="text-base font-bold text-stone-900 dark:text-white">Sign in to view your orders</h2>
+              <p className="text-xs text-stone-500 dark:text-stone-400 max-w-sm mx-auto">
+                Authenticate with your account to view active prep queues and receipts.
+              </p>
+              <Link
+                href="/login?redirect=/orders"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition"
+              >
+                Sign In
+              </Link>
+            </div>
+          ) : loading ? (
+            <div className="flex flex-col items-center justify-center py-20 text-stone-400 gap-3">
+              <Loader2 className="h-8 w-8 animate-spin text-[#ff5e3a]" />
+              <p className="text-xs font-medium">Loading...</p>
+            </div>
+          ) : error ? (
+            <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/20 p-4 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822]/60 p-12 text-center space-y-4">
+              <ReceiptText className="mx-auto h-10 w-10 text-stone-300 dark:text-stone-600" />
+              <h2 className="text-base font-bold text-stone-900 dark:text-white">No orders placed yet</h2>
+              <p className="text-xs text-stone-500 dark:text-stone-400 max-w-sm mx-auto">
+                When you order from the cafeteria, your order status and tickets will show up here.
+              </p>
+              <Link
+                href="/menu"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition"
+              >
+                <Utensils className="h-4 w-4" />
+                <span>Explore Today&apos;s Menu</span>
+              </Link>
+            </div>
+          ) : (
+            (() => {
+              const todayStr = new Date().toDateString();
+              const todayOrders = orders.filter((o) => new Date(o.created_at).toDateString() === todayStr);
+              const pastOrders = orders.filter((o) => new Date(o.created_at).toDateString() !== todayStr);
+
+              const renderOrderCard = (order: Order) => {
+                const formattedDate = new Date(order.created_at).toLocaleString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                });
+
+                return (
+                  <div
+                    key={order.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs hover:border-orange-300 dark:hover:border-orange-500/40 hover:shadow-sm transition"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className="font-mono text-sm font-extrabold text-stone-900 dark:text-white">
+                          {order.order_number}
+                        </span>
+                        {renderStatusBadge(order)}
+                        {order.payment_method === 'wallet' && (
+                          <span className="rounded-full bg-orange-50 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-500/30 px-2 py-0.5 text-[10px] font-bold text-[#ff5e3a]">
+                            Wallet
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-xs text-stone-500 dark:text-stone-400 flex items-center gap-1.5">
+                        <Clock className="h-3 w-3" />
+                        <span>{formattedDate}</span>
+                      </p>
+
+                      <div className="text-xs text-stone-700 dark:text-stone-300">
+                        {order.items.map((i) => `${i.quantity}× ${i.item_name}`).join(', ')}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100 dark:border-white/10">
+                      <div className="text-right">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-400 block">
+                          Total
+                        </span>
+                        <span className="font-mono text-base font-extrabold text-[#ff5e3a] tabular-nums">
+                          ₹{(order.total / 100).toFixed(2)}
+                        </span>
+                      </div>
+
+                      <Link
+                        href={`/orders/track/?id=${order.id}`}
+                        className="inline-flex items-center gap-1 rounded-xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#202230] px-3.5 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:border-[#ff5e3a] hover:text-[#ff5e3a] transition"
+                      >
+                        <span>Details</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              };
+
+              return (
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">
+                      Today&apos;s Orders
+                    </h2>
+                    {todayOrders.length === 0 ? (
+                      <div className="rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-5 text-center text-xs text-stone-500 dark:text-stone-400">
+                        No orders placed today.
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {todayOrders.map((order) => renderOrderCard(order))}
+                      </div>
+                    )}
+                  </div>
+
+                  {pastOrders.length > 0 && (
+                    <div className="pt-2 border-t border-stone-200 dark:border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => setShowPastOrders(!showPastOrders)}
+                        className="w-full flex items-center justify-center gap-2 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] py-3 px-4 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/5 transition shadow-xs"
+                      >
+                        <span>{showPastOrders ? 'Hide Past Orders' : `Show Past Orders (${pastOrders.length})`}</span>
+                      </button>
+
+                      {showPastOrders && (
+                        <div className="mt-4 space-y-4">
+                          {pastOrders.map((order) => renderOrderCard(order))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })()
+          )}
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
