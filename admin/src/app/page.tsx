@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { AdminSidebar } from '../components/AdminSidebar';
 import { AdminLoadingScreen } from '../components/AdminLoadingScreen';
-import { fetchAndPrintTodaySalesSheet } from '../lib/thermalReceipt';
+import { PrintSheetModal } from '../components/PrintSheetModal';
 import {
   ShieldAlert,
   Loader2,
@@ -128,7 +128,7 @@ export default function AdminDashboardPage() {
   const [chartError, setChartError] = useState<string | null>(null);
   const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
-  const [printingSheet, setPrintingSheet] = useState(false);
+  const [showPrintModal, setShowPrintModal] = useState(false);
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('monthly');
   const [isCanteenOpen, setIsCanteenOpen] = useState<boolean>(true);
   const [statusLoading, setStatusLoading] = useState<boolean>(true);
@@ -420,16 +420,8 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handlePrintTodaySheet = async () => {
-    if (!session?.access_token) return;
-    setPrintingSheet(true);
-    try {
-      await fetchAndPrintTodaySalesSheet(API_BASE_URL, session.access_token);
-    } catch (err: any) {
-      alert(err?.message || "Failed to print today's sales sheet");
-    } finally {
-      setPrintingSheet(false);
-    }
+  const handleOpenPrintSheetModal = () => {
+    setShowPrintModal(true);
   };
 
   const maxVal = Math.max(...chartData.map((d) => d.totalRevenue), 0);
@@ -652,15 +644,10 @@ export default function AdminDashboardPage() {
 
                 <button
                   type="button"
-                  onClick={handlePrintTodaySheet}
-                  disabled={printingSheet}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3.5 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition active:scale-95 shadow-xs"
+                  onClick={handleOpenPrintSheetModal}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3.5 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] transition active:scale-95 shadow-xs"
                 >
-                  {printingSheet ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#F47721]" />
-                  ) : (
-                    <Printer className="h-3.5 w-3.5 text-[#F47721]" />
-                  )}
+                  <Printer className="h-3.5 w-3.5 text-[#F47721]" />
                   <span>Print Sheet</span>
                 </button>
 
@@ -1065,6 +1052,13 @@ export default function AdminDashboardPage() {
           </div>
         </aside>
       </div>
+
+      <PrintSheetModal
+        isOpen={showPrintModal}
+        onClose={() => setShowPrintModal(false)}
+        apiBaseUrl={API_BASE_URL}
+        accessToken={session?.access_token}
+      />
     </div>
   );
 }

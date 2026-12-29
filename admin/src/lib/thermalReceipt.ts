@@ -1215,6 +1215,53 @@ export async function fetchAndPrintTodaySalesSheet(
   });
 }
 
+export interface SalesSheetQueryOptions {
+  mode: 'day' | 'range';
+  date?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+export async function fetchAndPrintSalesSheet(
+  apiBaseUrl: string,
+  accessToken: string,
+  options: SalesSheetQueryOptions
+): Promise<void> {
+  const baseUrl = apiBaseUrl.replace(/\/+$/, '');
+  const url = new URL(`${baseUrl}/api/v1/admin/reports/sales-sheet`);
+  url.searchParams.set('mode', options.mode);
+  url.searchParams.set('t', String(Date.now()));
+  if (options.mode === 'day' && options.date) {
+    url.searchParams.set('date', options.date);
+  }
+  if (options.mode === 'range') {
+    if (options.startDate) url.searchParams.set('start_date', options.startDate);
+    if (options.endDate) url.searchParams.set('end_date', options.endDate);
+  }
+
+  const res = await fetch(url.toString(), {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+    cache: 'no-store',
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success || !json.data) {
+    throw new Error(json.error?.message || 'Failed to load sales sheet');
+  }
+
+  await printTodaySalesSheet({
+    title: json.data.title || 'SALES DATASHEET',
+    dateLabel: json.data.date_label,
+    generatedAtLabel: json.data.generated_at_label,
+    ordersCount: Number(json.data.orders_count || 0),
+    items: Array.isArray(json.data.items) ? json.data.items : [],
+    totalIncomePaise: Number(json.data.total_income_paise || 0),
+    razorpayFoodPaise: Number(json.data.razorpay_food_paise ?? 0),
+    walletSpentPaise: Number(json.data.wallet_spent_paise ?? 0),
+  });
+}
+
 export async function printTextViaEscPosIfPaired(
   text: string,
   preferredPrinterId?: string,

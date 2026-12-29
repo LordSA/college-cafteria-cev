@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Admin Dashboard Print Sheet Date & Timeframe Selector Modal (`2026-12-30`, `admin/`)**:
+  - Created [PrintSheetModal.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/admin/src/components/PrintSheetModal.tsx) and added `fetchAndPrintSalesSheet` in [thermalReceipt.ts](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/admin/src/lib/thermalReceipt.ts) allowing admins on [page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/admin/src/app/page.tsx) to pick **Today**, **Yesterday**, **Selected Date**, or **Selected Timeframe** before printing the 80mm thermal sales sheet.
 - **Cart Mobile Header Back Button Removal (`2026-12-30`, `customer/`)**:
   - Removed the redundant back button from [cart/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/cart/page.tsx) mobile header since Cart is accessible directly in [MobileBottomNav.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/components/MobileBottomNav.tsx) and [Navbar.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/components/Navbar.tsx).
 - **Customer Self-Hosted Font System (`Bricolage Grotesque` + `DM Sans` + `JetBrains Mono`) (`2026-12-30`, `customer/`, `docs/`)**:
