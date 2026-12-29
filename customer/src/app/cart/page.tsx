@@ -14,7 +14,6 @@ import {
   Trash2,
   Plus,
   Minus,
-  ArrowLeft,
   Utensils,
   Clock,
   AlertCircle,
@@ -137,22 +136,13 @@ export default function CartPage() {
       <div className="md:hidden sticky top-0 z-30">
         <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <Link
-                href="/"
-                aria-label="Back to home"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-xs hover:bg-white transition active:scale-90"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Link>
-              <div>
-                <h1 className="text-xl font-black tracking-tight text-white">
-                  Cart
-                </h1>
-                <p className="text-[11px] font-medium text-orange-100">
-                  {itemCount} {itemCount === 1 ? 'item' : 'items'}
-                </p>
-              </div>
+            <div>
+              <h1 className="text-xl font-black tracking-tight text-white">
+                Cart
+              </h1>
+              <p className="text-[11px] font-medium text-orange-100">
+                {itemCount} {itemCount === 1 ? 'item' : 'items'}
+              </p>
             </div>
 
             <div className="flex items-center gap-2">
