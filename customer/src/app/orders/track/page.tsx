@@ -264,7 +264,7 @@ function OrderTrackerContent() {
         </header>
       </div>
 
-      <div className="mx-auto max-w-2xl py-5 px-4 sm:px-6 lg:px-8 space-y-5">
+      <div className="mx-auto max-w-2xl pt-3.5 pb-5 md:py-5 px-4 sm:px-6 lg:px-8 flex flex-col gap-5">
         <div className="hidden md:block">
           <div className="rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">

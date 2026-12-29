@@ -482,8 +482,8 @@ export default function CustomerWalletPage() {
         </header>
       </div>
 
-      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] py-5 px-4 sm:px-6 lg:px-8 pb-32 md:pb-16 transition-colors duration-200">
-        <div className="mx-auto max-w-md space-y-4">
+      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] pt-3.5 pb-32 md:py-5 md:pb-16 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
+        <div className="mx-auto max-w-md flex flex-col gap-4">
           <div className="hidden md:block">
             <div className="rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">

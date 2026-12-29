@@ -172,8 +172,8 @@ export default function CustomerSupportPage() {
         </header>
       </div>
 
-      <main className="flex-1 py-6 px-4 sm:px-6 lg:px-8 pb-32 md:pb-16 bg-[#FAFAFA] dark:bg-[#0c0d11] min-h-[80vh]">
-        <div className="mx-auto max-w-3xl space-y-6">
+      <main className="flex-1 pt-4 pb-32 md:py-6 md:pb-16 px-4 sm:px-6 lg:px-8 bg-[#FAFAFA] dark:bg-[#0c0d11] min-h-[80vh]">
+        <div className="mx-auto max-w-3xl flex flex-col gap-5 md:gap-6">
           <div className="hidden md:block">
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-8 text-white shadow-xl shadow-orange-500/15">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white mb-3">

@@ -212,8 +212,8 @@ export default function CustomerOrdersPage() {
         </header>
       </div>
 
-      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] py-5 px-4 sm:px-6 lg:px-8 pb-32 md:pb-12 transition-colors duration-200">
-        <div className="mx-auto max-w-2xl space-y-6">
+      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] pt-3.5 pb-32 md:py-5 md:pb-12 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
+        <div className="mx-auto max-w-2xl flex flex-col gap-5 md:gap-6">
           <div className="hidden md:block">
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15 flex items-center gap-3.5">
               <button

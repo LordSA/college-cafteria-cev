@@ -306,8 +306,8 @@ export default function MenuPage() {
         )}
       </div>
 
-      <main className="flex-1 py-6 px-4 sm:px-6 lg:px-8 pb-44 md:pb-16">
-        <div className="mx-auto max-w-4xl space-y-6">
+      <main className="flex-1 pt-3.5 pb-44 md:py-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-4xl flex flex-col gap-3.5 md:gap-6">
           <div className="hidden md:block">
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-7 text-white shadow-xl shadow-orange-500/15">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
