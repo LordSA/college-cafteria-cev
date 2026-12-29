@@ -13,7 +13,6 @@ import {
   Printer,
   ArrowLeft,
   AlertCircle,
-  Loader2,
 } from 'lucide-react';
 
 interface ReceiptItem {
@@ -104,21 +103,28 @@ function ReceiptContent() {
 
   if (loading || authLoading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-[#ff5e3a]" />
+      <div className="mx-auto max-w-2xl px-4 py-6 space-y-4">
+        <div className="h-12 w-full rounded-full bg-stone-200/80 dark:bg-white/10 animate-pulse" />
+        <div className="h-96 rounded-3xl border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] p-6 space-y-4 animate-pulse">
+          <div className="mx-auto h-14 w-14 rounded-full bg-stone-200 dark:bg-white/10" />
+          <div className="mx-auto h-5 w-40 rounded-full bg-stone-200 dark:bg-white/10" />
+          <div className="h-px bg-stone-100 dark:bg-white/10" />
+          <div className="h-24 w-full rounded-2xl bg-stone-100 dark:bg-white/5" />
+          <div className="mx-auto h-40 w-40 rounded-2xl bg-stone-200 dark:bg-white/10" />
+        </div>
       </div>
     );
   }
 
   if (error || !receipt) {
     return (
-      <div className="mx-auto max-w-md rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-[#161822] p-8 text-center shadow-xs space-y-4 my-12">
+      <div className="mx-auto max-w-md rounded-3xl border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-[#161822] p-8 text-center shadow-xs space-y-4 my-12">
         <AlertCircle className="mx-auto h-10 w-10 text-rose-600 dark:text-rose-400" />
         <h2 className="text-base font-bold text-stone-900 dark:text-white">Receipt Not Found</h2>
         <p className="text-xs text-stone-500 dark:text-stone-400">{error || 'Could not load receipt for this order.'}</p>
         <Link
           href="/orders"
-          className="inline-block rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition"
+          className="inline-block rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition-all duration-200 active:scale-95"
         >
           Back to Orders
         </Link>
@@ -150,20 +156,22 @@ function ReceiptContent() {
           }
         }
       `}</style>
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex items-center justify-between rounded-full border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-2 pl-3 pr-2 shadow-xs print:hidden">
         <Link
           href={`/orders/track/?id=${receipt.id}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 transition"
+          className="inline-flex items-center gap-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:text-[#ff5e3a] transition"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white">
+            <ArrowLeft className="h-4 w-4" />
+          </span>
           <span>Back to Order</span>
         </Link>
 
         <button
           onClick={handlePrint}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 dark:bg-white px-4 py-2 text-xs font-bold text-white dark:text-stone-900 shadow-sm hover:bg-stone-800 dark:hover:bg-stone-100 transition active:scale-95"
+          className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-all duration-200 active:scale-95"
         >
-          <Printer className="h-4 w-4" />
+          <Printer className="h-3.5 w-3.5" />
           <span>Print</span>
         </button>
       </div>
@@ -338,11 +346,11 @@ export default function CustomerReceiptPage() {
       <div className="print:hidden">
         <Header />
       </div>
-      <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-[calc(2rem+var(--tauri-safe-top,0px))] md:py-10 print:p-0 print:m-0 pb-28 md:pb-12">
+      <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-[calc(1.25rem+var(--tauri-safe-top,0px))] md:py-10 print:p-0 print:m-0 pb-28 md:pb-12">
         <Suspense
           fallback={
-            <div className="flex items-center justify-center py-24">
-              <Loader2 className="h-8 w-8 animate-spin text-[#ff5e3a]" />
+            <div className="mx-auto max-w-2xl px-4 py-6">
+              <div className="h-96 rounded-3xl border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] animate-pulse" />
             </div>
           }
         >

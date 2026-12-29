@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useStoreStatus } from '../context/StoreStatusContext';
 import { CanteenClosedView } from './CanteenClosedView';
-import { CustomerLoadingScreen } from './CustomerLoadingScreen';
 
 const EXEMPT_PATHS = [
   '/download',
@@ -26,11 +25,7 @@ export function StoreStatusGuard({ children }: { children: ReactNode }) {
     return <>{children}</>;
   }
 
-  if (loading) {
-    return <CustomerLoadingScreen message="Loading..." />;
-  }
-
-  if (!isOpen) {
+  if (!loading && !isOpen) {
     const isExempt =
       EXEMPT_PATHS.includes(pathname) ||
       pathname.startsWith('/orders') ||

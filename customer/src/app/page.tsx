@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CustomerLoadingScreen } from '../components/CustomerLoadingScreen';
 import { NotificationBell } from '../components/NotificationBell';
 import {
   Search,
@@ -332,7 +331,42 @@ export default function CustomerHomePage() {
       : categories.find((c) => c.id === selectedCategory)?.name || 'Dishes';
 
   if (authLoading) {
-    return <CustomerLoadingScreen />;
+    return (
+      <div className="min-h-screen bg-[#fafaf9] dark:bg-[#0d0e12] pb-32 transition-colors duration-200">
+        <div className="md:hidden rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact">
+          <div className="h-6 w-36 rounded-full bg-white/25 animate-pulse" />
+          <div className="mt-1.5 h-3 w-44 rounded-full bg-white/20 animate-pulse" />
+          <div className="mt-4 h-11 w-full rounded-full bg-white/90 animate-pulse" />
+        </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-5 space-y-6">
+          <div className="flex gap-3.5 overflow-hidden">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div key={n} className="flex flex-col items-center gap-1.5 flex-shrink-0 animate-pulse">
+                <div className="h-12 w-12 rounded-full bg-stone-200 dark:bg-white/10" />
+                <div className="h-2.5 w-10 rounded-full bg-stone-200 dark:bg-white/10" />
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-4 overflow-hidden">
+            {[1, 2].map((n) => (
+              <div key={n} className="w-72 h-64 flex-shrink-0 rounded-3xl bg-stone-200/70 dark:bg-white/[0.06] animate-pulse" />
+            ))}
+          </div>
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="h-24 rounded-3xl border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 flex items-center gap-3.5 animate-pulse">
+                <div className="h-16 w-16 rounded-2xl bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-2/3 rounded-full bg-stone-200 dark:bg-white/10" />
+                  <div className="h-3 w-1/3 rounded-full bg-stone-100 dark:bg-white/5" />
+                </div>
+                <div className="h-11 w-11 rounded-full bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (!user) {

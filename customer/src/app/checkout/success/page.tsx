@@ -5,7 +5,6 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '../../../components/Header';
 import { Footer } from '../../../components/Footer';
-import { CustomerLoadingScreen } from '../../../components/CustomerLoadingScreen';
 import { useAuth } from '../../../context/AuthContext';
 import { ReceiptPrinterAnimation, type Order as PrinterOrder } from '../../../components/ReceiptPrinterAnimation';
 import {
@@ -95,12 +94,16 @@ function CheckoutSuccessContent() {
     }
   }, [session, orderId, authLoading]);
 
-  if (redirectingToTrack) {
-    return <CustomerLoadingScreen message="Redirecting to live order tracker..." />;
-  }
-
-  if (!order && (loading || authLoading)) {
-    return <CustomerLoadingScreen message="Loading your digital token..." />;
+  if (redirectingToTrack || (!order && (loading || authLoading))) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-12 space-y-5">
+        <div className="h-80 rounded-3xl border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] p-6 space-y-4 animate-pulse">
+          <div className="mx-auto h-6 w-32 rounded-full bg-stone-200 dark:bg-white/10" />
+          <div className="mx-auto h-40 w-40 rounded-3xl bg-stone-200 dark:bg-white/10" />
+          <div className="mx-auto h-4 w-48 rounded-full bg-stone-100 dark:bg-white/5" />
+        </div>
+      </div>
+    );
   }
 
   if (error || !order) {
@@ -159,7 +162,13 @@ export default function CheckoutSuccessPage() {
     <div className="min-h-screen flex flex-col bg-stone-50 dark:bg-[#0d0e12]">
       <Header />
       <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12">
-        <Suspense fallback={<CustomerLoadingScreen message="Loading your order receipt..." />}>
+        <Suspense
+          fallback={
+            <div className="mx-auto max-w-md px-4 py-12">
+              <div className="h-80 rounded-3xl border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] animate-pulse" />
+            </div>
+          }
+        >
           <CheckoutSuccessContent />
         </Suspense>
       </main>
