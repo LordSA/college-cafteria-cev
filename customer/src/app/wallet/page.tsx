@@ -543,7 +543,7 @@ export default function CustomerWalletPage() {
             {loading ? (
               <div className="h-9 w-32 rounded-xl bg-stone-200 dark:bg-white/10 animate-pulse" />
             ) : (
-              <div className="font-mono text-3xl sm:text-4xl font-black tracking-tight text-stone-900 dark:text-white tabular-nums">
+              <div className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white tabular-nums">
                 ₹{((wallet?.balance_paise || 0) / 100).toFixed(2)}
               </div>
             )}
@@ -688,7 +688,7 @@ export default function CustomerWalletPage() {
                 Amount (₹10 min · ₹5,000 max)
               </label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-mono text-base font-bold text-stone-400">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-stone-400">
                   ₹
                 </span>
                 <input
@@ -698,7 +698,7 @@ export default function CustomerWalletPage() {
                   step="1"
                   value={rechargeRupees}
                   onChange={(e) => setRechargeRupees(e.target.value)}
-                  className="w-full rounded-full border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#12131a] pl-9 pr-4 py-3 text-base font-mono font-black text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none transition-all duration-200"
+                  className="w-full rounded-full border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#12131a] pl-9 pr-4 py-3 text-base font-extrabold text-stone-900 dark:text-white tabular-nums focus:border-[#ff5e3a] focus:outline-none transition-all duration-200"
                 />
               </div>
 

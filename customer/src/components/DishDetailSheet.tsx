@@ -81,13 +81,13 @@ export function DishDetailSheet({
               <h3 className="text-xl font-black tracking-tight text-stone-900 dark:text-white">
                 {item.name}
               </h3>
-              <p className="mt-1 font-mono text-lg font-black text-[#ff5e3a] tabular-nums">
+              <p className="mt-1 text-lg font-extrabold text-[#ff5e3a] tabular-nums">
                 ₹{(item.price / 100).toFixed(0)}
               </p>
             </div>
             {isTracked && item.stock_quantity !== undefined && (
               <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums ${
+                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-bold tabular-nums ${
                   balanceStock <= 5
                     ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
                     : 'border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200'
@@ -117,7 +117,7 @@ export function DishDetailSheet({
                   >
                     <Minus className="h-4 w-4" />
                   </button>
-                  <span className="min-w-[24px] text-center font-mono text-sm font-black text-orange-950 dark:text-orange-100 tabular-nums">
+                  <span className="min-w-[24px] text-center text-sm font-extrabold text-orange-950 dark:text-orange-100 tabular-nums">
                     {inCartQty}
                   </span>
                   <button

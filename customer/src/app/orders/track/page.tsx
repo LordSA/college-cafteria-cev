@@ -419,17 +419,17 @@ function OrderTrackerContent() {
             {order.items.map((item) => (
               <div key={item.id} className="py-3.5 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-mono font-bold text-[#ff5e3a] flex-shrink-0">
+                  <span className="font-bold text-[#ff5e3a] tabular-nums flex-shrink-0">
                     {item.quantity} &times;
                   </span>
                   <span className="font-semibold text-stone-900 dark:text-stone-100 truncate">
                     {item.item_name}
                   </span>
-                  <span className="text-stone-400 text-[11px] flex-shrink-0">
+                  <span className="text-stone-400 text-[11px] tabular-nums flex-shrink-0">
                     (₹{(item.unit_price / 100).toFixed(0)})
                   </span>
                 </div>
-                <span className="font-mono font-bold text-stone-900 dark:text-white tabular-nums flex-shrink-0">
+                <span className="font-bold text-stone-900 dark:text-white tabular-nums flex-shrink-0">
                   ₹{(item.line_total / 100).toFixed(0)}
                 </span>
               </div>
@@ -438,7 +438,7 @@ function OrderTrackerContent() {
 
           <div className="bg-stone-50/70 dark:bg-white/[0.03] border-t border-stone-100 dark:border-white/10 px-5 py-4 flex items-center justify-between">
             <span className="text-sm font-black text-stone-900 dark:text-white">Total Paid</span>
-            <span className="font-mono text-xl font-black text-[#ff5e3a] tabular-nums">
+            <span className="font-display text-xl font-extrabold text-[#ff5e3a] tabular-nums">
               ₹{(order.total / 100).toFixed(0)}
             </span>
           </div>

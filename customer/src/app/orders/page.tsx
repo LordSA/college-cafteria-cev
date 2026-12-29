@@ -332,14 +332,14 @@ export default function CustomerOrdersPage() {
                             <span className="truncate">
                               {item.quantity} &times; {item.item_name}
                             </span>
-                            <span className="font-mono font-semibold text-stone-800 dark:text-stone-100 tabular-nums flex-shrink-0">
+                            <span className="font-semibold text-stone-800 dark:text-stone-100 tabular-nums flex-shrink-0">
                               ₹{(item.line_total / 100).toFixed(0)}
                             </span>
                           </div>
                         ))}
                         <div className="pt-2 border-t border-stone-100 dark:border-white/10 flex items-center justify-between text-sm font-black text-stone-900 dark:text-white">
                           <span>Total</span>
-                          <span className="font-mono tabular-nums">₹{(order.total / 100).toFixed(0)}</span>
+                          <span className="font-extrabold tabular-nums">₹{(order.total / 100).toFixed(0)}</span>
                         </div>
                       </div>
 
@@ -404,7 +404,7 @@ export default function CustomerOrdersPage() {
                             </div>
                           </div>
 
-                          <span className="font-mono text-sm font-black text-stone-900 dark:text-white tabular-nums flex-shrink-0">
+                          <span className="text-sm font-extrabold text-stone-900 dark:text-white tabular-nums flex-shrink-0">
                             ₹{(order.total / 100).toFixed(0)}
                           </span>
                         </Link>

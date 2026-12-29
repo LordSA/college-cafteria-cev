@@ -54,7 +54,7 @@ export function DishCartControl({
             <Minus className="h-3.5 w-3.5" />
           </button>
           <span
-            className={`min-w-[20px] text-center font-mono text-xs font-bold tabular-nums ${
+            className={`min-w-[20px] text-center text-xs font-extrabold tabular-nums ${
               variant === 'overlay' ? 'text-white' : 'text-orange-950 dark:text-orange-200'
             }`}
           >
@@ -110,7 +110,7 @@ export function DishCartControl({
           <Minus className="h-3.5 w-3.5" />
         </button>
         <span
-          className={`min-w-[20px] text-center font-mono text-xs font-bold tabular-nums ${
+          className={`min-w-[20px] text-center text-xs font-extrabold tabular-nums ${
             variant === 'overlay' ? 'text-white' : 'text-orange-950 dark:text-orange-200'
           }`}
         >

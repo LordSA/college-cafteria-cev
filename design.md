@@ -26,9 +26,8 @@ Cafteria provides a harmonious, appetizing, and ultra-crisp campus dining experi
 ## 2. Shared Foundations
 
 ### 2.1 Typography
-Both applications leverage clean system sans-serif typography (`Inter`):
-- High legibility at small sizes.
-- Monospace numerals (`tabular-nums font-mono`) utilized for currency (`₹`), token identifiers (`#B-108`), order timers, and countdowns.
+- **Customer Application (`customer/`):** Self-hosted via `next/font/google` (offline-ready for Web, Tauri Android APK, and OTA bundles) using **Bricolage Grotesque** (`--font-display`) for headings/display figures, **DM Sans** (`--font-sans` with `tabular-nums`) for body, buttons, stock counts, and currency (`₹`), and **JetBrains Mono** (`--font-mono`) strictly for pickup tokens (`CAF-...`), payment refs, OTPs, and thermal receipts. (Alternative presets Option 1 **Plus Jakarta Sans** and Option 3 **Manrope** archived in [docs/backups/font_options_backup_2026_12_30.md](docs/backups/font_options_backup_2026_12_30.md)).
+- **Admin Application (`admin/`):** High-contrast `Inter` / system sans-serif typography paired with monospace numerals (`tabular-nums font-mono`) for dense dashboards and ledger tables.
 
 ### 2.2 Iconography
 Exclusively powered by `lucide-react` across both applications:

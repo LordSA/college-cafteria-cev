@@ -38,7 +38,7 @@ export function FloatingCartBar({
               ? ` · ${isTimerPaused ? 'Paused' : formatTimer(remainingSeconds)}`
               : ''}
           </p>
-          <p className="font-mono text-lg font-black text-stone-900 dark:text-white tabular-nums leading-tight">
+          <p className="font-display text-lg font-extrabold text-stone-900 dark:text-white tabular-nums leading-tight">
             ₹{(subtotal / 100).toFixed(0)}
           </p>
         </div>

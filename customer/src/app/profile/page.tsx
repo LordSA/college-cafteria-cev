@@ -558,7 +558,7 @@ export default function ProfilePage() {
                   <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                     Faculty Pay Later
                   </span>
-                  <h2 className="text-xl font-black text-stone-900 dark:text-white font-mono tabular-nums">
+                  <h2 className="text-xl font-extrabold text-stone-900 dark:text-white tabular-nums">
                     ₹{((pendingPayLater.total_pending || 0) / 100).toFixed(2)}
                   </h2>
                   <p className="text-xs text-stone-500 dark:text-stone-400">
@@ -809,7 +809,7 @@ export default function ProfilePage() {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#ff5e3a] dark:text-orange-400">
                   Total Outstanding Dues
                 </span>
-                <p className="mt-1 font-mono text-3xl font-extrabold text-stone-900 dark:text-white">
+                <p className="mt-1 font-display text-3xl font-extrabold text-stone-900 dark:text-white tabular-nums">
                   ₹{totalPendingRupees.toFixed(2)}
                 </p>
                 <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
@@ -837,7 +837,7 @@ export default function ProfilePage() {
                 </label>
 
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-base font-bold text-stone-500 dark:text-stone-400">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-stone-500 dark:text-stone-400">
                     ₹
                   </span>
                   <input
@@ -848,7 +848,7 @@ export default function ProfilePage() {
                     value={payAmountInput}
                     onChange={(e) => setPayAmountInput(e.target.value)}
                     placeholder="Enter amount to pay"
-                    className="w-full rounded-full border border-stone-200 dark:border-white/10 bg-white dark:bg-[#12131a] pl-8 pr-4 py-3 text-base font-mono font-bold text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a] transition-all duration-200"
+                    className="w-full rounded-full border border-stone-200 dark:border-white/10 bg-white dark:bg-[#12131a] pl-8 pr-4 py-3 text-base font-bold text-stone-900 dark:text-white tabular-nums placeholder-stone-400 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a] transition-all duration-200"
                   />
                 </div>
 

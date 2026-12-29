@@ -829,7 +829,7 @@ export default function CheckoutPage() {
                     {isTimerPaused ? 'Timer paused during payment' : 'Held for you, then released'}
                   </span>
                 </div>
-                <span className="font-mono font-black text-stone-900 dark:text-white tabular-nums">
+                <span className="font-extrabold text-stone-900 dark:text-white tabular-nums">
                   {formatTimer(remainingSeconds)}
                 </span>
               </div>
@@ -862,7 +862,7 @@ export default function CheckoutPage() {
                         <h3 className="text-sm font-bold text-stone-900 dark:text-white truncate">
                           {item.name}
                         </h3>
-                        <p className="font-mono text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
+                        <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
                           <span>₹{(item.price / 100).toFixed(0)}</span>
                           {remainingOther !== null && remainingOther <= 5 && (
                             <span className="text-rose-600 dark:text-rose-400 font-sans font-bold">
@@ -891,7 +891,7 @@ export default function CheckoutPage() {
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="min-w-[18px] text-center font-mono text-xs font-black text-stone-900 dark:text-orange-100 tabular-nums">
+                      <span className="min-w-[18px] text-center text-xs font-extrabold text-stone-900 dark:text-orange-100 tabular-nums">
                         {item.quantity}
                       </span>
                       <button
@@ -929,7 +929,7 @@ export default function CheckoutPage() {
           <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between pb-1">
               <h2 className="text-sm font-bold text-stone-900 dark:text-white">Payment Method</h2>
-              <span className="font-mono text-xs font-bold text-stone-500 dark:text-stone-400 tabular-nums">
+              <span className="text-xs font-bold text-stone-500 dark:text-stone-400 tabular-nums">
                 Service Fee: ₹0
               </span>
             </div>
@@ -980,7 +980,7 @@ export default function CheckoutPage() {
                       <Wallet className="h-4 w-4 text-[#ff5e3a]" />
                       <span className="text-xs font-bold text-stone-900 dark:text-white">Cafeteria Wallet</span>
                     </div>
-                    <span className="font-mono text-xs font-extrabold text-stone-800 dark:text-stone-200 tabular-nums">
+                    <span className="text-xs font-extrabold text-stone-800 dark:text-stone-200 tabular-nums">
                       {loadingWallet ? '...' : `₹${(((walletBalance ?? 0) as number) / 100).toFixed(2)}`}
                     </span>
                   </div>
@@ -1019,7 +1019,7 @@ export default function CheckoutPage() {
                       </span>
                     </div>
                     {pendingPayLater > 0 && (
-                      <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+                      <span className="text-xs font-bold text-amber-700 dark:text-amber-400 tabular-nums">
                         Due: ₹{(pendingPayLater / 100).toFixed(2)}
                       </span>
                     )}
@@ -1087,7 +1087,7 @@ export default function CheckoutPage() {
             <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
               Total
             </p>
-            <p className="font-mono text-lg font-black text-stone-900 dark:text-white tabular-nums leading-tight">
+            <p className="font-display text-lg font-extrabold text-stone-900 dark:text-white tabular-nums leading-tight">
               ₹{(subtotal / 100).toFixed(0)}
             </p>
           </div>
