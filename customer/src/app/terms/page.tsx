@@ -76,10 +76,10 @@ export default function TermsPage() {
 
             <section className="space-y-2">
               <h2 className="text-base font-bold text-stone-900 dark:text-white">
-                5. Cancellations &amp; Refunds
+                5. No-Refund &amp; No-Cancellation Policy
               </h2>
               <p>
-                Customer-initiated cancellations of confirmed orders are not permitted once preparation begins. If an administrator cancels a paid order before collection due to item unavailability or operational issues, the full order value is refunded directly into your closed-loop Cafeteria CEV Wallet as non-withdrawable meal credit.
+                All confirmed and completed orders at Cafeteria CEV are final and strictly non-cancellable and non-refundable. Please verify item quantities and pickup timing carefully before completing payment.
               </p>
               <p>
                 If an online Razorpay payment is debited from your bank or UPI app without an order or wallet top-up being confirmed (an uncaptured or failed transaction), Razorpay and your issuing bank automatically reverse the uncaptured amount within standard banking timelines (typically 5 to 7 business days). If an issue persists, report it through our Support Desk with your payment reference.

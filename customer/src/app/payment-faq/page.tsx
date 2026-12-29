@@ -18,8 +18,8 @@ const FAQS = [
     a: 'Open the Wallet page and switch between Store and Friend QR modes. Show your Store QR to an authorized canteen Recharge operator, Admin, or Developer to load cash at the counter, or let another student scan your Friend QR to recharge online via Razorpay (minimum ₹10; standard Razorpay gateway charges of ~2% + GST apply). Wallet credits via Razorpay reflect only after verified webhook confirmation.',
   },
   {
-    q: 'What happens when a paid order is cancelled or refunded?',
-    a: 'Completed and collected orders cannot be refunded. If an uncollected paid order is cancelled by canteen administration prior to collection, the order value is refunded directly to your closed-loop Cafeteria CEV Wallet for future meals.',
+    q: 'Are confirmed or completed orders eligible for a refund or cancellation?',
+    a: 'No. Once an order is confirmed or collected at Cafeteria CEV, it cannot be cancelled or refunded (neither to your bank/UPI nor to your Cafeteria CEV Wallet).',
   },
   {
     q: 'What happens if money was debited, but my order or recharge was not confirmed?',

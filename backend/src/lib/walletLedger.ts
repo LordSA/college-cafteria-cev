@@ -207,36 +207,3 @@ export async function debitWalletForOrder(
 
   throw new Error('Wallet atomic debit RPC unavailable');
 }
-
-export async function cancelPaidOrderToWallet(
-  adminClient: any,
-  params: {
-    orderId: string;
-    actorUserId: string;
-    reason?: string | null;
-  }
-): Promise<{
-  order: any;
-  walletBalancePaise: number;
-  transaction: any;
-}> {
-  if (typeof adminClient.rpc === 'function') {
-    const { data, error } = await adminClient.rpc('cancel_paid_order_to_wallet', {
-      p_order_id: params.orderId,
-      p_actor_user_id: params.actorUserId,
-      p_reason: params.reason || null,
-    });
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    return {
-      order: data?.order || null,
-      walletBalancePaise: Number(data?.wallet_balance_paise ?? 0),
-      transaction: data?.transaction || null,
-    };
-  }
-
-  throw new Error('Cancel order wallet refund RPC unavailable');
-}

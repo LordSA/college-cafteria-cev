@@ -6,12 +6,8 @@ import { requireAuth, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
 import { isOrderQrExpired, getQrExpiryConfig, formatCutoffTimeLabel } from '../utils/orderExpiry';
 import { sanitizeReceiptItems } from '../lib/razorpayOrderPayment';
-import { cancelPaidOrderToWallet } from '../lib/walletLedger';
 
-function resolveNormalizedOrderStage(order: any): 'ORDER_PLACED' | 'READY_TO_PICK' | 'COLLECTED' | 'CANCELLED' {
-  if (order?.order_stage === 'CANCELLED' || order?.order_status === 'cancelled' || order?.payment_status === 'refunded') {
-    return 'CANCELLED';
-  }
+function resolveNormalizedOrderStage(order: any): 'ORDER_PLACED' | 'READY_TO_PICK' | 'COLLECTED' {
   if (order?.order_stage === 'COLLECTED' || order?.order_status === 'completed' || order?.order_status === 'COLLECTED') {
     return 'COLLECTED';
   }
@@ -120,8 +116,6 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
       query = query.in('order_status', ['ORDER_PLACED', 'pending', 'confirmed', 'preparing', 'READY_TO_PICK', 'ready_for_pickup']);
     } else if (stageFilter === 'COLLECTED') {
       query = query.in('order_status', ['COLLECTED', 'completed']);
-    } else if (stageFilter === 'CANCELLED') {
-      query = query.eq('order_status', 'cancelled');
     } else {
       query = query.eq('order_status', stageFilter);
     }
@@ -163,8 +157,6 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
   const validOrders = (orders || []).filter(
     (o: any) =>
       o.payment_status === 'paid' ||
-      o.payment_status === 'refunded' ||
-      o.order_status === 'cancelled' ||
       o.payment_method === 'pay_later'
   );
 
@@ -1067,65 +1059,3 @@ adminOrdersRouter.post('/:id/collect', requireRole(['developer', 'admin', 'staff
     },
   });
 });
-
-const CancelOrderSchema = z.object({
-  reason: z.string().max(300).optional().nullable(),
-});
-
-adminOrdersRouter.post(
-  '/:id/cancel',
-  requireRole(['developer', 'admin']),
-  zValidator('json', CancelOrderSchema),
-  async (c) => {
-    const adminClient = getSupabaseAdminClient(c.env);
-    const actor = c.get('user');
-    const orderId = c.req.param('id');
-    const { reason } = c.req.valid('json');
-
-    if (!adminClient) {
-      return c.json(
-        { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
-        500
-      );
-    }
-
-    try {
-      const result = await cancelPaidOrderToWallet(adminClient, {
-        orderId,
-        actorUserId: actor.id,
-        reason: reason?.trim() || 'Cancelled by administrator & refunded to wallet',
-      });
-
-      return c.json({
-        success: true,
-        data: {
-          order: result.order,
-          wallet_balance_paise: result.walletBalancePaise,
-          refund_transaction: result.transaction,
-        },
-      });
-    } catch (err: any) {
-      const msg = err?.message || 'Failed to cancel order';
-      if (msg.includes('ERR_ORDER_NOT_FOUND')) {
-        return c.json(
-          { success: false, error: { code: 'ORDER_NOT_FOUND', message: 'Order not found' } },
-          404
-        );
-      }
-      if (
-        msg.includes('ERR_ALREADY_COLLECTED') ||
-        msg.includes('ERR_ALREADY_CANCELLED') ||
-        msg.includes('ERR_ORDER_NOT_PAID')
-      ) {
-        return c.json(
-          { success: false, error: { code: 'CANNOT_CANCEL_ORDER', message: msg } },
-          400
-        );
-      }
-      return c.json(
-        { success: false, error: { code: 'CANCEL_FAILED', message: msg } },
-        500
-      );
-    }
-  }
-);

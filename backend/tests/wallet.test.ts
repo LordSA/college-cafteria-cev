@@ -374,7 +374,7 @@ describe('Closed-Loop Wallet System & Role Controls', () => {
     expect(json.success).toBe(false);
   });
 
-  it('Allows Admin to cancel paid uncollected order and refund back to student wallet', async () => {
+  it('Rejects disabled admin cancel-and-refund endpoint with 404', async () => {
     const adminUser = createMockUser(ADMIN_ID, 'admin@campus.edu');
     const adminProfile = createMockProfile(ADMIN_ID, 'admin', 'Admin Counter');
 
@@ -384,36 +384,9 @@ describe('Closed-Loop Wallet System & Role Controls', () => {
       profile: adminProfile,
     });
 
-    const rpcMock = vi.fn().mockResolvedValue({
-      data: {
-        order: { id: 'ord-cancel-1', order_status: 'cancelled', payment_status: 'refunded' },
-        wallet_balance_paise: 9500,
-        transaction: { transaction_id: 'tx-refund-1', amount_paise: 4500 },
-      },
-      error: null,
-    });
-
-    const mockDb = {
-      from: vi.fn((table: string) => {
-        if (table === 'orders') {
-          return createQueryChain({
-            id: 'ord-cancel-1',
-            order_number: 'CEV-101',
-            customer_id: STUDENT_A_ID,
-            order_status: 'cancelled',
-            order_stage: 'CANCELLED',
-            payment_status: 'refunded',
-            payment_method: 'razorpay',
-            total: 4500,
-            order_items: [],
-          });
-        }
-        return createQueryChain([]);
-      }),
-      rpc: rpcMock,
-    };
-
-    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDb as any);
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue({
+      from: vi.fn(() => createQueryChain([])),
+    } as any);
 
     const cancelRes = await app.request('/api/v1/admin/orders/ord-cancel-1/cancel', {
       method: 'POST',
@@ -424,19 +397,7 @@ describe('Closed-Loop Wallet System & Role Controls', () => {
       body: JSON.stringify({ reason: 'Item sold out' }),
     });
 
-    expect(cancelRes.status).toBe(200);
-    const json = (await cancelRes.json()) as any;
-    expect(json.success).toBe(true);
-    expect(json.data.wallet_balance_paise).toBe(9500);
-    expect(json.data.refund_transaction.transaction_id).toBe('tx-refund-1');
-    expect(rpcMock).toHaveBeenCalledWith(
-      'cancel_paid_order_to_wallet',
-      expect.objectContaining({
-        p_order_id: 'ord-cancel-1',
-        p_actor_user_id: ADMIN_ID,
-        p_reason: 'Item sold out',
-      })
-    );
+    expect(cancelRes.status).toBe(404);
   });
 
   it('Processes food checkout via Cafeteria Wallet atomically and sets paid ORDER_PLACED state', async () => {

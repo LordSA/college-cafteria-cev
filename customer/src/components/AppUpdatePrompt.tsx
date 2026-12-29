@@ -16,11 +16,13 @@ interface AndroidUpdaterBridge {
   openInstallPermissionSettings: () => void;
   installCachedApk: () => boolean;
   downloadAndInstallApk: (apkUrl: string, versionTag: string) => void;
+  openPlayStore?: (playUrl: string) => boolean;
 }
 
 interface DownloadConfigPayload {
   latest_version?: string;
   latest_apk_url?: string;
+  google_play_url?: string;
   latest_channel?: string;
   latest_size?: string;
   latest_notes?: string;
@@ -129,7 +131,10 @@ export function AppUpdatePrompt() {
 
         const latestVer = String(data.latest_version || '').trim();
         const apkUrl = String(data.latest_apk_url || '').trim();
-        const shouldNotify = Boolean(data.notify_update) && Boolean(apkUrl) && Boolean(latestVer);
+        const playStoreUrl = String(data.google_play_url || '').trim();
+        const shouldNotify =
+          Boolean(latestVer) &&
+          (Boolean(playStoreUrl) || (Boolean(data.notify_update) && Boolean(apkUrl)));
 
         if (shouldNotify && compareSemver(versionInfo.versionName, latestVer) < 0) {
           setConfig(data);
@@ -200,9 +205,30 @@ export function AppUpdatePrompt() {
 
   const latestVersion = (config.latest_version || '1.0.0').trim();
   const apkUrl = (config.latest_apk_url || '').trim();
+  const playStoreUrl = (config.google_play_url || '').trim();
+  const isPlayStoreUpdate = Boolean(playStoreUrl);
   const updater = getUpdaterBridge();
 
+  const handleOpenPlayStore = async () => {
+    if (!playStoreUrl) return;
+    try {
+      if (updater?.openPlayStore && updater.openPlayStore(playStoreUrl)) {
+        return;
+      }
+    } catch {}
+    try {
+      const { openUrl } = await import('@tauri-apps/plugin-opener');
+      await openUrl(playStoreUrl);
+    } catch {
+      window.open(playStoreUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const handleStartUpdate = () => {
+    if (isPlayStoreUpdate) {
+      void handleOpenPlayStore();
+      return;
+    }
     if (!updater || !apkUrl) return;
     setErrorMessage(null);
     setProgress(0);
@@ -240,10 +266,10 @@ export function AppUpdatePrompt() {
             </div>
             <div className="min-w-0">
               <span className="inline-flex items-center rounded-full bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#ff5e3a]">
-                {getChannelLabel(config.latest_channel)} Update
+                {isPlayStoreUpdate ? 'Play Store Update' : `${getChannelLabel(config.latest_channel)} Update`}
               </span>
               <h2 className="mt-1 text-base font-black text-stone-900 dark:text-white leading-tight">
-                Update Available
+                {isPlayStoreUpdate ? 'Update on Play Store' : 'Update Available'}
               </h2>
             </div>
           </div>
@@ -271,7 +297,7 @@ export function AppUpdatePrompt() {
             <span className="text-stone-500 dark:text-stone-400 font-medium">Latest Version</span>
             <span className="font-mono font-black text-[#ff5e3a]">
               v{latestVersion}
-              {config.latest_size ? ` · ${config.latest_size}` : ''}
+              {!isPlayStoreUpdate && config.latest_size ? ` · ${config.latest_size}` : ''}
             </span>
           </div>
           {config.latest_notes && (
@@ -352,7 +378,12 @@ export function AppUpdatePrompt() {
               disabled={isBusy}
               className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff5e3a] to-[#ff7043] px-4 py-3 text-xs font-black text-white shadow-lg shadow-[#ff5e3a]/25 disabled:opacity-60 active:scale-95 transition"
             >
-              {isBusy ? (
+              {isPlayStoreUpdate ? (
+                <>
+                  <ExternalLink className="h-4 w-4" />
+                  <span>Update on Google Play</span>
+                </>
+              ) : isBusy ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Downloading Update...</span>

@@ -108,7 +108,7 @@ notificationsRouter.get('/feed', async (c) => {
   if (config.types.app_updates) {
     try {
       const dlConfig = await getAppDownloadConfig(adminClient);
-      if (dlConfig.notify_update && dlConfig.latest_apk_url?.trim()) {
+      if (dlConfig.notify_update && (dlConfig.latest_apk_url?.trim() || dlConfig.google_play_url?.trim())) {
         items.push({
           id: `apk:${dlConfig.latest_version}:${dlConfig.updated_at || ''}`,
           category: 'app_updates',
