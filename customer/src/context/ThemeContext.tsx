@@ -1,6 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
+import { isTauriApp } from '../lib/tauriAuth';
 
 export type ThemeMode = 'device' | 'dark' | 'light';
 export type ActiveTheme = 'dark' | 'light';
@@ -14,6 +16,7 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [themeMode, setThemeModeState] = useState<ThemeMode>('light');
   const [systemIsDark, setSystemIsDark] = useState<boolean>(false);
   const [mounted, setMounted] = useState<boolean>(false);
@@ -57,7 +60,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('dark');
       root.style.colorScheme = 'light';
     }
-  }, [activeTheme, mounted]);
+
+    if (isTauriApp()) {
+      const barsBridge = (window as any).AndroidSystemBars;
+      if (barsBridge && typeof barsBridge.setLightStatusBar === 'function') {
+        const normalized = (pathname || '/').replace(/\/+$/, '') || '/';
+        const lightCanvasRoutes = ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email', '/closed', '/support', '/terms', '/privacy', '/payment-faq', '/download', '/orders/track', '/orders/receipt'];
+        const hasLightCanvasTop = activeTheme === 'light' && lightCanvasRoutes.some((r) => normalized === r || normalized.startsWith(`${r}/`));
+        barsBridge.setLightStatusBar(Boolean(hasLightCanvasTop));
+      }
+    }
+  }, [activeTheme, mounted, pathname]);
 
   const setThemeMode = useCallback((mode: ThemeMode) => {
     setThemeModeState(mode);

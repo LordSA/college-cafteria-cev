@@ -35,7 +35,7 @@ export function WelcomeLanding() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-[#fafaf9] dark:to-[#0d0e12]" />
       </div>
 
-      <div className="relative z-10 flex items-center justify-between p-6">
+      <div className="relative z-10 flex items-center justify-between px-6 pb-6 pt-tauri-page">
         <div className="flex items-center gap-2.5">
           <img
             src={activeTheme === 'dark' ? '/logo/logo_white.svg' : '/logo/logo_white.svg'}

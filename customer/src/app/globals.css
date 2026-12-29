@@ -6,6 +6,8 @@
 :root {
   --background: #fafaf9;
   --foreground: #1c1917;
+  --tauri-safe-top: 0px;
+  --tauri-safe-bottom: 0px;
 }
 
 .dark {
@@ -29,11 +31,27 @@ body {
 }
 
 .safe-area-bottom {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom), var(--tauri-safe-bottom, 0px));
+}
+
+.pt-tauri-only {
+  padding-top: var(--tauri-safe-top, 0px);
+}
+
+.pt-tauri-header {
+  padding-top: calc(1.25rem + var(--tauri-safe-top, 0px));
+}
+
+.pt-tauri-compact {
+  padding-top: calc(0.875rem + var(--tauri-safe-top, 0px));
+}
+
+.pt-tauri-page {
+  padding-top: calc(1.5rem + var(--tauri-safe-top, 0px));
 }
 
 .floating-cart-bottom {
-  bottom: calc(7rem + max(0.75rem, env(safe-area-inset-bottom, 0px)));
+  bottom: calc(6.75rem + max(0.75rem, env(safe-area-inset-bottom, 0px), var(--tauri-safe-bottom, 0px)));
 }
 
 @media (min-width: 768px) {

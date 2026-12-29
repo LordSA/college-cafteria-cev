@@ -32,6 +32,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
@@ -56,6 +59,8 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
   private var popupWebView: WebView? = null
   private var mainWebView: WebView? = null
   private var activeRazorpayOrderId: String? = null
+  private var lastSafeTopDp: Int = 0
+  private var lastSafeBottomDp: Int = 0
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
@@ -103,6 +108,20 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     webView.addJavascriptInterface(RazorpayBridge(), "AndroidRazorpay")
     webView.addJavascriptInterface(AppUpdaterBridge(webView), "AndroidAppUpdater")
     webView.addJavascriptInterface(NotificationBridge(), "AndroidNotifications")
+    webView.addJavascriptInterface(SystemBarsBridge(), "AndroidSystemBars")
+
+    ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
+      val topInsets = insets.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout())
+      val bottomInsets = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+      val density = v.resources.displayMetrics.density.coerceAtLeast(1f)
+      val topDp = (topInsets.top / density + 0.5f).toInt()
+      val bottomDp = (bottomInsets.bottom / density + 0.5f).toInt()
+      lastSafeTopDp = topDp
+      lastSafeBottomDp = bottomDp
+      injectSafeAreaInsets(webView, topDp, bottomDp)
+      insets
+    }
+    ViewCompat.requestApplyInsets(webView)
 
     // Wrap Tauri's WebViewClient to support UPI links without breaking tauri.localhost
     val baseWebViewClient = webView.webViewClient
@@ -122,6 +141,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
 
       override fun onPageFinished(view: WebView?, url: String?) {
         baseWebViewClient?.onPageFinished(view, url)
+        injectSafeAreaInsets(view, lastSafeTopDp, lastSafeBottomDp)
       }
     }
 
@@ -759,6 +779,26 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
         NotificationManagerCompat.from(this@MainActivity).notify(notifId.hashCode(), builder.build())
       } catch (e: SecurityException) {
         Log.w("NotificationBridge", "Notification permission missing: ${e.message}")
+      }
+    }
+  }
+
+  private fun injectSafeAreaInsets(view: WebView?, topDp: Int, bottomDp: Int) {
+    val target = view ?: mainWebView ?: return
+    target.post {
+      target.evaluateJavascript(
+        "if(document&&document.documentElement){document.documentElement.style.setProperty('--tauri-safe-top','${topDp}px');document.documentElement.style.setProperty('--tauri-safe-bottom','${bottomDp}px');}",
+        null
+      )
+    }
+  }
+
+  inner class SystemBarsBridge {
+    @JavascriptInterface
+    fun setLightStatusBar(isLight: Boolean) {
+      runOnUiThread {
+        val target = mainWebView ?: window.decorView
+        WindowInsetsControllerCompat(window, target).isAppearanceLightStatusBars = isLight
       }
     }
   }

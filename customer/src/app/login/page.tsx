@@ -67,7 +67,7 @@ export default function LoginPage() {
 
   return (
     <main className="h-[100dvh] overflow-hidden flex flex-col lg:flex-row bg-[#fafaf9] dark:bg-[#0d0e12] transition-colors duration-200">
-      <div className="w-full h-full lg:w-[45%] xl:w-[40%] flex flex-col justify-between px-6 py-4 sm:px-10 sm:py-6 lg:px-12 lg:py-6 bg-white dark:bg-[#161820] lg:border-r border-stone-200/80 dark:border-white/10 overflow-y-auto lg:overflow-hidden">
+      <div className="w-full h-full lg:w-[45%] xl:w-[40%] flex flex-col justify-between px-6 pb-4 pt-[calc(1rem+var(--tauri-safe-top,0px))] sm:px-10 sm:py-6 lg:px-12 lg:py-6 bg-white dark:bg-[#161820] lg:border-r border-stone-200/80 dark:border-white/10 overflow-y-auto lg:overflow-hidden">
 
         <div className="flex items-center shrink-0">
           <Link href="/" className="inline-flex items-center">

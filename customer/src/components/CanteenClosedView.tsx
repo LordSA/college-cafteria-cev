@@ -16,7 +16,7 @@ export function CanteenClosedView() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#fafaf9] dark:bg-[#0d0e12] text-stone-900 dark:text-stone-100 px-5 sm:px-8 py-8 sm:py-12 select-none transition-colors duration-200">
+    <div className="min-h-screen flex items-center justify-center bg-[#fafaf9] dark:bg-[#0d0e12] text-stone-900 dark:text-stone-100 px-5 sm:px-8 pb-8 sm:pb-12 pt-[calc(2rem+var(--tauri-safe-top,0px))] select-none transition-colors duration-200">
       <main className="mx-auto w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
         <div className="lg:col-span-6 space-y-5 order-2 lg:order-1">
           <div className="flex items-center justify-center lg:justify-start gap-2.5">
