@@ -636,7 +636,7 @@ export default function CustomerWalletPage() {
               <button
                 type="button"
                 onClick={() => uploadInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 dark:border-white/10 px-3 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/5"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-200 dark:border-white/10 px-4 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/5 transition-all duration-200 active:scale-95"
               >
                 <ImageIcon className="h-3.5 w-3.5 text-[#ff5e3a]" />
                 <span>Upload QR Image</span>
@@ -698,7 +698,7 @@ export default function CustomerWalletPage() {
                   step="1"
                   value={rechargeRupees}
                   onChange={(e) => setRechargeRupees(e.target.value)}
-                  className="w-full rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#12131a] pl-9 pr-4 py-3 text-base font-mono font-black text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none"
+                  className="w-full rounded-full border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#12131a] pl-9 pr-4 py-3 text-base font-mono font-black text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none transition-all duration-200"
                 />
               </div>
 

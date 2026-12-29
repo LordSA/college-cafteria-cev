@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, UtensilsCrossed, ShoppingBag, User } from 'lucide-react';
+import { Home, UtensilsCrossed, ShoppingBag, ReceiptText, User } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStoreStatus } from '../context/StoreStatusContext';
@@ -35,6 +35,7 @@ export function MobileBottomNav() {
     { label: 'Home', href: '/', icon: Home, isActive: normalizedPath === '/' },
     { label: 'Menu', href: '/menu', icon: UtensilsCrossed, isActive: normalizedPath === '/menu' || normalizedPath.startsWith('/menu/') },
     { label: 'Cart', href: '/cart', icon: ShoppingBag, isActive: normalizedPath === '/cart' || normalizedPath.startsWith('/cart/'), badge: itemCount },
+    { label: 'Orders', href: '/orders', icon: ReceiptText, isActive: normalizedPath === '/orders' || normalizedPath.startsWith('/orders/') },
     { label: 'Profile', href: '/profile', icon: User, isActive: normalizedPath === '/profile' || normalizedPath.startsWith('/profile/') },
   ];
 
@@ -43,12 +44,12 @@ export function MobileBottomNav() {
 
   return (
     <div className="md:hidden fixed bottom-3 left-3 right-3 z-50 max-w-md mx-auto pointer-events-none safe-area-bottom">
-      <nav className="pointer-events-auto rounded-full bg-white/90 dark:bg-[#161820]/90 backdrop-blur-xl border border-black/[0.06] dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] p-1.5">
-        <div className="relative grid grid-cols-4 items-center">
+      <nav className="pointer-events-auto rounded-full bg-white/95 dark:bg-[#161820]/95 backdrop-blur-xl border border-black/[0.06] dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] p-1.5 transition-all duration-200">
+        <div className="relative grid grid-cols-5 items-center">
           {hasActive && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/4 rounded-full bg-[#ff5e3a]/15 dark:bg-[#ff5e3a]/20 border border-[#ff5e3a]/25 shadow-sm transition-transform duration-300 ease-out"
+              className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/5 rounded-full bg-[#ff5e3a]/15 dark:bg-[#ff5e3a]/20 border border-[#ff5e3a]/25 shadow-sm transition-transform duration-300 ease-out"
               style={{ transform: `translateX(${activeIndex * 100}%)` }}
             />
           )}

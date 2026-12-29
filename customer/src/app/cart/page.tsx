@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
+import { FloatingCartBar } from '../../components/FloatingCartBar';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { getSupabaseBrowserClient } from '../../lib/supabase';
@@ -13,10 +14,8 @@ import {
   Trash2,
   Plus,
   Minus,
-  ArrowRight,
   ArrowLeft,
   Utensils,
-  LogIn,
   Clock,
   AlertCircle,
   ReceiptText,
@@ -218,7 +217,7 @@ export default function CartPage() {
           </div>
 
           {isExpired && (
-            <div className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/20 p-4 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
+            <div className="rounded-full border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/20 px-4 py-3 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2 transition-all duration-200">
               <AlertCircle className="h-4 w-4 flex-shrink-0 text-amber-600 dark:text-amber-400" />
               <span>Your cart reservation expired. Items have been released back to stock.</span>
             </div>
@@ -364,7 +363,7 @@ export default function CartPage() {
 
               <Link
                 href="/menu"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] py-3.5 px-5 text-xs font-bold text-stone-800 dark:text-stone-100 shadow-xs hover:border-[#ff5e3a] hover:text-[#ff5e3a] transition active:scale-[0.99]"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] py-3.5 px-5 text-xs font-bold text-stone-800 dark:text-stone-100 shadow-xs hover:border-[#ff5e3a] hover:text-[#ff5e3a] transition-all duration-200 active:scale-[0.98]"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add more dishes</span>
@@ -374,38 +373,14 @@ export default function CartPage() {
         </div>
       </main>
 
-      {items.length > 0 && (
-        <div className="fixed floating-cart-bottom left-3 right-3 z-40 max-w-md md:max-w-2xl mx-auto rounded-full border border-stone-200/90 dark:border-white/15 bg-white/95 dark:bg-[#161822]/95 p-2 pl-5 shadow-2xl backdrop-blur-md">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
-                Total
-              </p>
-              <p className="font-mono text-lg font-black text-stone-900 dark:text-white tabular-nums leading-tight">
-                ₹{(subtotal / 100).toFixed(0)}
-              </p>
-            </div>
-
-            {user ? (
-              <Link
-                href="/checkout"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-7 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
-              >
-                <span>Checkout</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            ) : (
-              <Link
-                href="/login?redirect=/checkout"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
-              >
-                <LogIn className="h-4 w-4" />
-                <span>Sign In</span>
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
+      <FloatingCartBar
+        itemCount={items.length > 0 ? itemCount : 0}
+        subtotal={subtotal}
+        remainingSeconds={remainingSeconds}
+        isTimerPaused={isTimerPaused}
+        href={user ? '/checkout' : '/login?redirect=/checkout'}
+        ctaLabel={user ? 'Checkout' : 'Sign In'}
+      />
 
       <Footer />
     </>

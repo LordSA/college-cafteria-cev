@@ -679,7 +679,7 @@ export default function ProfilePage() {
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-[#12131a] px-4 py-3 text-xs font-semibold text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
+                  className="w-full rounded-full border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-[#12131a] px-4 py-3 text-xs font-semibold text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a] transition-all duration-200"
                 />
               </div>
 
@@ -688,7 +688,7 @@ export default function ProfilePage() {
                   Phone Number
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400 dark:text-stone-500">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-stone-400 dark:text-stone-500">
                     <Phone className="h-4 w-4" />
                   </div>
                   <input
@@ -697,7 +697,7 @@ export default function ProfilePage() {
                     placeholder="Enter mobile number"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    className="w-full rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-[#12131a] pl-10 pr-4 py-3 text-xs font-semibold text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
+                    className="w-full rounded-full border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-[#12131a] pl-10 pr-4 py-3 text-xs font-semibold text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a] transition-all duration-200"
                   />
                 </div>
               </div>
@@ -795,7 +795,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={() => setShowAvatarPicker(false)}
                   disabled={updatingAvatar}
-                  className="rounded-xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822] px-4 py-2 text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-white/5 transition"
+                  className="rounded-full border border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822] px-5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-white/5 transition-all duration-200 active:scale-95"
                 >
                   Close
                 </button>
@@ -864,7 +864,7 @@ export default function ProfilePage() {
                     value={payAmountInput}
                     onChange={(e) => setPayAmountInput(e.target.value)}
                     placeholder="Enter amount to pay"
-                    className="w-full rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#12131a] pl-8 pr-4 py-3 text-base font-mono font-bold text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
+                    className="w-full rounded-full border border-stone-200 dark:border-white/10 bg-white dark:bg-[#12131a] pl-8 pr-4 py-3 text-base font-mono font-bold text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a] transition-all duration-200"
                   />
                 </div>
 
@@ -954,7 +954,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={handleSettleDues}
                   disabled={settling || !isPayAmountValid || Boolean(pendingTauriSettlement)}
-                  className="flex-1 rounded-2xl bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] py-3.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 active:scale-95 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 rounded-full bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] py-3.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 active:scale-95 transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {settling ? (
                     <>
@@ -969,7 +969,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={() => setShowSettleModal(false)}
                   disabled={settling}
-                  className="rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] px-4 py-3.5 text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-white/5 transition"
+                  className="rounded-full border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] px-5 py-3.5 text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-white/5 transition-all duration-200 active:scale-95"
                 >
                   Cancel
                 </button>

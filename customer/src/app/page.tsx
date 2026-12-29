@@ -20,8 +20,6 @@ import {
   Flame,
   AlertCircle,
   Grid,
-  ShoppingBag,
-  ArrowRight,
   X,
   Wallet,
 } from 'lucide-react';
@@ -33,6 +31,7 @@ import { Footer } from '../components/Footer';
 import { WelcomeLanding } from '../components/WelcomeLanding';
 import { DishCartControl } from '../components/DishCartControl';
 import { DishDetailSheet, type DishSheetItem } from '../components/DishDetailSheet';
+import { FloatingCartBar } from '../components/FloatingCartBar';
 
 interface ApiCategory {
   id: string;
@@ -97,13 +96,7 @@ function renderStockBalancePill(
 export default function CustomerHomePage() {
   const router = useRouter();
   const { user, profile, session, loading: authLoading } = useAuth();
-  const { items: cartItems, addItem, updateQuantity, itemCount, subtotal, remainingSeconds, sessionId } = useCart();
-
-  const formatTimer = (totalSeconds: number) => {
-    const mins = Math.floor(totalSeconds / 60);
-    const secs = totalSeconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
+  const { items: cartItems, addItem, updateQuantity, itemCount, subtotal, remainingSeconds, isTimerPaused, sessionId } = useCart();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -335,8 +328,8 @@ export default function CustomerHomePage() {
 
   const currentCategoryLabel =
     selectedCategory === 'all'
-      ? 'All Categories'
-      : categories.find((c) => c.id === selectedCategory)?.name || 'All';
+      ? 'Dishes'
+      : categories.find((c) => c.id === selectedCategory)?.name || 'Dishes';
 
   if (authLoading) {
     return <CustomerLoadingScreen />;
@@ -857,7 +850,7 @@ export default function CustomerHomePage() {
 
                               {Boolean(product.track_inventory) && product.stock_quantity !== undefined && (
                                 <span
-                                  className={`rounded-lg px-2 py-0.5 font-mono text-[10px] font-black tabular-nums border backdrop-blur-md ${balanceStock <= 5
+                                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-black tabular-nums border backdrop-blur-md transition-colors duration-200 ${balanceStock <= 5
                                     ? 'bg-amber-500/90 text-white border-amber-300/50'
                                     : 'bg-white/20 text-white border-white/25'
                                     }`}
@@ -912,9 +905,6 @@ export default function CustomerHomePage() {
                         {currentCategoryLabel}
                       </h2>
                     </div>
-                    <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">
-                      {filteredProducts.length} items
-                    </span>
                   </div>
 
                   {filteredProducts.length === 0 ? (
@@ -937,7 +927,7 @@ export default function CustomerHomePage() {
                               recordItemClick(product.id);
                               setSelectedDish(product);
                             }}
-                            className="flex items-center justify-between gap-3.5 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 shadow-xs hover:shadow-md hover:border-orange-200 dark:hover:border-orange-500/30 transition cursor-pointer"
+                            className="flex items-center justify-between gap-3.5 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 shadow-xs hover:shadow-md hover:border-orange-200 dark:hover:border-orange-500/30 transition-all duration-200 ease-out active:scale-[0.99] cursor-pointer"
                           >
                             <div className="flex items-center gap-3.5 min-w-0 flex-1">
                               <div className="relative h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 overflow-hidden rounded-2xl bg-stone-100 dark:bg-white/5 flex items-center justify-center border border-stone-100 dark:border-white/5">
@@ -1026,14 +1016,14 @@ export default function CustomerHomePage() {
                   setSelectedCategory('all');
                   setShowFilterModal(false);
                 }}
-                className={`w-full text-left px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-between ${selectedCategory === 'all'
+                className={`w-full text-left px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center justify-between active:scale-[0.98] ${selectedCategory === 'all'
                   ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
                   : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
                   }`}
               >
                 <div className="flex items-center gap-2.5">
                   <Grid className="h-4 w-4" />
-                  <span>All Dishes</span>
+                  <span>Dishes</span>
                 </div>
                 <span className="text-[11px] opacity-80">{menuItems.filter((m) => isItemInStock(m)).length}</span>
               </button>
@@ -1051,7 +1041,7 @@ export default function CustomerHomePage() {
                       setSelectedCategory(cat.id);
                       setShowFilterModal(false);
                     }}
-                    className={`w-full text-left px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-between ${isSelected
+                    className={`w-full text-left px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center justify-between active:scale-[0.98] ${isSelected
                       ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
                       : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
                       }`}
@@ -1069,33 +1059,12 @@ export default function CustomerHomePage() {
         </div>
       )}
 
-      {itemCount > 0 && (
-        <div className="fixed floating-cart-bottom left-3 right-3 z-40 max-w-md mx-auto rounded-2xl border border-orange-200 dark:border-orange-500/30 bg-white/95 dark:bg-[#161822]/95 p-3.5 shadow-2xl backdrop-blur-md">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm flex-shrink-0">
-                <ShoppingBag className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold text-stone-500 dark:text-stone-400">
-                  {itemCount} {itemCount === 1 ? 'item' : 'items'} &bull; Lock: {formatTimer(remainingSeconds)}
-                </p>
-                <p className="font-mono text-base font-extrabold text-stone-900 dark:text-white tabular-nums">
-                  ₹{(subtotal / 100).toFixed(2)}
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/cart"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
-            >
-              <span>View Cart</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      )}
+      <FloatingCartBar
+        itemCount={itemCount}
+        subtotal={subtotal}
+        remainingSeconds={remainingSeconds}
+        isTimerPaused={isTimerPaused}
+      />
 
       <DishDetailSheet
         item={selectedDish}

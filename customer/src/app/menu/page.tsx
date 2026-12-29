@@ -2,21 +2,19 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { DishCartControl } from '../../components/DishCartControl';
 import { DishDetailSheet, type DishSheetItem } from '../../components/DishDetailSheet';
+import { FloatingCartBar } from '../../components/FloatingCartBar';
 import {
   Utensils,
   AlertCircle,
   Filter,
   CheckCircle2,
   XCircle,
-  ShoppingBag,
-  ArrowRight,
   X,
   Clock,
   Search,
@@ -52,7 +50,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 export default function MenuPage() {
   const router = useRouter();
   const { user, session, loading: authLoading } = useAuth();
-  const { items: cartItems, addItem, updateQuantity, itemCount, subtotal, remainingSeconds, sessionId } = useCart();
+  const { items: cartItems, addItem, updateQuantity, itemCount, subtotal, remainingSeconds, isTimerPaused, sessionId } = useCart();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -376,12 +374,12 @@ export default function MenuPage() {
           </div>
 
           {remainingSeconds > 0 && itemCount > 0 && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-300/60 dark:border-amber-500/30 p-3.5 text-amber-950 dark:text-amber-200 text-xs font-medium">
+            <div className="flex items-center justify-between gap-3 rounded-full bg-amber-500/10 dark:bg-amber-500/15 border border-amber-300/60 dark:border-amber-500/30 px-4 py-2.5 text-amber-950 dark:text-amber-200 text-xs font-medium transition-all duration-200">
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0 animate-pulse" />
-                <span>Items in your cart are locked for you. Stock will release in</span>
+                <span>Items in your cart are locked for you</span>
               </div>
-              <span className="font-mono font-black text-amber-700 dark:text-amber-300 bg-white dark:bg-[#202230] px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-500/40">
+              <span className="font-mono font-black text-amber-700 dark:text-amber-300 bg-white dark:bg-[#202230] px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-500/40 tabular-nums">
                 {formatTimer(remainingSeconds)}
               </span>
             </div>
@@ -448,7 +446,7 @@ export default function MenuPage() {
                   <div
                     key={item.id}
                     onClick={() => setSelectedDish(item)}
-                    className="flex items-center justify-between gap-3.5 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 sm:p-4 shadow-xs hover:border-orange-200 dark:hover:border-orange-500/40 transition cursor-pointer"
+                    className="flex items-center justify-between gap-3.5 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 sm:p-4 shadow-xs hover:border-orange-200 dark:hover:border-orange-500/40 transition-all duration-200 ease-out active:scale-[0.99] cursor-pointer"
                   >
                     <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
                       <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-stone-100 dark:bg-white/5 overflow-hidden flex-shrink-0 flex items-center justify-center border border-stone-100 dark:border-white/5">
@@ -567,7 +565,7 @@ export default function MenuPage() {
                   setSelectedCategory('all');
                   setShowFilterModal(false);
                 }}
-                className={`w-full text-left px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-between ${selectedCategory === 'all'
+                className={`w-full text-left px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center justify-between active:scale-[0.98] ${selectedCategory === 'all'
                   ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
                   : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
                   }`}
@@ -587,7 +585,7 @@ export default function MenuPage() {
                       setSelectedCategory(cat.id);
                       setShowFilterModal(false);
                     }}
-                    className={`w-full text-left px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-between ${isSelected
+                    className={`w-full text-left px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center justify-between active:scale-[0.98] ${isSelected
                       ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
                       : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
                       }`}
@@ -602,33 +600,12 @@ export default function MenuPage() {
         </div>
       )}
 
-      {itemCount > 0 && (
-        <div className="fixed floating-cart-bottom left-3 right-3 z-40 max-w-md mx-auto rounded-2xl border border-orange-200 dark:border-orange-500/30 bg-white/95 dark:bg-[#161822]/95 p-3.5 shadow-2xl backdrop-blur-md">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm flex-shrink-0">
-                <ShoppingBag className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold text-stone-500 dark:text-stone-400">
-                  {itemCount} {itemCount === 1 ? 'item' : 'items'} &bull; Lock: {formatTimer(remainingSeconds)}
-                </p>
-                <p className="font-mono text-base font-extrabold text-stone-900 dark:text-white tabular-nums">
-                  ₹{(subtotal / 100).toFixed(2)}
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/cart"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
-            >
-              <span>View Cart</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      )}
+      <FloatingCartBar
+        itemCount={itemCount}
+        subtotal={subtotal}
+        remainingSeconds={remainingSeconds}
+        isTimerPaused={isTimerPaused}
+      />
 
       <DishDetailSheet
         item={selectedDish}

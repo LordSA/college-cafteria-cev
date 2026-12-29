@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Customer Floating Checkout Pill Bar, Orders Page Redesign & Rounded-Full UI Polish (`2026-12-29`, `customer/`)**:
+  - Created shared [FloatingCartBar.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/components/FloatingCartBar.tsx) styling the floating cart bar across Home (`/`), Menu (`/menu`), and Cart (`/cart`) after the rounded-full Checkout bar (`Total` / timer + full-pill orange CTA).
+  - Updated [MobileBottomNav.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/components/MobileBottomNav.tsx) to include all 5 primary destinations (`Home`, `Menu`, `Cart`, `Orders`, `Profile`).
+  - Renamed Home's `All Categories` section heading (`/` in `customer/src/app/page.tsx`) to `Dishes` and removed the item count badge from the section header.
+  - Redesigned [orders/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/orders/page.tsx) with a burnt-orange queue status header, prominent `Order placed` counter-token hero cards (`Show this at the counter`, itemized totals, full-width `View details` pill), and a grouped `Past orders` thumbnail card resolving dish photos via `/api/v1/menu`.
+  - Standardized pill inputs, alert chips, payment rows, modals, and `transition-all duration-200 ease-out` feedback across Cart, Checkout, Wallet, Profile, Settings, Menu, and Home.
 - **Customer Mobile-First UX Redesign, Unified Add Controls, Locked Top Categories & Tauri Android Top Safe-Area Inset (`2026-12-29`, `customer/`, `docs/backups/`)**:
   - Saved a complete pre-redesign file snapshot in `docs/backups/pre_ux_redesign_2026_12_29/` referencing base commit `dea639b`.
   - Updated `MainActivity.kt`, `customer/src/app/globals.css`, and `customer/src/context/ThemeContext.tsx` to read real device `WindowInsetsCompat.Type.statusBars() | displayCutout()` via `ViewCompat.setOnApplyWindowInsetsListener` inside Tauri Android only (leaving web and PWA `0px`), injecting `--tauri-safe-top` / `--tauri-safe-bottom` CSS custom properties, utility classes (`.pt-tauri-header`, `.pt-tauri-compact`, `.pt-tauri-page`, `.pt-tauri-only`), and dynamic light/dark status-bar icon contrast via `SystemBarsBridge` without obstructing mobile notification bars.

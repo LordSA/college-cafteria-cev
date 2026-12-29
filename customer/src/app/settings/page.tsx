@@ -386,7 +386,7 @@ export default function SettingsPage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Minimum 6 characters"
-                    className="w-full rounded-xl border border-stone-300 dark:border-white/10 bg-white dark:bg-white/[0.04] px-3.5 py-2.5 text-xs text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
+                    className="w-full rounded-full border border-stone-300 dark:border-white/10 bg-white dark:bg-white/[0.04] px-4 py-2.5 text-xs text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a] transition-all duration-200"
                   />
                 </div>
 
@@ -401,7 +401,7 @@ export default function SettingsPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-type password"
-                    className="w-full rounded-xl border border-stone-300 dark:border-white/10 bg-white dark:bg-white/[0.04] px-3.5 py-2.5 text-xs text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
+                    className="w-full rounded-full border border-stone-300 dark:border-white/10 bg-white dark:bg-white/[0.04] px-4 py-2.5 text-xs text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a] transition-all duration-200"
                   />
                 </div>
 
@@ -409,7 +409,7 @@ export default function SettingsPage() {
                   <button
                     type="submit"
                     disabled={passwordLoading}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-2.5 text-xs font-bold text-white shadow-xs hover:opacity-95 disabled:opacity-50 transition"
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-2.5 text-xs font-bold text-white shadow-xs hover:opacity-95 disabled:opacity-50 transition-all duration-200 active:scale-95"
                   >
                     {passwordLoading ? (
                       <>
@@ -425,7 +425,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => setShowPasswordModal(false)}
                     disabled={passwordLoading}
-                    className="rounded-xl border border-stone-300 dark:border-white/20 px-4 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/[0.08] transition"
+                    className="rounded-full border border-stone-300 dark:border-white/20 px-4 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/[0.08] transition-all duration-200 active:scale-95"
                   >
                     Cancel
                   </button>

@@ -920,7 +920,7 @@ export default function CheckoutPage() {
 
             <div className="space-y-2.5">
               <label
-                className={`relative flex items-center gap-3.5 rounded-2xl border p-3.5 cursor-pointer transition ${paymentMethod === 'razorpay'
+                className={`relative flex items-center gap-3.5 rounded-full border px-4 py-3.5 cursor-pointer transition-all duration-200 active:scale-[0.99] ${paymentMethod === 'razorpay'
                   ? 'border-[#ff5e3a] bg-orange-50/60 dark:bg-orange-950/20 ring-1 ring-[#ff5e3a]'
                   : 'border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 bg-white dark:bg-white/[0.02]'
                   }`}
@@ -945,7 +945,7 @@ export default function CheckoutPage() {
               </label>
 
               <label
-                className={`relative flex items-start gap-3.5 rounded-2xl border p-3.5 cursor-pointer transition ${paymentMethod === 'wallet'
+                className={`relative flex items-start gap-3.5 rounded-[1.75rem] border px-4 py-3.5 cursor-pointer transition-all duration-200 active:scale-[0.99] ${paymentMethod === 'wallet'
                   ? 'border-[#ff5e3a] bg-orange-50/60 dark:bg-orange-950/20 ring-1 ring-[#ff5e3a]'
                   : 'border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 bg-white dark:bg-white/[0.02]'
                   }`}
@@ -981,7 +981,7 @@ export default function CheckoutPage() {
 
               {isFacultyOrStaff && (
                 <label
-                  className={`relative flex items-center gap-3.5 rounded-2xl border p-3.5 cursor-pointer transition ${paymentMethod === 'pay_later'
+                  className={`relative flex items-center gap-3.5 rounded-full border px-4 py-3.5 cursor-pointer transition-all duration-200 active:scale-[0.99] ${paymentMethod === 'pay_later'
                     ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 ring-1 ring-indigo-500'
                     : 'border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 bg-white dark:bg-white/[0.02]'
                     }`}
