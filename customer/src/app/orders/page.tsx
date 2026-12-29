@@ -7,6 +7,7 @@ import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
 import { useAuth } from '../../context/AuthContext';
 import {
+  ArrowLeft,
   ReceiptText,
   AlertCircle,
   Utensils,
@@ -178,31 +179,59 @@ export default function CustomerOrdersPage() {
     return null;
   };
 
+  const handleBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push('/profile');
+    }
+  };
+
   return (
     <>
       <Header />
 
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-5 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
-          <h1 className="text-2xl font-black tracking-tight text-white">
-            Orders
-          </h1>
-          <p className="mt-0.5 text-xs font-medium text-orange-100">
-            {headerSubtitle}
-          </p>
+        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleBack}
+            aria-label="Back"
+            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-xs hover:bg-white transition-all duration-200 active:scale-90"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-white">
+              Orders
+            </h1>
+            <p className="text-[11px] font-medium text-orange-100">
+              {headerSubtitle}
+            </p>
+          </div>
         </header>
       </div>
 
       <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] py-5 px-4 sm:px-6 lg:px-8 pb-32 md:pb-12 transition-colors duration-200">
         <div className="mx-auto max-w-2xl space-y-6">
           <div className="hidden md:block">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15">
-              <h1 className="text-2xl font-black tracking-tight text-white">
-                Orders
-              </h1>
-              <p className="mt-0.5 text-xs text-orange-100">
-                {headerSubtitle}
-              </p>
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15 flex items-center gap-3.5">
+              <button
+                type="button"
+                onClick={handleBack}
+                aria-label="Back"
+                className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-xs hover:bg-white transition-all duration-200 active:scale-90"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <div>
+                <h1 className="text-2xl font-black tracking-tight text-white">
+                  Orders
+                </h1>
+                <p className="mt-0.5 text-xs text-orange-100">
+                  {headerSubtitle}
+                </p>
+              </div>
             </div>
           </div>
 

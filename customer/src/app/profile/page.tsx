@@ -630,22 +630,6 @@ export default function ProfilePage() {
               </div>
               <ChevronRight className="h-4 w-4 text-stone-400" />
             </Link>
-
-            <Link
-              href="/settings"
-              className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-stone-50/70 dark:hover:bg-white/[0.03] transition"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200">
-                  <Settings className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-bold text-stone-900 dark:text-white">Settings</h2>
-                  <p className="text-[11px] text-stone-500 dark:text-stone-400">Theme, security &amp; sign out</p>
-                </div>
-              </div>
-              <ChevronRight className="h-4 w-4 text-stone-400" />
-            </Link>
           </div>
 
           <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 sm:p-6 shadow-xs">
