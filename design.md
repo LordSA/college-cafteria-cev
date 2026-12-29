@@ -50,19 +50,17 @@ Exclusively powered by `lucide-react` across both applications:
   - **Dynamic Theme Icons & Logos:** Desktop Navbar and Footer utilize `logo title.svg`. Theme icon dynamically renders `cafe ico 1.png` on light surfaces and `cafe ico 2.png` on dark surfaces.
   - **Mobile Shell (`md:hidden`) & Loading Splash:**
     - Warm Amber-to-Coral Gradient Loading Splash (`from-[#FF9C3B] via-[#FF7337] to-[#FF4C33]`): Centered layered porcelain plate (`Ellipse 229` rim circle over recessed `Ellipse 230` inner-shadow well) encircled by a soft-shadowed, smoothly rotating white spoon-and-fork ring (`Path 0` `.animate-plate-orbit`, 2s continuous clockwise revolution), unified across both Customer (`CustomerLoadingScreen`) and Admin (`AdminLoadingScreen`).
-    - Curved Warm Header: `from-[#ff5e3a] via-[#ff7043] to-[#ffa040]` with `rounded-b-[2.5rem]`, high-contrast white greeting typography, and CEV College Canteen Counter #1 identity.
-    - Floating Search Pill: Clean white rounded pill container with orange search icon and filter control.
-    - Circular Category Rail: Circular icon buttons (Meals, Coffee, Gifts, Juice, Cake, Pizza, Fruits) with active coral gradient pill highlight.
+    - Sticky Mobile Header & Category Rail (`md:hidden`): Warm orange `rounded-b-[2rem]` header paired with `.pt-tauri-compact` / `.pt-tauri-header` dynamic `WindowInsets` clearance (Tauri Android only; `0px` on web/PWA) and a pinned horizontal circular Category Rail (`sticky top-0 z-30`) locking top navigation until the dish lists below.
+    - Circular Dish Action Controls (`DishCartControl` + `DishDetailSheet`): Enlarged right-aligned `h-11 w-11 rounded-full` icon-only `+` buttons transitioning smoothly into `rounded-full` `- qty +` steppers across Home, Menu, and Search results, plus card-tap dish detail sheet.
     - Hot Products Carousel: Horizontal card scroll for top campus favorites ("Most Ordered & Clicked") with star ratings (`★ 4.8`), order volume (`12K+ orders`), prep times (`⏱ 4-12 Min`), and instant Add-to-cart buttons.
     - Exclusive Deals: Vibrant tri-color gradient circular offer badges.
     - Floating Pill Mobile Bottom Dock (`rounded-full`): Fixed 4-tab floating glass dock (`Home`, `Menu`, `Cart`, `Profile`) with trailing-slash-safe path matching, GPU-accelerated sliding orange pill highlight (`bg-[#ff5e3a]/15 dark:bg-[#ff5e3a]/20 border-[#ff5e3a]/25`), `[@media(hover:hover)]` hover tint, safe-area-bottom padding, and live cart badge counter.
     - Floating Cart Checkout Bar (`.floating-cart-bottom`): Responsive floating action card pinned at `calc(7rem + max(0.75rem, env(safe-area-inset-bottom, 0px)))` on mobile viewports to guarantee collision-free clearance above the mobile bottom dock on all viewport heights and iOS devices, with desktop fallback to `md:bottom-6`. Scroll padding expanded to `pb-44`.
   - **PC Desktop Layout (`hidden md:block`):**
     - Clean Unified Navbar (`Navbar.tsx`): Header across all desktop pages with `logo title.svg`, dynamic theme icon, `rounded-full` primary navigation links (`Home`, `Menu`, `Cart` with active highlighting), rounded Cart pill button with item count badge, and User Profile with preset avatar / Login button.
-  - **Menu & Cart Column Layout:**
-    - Single-column vertical list system for fast scrolling and thumb reach.
-    - Category Filter dialog button with active filter dismissal tags.
-    - 5-minute atomic reservation timer banner with automatic eviction of expired locked items.
+  - **Menu, Cart, Checkout & Wallet Column Layout:**
+    - Grouped Cart/Checkout Reservation Card (`"Held for you, then released"` timer header, thumbnail + price + low-stock divider rows, soft-peach `rounded-full` `- qty +` steppers), standalone `+ Add more dishes` pill link, and sticky bottom `Total` + primary CTA pill dock (`MobileBottomNav` suppressed on `/checkout`).
+    - Streamlined Wallet layout (`wallet/page.tsx`): burnt-orange back-button header (`Wallet` / `Pay for orders without cash`), stacked `Available balance` card, centered `Show this to add money` QR card, and `Recharge a friend` pill button.
   - **Post-Payment, Receipts & Pickup:**
     - High-contrast SVG QR collection pass displayed prominently at the TOP.
     - Itemized ordered dishes breakdown and paid total displayed directly BELOW the QR code.
