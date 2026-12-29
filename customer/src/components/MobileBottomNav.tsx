@@ -16,7 +16,18 @@ export function MobileBottomNav() {
   const rawPath = pathname || '/';
   const normalizedPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
 
-  if (!user || !isOpen || normalizedPath === '/closed' || normalizedPath === '/login' || normalizedPath === '/signup' || normalizedPath === '/forgot-password' || normalizedPath === '/reset-password' || normalizedPath === '/verify-email') {
+  if (
+    !user ||
+    !isOpen ||
+    normalizedPath === '/closed' ||
+    normalizedPath === '/checkout' ||
+    normalizedPath.startsWith('/checkout/') ||
+    normalizedPath === '/login' ||
+    normalizedPath === '/signup' ||
+    normalizedPath === '/forgot-password' ||
+    normalizedPath === '/reset-password' ||
+    normalizedPath === '/verify-email'
+  ) {
     return null;
   }
 

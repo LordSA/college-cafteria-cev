@@ -32,6 +32,9 @@ import {
   ExternalLink,
   RefreshCw,
   Wallet,
+  ReceiptText,
+  LifeBuoy,
+  ChevronRight,
 } from 'lucide-react';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -484,11 +487,11 @@ export default function ProfilePage() {
   return (
     <>
       <Header />
-      <main className="flex-1 pb-28 md:pb-16">
-        <section className="bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] py-10 text-white shadow-md">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4 sm:gap-6">
+      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] pb-32 md:pb-16 transition-colors duration-200">
+        <section className="rounded-b-[2rem] md:rounded-none bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] pb-7 pt-tauri-header md:py-10 text-white shadow-lg shadow-orange-500/15">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4 sm:gap-5">
                 <div className="relative">
                   <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-full overflow-hidden bg-white border-2 border-white shadow-lg flex items-center justify-center">
                     {avatarDisplayUrl ? (
@@ -510,16 +513,17 @@ export default function ProfilePage() {
                     aria-label="Change profile avatar"
                     className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full bg-stone-900 text-white shadow-md transition hover:bg-stone-800 active:scale-90 border-2 border-white"
                   >
-                    <Pen className="h-4 w-4" />
+                    <Pen className="h-3.5 w-3.5" />
                   </button>
                 </div>
 
-                <div>
-                  <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                <div className="min-w-0">
+                  <h1 className="text-xl sm:text-3xl font-black tracking-tight text-white truncate">
                     {displayName || 'Campus Diner'}
                   </h1>
-                  <div className="mt-1 flex items-center gap-2">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-[#ff5e3a] shadow-xs">
+                  <p className="text-xs text-orange-100 truncate">{user.email}</p>
+                  <div className="mt-1.5">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#ff5e3a] shadow-xs">
                       {roleLabel}
                     </span>
                   </div>
@@ -528,7 +532,7 @@ export default function ProfilePage() {
 
               <Link
                 href="/settings"
-                className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition hover:bg-white/30 active:scale-95 shadow-xs"
+                className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition hover:bg-white/30 active:scale-90 shadow-xs flex-shrink-0"
                 aria-label="Account Settings"
               >
                 <Settings className="h-5 w-5" />
@@ -538,31 +542,29 @@ export default function ProfilePage() {
         </section>
 
         {avatarError && (
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 pt-4">
-            <div className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-800 dark:text-rose-300">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6 pt-4">
+            <div className="flex items-center gap-2 rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-800 dark:text-rose-300">
               <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
               <span>{avatarError}</span>
             </div>
           </div>
         )}
 
-        <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
+        <section className="mx-auto max-w-3xl px-4 py-6 sm:px-6 space-y-5">
           {isFacultyOrStaff && (
-            <div className="rounded-3xl border border-indigo-200 dark:border-indigo-500/30 bg-gradient-to-br from-indigo-50/70 via-white to-indigo-50/40 dark:from-[#131525] dark:via-[#16182a] dark:to-[#121422] p-6 shadow-xs">
+            <div className="rounded-3xl border border-indigo-200 dark:border-indigo-500/30 bg-gradient-to-br from-indigo-50/70 via-white to-indigo-50/40 dark:from-[#131525] dark:via-[#16182a] dark:to-[#121422] p-5 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                      Faculty Pay Later Account
-                    </span>
-                  </div>
-                  <h2 className="text-xl font-black text-stone-900 dark:text-white">
-                    Due Amount : ₹{((pendingPayLater.total_pending || 0) / 100).toFixed(2)}
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                    Faculty Pay Later
+                  </span>
+                  <h2 className="text-xl font-black text-stone-900 dark:text-white font-mono tabular-nums">
+                    ₹{((pendingPayLater.total_pending || 0) / 100).toFixed(2)}
                   </h2>
                   <p className="text-xs text-stone-500 dark:text-stone-400">
                     {pendingPayLater.order_count > 0
-                      ? `${pendingPayLater.order_count} pending order(s) awaiting payment settlement`
-                      : 'All past meals settled. Zero pending dues.'}
+                      ? `${pendingPayLater.order_count} pending order(s) awaiting settlement`
+                      : 'Zero pending dues.'}
                   </p>
                 </div>
 
@@ -570,7 +572,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={openSettleModal}
-                    className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-md shadow-indigo-600/25 hover:bg-indigo-700 active:scale-95 transition"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/25 hover:bg-indigo-700 active:scale-95 transition"
                   >
                     <CreditCard className="h-4 w-4" />
                     <span>Clear Dues</span>
@@ -580,41 +582,87 @@ export default function ProfilePage() {
             </div>
           )}
 
-          <div className="rounded-3xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex justify-between items-center gap-3.0">
-              <div className="flex items-center gap-3.0">
-                <div className="flex h-11 w-11 items-center justify-center text-[#ff5e3a] shrink-0">
+          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-xs divide-y divide-stone-100 dark:divide-white/10 overflow-hidden">
+            <Link
+              href="/wallet"
+              className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-stone-50/70 dark:hover:bg-white/[0.03] transition"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 dark:bg-orange-950/40 text-[#ff5e3a]">
                   <Wallet className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-black text-stone-900 dark:text-white">My Wallet</h2>
+                  <h2 className="text-sm font-bold text-stone-900 dark:text-white">Wallet</h2>
+                  <p className="text-[11px] text-stone-500 dark:text-stone-400">Pay &amp; recharge balance</p>
                 </div>
               </div>
-              <Link
-                href="/wallet"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition"
-              >
-                <span>Open Wallet</span>
-              </Link>
-            </div>
+              <ChevronRight className="h-4 w-4 text-stone-400" />
+            </Link>
 
+            <Link
+              href="/orders"
+              className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-stone-50/70 dark:hover:bg-white/[0.03] transition"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200">
+                  <ReceiptText className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-stone-900 dark:text-white">My Orders</h2>
+                  <p className="text-[11px] text-stone-500 dark:text-stone-400">Pickup passes &amp; history</p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 text-stone-400" />
+            </Link>
+
+            <Link
+              href="/support"
+              className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-stone-50/70 dark:hover:bg-white/[0.03] transition"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200">
+                  <LifeBuoy className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-stone-900 dark:text-white">Support Desk</h2>
+                  <p className="text-[11px] text-stone-500 dark:text-stone-400">Order or payment help</p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 text-stone-400" />
+            </Link>
+
+            <Link
+              href="/settings"
+              className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-stone-50/70 dark:hover:bg-white/[0.03] transition"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200">
+                  <Settings className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-stone-900 dark:text-white">Settings</h2>
+                  <p className="text-[11px] text-stone-500 dark:text-stone-400">Theme, security &amp; sign out</p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 text-stone-400" />
+            </Link>
           </div>
 
-          <div className="rounded-3xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs">
-            <h2 className="text-base font-black text-stone-900 dark:text-white flex items-center gap-2 mb-4">
+          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 sm:p-6 shadow-xs">
+            <h2 className="text-sm font-black text-stone-900 dark:text-white flex items-center gap-2 mb-4">
               <User className="h-4 w-4 text-[#ff5e3a]" />
-              <span>Profile Information</span>
+              <span>Personal Details</span>
             </h2>
 
             {saveSuccess && (
-              <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 p-3 text-xs text-emerald-800 dark:text-emerald-300">
+              <div className="mb-4 flex items-center gap-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 p-3 text-xs text-emerald-800 dark:text-emerald-300">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                 <span>Profile details saved successfully!</span>
               </div>
             )}
 
             {saveError && (
-              <div className="mb-4 flex items-center gap-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-500/30 p-3 text-xs text-rose-800 dark:text-rose-300">
+              <div className="mb-4 flex items-center gap-2 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-500/30 p-3 text-xs text-rose-800 dark:text-rose-300">
                 <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                 <span>{saveError}</span>
               </div>
@@ -631,7 +679,7 @@ export default function ProfilePage() {
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-full border border-stone-300 dark:border-white/10 bg-white dark:bg-[#12131a] px-3.5 py-2.5 text-xs font-semibold text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
+                  className="w-full rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-[#12131a] px-4 py-3 text-xs font-semibold text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
                 />
               </div>
 
@@ -640,7 +688,7 @@ export default function ProfilePage() {
                   Phone Number
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400 dark:text-stone-500">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400 dark:text-stone-500">
                     <Phone className="h-4 w-4" />
                   </div>
                   <input
@@ -649,29 +697,16 @@ export default function ProfilePage() {
                     placeholder="Enter mobile number"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    className="w-full rounded-full border border-stone-300 dark:border-white/10 bg-white dark:bg-[#12131a] pl-9 pr-3.5 py-2.5 text-xs font-semibold text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
+                    className="w-full rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-[#12131a] pl-10 pr-4 py-3 text-xs font-semibold text-stone-900 dark:text-white focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1" htmlFor="email">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  disabled
-                  value={user.email || ''}
-                  className="w-full rounded-full border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 px-3.5 py-2.5 text-xs text-stone-500 dark:text-stone-400 cursor-not-allowed"
-                />
-              </div>
-
-              <div className="pt-2">
+              <div className="pt-1">
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 disabled:opacity-50 transition active:scale-95"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-3 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 disabled:opacity-50 transition active:scale-95"
                 >
                   {saving ? (
                     <>
@@ -681,7 +716,7 @@ export default function ProfilePage() {
                   ) : (
                     <>
                       <Save className="h-3.5 w-3.5" />
-                      <span>Save</span>
+                      <span>Save Changes</span>
                     </>
                   )}
                 </button>

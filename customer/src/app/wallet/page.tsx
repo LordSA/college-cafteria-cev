@@ -15,6 +15,7 @@ import {
   openNativeRazorpayInApp,
 } from '../../lib/tauriPayment';
 import {
+  ArrowLeft,
   RefreshCw,
   Camera,
   X,
@@ -450,137 +451,137 @@ export default function CustomerWalletPage() {
   return (
     <>
       <Header />
-      <div className="md:hidden">
-        <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight text-white mt-0.5">
-              My Wallet
-            </h1>
-            <p className="mt-1 text-xs text-orange-100">
-              Cafeteria CEV
-            </p>
+      <div className="md:hidden sticky top-0 z-30">
+        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              aria-label="Back"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-xs hover:bg-white transition active:scale-90"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <div>
+              <h1 className="text-xl font-black tracking-tight text-white">
+                Wallet
+              </h1>
+              <p className="text-[11px] font-medium text-orange-100">
+                Pay for orders without cash
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={loadWallet}
             aria-label="Refresh wallet balance"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 transition active:scale-95"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 transition active:scale-90"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </header>
       </div>
 
-      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] py-6 px-4 sm:px-6 lg:px-8 pb-32 md:pb-16 transition-colors duration-200">
-        <div className="mx-auto max-w-4xl space-y-6">
+      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] py-5 px-4 sm:px-6 lg:px-8 pb-32 md:pb-16 transition-colors duration-200">
+        <div className="mx-auto max-w-md space-y-4">
           <div className="hidden md:block">
-            <div className="rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-7 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between gap-4">
-              <div>
-                <h1 className="text-3xl font-black tracking-tight text-white">
-                  My Wallet
-                </h1>
-                <p className="mt-1 text-xs text-orange-100">
-                  Cafeteria CEV
-                </p>
+            <div className="rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => router.back()}
+                  aria-label="Back"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-xs hover:bg-white transition active:scale-90"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <div>
+                  <h1 className="text-2xl font-black tracking-tight text-white">
+                    Wallet
+                  </h1>
+                  <p className="text-xs text-orange-100">
+                    Pay for orders without cash
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={loadWallet}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/20 hover:bg-white/30 px-4 py-2 text-xs font-bold text-white transition active:scale-95"
+                aria-label="Refresh wallet balance"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 text-white transition active:scale-90"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-                <span>Refresh</span>
+                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               </button>
             </div>
           </div>
 
           {error && (
-            <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-4 text-xs text-rose-800 dark:text-rose-300 flex items-center gap-2">
+            <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3.5 text-xs text-rose-800 dark:text-rose-300 flex items-center gap-2">
               <AlertCircle className="h-4 w-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {friendFlowNotice && (
-            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-4 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3.5 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
               <span>{friendFlowNotice}</span>
             </div>
           )}
 
           {friendFlowError && !showFriendScanner && !verifiedFriend && (
-            <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-4 text-xs text-rose-800 dark:text-rose-300 flex items-center gap-2">
+            <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3.5 text-xs text-rose-800 dark:text-rose-300 flex items-center gap-2">
               <AlertCircle className="h-4 w-4 flex-shrink-0" />
               <span>{friendFlowError}</span>
             </div>
           )}
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs flex flex-col justify-between space-y-6">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
-                    Available Balance
-                  </span>
-                </div>
-
-                {loading ? (
-                  <div className="py-4 flex items-center gap-2 text-stone-400 text-xs">
-                    <Loader2 className="h-5 w-5 animate-spin text-[#ff5e3a]" />
-                    <span>Loading balance...</span>
-                  </div>
-                ) : (
-                  <div className="font-mono text-4xl font-black tracking-tight text-stone-900 dark:text-white tabular-nums">
-                    ₹{((wallet?.balance_paise || 0) / 100).toFixed(2)}
-                  </div>
-                )}
+          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs space-y-1.5">
+            <span className="text-xs font-medium text-stone-500 dark:text-stone-400">
+              Available balance
+            </span>
+            {loading ? (
+              <div className="h-9 w-32 rounded-xl bg-stone-200 dark:bg-white/10 animate-pulse" />
+            ) : (
+              <div className="font-mono text-3xl sm:text-4xl font-black tracking-tight text-stone-900 dark:text-white tabular-nums">
+                ₹{((wallet?.balance_paise || 0) / 100).toFixed(2)}
               </div>
-
-              <div className="pt-2 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFriendFlowError(null);
-                    setFriendFlowNotice(null);
-                    setShowFriendScanner(true);
-                  }}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-3 text-xs font-black text-white shadow-md shadow-orange-500/20 hover:opacity-95 active:scale-95 transition"
-                >
-                  <Camera className="h-4 w-4" />
-                  <span>Recharge a Friend</span>
-                </button>
-                {/* <Link
-                  href="/menu"
-                  className="inline-flex items-center justify-center rounded-full border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 px-4 py-3 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 transition"
-                >
-                  Order Food
-                </Link> */}
-              </div>
-            </div>
-
-            <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs flex flex-col items-center justify-center text-center space-y-4">
-              <div className="w-full flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
-                  <span>QR Code</span>
-                </span>
-              </div>
-
-              <div className="p-4 bg-white rounded-3xl border border-stone-200 shadow-sm min-h-[212px] flex items-center justify-center">
-                {loading || !qrToken ? (
-                  <div className="flex flex-col items-center gap-2 text-stone-400">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#ff5e3a]" />
-                    <span className="text-[11px] font-medium">Loading QR...</span>
-                  </div>
-                ) : (
-                  <QRCodeSvg value={qrToken} size={184} />
-                )}
-              </div>
-
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 max-w-xs">
-                Show this to cash recharge or to a friend for online top-up.
-              </p>
-            </div>
+            )}
           </div>
+
+          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs flex flex-col items-center justify-center text-center space-y-4">
+            <h2 className="text-base font-black tracking-tight text-stone-900 dark:text-white">
+              Show this to add money
+            </h2>
+
+            <div className="p-3 bg-white rounded-2xl min-h-[216px] flex items-center justify-center">
+              {loading || !qrToken ? (
+                <div className="flex flex-col items-center gap-2 text-stone-400">
+                  <Loader2 className="h-6 w-6 animate-spin text-[#ff5e3a]" />
+                  <span className="text-[11px] font-medium">Loading QR...</span>
+                </div>
+              ) : (
+                <QRCodeSvg value={qrToken} size={200} />
+              )}
+            </div>
+
+            <p className="text-xs text-stone-500 dark:text-stone-400 max-w-[260px] leading-relaxed">
+              Pay cash at the counter, or let a friend scan it to top you up online.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setFriendFlowError(null);
+              setFriendFlowNotice(null);
+              setShowFriendScanner(true);
+            }}
+            className="w-full inline-flex items-center justify-center gap-2.5 rounded-full border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] px-5 py-4 text-sm font-bold text-stone-900 dark:text-white shadow-xs hover:border-[#ff5e3a] hover:text-[#ff5e3a] active:scale-[0.99] transition"
+          >
+            <Camera className="h-4 w-4" />
+            <span>Recharge a friend</span>
+          </button>
         </div>
       </main>
 

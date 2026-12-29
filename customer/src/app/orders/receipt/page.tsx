@@ -338,7 +338,7 @@ export default function CustomerReceiptPage() {
       <div className="print:hidden">
         <Header />
       </div>
-      <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 print:p-0 print:m-0 pb-28 md:pb-12">
+      <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-[calc(2rem+var(--tauri-safe-top,0px))] md:py-10 print:p-0 print:m-0 pb-28 md:pb-12">
         <Suspense
           fallback={
             <div className="flex items-center justify-center py-24">

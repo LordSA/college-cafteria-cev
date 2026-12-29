@@ -27,7 +27,7 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787'
 export default function CartPage() {
   const router = useRouter();
   const { user, session, loading: authLoading } = useAuth();
-  const { items, updateQuantity, removeItem, clearCart, subtotal, itemCount, remainingSeconds, isExpired, isTimerPaused, sessionId } = useCart();
+  const { items, updateQuantity, clearCart, subtotal, itemCount, remainingSeconds, isExpired, isTimerPaused, sessionId } = useCart();
   const [stockBlockedIds, setStockBlockedIds] = useState<Set<string>>(new Set());
   const [stockMap, setStockMap] = useState<Record<string, { stock_quantity?: number; track_inventory?: boolean; is_available: boolean }>>({});
 
@@ -135,62 +135,68 @@ export default function CartPage() {
     <>
       <Header />
 
-      <div className="md:hidden">
-        <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-orange-100">
-                Cafteria CEV
-              </span>
-              <h1 className="text-2xl font-black tracking-tight text-white">
-                Shopping Cart
-              </h1>
-            </div>
-            <Link
-              href="/orders"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md hover:bg-white/30 transition shadow-xs"
-            >
-              <ReceiptText className="h-3.5 w-3.5" />
-              <span>Orders</span>
-            </Link>
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-orange-100">
-            <span>{itemCount} {itemCount === 1 ? 'item' : 'items'} in your cart</span>
-            {items.length > 0 && (
-              <button
-                type="button"
-                onClick={clearCart}
-                className="inline-flex items-center gap-1 text-xs font-bold text-white/90 hover:text-white transition"
+      <div className="md:hidden sticky top-0 z-30">
+        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                aria-label="Back to home"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-xs hover:bg-white transition active:scale-90"
               >
-                <Trash2 className="h-3 w-3" />
-                <span>Clear All</span>
-              </button>
-            )}
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+              <div>
+                <h1 className="text-xl font-black tracking-tight text-white">
+                  Cart
+                </h1>
+                <p className="text-[11px] font-medium text-orange-100">
+                  {itemCount} {itemCount === 1 ? 'item' : 'items'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {items.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearCart}
+                  aria-label="Clear cart"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 transition active:scale-90"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
+              <Link
+                href="/orders"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md hover:bg-white/30 transition"
+              >
+                <ReceiptText className="h-3.5 w-3.5" />
+                <span>Orders</span>
+              </Link>
+            </div>
           </div>
         </header>
       </div>
 
-      <main className="flex-1 py-6 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12">
-        <div className="mx-auto max-w-4xl space-y-6">
+      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] py-5 px-4 sm:px-6 lg:px-8 pb-48 md:pb-16 transition-colors duration-200">
+        <div className="mx-auto max-w-2xl space-y-4">
           <div className="hidden md:block">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-7 text-white shadow-xl shadow-orange-500/15">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-orange-100">
-                    Cafteria CEV
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-orange-100">
+                    Cafeteria CEV
                   </span>
-                  <h1 className="text-3xl font-black tracking-tight text-white mt-0.5">
-                    Shopping Cart
+                  <h1 className="text-2xl font-black tracking-tight text-white mt-0.5">
+                    Your Cart
                   </h1>
-                  <p className="mt-1 text-xs text-orange-100">
-                    Review your items before proceeding to checkout
-                  </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                   <Link
                     href="/orders"
-                    className="inline-flex items-center gap-1.5 rounded-2xl bg-white/20 backdrop-blur-md px-4 py-2.5 text-xs font-bold text-white hover:bg-white/30 transition shadow-sm"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-4 py-2 text-xs font-bold text-white hover:bg-white/30 transition"
                   >
                     <ReceiptText className="h-4 w-4" />
                     <span>My Orders</span>
@@ -200,32 +206,16 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={clearCart}
-                      className="inline-flex items-center gap-1.5 rounded-2xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-bold text-white transition backdrop-blur-md"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold text-white transition"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      <span>Clear All</span>
+                      <span>Clear</span>
                     </button>
                   )}
                 </div>
               </div>
             </div>
           </div>
-
-          {remainingSeconds > 0 && items.length > 0 && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-300/60 dark:border-amber-500/30 p-3.5 text-amber-950 dark:text-amber-200 text-xs font-medium">
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0 animate-pulse" />
-                <span>
-                  {isTimerPaused
-                    ? 'Cart timer is paused while completing payment'
-                    : 'Items in your cart are locked for you. Stock will release in'}
-                </span>
-              </div>
-              <span className="font-mono font-black text-amber-700 dark:text-amber-300 bg-white dark:bg-[#202230] px-2.5 py-1 rounded-md border border-amber-200 dark:border-amber-500/40">
-                {formatTimer(remainingSeconds)}{isTimerPaused ? ' Paused' : ''}
-              </span>
-            </div>
-          )}
 
           {isExpired && (
             <div className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/20 p-4 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
@@ -235,27 +225,27 @@ export default function CartPage() {
           )}
 
           {items.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822]/60 p-12 text-center space-y-4">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 dark:bg-orange-950/40 text-[#ff5e3a]">
+            <div className="rounded-3xl border border-dashed border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822]/60 p-10 text-center space-y-4">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-orange-50 dark:bg-orange-950/40 text-[#ff5e3a]">
                 <ShoppingBag className="h-7 w-7" />
               </div>
               <div>
                 <h2 className="text-base font-bold text-stone-900 dark:text-white">Your cart is empty</h2>
                 <p className="mt-1 text-xs text-stone-500 dark:text-stone-400 max-w-sm mx-auto">
-                  Looks like you have no items in your cart. Check today's fresh canteen menu!
+                  Looks like you have no items in your cart. Check today&apos;s fresh canteen menu!
                 </p>
               </div>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                 <Link
                   href="/menu"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition active:scale-95"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-3 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition active:scale-95"
                 >
                   <Utensils className="h-4 w-4" />
                   <span>Browse Menu</span>
                 </Link>
                 <Link
                   href="/orders"
-                  className="inline-flex items-center gap-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] px-5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 shadow-xs hover:bg-orange-50 dark:hover:bg-white/5 hover:border-orange-200 hover:text-[#ff5e3a] transition active:scale-95"
+                  className="inline-flex items-center gap-2 rounded-full border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] px-5 py-3 text-xs font-bold text-stone-700 dark:text-stone-200 shadow-xs hover:border-orange-200 hover:text-[#ff5e3a] transition active:scale-95"
                 >
                   <ReceiptText className="h-4 w-4 text-[#ff5e3a]" />
                   <span>My Orders</span>
@@ -263,75 +253,89 @@ export default function CartPage() {
               </div>
             </div>
           ) : (
-            <div className="grid gap-6 lg:grid-cols-3">
-              <div className="lg:col-span-2 space-y-3.5">
-                {items.map((item) => {
-                  const itemStockInfo = stockMap[item.id];
-                  const isTracked = itemStockInfo?.track_inventory !== undefined
-                    ? Boolean(itemStockInfo.track_inventory)
-                    : (item.track_inventory !== undefined ? Boolean(item.track_inventory) : true);
+            <div className="space-y-4">
+              <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-xs overflow-hidden">
+                {remainingSeconds > 0 && (
+                  <div className="flex items-center justify-between gap-3 bg-stone-50/80 dark:bg-white/[0.03] px-4 py-3 border-b border-stone-100 dark:border-white/10 text-xs">
+                    <div className="flex items-center gap-2 text-stone-600 dark:text-stone-300 font-medium">
+                      <Clock className="h-4 w-4 text-stone-500 dark:text-stone-400 flex-shrink-0" />
+                      <span>
+                        {isTimerPaused
+                          ? 'Held while completing payment'
+                          : 'Held for you, then released'}
+                      </span>
+                    </div>
+                    <span className="font-mono font-black text-stone-900 dark:text-white tabular-nums">
+                      {formatTimer(remainingSeconds)}
+                    </span>
+                  </div>
+                )}
 
-                  const isAvailable = itemStockInfo ? itemStockInfo.is_available : true;
-                  const stockQty = itemStockInfo?.stock_quantity !== undefined
-                    ? itemStockInfo.stock_quantity
-                    : (item.stock_quantity !== undefined ? item.stock_quantity : null);
+                <div className="divide-y divide-stone-100 dark:divide-white/10">
+                  {items.map((item) => {
+                    const itemStockInfo = stockMap[item.id];
+                    const isTracked = itemStockInfo?.track_inventory !== undefined
+                      ? Boolean(itemStockInfo.track_inventory)
+                      : (item.track_inventory !== undefined ? Boolean(item.track_inventory) : true);
 
-                  const isOutOfStock = !isAvailable || (isTracked && stockQty !== null && stockQty <= 0);
-                  const isAtMaxStock =
-                    isOutOfStock ||
-                    stockBlockedIds.has(item.id) ||
-                    (isTracked && stockQty !== null && item.quantity >= stockQty);
+                    const isAvailable = itemStockInfo ? itemStockInfo.is_available : true;
+                    const stockQty = itemStockInfo?.stock_quantity !== undefined
+                      ? itemStockInfo.stock_quantity
+                      : (item.stock_quantity !== undefined ? item.stock_quantity : null);
 
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-4 shadow-xs"
-                    >
-                      <div className="flex items-center gap-3.5">
-                        <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-stone-100 dark:bg-white/5 flex items-center justify-center border border-stone-100 dark:border-white/5">
-                          {item.image_url ? (
-                            <img
-                              src={item.image_url}
-                              alt={item.name}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <Utensils className="h-6 w-6 text-stone-300 dark:text-stone-600" />
-                          )}
+                    const remainingOther = stockQty !== null ? Math.max(0, stockQty - item.quantity) : null;
+                    const isOutOfStock = !isAvailable || (isTracked && stockQty !== null && stockQty <= 0);
+                    const isAtMaxStock =
+                      isOutOfStock ||
+                      stockBlockedIds.has(item.id) ||
+                      (isTracked && stockQty !== null && item.quantity >= stockQty);
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 p-4"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                          <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-2xl bg-stone-100 dark:bg-white/5 flex items-center justify-center border border-stone-100 dark:border-white/5">
+                            {item.image_url ? (
+                              <img
+                                src={item.image_url}
+                                alt={item.name}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <Utensils className="h-5 w-5 text-stone-300 dark:text-stone-600" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 truncate">
+                              {item.name}
+                            </h3>
+                            <p className="font-mono text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
+                              <span>₹{(item.price / 100).toFixed(0)}</span>
+                              {isOutOfStock ? (
+                                <span className="text-rose-600 dark:text-rose-400 font-sans font-bold">
+                                  &bull; Out of stock
+                                </span>
+                              ) : isTracked && remainingOther !== null && remainingOther <= 5 ? (
+                                <span className="text-rose-600 dark:text-rose-400 font-sans font-bold">
+                                  &bull; {remainingOther} left
+                                </span>
+                              ) : null}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          {item.category_name && (
-                            <span className="text-[10px] font-bold text-[#ff5e3a] uppercase tracking-wider">
-                              {item.category_name}
-                            </span>
-                          )}
-                          <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 line-clamp-1">{item.name}</h3>
-                          <p className="font-mono text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums">
-                            ₹{(item.price / 100).toFixed(2)} each
-                          </p>
-                          {isOutOfStock ? (
-                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-bold block mt-0.5">
-                              Out of stock
-                            </span>
-                          ) : isAtMaxStock ? (
-                            <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold block mt-0.5">
-                              Max available stock reached
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-5 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100 dark:border-white/10">
-                        <div className="flex items-center gap-2 rounded-xl border border-orange-200 dark:border-orange-500/30 bg-orange-50 dark:bg-orange-950/40 px-2 py-1 shadow-xs">
+                        <div className="flex items-center gap-2 rounded-full border border-orange-200/70 dark:border-orange-500/25 bg-[#fff1ea] dark:bg-orange-950/40 px-1.5 py-1 shadow-xs flex-shrink-0">
                           <button
                             type="button"
                             onClick={() => handleDecrease(item.id, item.quantity - 1)}
-                            className="flex h-6 w-6 items-center justify-center rounded-lg bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition shadow-xs"
+                            className="flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition active:scale-90 shadow-xs"
                             title="Decrease"
                           >
-                            <Minus className="h-3 w-3" />
+                            <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="min-w-[18px] text-center font-mono text-xs font-bold text-orange-950 dark:text-orange-200">
+                          <span className="min-w-[18px] text-center font-mono text-xs font-black text-stone-900 dark:text-orange-100 tabular-nums">
                             {item.quantity}
                           </span>
                           <button
@@ -342,100 +346,67 @@ export default function CartPage() {
                                 handleIncrease(item.id, item.quantity + 1);
                               }
                             }}
-                            className={`flex h-6 w-6 items-center justify-center rounded-lg transition shadow-xs ${
+                            className={`flex h-7 w-7 items-center justify-center rounded-full transition active:scale-90 shadow-xs ${
                               isAtMaxStock
                                 ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60'
-                                : 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white hover:opacity-95'
+                                : 'bg-white dark:bg-[#202230] text-stone-900 dark:text-white hover:bg-stone-50'
                             }`}
                             title={isAtMaxStock ? 'Max available stock reached' : 'Increase'}
                           >
-                            <Plus className="h-3 w-3" />
+                            <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
-
-                        <div className="font-mono text-sm font-bold text-stone-900 dark:text-white min-w-[70px] text-right tabular-nums">
-                          ₹{((item.price * item.quantity) / 100).toFixed(2)}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => removeItem(item.id)}
-                          className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 transition"
-                          title="Remove item"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
                       </div>
-                    </div>
-                  );
-                })}
-
-                <div className="pt-2">
-                  <Link
-                    href="/menu"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-400 hover:text-[#ff5e3a] transition"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                    <span>Add more items from menu</span>
-                  </Link>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="h-fit rounded-3xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-6 shadow-xs space-y-5">
-                <h2 className="text-sm font-bold text-stone-900 dark:text-white border-b border-stone-100 dark:border-white/10 pb-3">
-                  Order Summary
-                </h2>
-
-                <div className="space-y-2 text-xs">
-                  <div className="flex justify-between text-stone-600 dark:text-stone-400">
-                    <span>Items Count</span>
-                    <span className="font-semibold text-stone-900 dark:text-stone-100">{itemCount} items</span>
-                  </div>
-                  <div className="flex justify-between text-stone-600 dark:text-stone-400">
-                    <span>Subtotal</span>
-                    <span className="font-mono font-semibold text-stone-900 dark:text-white tabular-nums">
-                      ₹{(subtotal / 100).toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="border-t border-stone-200 dark:border-white/10 pt-4 flex justify-between items-baseline">
-                  <span className="text-sm font-bold text-stone-900 dark:text-white">Total Amount</span>
-                  <span className="font-mono text-xl font-extrabold text-[#ff5e3a] tabular-nums">
-                    ₹{(subtotal / 100).toFixed(2)}
-                  </span>
-                </div>
-
-                {user ? (
-                  <Link
-                    href="/checkout"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-3 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
-                  >
-                    <span>Proceed to Checkout</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                ) : (
-                  <Link
-                    href="/login?redirect=/checkout"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-3 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
-                  >
-                    <LogIn className="h-4 w-4" />
-                    <span>Sign In to Checkout</span>
-                  </Link>
-                )}
-
-                <Link
-                  href="/orders"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#202230] py-2.5 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-orange-50 dark:hover:bg-white/5 hover:border-orange-200 hover:text-[#ff5e3a] transition"
-                >
-                  <ReceiptText className="h-4 w-4 text-[#ff5e3a]" />
-                  <span>View Past Orders</span>
-                </Link>
-              </div>
+              <Link
+                href="/menu"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] py-3.5 px-5 text-xs font-bold text-stone-800 dark:text-stone-100 shadow-xs hover:border-[#ff5e3a] hover:text-[#ff5e3a] transition active:scale-[0.99]"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Add more dishes</span>
+              </Link>
             </div>
           )}
         </div>
       </main>
+
+      {items.length > 0 && (
+        <div className="fixed floating-cart-bottom left-3 right-3 z-40 max-w-md md:max-w-2xl mx-auto rounded-full border border-stone-200/90 dark:border-white/15 bg-white/95 dark:bg-[#161822]/95 p-2 pl-5 shadow-2xl backdrop-blur-md">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                Total
+              </p>
+              <p className="font-mono text-lg font-black text-stone-900 dark:text-white tabular-nums leading-tight">
+                ₹{(subtotal / 100).toFixed(0)}
+              </p>
+            </div>
+
+            {user ? (
+              <Link
+                href="/checkout"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-7 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
+              >
+                <span>Checkout</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            ) : (
+              <Link
+                href="/login?redirect=/checkout"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>Sign In</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       <Footer />
     </>
   );

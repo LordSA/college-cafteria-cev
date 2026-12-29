@@ -7,15 +7,14 @@ import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import { DishCartControl } from '../../components/DishCartControl';
+import { DishDetailSheet, type DishSheetItem } from '../../components/DishDetailSheet';
 import {
   Utensils,
   AlertCircle,
-  Loader2,
   Filter,
   CheckCircle2,
   XCircle,
-  Plus,
-  Minus,
   ShoppingBag,
   ArrowRight,
   X,
@@ -60,6 +59,7 @@ export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [selectedDish, setSelectedDish] = useState<DishSheetItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -224,15 +224,15 @@ export default function MenuPage() {
     <>
       <Header />
 
-      <div className="md:hidden">
-        <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15">
+      <div className="md:hidden sticky top-0 z-30 bg-[#fafaf9]/95 dark:bg-[#0d0e12]/95 backdrop-blur-md border-b border-stone-200/70 dark:border-white/[0.06] shadow-[0_6px_20px_-10px_rgba(0,0,0,0.08)]">
+        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-orange-100">
-                Cafteria CEV
+                Cafeteria CEV
               </span>
-              <h1 className="text-2xl font-black tracking-tight text-white">
-                Today's Menu
+              <h1 className="text-xl font-black tracking-tight text-white">
+                Today&apos;s Menu
               </h1>
             </div>
             {selectedCategory !== 'all' && (
@@ -247,7 +247,7 @@ export default function MenuPage() {
             )}
           </div>
 
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-full bg-white dark:bg-[#161822]/90 dark:border dark:border-white/10 px-4 py-2.5 text-stone-800 dark:text-white shadow-xl shadow-black/5 dark:shadow-black/40">
+          <div className="mt-3.5 flex items-center justify-between gap-3 rounded-full bg-white dark:bg-[#161822]/95 dark:border dark:border-white/10 px-4 py-2.5 text-stone-800 dark:text-white shadow-xl shadow-black/5 dark:shadow-black/40">
             <div className="flex flex-1 items-center gap-2.5">
               <Search className="h-4 w-4 text-[#ff5e3a] flex-shrink-0" />
               <input
@@ -276,6 +276,36 @@ export default function MenuPage() {
             </button>
           </div>
         </header>
+
+        {categories.length > 0 && (
+          <div className="flex items-center gap-2 overflow-x-auto px-4 py-2.5 no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('all')}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
+                selectedCategory === 'all'
+                  ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm shadow-orange-500/20'
+                  : 'bg-white dark:bg-[#161822] text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-white/10'
+              }`}
+            >
+              All
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(selectedCategory === cat.id ? 'all' : cat.id)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
+                  selectedCategory === cat.id
+                    ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm shadow-orange-500/20'
+                    : 'bg-white dark:bg-[#161822] text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-white/10'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <main className="flex-1 py-6 px-4 sm:px-6 lg:px-8 pb-44 md:pb-16">
@@ -372,9 +402,22 @@ export default function MenuPage() {
           )}
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-stone-400 gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-[#ff5e3a]" />
-              <p className="text-xs font-medium">Loading menu catalog...</p>
+            <div className="flex flex-col gap-3.5">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <div
+                  key={n}
+                  className="flex items-center justify-between gap-4 rounded-3xl border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 animate-pulse"
+                >
+                  <div className="flex items-center gap-3.5 flex-1">
+                    <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3.5 w-2/3 rounded bg-stone-200 dark:bg-white/10" />
+                      <div className="h-3 w-1/3 rounded bg-stone-100 dark:bg-white/5" />
+                    </div>
+                  </div>
+                  <div className="h-11 w-11 rounded-full bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+                </div>
+              ))}
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822]/60 p-12 text-center">
@@ -404,10 +447,11 @@ export default function MenuPage() {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 sm:p-4 shadow-xs hover:border-orange-200 dark:hover:border-orange-500/40 transition"
+                    onClick={() => setSelectedDish(item)}
+                    className="flex items-center justify-between gap-3.5 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 sm:p-4 shadow-xs hover:border-orange-200 dark:hover:border-orange-500/40 transition cursor-pointer"
                   >
-                    <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-                      <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-xl bg-stone-100 dark:bg-white/5 overflow-hidden flex-shrink-0 flex items-center justify-center border border-stone-100 dark:border-white/5">
+                    <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                      <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-stone-100 dark:bg-white/5 overflow-hidden flex-shrink-0 flex items-center justify-center border border-stone-100 dark:border-white/5">
                         {item.image_url ? (
                           <img
                             src={item.image_url}
@@ -426,7 +470,7 @@ export default function MenuPage() {
                             {item.name}
                           </h3>
                           {item.category_name && (
-                            <span className="rounded-md bg-stone-100 dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-stone-600 dark:text-stone-300">
+                            <span className="rounded-full bg-stone-100 dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-stone-600 dark:text-stone-300">
                               {item.category_name}
                             </span>
                           )}
@@ -438,7 +482,11 @@ export default function MenuPage() {
                           </p>
                         )}
 
-                        <div className="mt-1 flex items-center gap-2 flex-wrap">
+                        <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-sm sm:text-base font-extrabold text-stone-900 dark:text-white tabular-nums">
+                            ₹{(item.price / 100).toFixed(0)}
+                          </span>
+
                           <span
                             className={`inline-flex items-center gap-1 text-[11px] font-semibold ${isAvailable ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                               }`}
@@ -475,58 +523,17 @@ export default function MenuPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4 flex-shrink-0">
-                      <span className="font-mono text-sm sm:text-base font-extrabold text-stone-900 dark:text-white tabular-nums">
-                        ₹{(item.price / 100).toFixed(2)}
-                      </span>
-
-                      {isAvailable ? (
-                        inCartQuantity > 0 ? (
-                          <div className="flex items-center gap-1.5 rounded-xl border border-orange-200 dark:border-orange-500/30 bg-orange-50 dark:bg-orange-950/40 px-2 py-1 shadow-xs">
-                            <button
-                              type="button"
-                              onClick={() => handleUpdateQty(item.id, inCartQuantity - 1)}
-                              className="flex h-6 w-6 items-center justify-center rounded-lg bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition shadow-xs"
-                              title="Decrease"
-                            >
-                              <Minus className="h-3 w-3" />
-                            </button>
-                            <span className="min-w-[18px] text-center font-mono text-xs font-bold text-orange-950 dark:text-orange-200">
-                              {inCartQuantity}
-                            </span>
-                            <button
-                              type="button"
-                              disabled={cannotIncrement}
-                              onClick={() => {
-                                if (!cannotIncrement) {
-                                  handleUpdateQty(item.id, inCartQuantity + 1);
-                                }
-                              }}
-                              className={`flex h-6 w-6 items-center justify-center rounded-lg transition shadow-xs ${cannotIncrement ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60' : 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white hover:opacity-95'}`}
-                              title={cannotIncrement ? 'Max stock reached' : 'Increase'}
-                            >
-                              <Plus className="h-3 w-3" />
-                            </button>
-                          </div>
-                        ) : isOutOfStock ? (
-                          <span className="rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                            Stock Out
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleAddToCart(item)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-orange-500/20 hover:opacity-95 transition active:scale-95"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                            <span>Add</span>
-                          </button>
-                        )
-                      ) : (
-                        <span className="rounded-lg bg-stone-100 dark:bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-stone-500 dark:text-stone-300">
-                          Unavailable
-                        </span>
-                      )}
+                    <div className="flex-shrink-0">
+                      <DishCartControl
+                        quantity={inCartQuantity}
+                        isAvailable={item.is_available}
+                        isOutOfStock={isOutOfStock}
+                        cannotIncrement={cannotIncrement}
+                        soldOutLabel={item.is_available ? 'Stock Out' : 'Unavailable'}
+                        onAdd={() => handleAddToCart(item)}
+                        onDecrement={() => handleUpdateQty(item.id, inCartQuantity - 1)}
+                        onIncrement={() => handleUpdateQty(item.id, inCartQuantity + 1)}
+                      />
                     </div>
                   </div>
                 );
@@ -622,6 +629,14 @@ export default function MenuPage() {
           </div>
         </div>
       )}
+
+      <DishDetailSheet
+        item={selectedDish}
+        inCartQty={selectedDish ? (cartQuantityMap.get(selectedDish.id) || 0) : 0}
+        onClose={() => setSelectedDish(null)}
+        onAdd={(item) => handleAddToCart(item as MenuItem)}
+        onUpdateQty={(id, qty) => handleUpdateQty(id, qty)}
+      />
 
       <Footer />
     </>

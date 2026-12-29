@@ -1,0 +1,152 @@
+'use client';
+
+import type { MouseEvent } from 'react';
+import { Plus, Minus } from 'lucide-react';
+
+interface DishCartControlProps {
+  quantity: number;
+  isAvailable: boolean;
+  isOutOfStock: boolean;
+  cannotIncrement: boolean;
+  onAdd: () => void;
+  onDecrement: () => void;
+  onIncrement: () => void;
+  variant?: 'default' | 'overlay';
+  soldOutLabel?: string;
+}
+
+export function DishCartControl({
+  quantity,
+  isAvailable,
+  isOutOfStock,
+  cannotIncrement,
+  onAdd,
+  onDecrement,
+  onIncrement,
+  variant = 'default',
+  soldOutLabel = 'Stock Out',
+}: DishCartControlProps) {
+  const stop = (e: MouseEvent) => {
+    e.stopPropagation();
+  };
+
+  if (!isAvailable || isOutOfStock) {
+    if (quantity > 0) {
+      return (
+        <div
+          onClick={stop}
+          className={`flex items-center gap-2 rounded-full px-1.5 py-1 shadow-xs ${
+            variant === 'overlay'
+              ? 'border border-white/25 bg-black/55 backdrop-blur-md'
+              : 'border border-orange-200 dark:border-orange-500/30 bg-[#fff1ea] dark:bg-orange-950/40'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={onDecrement}
+            aria-label="Decrease quantity"
+            className={`flex h-8 w-8 items-center justify-center rounded-full active:scale-90 transition shadow-xs ${
+              variant === 'overlay'
+                ? 'bg-white/20 text-white hover:bg-white/30'
+                : 'bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10'
+            }`}
+          >
+            <Minus className="h-3.5 w-3.5" />
+          </button>
+          <span
+            className={`min-w-[20px] text-center font-mono text-xs font-bold tabular-nums ${
+              variant === 'overlay' ? 'text-white' : 'text-orange-950 dark:text-orange-200'
+            }`}
+          >
+            {quantity}
+          </span>
+          <button
+            type="button"
+            disabled
+            aria-label="Max stock reached"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-50"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      );
+    }
+
+    return variant === 'overlay' ? (
+      <span className="rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-3.5 py-2 text-xs font-semibold text-white/85">
+        {soldOutLabel}
+      </span>
+    ) : (
+      <span className="inline-flex items-center rounded-full border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2 text-[11px] font-bold text-rose-600 dark:text-rose-400">
+        {soldOutLabel}
+      </span>
+    );
+  }
+
+  if (quantity > 0) {
+    return (
+      <div
+        onClick={stop}
+        className={`flex items-center gap-2 rounded-full px-1.5 py-1 shadow-xs ${
+          variant === 'overlay'
+            ? 'border border-white/25 bg-black/55 backdrop-blur-md'
+            : 'border border-orange-200 dark:border-orange-500/30 bg-[#fff1ea] dark:bg-orange-950/40'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={onDecrement}
+          aria-label="Decrease quantity"
+          className={`flex h-8 w-8 items-center justify-center rounded-full active:scale-90 transition shadow-xs ${
+            variant === 'overlay'
+              ? 'bg-white/20 text-white hover:bg-white/30'
+              : 'bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10'
+          }`}
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </button>
+        <span
+          className={`min-w-[20px] text-center font-mono text-xs font-bold tabular-nums ${
+            variant === 'overlay' ? 'text-white' : 'text-orange-950 dark:text-orange-200'
+          }`}
+        >
+          {quantity}
+        </span>
+        <button
+          type="button"
+          disabled={cannotIncrement}
+          onClick={() => {
+            if (!cannotIncrement) {
+              onIncrement();
+            }
+          }}
+          aria-label={cannotIncrement ? 'Max stock reached' : 'Increase quantity'}
+          title={cannotIncrement ? 'Max stock reached' : 'Increase'}
+          className={`flex h-8 w-8 items-center justify-center rounded-full active:scale-90 transition ${
+            cannotIncrement
+              ? variant === 'overlay'
+                ? 'bg-white/10 text-white/35 cursor-not-allowed'
+                : 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60'
+              : 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-xs hover:opacity-90'
+          }`}
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onAdd();
+      }}
+      aria-label="Add to cart"
+      className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-90"
+    >
+      <Plus className="h-5 w-5 stroke-[2.5]" />
+    </button>
+  );
+}

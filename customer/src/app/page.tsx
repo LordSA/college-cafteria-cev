@@ -15,12 +15,9 @@ import {
   Pizza,
   Apple,
   Cookie,
-  Plus,
-  Minus,
   ChevronRight,
   ChevronDown,
   Flame,
-  Loader2,
   AlertCircle,
   Grid,
   ShoppingBag,
@@ -34,6 +31,8 @@ import { Navbar } from '../components/Navbar';
 import { SidebarDrawer } from '../components/SidebarDrawer';
 import { Footer } from '../components/Footer';
 import { WelcomeLanding } from '../components/WelcomeLanding';
+import { DishCartControl } from '../components/DishCartControl';
+import { DishDetailSheet, type DishSheetItem } from '../components/DishDetailSheet';
 
 interface ApiCategory {
   id: string;
@@ -115,6 +114,7 @@ export default function CustomerHomePage() {
   const [menuItems, setMenuItems] = useState<ApiMenuItem[]>([]);
   const [itemClicks, setItemClicks] = useState<Record<string, number>>({});
   const [userPurchases, setUserPurchases] = useState<Record<string, number>>({});
+  const [selectedDish, setSelectedDish] = useState<DishSheetItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -354,14 +354,14 @@ export default function CustomerHomePage() {
         <Navbar />
       </div>
 
-      <div className="md:hidden">
-        <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15">
+      <div className="md:hidden sticky top-0 z-30 bg-[#fafaf9]/95 dark:bg-[#0d0e12]/95 backdrop-blur-md border-b border-stone-200/70 dark:border-white/[0.06] shadow-[0_6px_20px_-10px_rgba(0,0,0,0.08)] transition-colors duration-200">
+        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl pt-1.5 font-black tracking-tight text-white">
+              <h1 className="text-xl pt-0.5 font-black tracking-tight text-white">
                 Hi {displayName}
               </h1>
-              <div className="mt-1 flex items-center gap-1.5 text-xs font-bold text-orange-100">
+              <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-orange-100">
                 <span>What are you having today?</span>
               </div>
             </div>
@@ -378,9 +378,9 @@ export default function CustomerHomePage() {
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-3 rounded-full bg-white dark:bg-[#161822]/90 dark:border dark:border-white/10 px-4 py-3 text-stone-800 dark:text-white shadow-xl shadow-black/5 dark:shadow-black/40">
-            <div className="flex flex-1 items-center gap-3">
-              <Search className="h-5 w-5 text-[#ff5e3a]" />
+          <div className="mt-3.5 flex items-center justify-between gap-3 rounded-full bg-white dark:bg-[#161822]/95 dark:border dark:border-white/10 px-4 py-2.5 text-stone-800 dark:text-white shadow-xl shadow-black/5 dark:shadow-black/40">
+            <div className="flex flex-1 items-center gap-2.5">
+              <Search className="h-4 w-4 text-[#ff5e3a] flex-shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
@@ -412,6 +412,52 @@ export default function CustomerHomePage() {
             </button>
           </div>
         </header>
+
+        {!isSearching && (
+          <div className="flex items-center gap-3.5 overflow-x-auto px-4 py-2.5 no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('all')}
+              className="flex flex-col items-center gap-1 flex-shrink-0 group focus:outline-none"
+            >
+              <div className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-90 ${selectedCategory === 'all'
+                ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
+                : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10'
+                }`}>
+                <Grid className="h-5 w-5" />
+              </div>
+              <span className={`text-[11px] font-semibold transition-colors ${selectedCategory === 'all' ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400'
+                }`}>
+                All
+              </span>
+            </button>
+
+            {categories.map((cat) => {
+              const IconComp = getCategoryIcon(cat.name);
+              const isSelected = selectedCategory === cat.id;
+
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(isSelected ? 'all' : cat.id)}
+                  className="flex flex-col items-center gap-1 flex-shrink-0 group focus:outline-none"
+                >
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-90 ${isSelected
+                    ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
+                    : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10'
+                    }`}>
+                    <IconComp className="h-5 w-5" />
+                  </div>
+                  <span className={`text-[11px] font-semibold transition-colors ${isSelected ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400'
+                    }`}>
+                    {cat.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="hidden md:block py-6 bg-gradient-to-b from-orange-50/70 via-stone-50/40 to-[#fafaf9] dark:from-[#14161f] dark:via-[#0e1017] dark:to-[#0d0e12]">
@@ -604,7 +650,10 @@ export default function CustomerHomePage() {
                   return (
                     <div
                       key={product.id}
-                      onClick={() => recordItemClick(product.id)}
+                      onClick={() => {
+                        recordItemClick(product.id);
+                        setSelectedDish(product);
+                      }}
                       className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-stone-50/70 dark:hover:bg-white/[0.02] transition cursor-pointer"
                     >
                       <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
@@ -646,60 +695,15 @@ export default function CustomerHomePage() {
                       </div>
 
                       <div className="flex-shrink-0">
-                        {inCartQty > 0 ? (
-                          <div
-                            onClick={(e) => e.stopPropagation()}
-                            className="flex items-center gap-2 rounded-xl border border-orange-200 dark:border-orange-500/30 bg-orange-50 dark:bg-orange-950/40 px-2 py-1 shadow-xs"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => handleUpdateQty(product.id, inCartQty - 1)}
-                              className="flex h-7 w-7 items-center justify-center rounded-lg bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10 shadow-xs active:scale-95 transition"
-                            >
-                              <Minus className="h-3.5 w-3.5" />
-                            </button>
-                            <span className="min-w-[18px] text-center font-mono text-xs font-bold text-orange-950 dark:text-orange-200">
-                              {inCartQty}
-                            </span>
-                            <button
-                              type="button"
-                              disabled={cannotIncrement}
-                              onClick={() => {
-                                if (!cannotIncrement) {
-                                  handleUpdateQty(product.id, inCartQty + 1);
-                                }
-                              }}
-                              className={`flex h-7 w-7 items-center justify-center rounded-lg active:scale-95 transition ${cannotIncrement ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs hover:opacity-90'}`}
-                              title={cannotIncrement ? 'Max stock reached' : 'Increase'}
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        ) : isOutOfStock ? (
-                          <span className="inline-flex items-center rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400">
-                            Stock Out
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAddToCart({
-                                id: product.id,
-                                name: product.name,
-                                price: product.price,
-                                imageUrl: product.image_url,
-                                categoryName: product.category_name,
-                                trackInventory: product.track_inventory,
-                                stockQuantity: product.stock_quantity,
-                                other_locked_quantity: product.other_locked_quantity,
-                              });
-                            }}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition active:scale-95"
-                          >
-                            <Plus className="h-4 w-4" />
-                          </button>
-                        )}
+                        <DishCartControl
+                          quantity={inCartQty}
+                          isAvailable={product.is_available}
+                          isOutOfStock={isOutOfStock}
+                          cannotIncrement={cannotIncrement}
+                          onAdd={() => handleAddToCart(product)}
+                          onDecrement={() => handleUpdateQty(product.id, inCartQty - 1)}
+                          onIncrement={() => handleUpdateQty(product.id, inCartQty + 1)}
+                        />
                       </div>
                     </div>
                   );
@@ -709,8 +713,8 @@ export default function CustomerHomePage() {
           </section>
         ) : (
           <>
-            <section className="mt-6">
-              <div className="mt-2 flex items-center gap-4 overflow-x-auto py-4 px-3 -mx-3 scrollbar-none">
+            <section className="hidden md:block md:sticky md:top-[64px] md:z-20 bg-[#fafaf9]/95 dark:bg-[#0d0e12]/95 backdrop-blur-md py-3 -mx-4 px-4 sm:-mx-6 sm:px-6 border-b border-stone-200/60 dark:border-white/[0.06]">
+              <div className="flex items-center gap-4 overflow-x-auto py-1 no-scrollbar">
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('all')}
@@ -756,9 +760,24 @@ export default function CustomerHomePage() {
             </section>
 
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-20 text-stone-400 gap-3">
-                <Loader2 className="h-8 w-8 animate-spin text-[#ff5e3a]" />
-                <p className="text-xs font-semibold">Loading...</p>
+              <div className="mt-6 space-y-6">
+                <div className="flex gap-4 overflow-hidden">
+                  {[1, 2].map((n) => (
+                    <div key={n} className="w-72 h-64 flex-shrink-0 rounded-3xl bg-stone-200/70 dark:bg-white/[0.06] animate-pulse" />
+                  ))}
+                </div>
+                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div key={n} className="h-28 rounded-3xl bg-white dark:bg-[#161822] border border-stone-200/70 dark:border-white/10 p-3 flex items-center gap-3 animate-pulse">
+                      <div className="h-20 w-20 rounded-2xl bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-3.5 w-2/3 rounded bg-stone-200 dark:bg-white/10" />
+                        <div className="h-3 w-1/3 rounded bg-stone-100 dark:bg-white/5" />
+                      </div>
+                      <div className="h-11 w-11 rounded-full bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : menuItems.length === 0 ? (
               <section className="mt-12 rounded-3xl border border-dashed border-stone-300 dark:border-white/10 bg-white dark:bg-[#161822]/60 p-12 text-center">
@@ -806,7 +825,10 @@ export default function CustomerHomePage() {
                         return (
                           <div
                             key={product.id}
-                            onClick={() => recordItemClick(product.id)}
+                            onClick={() => {
+                              recordItemClick(product.id);
+                              setSelectedDish(product);
+                            }}
                             className="group relative w-72 sm:w-auto h-64 sm:h-72 flex-shrink-0 overflow-hidden rounded-3xl border border-stone-200/80 dark:border-white/10 bg-[#1a1817] shadow-sm hover:shadow-lg hover:border-[#ff5e3a] transition-all flex flex-col justify-between p-4 cursor-pointer"
                           >
                             {product.image_url ? (
@@ -862,60 +884,17 @@ export default function CustomerHomePage() {
                                   ₹{(product.price / 100).toFixed(0)}
                                 </span>
 
-                                {inCartQty > 0 ? (
-                                  <div
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="flex items-center gap-2 rounded-full  border border-white/25 bg-black/55 backdrop-blur-md px-2 py-1 shadow-xs"
-                                  >
-                                    <button
-                                      type="button"
-                                      onClick={() => handleUpdateQty(product.id, inCartQty - 1)}
-                                      className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 active:scale-95 transition"
-                                    >
-                                      <Minus className="h-4 w-4" />
-                                    </button>
-                                    <span className="min-w-[16px] text-center font-mono text-xs font-bold text-white">
-                                      {inCartQty}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      disabled={cannotIncrement}
-                                      onClick={() => {
-                                        if (!cannotIncrement) {
-                                          handleUpdateQty(product.id, inCartQty + 1);
-                                        }
-                                      }}
-                                      className={`flex h-6 w-6 items-center justify-center rounded-full active:scale-95 transition ${cannotIncrement ? 'bg-white/10 text-white/35 cursor-not-allowed' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs hover:opacity-90'}`}
-                                      title={cannotIncrement ? 'Max stock reached' : 'Increase'}
-                                    >
-                                      <Plus className="h-4 w-4" />
-                                    </button>
-                                  </div>
-                                ) : isOutOfStock ? (
-                                  <span className="rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/80">
-                                    Sold Out
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleAddToCart({
-                                        id: product.id,
-                                        name: product.name,
-                                        price: product.price,
-                                        imageUrl: product.image_url,
-                                        categoryName: product.category_name,
-                                        trackInventory: product.track_inventory,
-                                        stockQuantity: product.stock_quantity,
-                                        other_locked_quantity: product.other_locked_quantity,
-                                      });
-                                    }}
-                                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95"
-                                  >
-                                    <Plus className="h-4 w-4" />
-                                  </button>
-                                )}
+                                <DishCartControl
+                                  variant="overlay"
+                                  soldOutLabel="Sold Out"
+                                  quantity={inCartQty}
+                                  isAvailable={product.is_available}
+                                  isOutOfStock={isOutOfStock}
+                                  cannotIncrement={cannotIncrement}
+                                  onAdd={() => handleAddToCart(product)}
+                                  onDecrement={() => handleUpdateQty(product.id, inCartQty - 1)}
+                                  onIncrement={() => handleUpdateQty(product.id, inCartQty + 1)}
+                                />
                               </div>
                             </div>
                           </div>
@@ -943,130 +922,73 @@ export default function CustomerHomePage() {
                       No dishes available in this category.
                     </div>
                   ) : (
-                    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                       {filteredProducts.map((product) => {
                         const inCartQty = cartQuantityMap.get(product.id) || 0;
+                        const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
+                        const maxStock = isTracked ? Math.max(0, (product.stock_quantity ?? 0) - (product.other_locked_quantity ?? 0)) : 999;
+                        const isOutOfStock = !product.is_available || (isTracked && maxStock <= 0);
+                        const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
 
                         return (
                           <div
                             key={product.id}
-                            onClick={() => recordItemClick(product.id)}
-                            className="flex gap-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-3 shadow-xs hover:shadow-md dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] transition cursor-pointer"
+                            onClick={() => {
+                              recordItemClick(product.id);
+                              setSelectedDish(product);
+                            }}
+                            className="flex items-center justify-between gap-3.5 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 shadow-xs hover:shadow-md hover:border-orange-200 dark:hover:border-orange-500/30 transition cursor-pointer"
                           >
-                            <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0 overflow-hidden rounded-xl bg-stone-100 dark:bg-white/5 flex items-center justify-center">
-                              {product.image_url ? (
-                                <img
-                                  src={product.image_url}
-                                  alt={product.name}
-                                  className="h-full w-full object-cover"
-                                  loading="lazy"
-                                />
-                              ) : (
-                                <UtensilsCrossed className="h-6 w-6 text-stone-300 dark:text-stone-600" />
-                              )}
-                            </div>
+                            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                              <div className="relative h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 overflow-hidden rounded-2xl bg-stone-100 dark:bg-white/5 flex items-center justify-center border border-stone-100 dark:border-white/5">
+                                {product.image_url ? (
+                                  <img
+                                    src={product.image_url}
+                                    alt={product.name}
+                                    className="h-full w-full object-cover"
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <UtensilsCrossed className="h-6 w-6 text-stone-300 dark:text-stone-600" />
+                                )}
+                              </div>
 
-                            <div className="flex flex-1 flex-col justify-between">
-                              <div>
+                              <div className="min-w-0 flex-1">
                                 {(product.category_name || (Boolean(product.track_inventory) && product.stock_quantity !== undefined)) && (
-                                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
-                                    {product.category_name ? (
-                                      <span className="text-[10px] font-bold text-[#ff5e3a] uppercase tracking-wider">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    {product.category_name && (
+                                      <span className="text-[10px] font-bold text-[#ff5e3a] uppercase tracking-wider truncate">
                                         {product.category_name}
                                       </span>
-                                    ) : <span />}
+                                    )}
                                     {Boolean(product.track_inventory) &&
                                       renderStockBalancePill(product.stock_quantity, inCartQty, true, product.other_locked_quantity ?? 0)}
                                   </div>
                                 )}
-                                <h3 className="mt-0.5 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 line-clamp-1">
+                                <h3 className="mt-0.5 text-sm font-bold text-stone-900 dark:text-stone-100 line-clamp-1">
                                   {product.name}
                                 </h3>
                                 {product.description && (
-                                  <p className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400 line-clamp-2">
+                                  <p className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400 line-clamp-1">
                                     {product.description}
                                   </p>
                                 )}
-                              </div>
-
-                              <div className="mt-2 flex items-center justify-between pt-2 border-t border-stone-100 dark:border-white/10">
-                                <span className="font-mono text-sm font-black text-stone-900 dark:text-white tabular-nums">
+                                <p className="mt-1.5 font-mono text-sm font-black text-stone-900 dark:text-white tabular-nums">
                                   ₹{(product.price / 100).toFixed(0)}
-                                </span>
-
-                                {(() => {
-                                  const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
-                                  const maxStock = isTracked ? Math.max(0, (product.stock_quantity ?? 0) - (product.other_locked_quantity ?? 0)) : 999;
-                                  const isOutOfStock = isTracked && maxStock <= 0;
-                                  const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
-
-                                  if (inCartQty > 0) {
-                                    return (
-                                      <div
-                                        onClick={(e) => e.stopPropagation()}
-                                        className="flex items-center gap-1.5 rounded-lg border border-orange-200 dark:border-orange-500/30 bg-orange-50 dark:bg-orange-950/40 px-1.5 py-0.5 shadow-xs"
-                                      >
-                                        <button
-                                          type="button"
-                                          onClick={() => handleUpdateQty(product.id, inCartQty - 1)}
-                                          className="flex h-5 w-5 items-center justify-center rounded-md bg-white dark:bg-[#202230] text-stone-700 dark:text-white shadow-xs"
-                                        >
-                                          <Minus className="h-2.5 w-2.5" />
-                                        </button>
-                                        <span className="min-w-[14px] text-center font-mono text-xs font-bold text-orange-950 dark:text-orange-200">
-                                          {inCartQty}
-                                        </span>
-                                        <button
-                                          type="button"
-                                          disabled={cannotIncrement}
-                                          onClick={() => {
-                                            if (!cannotIncrement) {
-                                              handleUpdateQty(product.id, inCartQty + 1);
-                                            }
-                                          }}
-                                          className={`flex h-5 w-5 items-center justify-center rounded-md shadow-xs ${cannotIncrement
-                                            ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed opacity-60'
-                                            : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white'
-                                            }`}
-                                          title={cannotIncrement ? 'Max stock reached' : 'Increase'}
-                                        >
-                                          <Plus className="h-2.5 w-2.5" />
-                                        </button>
-                                      </div>
-                                    );
-                                  }
-
-                                  if (isOutOfStock) {
-                                    return (
-                                      <span className="rounded-lg bg-stone-100 dark:bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-stone-400 dark:text-stone-500">
-                                        Sold Out
-                                      </span>
-                                    );
-                                  }
-
-                                  return (
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleAddToCart({
-                                          id: product.id,
-                                          name: product.name,
-                                          price: product.price,
-                                          imageUrl: product.image_url,
-                                          categoryName: product.category_name,
-                                          trackInventory: product.track_inventory,
-                                          stockQuantity: product.stock_quantity,
-                                        });
-                                      }}
-                                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-3 py-1 text-xs font-bold text-white shadow-sm hover:opacity-90 transition active:scale-95"
-                                    >
-                                      <Plus className="h-3 w-3" />
-                                      <span>Add</span>
-                                    </button>
-                                  );
-                                })()}
+                                </p>
                               </div>
+                            </div>
+
+                            <div className="flex-shrink-0">
+                              <DishCartControl
+                                quantity={inCartQty}
+                                isAvailable={product.is_available}
+                                isOutOfStock={isOutOfStock}
+                                cannotIncrement={cannotIncrement}
+                                onAdd={() => handleAddToCart(product)}
+                                onDecrement={() => handleUpdateQty(product.id, inCartQty - 1)}
+                                onIncrement={() => handleUpdateQty(product.id, inCartQty + 1)}
+                              />
                             </div>
                           </div>
                         );
@@ -1174,6 +1096,14 @@ export default function CustomerHomePage() {
           </div>
         </div>
       )}
+
+      <DishDetailSheet
+        item={selectedDish}
+        inCartQty={selectedDish ? (cartQuantityMap.get(selectedDish.id) || 0) : 0}
+        onClose={() => setSelectedDish(null)}
+        onAdd={(item) => handleAddToCart(item)}
+        onUpdateQty={(id, qty) => handleUpdateQty(id, qty)}
+      />
 
       <Footer />
     </div>

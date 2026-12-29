@@ -306,7 +306,7 @@ export default function OrderTrackerPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12">
+      <main className="flex-1 pb-28 md:pb-12 px-4 sm:px-6 lg:px-8 pt-[calc(2rem+var(--tauri-safe-top,0px))] md:py-10">
         <div className="mx-auto max-w-2xl">
           <Suspense
             fallback={

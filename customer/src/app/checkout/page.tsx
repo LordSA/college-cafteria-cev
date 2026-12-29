@@ -11,13 +11,16 @@ import {
   ArrowLeft,
   AlertCircle,
   Loader2,
-  User,
   AlertTriangle,
   CreditCard,
   Building2,
   ExternalLink,
   RefreshCw,
   Wallet,
+  Clock,
+  Plus,
+  Minus,
+  Utensils,
 } from 'lucide-react';
 
 import { loadRazorpayScript } from '../../lib/razorpay';
@@ -46,7 +49,13 @@ interface PendingWebCheckoutOrder {
 export default function CheckoutPage() {
   const router = useRouter();
   const { user, profile, loading: authLoading, session } = useAuth();
-  const { items, clearCart, subtotal, itemCount, sessionId, pauseTimer, resumeTimer } = useCart();
+  const { items, clearCart, updateQuantity, subtotal, itemCount, remainingSeconds, isTimerPaused, sessionId, pauseTimer, resumeTimer } = useCart();
+
+  const formatTimer = (totalSeconds: number) => {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -738,22 +747,54 @@ export default function CheckoutPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 py-8 px-4 sm:px-6 lg:px-8 bg-stone-50/50 dark:bg-[#0d0e12] pb-28 md:pb-12 transition-colors duration-200">
-        <div className="mx-auto max-w-2xl space-y-6">
-          <div className="border-b border-stone-200 dark:border-white/10 pb-5">
+
+      <div className="md:hidden sticky top-0 z-30">
+        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
+          <div className="flex items-center gap-3">
             <Link
               href="/cart"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-[#ff5e3a] transition mb-2"
+              aria-label="Back to cart"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-xs hover:bg-white transition active:scale-90"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Cart</span>
+              <ArrowLeft className="h-4 w-4" />
             </Link>
-            <h1 className="text-2xl font-black tracking-tight text-stone-900 dark:text-white">
-              Review & Place Order
-            </h1>
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              Please verify your meal selection, payment method and pickup details
-            </p>
+            <div>
+              <h1 className="text-xl font-black tracking-tight text-white">
+                Checkout
+              </h1>
+              <p className="text-[11px] font-medium text-orange-100">
+                {profile?.display_name || user?.email?.split('@')[0]} &bull; {itemCount} {itemCount === 1 ? 'item' : 'items'}
+              </p>
+            </div>
+          </div>
+        </header>
+      </div>
+
+      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] py-5 px-4 sm:px-6 lg:px-8 pb-32 md:pb-12 transition-colors duration-200">
+        <div className="mx-auto max-w-2xl space-y-4">
+          <div className="hidden md:block">
+            <div className="rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/cart"
+                  aria-label="Back to cart"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-xs hover:bg-white transition"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Link>
+                <div>
+                  <h1 className="text-2xl font-black tracking-tight text-white">
+                    Checkout
+                  </h1>
+                  <p className="text-xs text-orange-100">
+                    Collecting as {profile?.display_name || user?.email?.split('@')[0]} &bull; {user?.email}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white">
+                {itemCount} {itemCount === 1 ? 'item' : 'items'}
+              </span>
+            </div>
           </div>
 
           {error && (
@@ -768,80 +809,119 @@ export default function CheckoutPage() {
               <AlertTriangle className="h-4 w-4 flex-shrink-0 text-amber-600 mt-0.5" />
               <div>
                 <span className="font-bold">Some items became unavailable: </span>
-                <span>{unavailableItems.join(', ')}. Please return to cart and remove them.</span>
+                <span>{unavailableItems.join(', ')}. Please update your items below.</span>
               </div>
             </div>
           )}
 
-          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white/85 dark:bg-[#161820]/80 backdrop-blur-xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 border-b border-stone-100 dark:border-white/10 pb-3">
-              <User className="h-4 w-4 text-[#ff5e3a]" />
-              <h2 className="text-sm font-bold text-stone-900 dark:text-white">Pickup Customer Details</h2>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 text-xs">
-              <div>
-                <span className="text-stone-400 dark:text-stone-400 font-medium">Customer Name</span>
-                <p className="font-bold text-stone-900 dark:text-white mt-0.5">
-                  {profile?.display_name || user?.user_metadata?.full_name || user?.email?.split('@')[0]}
-                </p>
-              </div>
-
-              <div>
-                <span className="text-stone-400 dark:text-stone-400 font-medium">Contact Email</span>
-                <p className="font-bold text-stone-900 dark:text-white mt-0.5">{user?.email}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white/85 dark:bg-[#161820]/80 backdrop-blur-xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-stone-100 dark:border-white/10 pb-3">
-              <h2 className="text-sm font-bold text-stone-900 dark:text-white">Order Summary</h2>
-              <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">{itemCount} items</span>
-            </div>
-
-            <div className="divide-y divide-stone-100 dark:divide-white/10">
-              {items.map((item) => (
-                <div key={item.id} className="py-2.5 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-stone-900 dark:text-white">{item.quantity}x</span>
-                    <span className="text-stone-700 dark:text-stone-200">{item.name}</span>
-                  </div>
-                  <span className="font-mono font-bold text-stone-900 dark:text-white">
-                    ₹{((item.price * item.quantity) / 100).toFixed(2)}
+          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-xs overflow-hidden">
+            {remainingSeconds > 0 && (
+              <div className="flex items-center justify-between gap-3 bg-stone-50/80 dark:bg-white/[0.03] px-4 py-3 border-b border-stone-100 dark:border-white/10 text-xs">
+                <div className="flex items-center gap-2 text-stone-600 dark:text-stone-300 font-medium">
+                  <Clock className="h-4 w-4 text-stone-500 dark:text-stone-400 flex-shrink-0" />
+                  <span>
+                    {isTimerPaused ? 'Timer paused during payment' : 'Held for you, then released'}
                   </span>
                 </div>
-              ))}
-            </div>
-
-            <div className="border-t border-stone-200 dark:border-white/10 pt-3 space-y-1.5">
-              <div className="flex justify-between items-center text-xs text-stone-500 dark:text-stone-400">
-                <span>Subtotal</span>
-                <span className="font-mono">₹{(subtotal / 100).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between items-center text-xs text-stone-500 dark:text-stone-400">
-                <span>Canteen Service Fee</span>
-                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">₹0.00</span>
-              </div>
-              <div className="flex justify-between items-center pt-2 border-t border-dashed border-stone-200 dark:border-white/10">
-                <span className="text-sm font-bold text-stone-900 dark:text-white">Total Payable</span>
-                <span className="font-mono text-xl font-extrabold text-[#ff5e3a] tabular-nums">
-                  ₹{(subtotal / 100).toFixed(2)}
+                <span className="font-mono font-black text-stone-900 dark:text-white tabular-nums">
+                  {formatTimer(remainingSeconds)}
                 </span>
               </div>
+            )}
+
+            <div className="divide-y divide-stone-100 dark:divide-white/10">
+              {items.map((item) => {
+                const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
+                const maxStock = isTracked && item.stock_quantity !== undefined ? item.stock_quantity : 999;
+                const remainingOther = isTracked && item.stock_quantity !== undefined ? Math.max(0, item.stock_quantity - item.quantity) : null;
+                const cannotInc = isTracked && item.quantity >= maxStock;
+
+                return (
+                  <div key={item.id} className="flex items-center justify-between gap-3 p-4">
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-2xl bg-stone-100 dark:bg-white/5 flex items-center justify-center border border-stone-100 dark:border-white/5">
+                        {item.image_url ? (
+                          <img
+                            src={item.image_url}
+                            alt={item.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Utensils className="h-5 w-5 text-stone-300 dark:text-stone-600" />
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-stone-900 dark:text-white truncate">
+                          {item.name}
+                        </h3>
+                        <p className="font-mono text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
+                          <span>₹{(item.price / 100).toFixed(0)}</span>
+                          {remainingOther !== null && remainingOther <= 5 && (
+                            <span className="text-rose-600 dark:text-rose-400 font-sans font-bold">
+                              &bull; {remainingOther} left
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 rounded-full border border-orange-200/70 dark:border-orange-500/25 bg-[#fff1ea] dark:bg-orange-950/40 px-1.5 py-1 shadow-xs flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        className="flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 transition active:scale-90 shadow-xs"
+                        title="Decrease"
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="min-w-[18px] text-center font-mono text-xs font-black text-stone-900 dark:text-orange-100 tabular-nums">
+                        {item.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={cannotInc}
+                        onClick={() => {
+                          if (!cannotInc) {
+                            updateQuantity(item.id, item.quantity + 1);
+                          }
+                        }}
+                        className={`flex h-7 w-7 items-center justify-center rounded-full transition active:scale-90 shadow-xs ${
+                          cannotInc
+                            ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 cursor-not-allowed opacity-60'
+                            : 'bg-white dark:bg-[#202230] text-stone-900 dark:text-white hover:bg-stone-50'
+                        }`}
+                        title={cannotInc ? 'Max stock reached' : 'Increase'}
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white/85 dark:bg-[#161820]/80 backdrop-blur-xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-stone-100 dark:border-white/10 pb-3">
-              <h2 className="text-sm font-bold text-stone-900 dark:text-white">Select Payment Method</h2>
-              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Checkout</span>
+          <Link
+            href="/menu"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] py-3.5 px-5 text-xs font-bold text-stone-800 dark:text-stone-100 shadow-xs hover:border-[#ff5e3a] hover:text-[#ff5e3a] transition active:scale-[0.99]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add more dishes</span>
+          </Link>
+
+          <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between pb-1">
+              <h2 className="text-sm font-bold text-stone-900 dark:text-white">Payment Method</h2>
+              <span className="font-mono text-xs font-bold text-stone-500 dark:text-stone-400 tabular-nums">
+                Service Fee: ₹0
+              </span>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <label
-                className={`relative flex items-start gap-3.5 rounded-2xl border p-4 cursor-pointer transition ${paymentMethod === 'razorpay'
-                  ? 'border-[#ff5e3a] bg-orange-50/50 dark:bg-orange-950/20 ring-1 ring-[#ff5e3a]'
+                className={`relative flex items-center gap-3.5 rounded-2xl border p-3.5 cursor-pointer transition ${paymentMethod === 'razorpay'
+                  ? 'border-[#ff5e3a] bg-orange-50/60 dark:bg-orange-950/20 ring-1 ring-[#ff5e3a]'
                   : 'border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 bg-white dark:bg-white/[0.02]'
                   }`}
               >
@@ -851,24 +931,22 @@ export default function CheckoutPage() {
                   value="razorpay"
                   checked={paymentMethod === 'razorpay'}
                   onChange={() => setPaymentMethod('razorpay')}
-                  className="mt-1 h-4 w-4 text-[#ff5e3a] focus:ring-orange-500"
+                  className="h-4 w-4 text-[#ff5e3a] focus:ring-orange-500"
                 />
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 text-[#ff5e3a]" />
-                      <span className="text-xs font-bold text-stone-900 dark:text-white">Online Payment</span>
-                      <span className="rounded bg-orange-100 dark:bg-orange-950/40 px-1.5 py-0.5 text-[10px] font-bold text-[#ff5e3a]">
-                        Recommended
-                      </span>
-                    </div>
+                <div className="flex flex-1 items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CreditCard className="h-4 w-4 text-[#ff5e3a]" />
+                    <span className="text-xs font-bold text-stone-900 dark:text-white">Online Payment</span>
                   </div>
+                  <span className="rounded-full bg-orange-100 dark:bg-orange-950/40 px-2 py-0.5 text-[10px] font-bold text-[#ff5e3a]">
+                    UPI / Cards
+                  </span>
                 </div>
               </label>
 
               <label
-                className={`relative flex items-start gap-3.5 rounded-2xl border p-4 cursor-pointer transition ${paymentMethod === 'wallet'
-                  ? 'border-[#ff5e3a] bg-orange-50/50 dark:bg-orange-950/20 ring-1 ring-[#ff5e3a]'
+                className={`relative flex items-start gap-3.5 rounded-2xl border p-3.5 cursor-pointer transition ${paymentMethod === 'wallet'
+                  ? 'border-[#ff5e3a] bg-orange-50/60 dark:bg-orange-950/20 ring-1 ring-[#ff5e3a]'
                   : 'border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 bg-white dark:bg-white/[0.02]'
                   }`}
               >
@@ -878,13 +956,13 @@ export default function CheckoutPage() {
                   value="wallet"
                   checked={paymentMethod === 'wallet'}
                   onChange={() => setPaymentMethod('wallet')}
-                  className="mt-1 h-4 w-4 text-[#ff5e3a] focus:ring-orange-500"
+                  className="mt-0.5 h-4 w-4 text-[#ff5e3a] focus:ring-orange-500"
                 />
                 <div className="flex-1">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
                       <Wallet className="h-4 w-4 text-[#ff5e3a]" />
-                      <span className="text-xs font-bold text-stone-900 dark:text-white">Wallet</span>
+                      <span className="text-xs font-bold text-stone-900 dark:text-white">Cafeteria Wallet</span>
                     </div>
                     <span className="font-mono text-xs font-extrabold text-stone-800 dark:text-stone-200 tabular-nums">
                       {loadingWallet ? '...' : `₹${(((walletBalance ?? 0) as number) / 100).toFixed(2)}`}
@@ -892,7 +970,7 @@ export default function CheckoutPage() {
                   </div>
                   {!loadingWallet && walletBalance !== null && walletBalance < subtotal && (
                     <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-rose-600 dark:text-rose-400">
-                      <span>Insufficient wallet balance for ₹{(subtotal / 100).toFixed(2)}.</span>
+                      <span>Insufficient balance for ₹{(subtotal / 100).toFixed(2)}.</span>
                       <Link href="/wallet" className="font-bold text-[#ff5e3a] hover:underline whitespace-nowrap">
                         Recharge Wallet
                       </Link>
@@ -903,7 +981,7 @@ export default function CheckoutPage() {
 
               {isFacultyOrStaff && (
                 <label
-                  className={`relative flex items-start gap-3.5 rounded-2xl border p-4 cursor-pointer transition ${paymentMethod === 'pay_later'
+                  className={`relative flex items-center gap-3.5 rounded-2xl border p-3.5 cursor-pointer transition ${paymentMethod === 'pay_later'
                     ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 ring-1 ring-indigo-500'
                     : 'border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 bg-white dark:bg-white/[0.02]'
                     }`}
@@ -914,28 +992,27 @@ export default function CheckoutPage() {
                     value="pay_later"
                     checked={paymentMethod === 'pay_later'}
                     onChange={() => setPaymentMethod('pay_later')}
-                    className="mt-1 h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
                   />
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Building2 className="h-4 w-4 text-indigo-600" />
-                        <span className="text-xs font-bold text-stone-900 dark:text-white">Pay Later</span>
-                        <span className="rounded bg-indigo-100 dark:bg-indigo-950/40 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:text-indigo-300">
-                          Faculty Credit
-                        </span>
-                      </div>
-                      {pendingPayLater > 0 && (
-                        <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400 tabular-nums">
-                          Pending: ₹{(pendingPayLater / 100).toFixed(2)}
-                        </span>
-                      )}
+                  <div className="flex flex-1 items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Building2 className="h-4 w-4 text-indigo-600" />
+                      <span className="text-xs font-bold text-stone-900 dark:text-white">Pay Later</span>
+                      <span className="rounded-full bg-indigo-100 dark:bg-indigo-950/40 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:text-indigo-300">
+                        Faculty
+                      </span>
                     </div>
+                    {pendingPayLater > 0 && (
+                      <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+                        Due: ₹{(pendingPayLater / 100).toFixed(2)}
+                      </span>
+                    )}
                   </div>
                 </label>
               )}
             </div>
           </div>
+
           {pendingTauriOrder && (
             <div className="rounded-3xl border border-orange-200 dark:border-orange-500/30 bg-orange-50/90 dark:bg-orange-950/30 p-5 space-y-3 shadow-xs">
               <div className="flex items-start gap-3">
@@ -985,6 +1062,19 @@ export default function CheckoutPage() {
               </div>
             </div>
           )}
+        </div>
+      </main>
+
+      <div className="fixed bottom-3 left-3 right-3 z-40 max-w-2xl mx-auto rounded-full border border-stone-200/90 dark:border-white/15 bg-white/95 dark:bg-[#161822]/95 p-2 pl-5 shadow-2xl backdrop-blur-md safe-area-bottom">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+              Total
+            </p>
+            <p className="font-mono text-lg font-black text-stone-900 dark:text-white tabular-nums leading-tight">
+              ₹{(subtotal / 100).toFixed(0)}
+            </p>
+          </div>
 
           <button
             onClick={handlePlaceOrder}
@@ -995,29 +1085,24 @@ export default function CheckoutPage() {
               Boolean(pendingTauriOrder) ||
               (paymentMethod === 'wallet' && (loadingWallet || (walletBalance ?? 0) < subtotal))
             }
-            className="w-full inline-flex items-center justify-center gap-2 rounded-full py-4 text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95 disabled:opacity-50 disabled:pointer-events-none bg-[#ff5e3a] hover:bg-[#ff4b4b] shadow-orange-500/25"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-7 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
           >
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Processing Order...</span>
+                <span>Processing...</span>
               </>
             ) : paymentMethod === 'razorpay' ? (
-              <>
-                <span>Pay ₹{(subtotal / 100).toFixed(2)}</span>
-              </>
+              <span>Pay ₹{(subtotal / 100).toFixed(0)}</span>
             ) : paymentMethod === 'wallet' ? (
-              <>
-                <span>Pay ₹{(subtotal / 100).toFixed(2)} from Wallet</span>
-              </>
+              <span>Pay with Wallet</span>
             ) : (
-              <>
-                <span>Confirm Order</span>
-              </>
+              <span>Confirm Order</span>
             )}
           </button>
         </div>
-      </main>
+      </div>
+
       <Footer />
     </>
   );

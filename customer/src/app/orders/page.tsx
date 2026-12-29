@@ -10,7 +10,8 @@ import {
   ReceiptText,
   Clock,
   ArrowRight,
-  Loader2,
+  ArrowLeft,
+  QrCode,
   AlertCircle,
   Utensils,
   CheckCircle2,
@@ -145,26 +146,37 @@ export default function CustomerOrdersPage() {
     <>
       <Header />
 
-      <div className="md:hidden">
-        <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15">
-          <h1 className="text-2xl font-black tracking-tight text-white mt-0.5">
-            My Orders
-          </h1>
-          <p className="mt-1 text-xs text-orange-100">
-            Cafeteria CEV
-          </p>
+      <div className="md:hidden sticky top-0 z-30">
+        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/profile"
+              aria-label="Back to profile"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-xs hover:bg-white transition active:scale-90"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <div>
+              <h1 className="text-xl font-black tracking-tight text-white">
+                My Orders
+              </h1>
+              <p className="text-[11px] font-medium text-orange-100">
+                Pickup passes &amp; receipts
+              </p>
+            </div>
+          </div>
         </header>
       </div>
 
-      <main className="flex-1 py-6 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12">
-        <div className="mx-auto max-w-4xl space-y-6">
+      <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] py-5 px-4 sm:px-6 lg:px-8 pb-32 md:pb-12 transition-colors duration-200">
+        <div className="mx-auto max-w-3xl space-y-5">
           <div className="hidden md:block">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-7 text-white shadow-xl shadow-orange-500/15">
-              <h1 className="mt-1 text-3xl font-black tracking-tight text-white">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15">
+              <h1 className="text-2xl font-black tracking-tight text-white">
                 My Orders
               </h1>
-              <p className="mt-1 text-xs text-orange-100">
-                Cafeteria CEV
+              <p className="mt-0.5 text-xs text-orange-100">
+                Pickup passes &amp; receipts
               </p>
             </div>
           </div>
@@ -178,18 +190,28 @@ export default function CustomerOrdersPage() {
               </p>
               <Link
                 href="/login?redirect=/orders"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition"
               >
                 Sign In
               </Link>
             </div>
           ) : loading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-stone-400 gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-[#ff5e3a]" />
-              <p className="text-xs font-medium">Loading...</p>
+            <div className="space-y-3.5">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-28 rounded-3xl border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] p-5 space-y-3 animate-pulse"
+                >
+                  <div className="flex justify-between">
+                    <div className="h-4 w-32 rounded bg-stone-200 dark:bg-white/10" />
+                    <div className="h-5 w-20 rounded-full bg-stone-200 dark:bg-white/10" />
+                  </div>
+                  <div className="h-3 w-2/3 rounded bg-stone-100 dark:bg-white/5" />
+                </div>
+              ))}
             </div>
           ) : error ? (
-            <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/20 p-4 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+            <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/20 p-4 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
               <AlertCircle className="h-4 w-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
@@ -202,7 +224,7 @@ export default function CustomerOrdersPage() {
               </p>
               <Link
                 href="/menu"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-3 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition"
               >
                 <Utensils className="h-4 w-4" />
                 <span>Explore Today&apos;s Menu</span>
@@ -213,12 +235,17 @@ export default function CustomerOrdersPage() {
               const todayStr = new Date().toDateString();
               const todayOrders = orders.filter((o) => new Date(o.created_at).toDateString() === todayStr);
               const pastOrders = orders.filter((o) => new Date(o.created_at).toDateString() !== todayStr);
+              const displayedOrders = showPastOrders ? pastOrders : todayOrders;
 
               const renderOrderCard = (order: Order) => {
+                const stage = order.order_stage || (
+                  order.order_status === 'cancelled' || order.order_status === 'CANCELLED' ? 'CANCELLED' :
+                  order.order_status === 'completed' || order.order_status === 'COLLECTED' ? 'COLLECTED' :
+                    'ORDER_PLACED'
+                );
                 const formattedDate = new Date(order.created_at).toLocaleString('en-IN', {
                   day: 'numeric',
                   month: 'short',
-                  year: 'numeric',
                   hour: '2-digit',
                   minute: '2-digit',
                 });
@@ -226,11 +253,11 @@ export default function CustomerOrdersPage() {
                 return (
                   <div
                     key={order.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs hover:border-orange-300 dark:hover:border-orange-500/40 hover:shadow-sm transition"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs hover:border-orange-300 dark:hover:border-orange-500/40 transition"
                   >
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="font-mono text-sm font-extrabold text-stone-900 dark:text-white">
+                    <div className="space-y-2 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-sm font-black text-stone-900 dark:text-white">
                           {order.order_number}
                         </span>
                         {renderStatusBadge(order)}
@@ -241,7 +268,7 @@ export default function CustomerOrdersPage() {
                         )}
                       </div>
 
-                      <p className="text-xs text-stone-500 dark:text-stone-400 flex items-center gap-1.5">
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400 flex items-center gap-1.5">
                         <Clock className="h-3 w-3" />
                         <span>{formattedDate}</span>
                       </p>
@@ -251,22 +278,35 @@ export default function CustomerOrdersPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100 dark:border-white/10">
-                      <div className="text-right">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-400 block">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100 dark:border-white/10 flex-shrink-0">
+                      <div className="text-left sm:text-right">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400 block">
                           Total
                         </span>
-                        <span className="font-mono text-base font-extrabold text-[#ff5e3a] tabular-nums">
-                          ₹{(order.total / 100).toFixed(2)}
+                        <span className="font-mono text-base font-black text-[#ff5e3a] tabular-nums">
+                          ₹{(order.total / 100).toFixed(0)}
                         </span>
                       </div>
 
                       <Link
                         href={`/orders/track/?id=${order.id}`}
-                        className="inline-flex items-center gap-1 rounded-xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#202230] px-3.5 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:border-[#ff5e3a] hover:text-[#ff5e3a] transition"
+                        className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition active:scale-95 ${
+                          stage === 'ORDER_PLACED'
+                            ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm shadow-orange-500/20'
+                            : 'border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#202230] text-stone-700 dark:text-stone-200 hover:border-[#ff5e3a]'
+                        }`}
                       >
-                        <span>Details</span>
-                        <ArrowRight className="h-3 w-3" />
+                        {stage === 'ORDER_PLACED' ? (
+                          <>
+                            <QrCode className="h-3.5 w-3.5" />
+                            <span>QR Pass</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Details</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </>
+                        )}
                       </Link>
                     </div>
                   </div>
@@ -274,37 +314,39 @@ export default function CustomerOrdersPage() {
               };
 
               return (
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">
-                      Today&apos;s Orders
-                    </h2>
-                    {todayOrders.length === 0 ? (
-                      <div className="rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] p-5 text-center text-xs text-stone-500 dark:text-stone-400">
-                        No orders placed today.
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        {todayOrders.map((order) => renderOrderCard(order))}
-                      </div>
-                    )}
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-2 rounded-full bg-white dark:bg-[#161822] border border-stone-200/80 dark:border-white/10 p-1 shadow-xs">
+                    <button
+                      type="button"
+                      onClick={() => setShowPastOrders(false)}
+                      className={`rounded-full py-2 text-xs font-bold transition ${
+                        !showPastOrders
+                          ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-xs'
+                          : 'text-stone-600 dark:text-stone-300'
+                      }`}
+                    >
+                      Today ({todayOrders.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowPastOrders(true)}
+                      className={`rounded-full py-2 text-xs font-bold transition ${
+                        showPastOrders
+                          ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-xs'
+                          : 'text-stone-600 dark:text-stone-300'
+                      }`}
+                    >
+                      Past ({pastOrders.length})
+                    </button>
                   </div>
 
-                  {pastOrders.length > 0 && (
-                    <div className="pt-2 border-t border-stone-200 dark:border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => setShowPastOrders(!showPastOrders)}
-                        className="w-full flex items-center justify-center gap-2 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822] py-3 px-4 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-white/5 transition shadow-xs"
-                      >
-                        <span>{showPastOrders ? 'Hide Past Orders' : `Show Past Orders (${pastOrders.length})`}</span>
-                      </button>
-
-                      {showPastOrders && (
-                        <div className="mt-4 space-y-4">
-                          {pastOrders.map((order) => renderOrderCard(order))}
-                        </div>
-                      )}
+                  {displayedOrders.length === 0 ? (
+                    <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-8 text-center text-xs text-stone-500 dark:text-stone-400">
+                      {showPastOrders ? 'No past orders found.' : 'No orders placed today.'}
+                    </div>
+                  ) : (
+                    <div className="space-y-3.5">
+                      {displayedOrders.map((order) => renderOrderCard(order))}
                     </div>
                   )}
                 </div>

@@ -157,8 +157,8 @@ export default function CustomerSupportPage() {
     <>
       <Header />
 
-      <div className="md:hidden">
-        <header className="rounded-b-[2.5rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-5 pb-7 text-white shadow-xl shadow-orange-500/15">
+      <div className="md:hidden sticky top-0 z-30">
+        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-6 pt-tauri-header text-white shadow-lg shadow-orange-500/15">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white mb-2">
             <LifeBuoy className="h-3 w-3" />
             <span>Campus Help Desk</span>
