@@ -234,7 +234,7 @@ export async function renderThermalReceiptPng(
   mCtx.font = `400 ${23 * S}px ${RECEIPT_MONO_FONT}`;
 
   const prewrappedItems = input.items.map((item) => {
-    const wrappedName = wrapTextLines(mCtx, item.name, contentWidth - 248 * S);
+    const wrappedName = wrapTextLines(mCtx, item.name, contentWidth - 285 * S);
     return {
       item,
       nameLines: wrappedName.length > 0 ? wrappedName : [item.name],
@@ -316,7 +316,7 @@ export async function renderThermalReceiptPng(
   ctx.font = `600 ${22 * S}px ${RECEIPT_MONO_FONT}`;
   ctx.fillText('ITEM', sidePad, y);
   ctx.textAlign = 'right';
-  ctx.fillText('QTY x RATE', rightX - 126 * S, y);
+  ctx.fillText('QTY x RATE', rightX - 152 * S, y);
   ctx.fillText('TOTAL', rightX, y);
   y += 29 * S;
 
@@ -330,7 +330,7 @@ export async function renderThermalReceiptPng(
 
     ctx.textAlign = 'right';
     ctx.font = `400 ${23 * S}px ${RECEIPT_MONO_FONT}`;
-    ctx.fillText(`${item.quantity} x ₹${(item.unitPrice / 100).toFixed(0)}`, rightX - 126 * S, y);
+    ctx.fillText(`${item.quantity} x ₹${(item.unitPrice / 100).toFixed(0)}`, rightX - 152 * S, y);
     ctx.font = `400 ${23 * S}px ${RECEIPT_MONO_FONT}`;
     ctx.fillText(`₹${(item.lineTotal / 100).toFixed(2)}`, rightX, y);
 
@@ -423,15 +423,15 @@ export function buildThermalPlainTextLines(input: ThermalReceiptRenderInput): st
     kvLine('Customer:', input.customerName.slice(0, 24)),
     kvLine('Time:', input.timeLabel),
     divider,
-    `${'ITEM'.padEnd(18, ' ')} ${'QTY x RATE'.padStart(11, ' ')} ${'TOTAL'.padStart(11, ' ')}`,
+    `${'ITEM'.padEnd(16, ' ')} ${'QTY x RATE'.padStart(11, ' ')} ${'TOTAL'.padStart(12, ' ')}`,
   ];
 
   input.items.forEach((item) => {
-    const wrappedName = wrapChars(item.name, 18);
+    const wrappedName = wrapChars(item.name, 16);
     const qtyRate = `${item.quantity} x Rs.${(item.unitPrice / 100).toFixed(0)}`;
     const tot = `Rs.${(item.lineTotal / 100).toFixed(2)}`;
-    const firstPart = (wrappedName[0] || '').padEnd(18, ' ');
-    lines.push(`${firstPart} ${qtyRate.padStart(11, ' ')} ${tot.padStart(11, ' ')}`);
+    const firstPart = (wrappedName[0] || '').padEnd(16, ' ');
+    lines.push(`${firstPart} ${qtyRate.padStart(11, ' ')} ${tot.padStart(12, ' ')}`);
     for (let i = 1; i < wrappedName.length; i++) {
       lines.push(wrappedName[i]!);
     }
@@ -505,6 +505,17 @@ export async function delayUnthrottledMs(ms: number): Promise<void> {
 
 async function delayMs(ms: number): Promise<void> {
   await delayUnthrottledMs(ms);
+}
+
+let escPosPrintQueue: Promise<unknown> = Promise.resolve();
+
+function enqueueEscPosPrint<T>(task: () => Promise<T>): Promise<T> {
+  const next = escPosPrintQueue.then(task, task);
+  escPosPrintQueue = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
 }
 
 function canvasToEscPosRasterChunks(sourceCanvas: HTMLCanvasElement, copies: number): Uint8Array[] {
@@ -791,30 +802,32 @@ export async function printCanvasViaEscPosIfPaired(
   copies = 1,
   serialBaudRate = 115200
 ): Promise<DirectPrintResult> {
-  const chunks = canvasToEscPosRasterChunks(canvas, copies);
+  return enqueueEscPosPrint(async () => {
+    const chunks = canvasToEscPosRasterChunks(canvas, copies);
 
-  if (preferredPrinterId?.startsWith('serial:')) {
-    return sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
-  }
+    if (preferredPrinterId?.startsWith('serial:')) {
+      return sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
+    }
 
-  if (preferredPrinterId?.startsWith('usb:')) {
-    return sendChunksOverUsb(chunks, preferredPrinterId);
-  }
+    if (preferredPrinterId?.startsWith('usb:')) {
+      return sendChunksOverUsb(chunks, preferredPrinterId);
+    }
 
-  const usbResult = await sendChunksOverUsb(chunks, preferredPrinterId);
-  if (usbResult.ok) return usbResult;
+    const usbResult = await sendChunksOverUsb(chunks, preferredPrinterId);
+    if (usbResult.ok) return usbResult;
 
-  const serialResult = await sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
-  if (serialResult.ok) return serialResult;
+    const serialResult = await sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
+    if (serialResult.ok) return serialResult;
 
-  if (usbResult.usbDriverLocked) {
-    return usbResult;
-  }
+    if (usbResult.usbDriverLocked) {
+      return usbResult;
+    }
 
-  return {
-    ok: false,
-    error: usbResult.error || serialResult.error || 'No direct USB/Serial printer available.',
-  };
+    return {
+      ok: false,
+      error: usbResult.error || serialResult.error || 'No direct USB/Serial printer available.',
+    };
+  });
 }
 
 export interface TodaySalesSheetRow {
@@ -1208,28 +1221,30 @@ export async function printTextViaEscPosIfPaired(
   copies = 1,
   serialBaudRate = 115200
 ): Promise<DirectPrintResult> {
-  const chunks = buildEscPosTextChunks(text, copies);
+  return enqueueEscPosPrint(async () => {
+    const chunks = buildEscPosTextChunks(text, copies);
 
-  if (preferredPrinterId?.startsWith('serial:')) {
-    return sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
-  }
+    if (preferredPrinterId?.startsWith('serial:')) {
+      return sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
+    }
 
-  if (preferredPrinterId?.startsWith('usb:')) {
-    return sendChunksOverUsb(chunks, preferredPrinterId);
-  }
+    if (preferredPrinterId?.startsWith('usb:')) {
+      return sendChunksOverUsb(chunks, preferredPrinterId);
+    }
 
-  const usbResult = await sendChunksOverUsb(chunks, preferredPrinterId);
-  if (usbResult.ok) return usbResult;
+    const usbResult = await sendChunksOverUsb(chunks, preferredPrinterId);
+    if (usbResult.ok) return usbResult;
 
-  const serialResult = await sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
-  if (serialResult.ok) return serialResult;
+    const serialResult = await sendChunksOverSerial(chunks, preferredPrinterId, serialBaudRate);
+    if (serialResult.ok) return serialResult;
 
-  if (usbResult.usbDriverLocked) {
-    return usbResult;
-  }
+    if (usbResult.usbDriverLocked) {
+      return usbResult;
+    }
 
-  return {
-    ok: false,
-    error: usbResult.error || serialResult.error || 'No direct USB/Serial printer available.',
-  };
+    return {
+      ok: false,
+      error: usbResult.error || serialResult.error || 'No direct USB/Serial printer available.',
+    };
+  });
 }

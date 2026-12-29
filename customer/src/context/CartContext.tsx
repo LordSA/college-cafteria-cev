@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAuth } from './AuthContext';
 
 export interface CartItem {
@@ -53,6 +53,49 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [pausedRemainingMs, setPausedRemainingMs] = useState<number>(0);
   const [sessionId, setSessionId] = useState<string>('');
   const [isInitialized, setIsInitialized] = useState(false);
+
+  const latestItemsRef = useRef<CartItem[]>([]);
+  const expiresAtRef = useRef<number | null>(null);
+  const isTimerPausedRef = useRef<boolean>(false);
+  const pausedRemainingMsRef = useRef<number>(0);
+  const pendingQtyRef = useRef<Map<string, number>>(new Map());
+  const itemQueueRef = useRef<Map<string, Promise<unknown>>>(new Map());
+  const itemSeqRef = useRef<Map<string, number>>(new Map());
+
+  useEffect(() => {
+    latestItemsRef.current = items;
+  }, [items]);
+
+  useEffect(() => {
+    expiresAtRef.current = expiresAt;
+  }, [expiresAt]);
+
+  useEffect(() => {
+    isTimerPausedRef.current = isTimerPaused;
+  }, [isTimerPaused]);
+
+  useEffect(() => {
+    pausedRemainingMsRef.current = pausedRemainingMs;
+  }, [pausedRemainingMs]);
+
+  const enqueueItemOp = useCallback(<T,>(id: string, task: () => Promise<T>): Promise<T> => {
+    const prev = itemQueueRef.current.get(id) || Promise.resolve();
+    const next = prev.then(task, task);
+    const tail = next.then(
+      () => {
+        if (itemQueueRef.current.get(id) === tail) {
+          itemQueueRef.current.delete(id);
+        }
+      },
+      () => {
+        if (itemQueueRef.current.get(id) === tail) {
+          itemQueueRef.current.delete(id);
+        }
+      }
+    );
+    itemQueueRef.current.set(id, tail);
+    return next;
+  }, []);
 
   const triggerExpired = useCallback(() => {
     setIsExpired(true);
@@ -414,53 +457,86 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [isExpired]);
 
   const addItem = useCallback(
-    async (newItem: Omit<CartItem, 'quantity'>): Promise<{ success: boolean; error?: string }> => {
-      const existing = items.find((i) => i.id === newItem.id);
-      const targetQty = existing ? Math.min(50, existing.quantity + 1) : 1;
+    (newItem: Omit<CartItem, 'quantity'>): Promise<{ success: boolean; error?: string }> => {
+      const baseQty = pendingQtyRef.current.has(newItem.id)
+        ? (pendingQtyRef.current.get(newItem.id) as number)
+        : (latestItemsRef.current.find((i) => i.id === newItem.id)?.quantity ?? 0);
+      const targetQty = Math.min(50, baseQty + 1);
+      const seq = (itemSeqRef.current.get(newItem.id) || 0) + 1;
+      itemSeqRef.current.set(newItem.id, seq);
+      pendingQtyRef.current.set(newItem.id, targetQty);
 
-      const lockRes = await syncBackendLock(newItem.id, targetQty);
-      if (!lockRes.success) {
-        return { success: false, error: lockRes.error };
-      }
-
-      const hasValidTimer = Boolean(expiresAt && expiresAt > Date.now());
-      const expiry = isTimerPaused
-        ? Date.now() + Math.max(1000, pausedRemainingMs || LOCK_DURATION_SECONDS * 1000)
-        : hasValidTimer
-          ? (expiresAt as number)
-          : startInitialExpiry(lockRes.data?.expires_at);
-
-      setItems((prev) => {
-        const existingIndex = prev.findIndex((i) => i.id === newItem.id);
-        if (existingIndex > -1) {
-          return prev.map((item, idx) => (idx === existingIndex ? { ...item, ...newItem, quantity: targetQty, expires_at: expiry } : item));
+      return enqueueItemOp(newItem.id, async () => {
+        const lockRes = await syncBackendLock(newItem.id, targetQty);
+        if (!lockRes.success) {
+          if (itemSeqRef.current.get(newItem.id) === seq) {
+            pendingQtyRef.current.delete(newItem.id);
+          }
+          return { success: false, error: lockRes.error };
         }
-        return [...prev, { ...newItem, quantity: 1, expires_at: expiry }];
-      });
 
-      return { success: true };
+        const currentExpiresAt = expiresAtRef.current;
+        const currentPaused = isTimerPausedRef.current;
+        const currentPausedMs = pausedRemainingMsRef.current;
+        const hasValidTimer = Boolean(currentExpiresAt && currentExpiresAt > Date.now());
+        const expiry = currentPaused
+          ? Date.now() + Math.max(1000, currentPausedMs || LOCK_DURATION_SECONDS * 1000)
+          : hasValidTimer
+            ? (currentExpiresAt as number)
+            : startInitialExpiry(lockRes.data?.expires_at);
+
+        setItems((prev) => {
+          const existingIndex = prev.findIndex((i) => i.id === newItem.id);
+          const next =
+            existingIndex > -1
+              ? prev.map((item, idx) =>
+                  idx === existingIndex ? { ...item, ...newItem, quantity: targetQty, expires_at: expiry } : item
+                )
+              : [...prev, { ...newItem, quantity: targetQty, expires_at: expiry }];
+          latestItemsRef.current = next;
+          return next;
+        });
+
+        if (itemSeqRef.current.get(newItem.id) === seq) {
+          pendingQtyRef.current.delete(newItem.id);
+        }
+        return { success: true };
+      });
     },
-    [items, sessionId, session, expiresAt, isTimerPaused, pausedRemainingMs, startInitialExpiry]
+    [enqueueItemOp, sessionId, session, startInitialExpiry]
   );
 
   const removeItem = useCallback(
-    async (id: string) => {
-      await syncBackendUnlock(id);
-      setItems((prev) => {
-        const remaining = prev.filter((item) => item.id !== id);
-        if (remaining.length === 0) {
-          setExpiresAt(null);
-          setIsTimerPaused(false);
-          setPausedRemainingMs(0);
-          try {
-            localStorage.removeItem(CART_EXPIRY_KEY);
-            localStorage.removeItem(CART_PAUSED_REMAINING_KEY);
-          } catch {}
+    (id: string): Promise<void> => {
+      const seq = (itemSeqRef.current.get(id) || 0) + 1;
+      itemSeqRef.current.set(id, seq);
+      pendingQtyRef.current.set(id, 0);
+
+      return enqueueItemOp(id, async () => {
+        await syncBackendUnlock(id);
+        setItems((prev) => {
+          const remaining = prev.filter((item) => item.id !== id);
+          latestItemsRef.current = remaining;
+          if (remaining.length === 0) {
+            setExpiresAt(null);
+            setIsTimerPaused(false);
+            setPausedRemainingMs(0);
+            expiresAtRef.current = null;
+            isTimerPausedRef.current = false;
+            pausedRemainingMsRef.current = 0;
+            try {
+              localStorage.removeItem(CART_EXPIRY_KEY);
+              localStorage.removeItem(CART_PAUSED_REMAINING_KEY);
+            } catch {}
+          }
+          return remaining;
+        });
+        if (itemSeqRef.current.get(id) === seq) {
+          pendingQtyRef.current.delete(id);
         }
-        return remaining;
       });
     },
-    [sessionId, session]
+    [enqueueItemOp, sessionId, session]
   );
 
   const updateQuantity = useCallback(
@@ -471,30 +547,59 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
 
       const cappedQty = Math.min(50, quantity);
-      const lockRes = await syncBackendLock(id, cappedQty);
-      if (!lockRes.success) {
-        return { success: false, error: lockRes.error };
-      }
+      const seq = (itemSeqRef.current.get(id) || 0) + 1;
+      itemSeqRef.current.set(id, seq);
+      pendingQtyRef.current.set(id, cappedQty);
 
-      const hasValidTimer = Boolean(expiresAt && expiresAt > Date.now());
-      const expiry = isTimerPaused
-        ? Date.now() + Math.max(1000, pausedRemainingMs || LOCK_DURATION_SECONDS * 1000)
-        : hasValidTimer
-          ? (expiresAt as number)
-          : startInitialExpiry(lockRes.data?.expires_at);
+      return enqueueItemOp(id, async () => {
+        const lockRes = await syncBackendLock(id, cappedQty);
+        if (!lockRes.success) {
+          if (itemSeqRef.current.get(id) === seq) {
+            pendingQtyRef.current.delete(id);
+          }
+          return { success: false, error: lockRes.error };
+        }
 
-      setItems((prev) => prev.map((item) => (item.id === id ? { ...item, quantity: cappedQty, expires_at: expiry } : item)));
-      return { success: true };
+        const currentExpiresAt = expiresAtRef.current;
+        const currentPaused = isTimerPausedRef.current;
+        const currentPausedMs = pausedRemainingMsRef.current;
+        const hasValidTimer = Boolean(currentExpiresAt && currentExpiresAt > Date.now());
+        const expiry = currentPaused
+          ? Date.now() + Math.max(1000, currentPausedMs || LOCK_DURATION_SECONDS * 1000)
+          : hasValidTimer
+            ? (currentExpiresAt as number)
+            : startInitialExpiry(lockRes.data?.expires_at);
+
+        setItems((prev) => {
+          const next = prev.map((item) => (item.id === id ? { ...item, quantity: cappedQty, expires_at: expiry } : item));
+          latestItemsRef.current = next;
+          return next;
+        });
+        if (itemSeqRef.current.get(id) === seq) {
+          pendingQtyRef.current.delete(id);
+        }
+        return { success: true };
+      });
     },
-    [removeItem, sessionId, session, expiresAt, isTimerPaused, pausedRemainingMs, startInitialExpiry]
+    [enqueueItemOp, removeItem, sessionId, session, startInitialExpiry]
   );
 
   const clearCart = useCallback(async () => {
+    const inFlight = Array.from(itemQueueRef.current.values());
+    if (inFlight.length > 0) {
+      await Promise.allSettled(inFlight);
+    }
+    pendingQtyRef.current.clear();
+    itemSeqRef.current.clear();
     await syncBackendReleaseAll();
+    latestItemsRef.current = [];
     setItems([]);
     setExpiresAt(null);
     setIsTimerPaused(false);
     setPausedRemainingMs(0);
+    expiresAtRef.current = null;
+    isTimerPausedRef.current = false;
+    pausedRemainingMsRef.current = 0;
     setRemainingSeconds(0);
     try {
       localStorage.removeItem(CART_STORAGE_KEY);

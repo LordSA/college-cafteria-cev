@@ -87,15 +87,23 @@ export async function ensureOrderItemsRecorded(
   for (const item of intentItems) {
     const key = item.menu_item_id || `${item.item_name}:${item.unit_price}`;
     const prev = normalizedMap.get(key);
+    const unitPrice = Number(item.unit_price || 0);
+    const qty = Number(item.quantity || 0);
     if (prev) {
-      const nextQty = prev.quantity + item.quantity;
+      const nextQty = prev.quantity + qty;
       normalizedMap.set(key, {
         ...prev,
+        unit_price: unitPrice,
         quantity: nextQty,
-        line_total: prev.unit_price * nextQty,
+        line_total: unitPrice * nextQty,
       });
     } else {
-      normalizedMap.set(key, { ...item });
+      normalizedMap.set(key, {
+        ...item,
+        unit_price: unitPrice,
+        quantity: qty,
+        line_total: unitPrice * qty,
+      });
     }
   }
   const uniqueIntentItems = Array.from(normalizedMap.values());
@@ -266,8 +274,19 @@ export async function materializeOrderFromIntent(input: {
         .eq('razorpay_order_id', razorpayOrderId)
         .maybeSingle();
       if (racedOrder && racedOrder.payment_status === 'paid') {
+        let racedItems = racedOrder.order_items || [];
+        if (racedItems.length === 0 && Array.isArray(intent.items) && intent.items.length > 0) {
+          racedItems = await ensureOrderItemsRecorded(adminClient, racedOrder.id, intent.items);
+        }
         await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
-        return { ok: true, order: racedOrder, alreadyPaid: true };
+        return {
+          ok: true,
+          order: {
+            ...racedOrder,
+            order_items: sanitizeReceiptItems(racedItems, racedOrder.subtotal ?? racedOrder.total),
+          },
+          alreadyPaid: true,
+        };
       }
     } catch {}
     return {
@@ -582,7 +601,22 @@ export async function completeRazorpayOrderPayment(
     }
 
     if (order.payment_status === 'paid') {
-      return { ok: true, order, alreadyPaid: true };
+      let existingItems = order.order_items || [];
+      if (existingItems.length === 0) {
+        const fallbackIntent = await readRazorpayOrderIntent(adminClient, razorpayOrderId);
+        if (fallbackIntent && Array.isArray(fallbackIntent.items) && fallbackIntent.items.length > 0) {
+          existingItems = await ensureOrderItemsRecorded(adminClient, order.id, fallbackIntent.items);
+          await deleteRazorpayOrderIntent(adminClient, razorpayOrderId);
+        }
+      }
+      return {
+        ok: true,
+        order: {
+          ...order,
+          order_items: sanitizeReceiptItems(existingItems, order.subtotal ?? order.total),
+        },
+        alreadyPaid: true,
+      };
     }
   }
 

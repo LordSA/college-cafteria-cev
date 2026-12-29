@@ -25,6 +25,34 @@ import {
   getOrCreateWalletBalance,
 } from '../lib/walletLedger';
 
+async function generateUniqueOrderNumber(adminClient: any): Promise<string> {
+  const istDate = new Date(Date.now() + 19800000).toISOString().slice(2, 10).replace(/-/g, '');
+  const datePrefix = `CAF-${istDate}-`;
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const bytes = new Uint8Array(6);
+    crypto.getRandomValues(bytes);
+    let suffix = '';
+    for (let i = 0; i < 6; i++) {
+      suffix += alphabet[(bytes[i] ?? 0) % alphabet.length] ?? 'A';
+    }
+    const candidate = `${datePrefix}${suffix}`;
+    try {
+      const { data: existing } = await adminClient
+        .from('orders')
+        .select('order_number')
+        .eq('order_number', candidate)
+        .maybeSingle();
+      if (existing?.order_number !== candidate) {
+        return candidate;
+      }
+    } catch {
+      return candidate;
+    }
+  }
+  return `${datePrefix}${Date.now().toString(36).slice(-6).toUpperCase()}`;
+}
+
 const OrderItemInputSchema = z.object({
   menu_item_id: z.string().uuid('Invalid menu item ID format'),
   quantity: z.number().int().min(1, 'Quantity must be at least 1').max(50, 'Max 50 per item'),
@@ -303,7 +331,7 @@ customerOrdersRouter.post(
               ...existingOrder,
               id: existingOrder.id,
               order_id: existingOrder.id,
-              items: existingOrder.order_items || [],
+              items: sanitizeReceiptItems(existingOrder.order_items || [], existingOrder.subtotal ?? existingOrder.total),
               is_idempotent_replay: true,
               razorpay_order_id: existingOrder.razorpay_order_id,
               razorpay_key_id: c.env?.RAZORPAY_KEY_ID || null,
@@ -486,21 +514,33 @@ customerOrdersRouter.post(
 
     for (const reqItem of normalizedItems) {
       const item = menuMap.get(reqItem.menu_item_id)!;
-      const lineTotal = item.price * reqItem.quantity;
+      const unitPrice = Number(item.price || 0);
+      const quantity = Number(reqItem.quantity || 0);
+      const lineTotal = unitPrice * quantity;
+      if (!Number.isFinite(lineTotal) || lineTotal <= 0 || quantity <= 0) {
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: 'INVALID_ITEM_TOTAL',
+              message: `Invalid quantity or price for item "${item.name}"`,
+            },
+          },
+          400
+        );
+      }
       calculatedTotal += lineTotal;
 
       orderItemsToInsert.push({
         menu_item_id: item.id,
         item_name: item.name,
-        unit_price: item.price,
-        quantity: reqItem.quantity,
+        unit_price: unitPrice,
+        quantity,
         line_total: lineTotal,
       });
     }
 
-    const datePrefix = `CAF-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-`;
-    const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const orderNumber = `${datePrefix}${randomSuffix}`;
+    const orderNumber = await generateUniqueOrderNumber(adminClient);
 
     let razorpayOrderId: string | null = null;
     if (paymentMethod === 'razorpay') {

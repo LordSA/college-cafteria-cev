@@ -210,6 +210,9 @@ export default function CheckoutPage() {
   const cancelPendingPaymentIntent = useCallback(
     async (razorpayOrderId?: string | null): Promise<any | null> => {
       idempotencyKeyRef.current = null;
+      try {
+        window.localStorage.removeItem(PENDING_WEB_ORDER_KEY);
+      } catch { }
       if (!razorpayOrderId) return null;
       const token = await getAccessToken();
       if (!token) return null;
@@ -488,6 +491,9 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     setError(null);
+    try {
+      window.localStorage.removeItem(PENDING_WEB_ORDER_KEY);
+    } catch { }
 
     if (!idempotencyKeyRef.current) {
       idempotencyKeyRef.current =
@@ -834,7 +840,8 @@ export default function CheckoutPage() {
                 const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
                 const maxStock = isTracked && item.stock_quantity !== undefined ? item.stock_quantity : 999;
                 const remainingOther = isTracked && item.stock_quantity !== undefined ? Math.max(0, item.stock_quantity - item.quantity) : null;
-                const cannotInc = isTracked && item.quantity >= maxStock;
+                const stepperLocked = submitting || Boolean(pendingTauriOrder) || checkingTauriPayment;
+                const cannotInc = stepperLocked || (isTracked && item.quantity >= maxStock);
 
                 return (
                   <div key={item.id} className="flex items-center justify-between gap-3 p-4">
@@ -869,8 +876,17 @@ export default function CheckoutPage() {
                     <div className="flex items-center gap-2 rounded-full border border-orange-200/70 dark:border-orange-500/25 bg-[#fff1ea] dark:bg-orange-950/40 px-1.5 py-1 shadow-xs flex-shrink-0">
                       <button
                         type="button"
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className="flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 transition active:scale-90 shadow-xs"
+                        disabled={stepperLocked}
+                        onClick={() => {
+                          if (!stepperLocked) {
+                            updateQuantity(item.id, item.quantity - 1);
+                          }
+                        }}
+                        className={`flex h-7 w-7 items-center justify-center rounded-full transition active:scale-90 shadow-xs ${
+                          stepperLocked
+                            ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 cursor-not-allowed opacity-60'
+                            : 'bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100'
+                        }`}
                         title="Decrease"
                       >
                         <Minus className="h-3.5 w-3.5" />

@@ -108,7 +108,9 @@ export default function PrinterKioskPage() {
   const [serialScannerReconnectKey, setSerialScannerReconnectKey] = useState(0);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const printAreaRef = useRef<HTMLDivElement>(null);
   const receiptCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const renderedReceiptKeyRef = useRef<string>('');
   const settingsRef = useRef<PrinterSettingsConfig>(settings);
   const processingRef = useRef(false);
   const lastScannedRef = useRef<{ token: string; at: number } | null>(null);
@@ -170,8 +172,53 @@ export default function PrinterKioskPage() {
     };
   }, [settings.footerNotice]);
 
+  const waitForPrintAreaReady = useCallback(async (printMode: string, expectedPngUrl?: string | null) => {
+    await new Promise<void>((resolve) => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        delayUnthrottledMs(60).then(resolve);
+        return;
+      }
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
+
+    if (printMode === 'text' || !printAreaRef.current) {
+      await delayUnthrottledMs(40);
+      return;
+    }
+
+    const imgs = Array.from(printAreaRef.current.querySelectorAll('img'));
+    await Promise.all(
+      imgs.map(async (img) => {
+        if (expectedPngUrl && img.getAttribute('src') !== expectedPngUrl) {
+          img.setAttribute('src', expectedPngUrl);
+        }
+        if (typeof img.decode === 'function') {
+          try {
+            await img.decode();
+            return;
+          } catch {}
+        }
+        if (!img.complete) {
+          await new Promise<void>((resolve) => {
+            const done = () => resolve();
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+            delayUnthrottledMs(300).then(resolve);
+          });
+        }
+      })
+    );
+    await delayUnthrottledMs(40);
+  }, []);
+
   const triggerThermalPrint = useCallback(
-    async (canvasOverride?: HTMLCanvasElement | null, plainTextOverride?: string) => {
+    async (
+      canvasOverride?: HTMLCanvasElement | null,
+      plainTextOverride?: string,
+      pngUrlOverride?: string | null
+    ) => {
       const currentSettings = settingsRef.current;
       const targetCanvas = canvasOverride || receiptCanvasRef.current;
       const targetText =
@@ -215,7 +262,7 @@ export default function PrinterKioskPage() {
       }
 
       if (currentSettings.printDispatchMode === 'system_spooler') {
-        await delayUnthrottledMs(60);
+        await waitForPrintAreaReady(currentSettings.printMode, pngUrlOverride);
         window.print();
         return;
       }
@@ -233,23 +280,30 @@ export default function PrinterKioskPage() {
         }
       }
 
-      await delayUnthrottledMs(60);
+      await waitForPrintAreaReady(currentSettings.printMode, pngUrlOverride);
       window.print();
     },
-    [activeReceipt, pairedPrinters.length, toThermalInput]
+    [activeReceipt, pairedPrinters.length, toThermalInput, waitForPrintAreaReady]
   );
 
   useEffect(() => {
     let cancelled = false;
     if (!activeReceipt) {
+      renderedReceiptKeyRef.current = '';
       setReceiptPngUrl(null);
       receiptCanvasRef.current = null;
+      return;
+    }
+
+    const renderKey = `${activeReceipt.order_number}|${settings.printMarginMm}`;
+    if (renderedReceiptKeyRef.current === renderKey && receiptCanvasRef.current) {
       return;
     }
 
     const thermalInput = toThermalInput(activeReceipt);
     renderThermalReceiptPng(thermalInput, settings.printMarginMm).then(({ dataUrl, canvas }) => {
       if (!cancelled) {
+        renderedReceiptKeyRef.current = renderKey;
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
       }
@@ -379,7 +433,7 @@ export default function PrinterKioskPage() {
           total: totalAmount,
           customer_name: customerName,
           timestamp: new Date().toLocaleTimeString(),
-          items_count: receiptItems.length,
+          items_count: receiptItems.reduce((sum, it) => sum + Number(it.quantity || 1), 0),
           payment_status: paymentStatus,
           payment_method: paymentMethod,
         };
@@ -392,12 +446,13 @@ export default function PrinterKioskPage() {
           inputPayload,
           settingsRef.current.printMarginMm
         );
+        renderedReceiptKeyRef.current = `${resolvedReceipt.order_number}|${settingsRef.current.printMarginMm}`;
         receiptCanvasRef.current = canvas;
         setReceiptPngUrl(dataUrl);
 
         if (settingsRef.current.autoPrint) {
           const textPayload = buildThermalPlainTextLines(inputPayload);
-          await triggerThermalPrint(canvas, textPayload);
+          await triggerThermalPrint(canvas, textPayload, dataUrl);
         }
       }
     } catch (err: any) {
@@ -554,7 +609,7 @@ export default function PrinterKioskPage() {
           }
         }
       `}</style>
-      <div className="hidden print:block w-[74mm] max-w-[74mm] bg-white text-black m-0 p-0 pb-[12mm]">
+      <div ref={printAreaRef} className="hidden print:block w-[74mm] max-w-[74mm] bg-white text-black m-0 p-0 pb-[12mm]">
         {activeReceipt && Array.from({ length: settings.copies }).map((_, copyIdx) => (
           <div
             key={copyIdx}
