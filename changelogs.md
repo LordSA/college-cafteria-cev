@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+- **Native Android Safe-Area Container Framing (`MainActivity.kt`, `ThemeContext.tsx`) (`2026-12-30`, `customer/`)**:
+  - Updated [MainActivity.kt](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src-tauri/gen/android/app/src/main/java/xyz/shibili/campus/cafeteria/MainActivity.kt) (`setupNativeSystemBarFraming`) to frame Tauri's `android.R.id.content` WebView container cleanly below Android's status/notification/cutout bars and above navigation icon/gesture/IME bars using native `WindowInsetsCompat` margins with dedicated top (`#FF683B` / `#FAFAF9` / `#0D0E12`) and bottom (`#FAFAF9` / `#0D0E12`) backdrop strips synced via `SystemBarsBridge.setSystemBarAppearance` from [ThemeContext.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/context/ThemeContext.tsx), eliminating top/bottom system bar UI overlaps without double-padding CSS variables.
 - **Admin Dashboard Print Sheet Date & Timeframe Selector Modal (`2026-12-30`, `admin/`)**:
   - Created [PrintSheetModal.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/admin/src/components/PrintSheetModal.tsx) and added `fetchAndPrintSalesSheet` in [thermalReceipt.ts](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/admin/src/lib/thermalReceipt.ts) allowing admins on [page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/admin/src/app/page.tsx) to pick **Today**, **Yesterday**, **Selected Date**, or **Selected Timeframe** before printing the 80mm thermal sales sheet.
 - **Cart Mobile Header Back Button Removal (`2026-12-30`, `customer/`)**:

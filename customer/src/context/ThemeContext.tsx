@@ -63,10 +63,29 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     if (isTauriApp()) {
       const barsBridge = (window as any).AndroidSystemBars;
-      if (barsBridge && typeof barsBridge.setLightStatusBar === 'function') {
-        const normalized = (pathname || '/').replace(/\/+$/, '') || '/';
-        const lightCanvasRoutes = ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email', '/closed', '/support', '/terms', '/privacy', '/payment-faq', '/download', '/orders/track', '/orders/receipt'];
-        const hasLightCanvasTop = activeTheme === 'light' && lightCanvasRoutes.some((r) => normalized === r || normalized.startsWith(`${r}/`));
+      const normalized = (pathname || '/').replace(/\/+$/, '') || '/';
+      const lightCanvasRoutes = [
+        '/login',
+        '/signup',
+        '/forgot-password',
+        '/reset-password',
+        '/verify-email',
+        '/closed',
+        '/support',
+        '/terms',
+        '/privacy',
+        '/payment-faq',
+        '/download',
+        '/orders/receipt',
+      ];
+      const isLightCanvasRoute = lightCanvasRoutes.some(
+        (r) => normalized === r || normalized.startsWith(`${r}/`)
+      );
+      const hasOrangeHeader = !isLightCanvasRoute;
+      if (barsBridge && typeof barsBridge.setSystemBarAppearance === 'function') {
+        barsBridge.setSystemBarAppearance(activeTheme === 'dark', hasOrangeHeader);
+      } else if (barsBridge && typeof barsBridge.setLightStatusBar === 'function') {
+        const hasLightCanvasTop = activeTheme === 'light' && isLightCanvasRoute;
         barsBridge.setLightStatusBar(Boolean(hasLightCanvasTop));
       }
     }

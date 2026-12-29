@@ -1,5 +1,6 @@
 package xyz.shibili.campus.cafeteria
 
+import android.graphics.Color
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -17,6 +18,7 @@ import android.os.Looper
 import android.os.Message
 import android.provider.Settings
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -70,6 +72,8 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
   private var activeRazorpayOrderId: String? = null
   private var lastSafeTopDp: Int = 0
   private var lastSafeBottomDp: Int = 0
+  private var statusBarBackdropView: View? = null
+  private var navBarBackdropView: View? = null
   private val otaSyncInFlight = AtomicBoolean(false)
   private val otaStateLock = Any()
   @Volatile private var activeOtaRootDir: File? = null
@@ -82,6 +86,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     prepareActiveOtaBundleForBoot()
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    setupNativeSystemBarFraming()
 
     try {
       Checkout.preload(applicationContext)
@@ -128,18 +133,9 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     webView.addJavascriptInterface(NotificationBridge(), "AndroidNotifications")
     webView.addJavascriptInterface(SystemBarsBridge(), "AndroidSystemBars")
 
-    ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
-      val topInsets = insets.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout())
-      val bottomInsets = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-      val density = v.resources.displayMetrics.density.coerceAtLeast(1f)
-      val topDp = (topInsets.top / density + 0.5f).toInt()
-      val bottomDp = (bottomInsets.bottom / density + 0.5f).toInt()
-      lastSafeTopDp = topDp
-      lastSafeBottomDp = bottomDp
-      injectSafeAreaInsets(webView, topDp, bottomDp)
-      insets
-    }
-    ViewCompat.requestApplyInsets(webView)
+    lastSafeTopDp = 0
+    lastSafeBottomDp = 0
+    injectSafeAreaInsets(webView, 0, 0)
 
     // Wrap Tauri's WebViewClient to support UPI links without breaking tauri.localhost
     val baseWebViewClient = webView.webViewClient
@@ -855,12 +851,102 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     }
   }
 
+  private fun setupNativeSystemBarFraming() {
+    val contentRoot = findViewById<FrameLayout>(android.R.id.content) ?: return
+
+    val topStrip = View(this).apply {
+      setBackgroundColor(Color.parseColor("#FF683B"))
+      layoutParams = FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.MATCH_PARENT,
+        0,
+        Gravity.TOP
+      )
+    }
+    val bottomStrip = View(this).apply {
+      setBackgroundColor(Color.parseColor("#FAFAF9"))
+      layoutParams = FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.MATCH_PARENT,
+        0,
+        Gravity.BOTTOM
+      )
+    }
+    statusBarBackdropView = topStrip
+    navBarBackdropView = bottomStrip
+    contentRoot.addView(topStrip, 0)
+    contentRoot.addView(bottomStrip, 1)
+
+    ViewCompat.setOnApplyWindowInsetsListener(contentRoot) { root, insets ->
+      val sysBars = insets.getInsets(
+        WindowInsetsCompat.Type.statusBars() or
+          WindowInsetsCompat.Type.displayCutout() or
+          WindowInsetsCompat.Type.navigationBars()
+      )
+      val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+      val bottomInset = maxOf(sysBars.bottom, imeInsets.bottom)
+
+      topStrip.layoutParams = (topStrip.layoutParams as FrameLayout.LayoutParams).apply {
+        height = sysBars.top
+      }
+      bottomStrip.layoutParams = (bottomStrip.layoutParams as FrameLayout.LayoutParams).apply {
+        height = sysBars.bottom
+      }
+
+      if (root is ViewGroup) {
+        for (i in 0 until root.childCount) {
+          val child = root.getChildAt(i)
+          if (child === topStrip || child === bottomStrip) continue
+          val lp = child.layoutParams
+          if (lp is ViewGroup.MarginLayoutParams) {
+            if (
+              lp.leftMargin != sysBars.left ||
+              lp.topMargin != sysBars.top ||
+              lp.rightMargin != sysBars.right ||
+              lp.bottomMargin != bottomInset
+            ) {
+              lp.setMargins(sysBars.left, sysBars.top, sysBars.right, bottomInset)
+              child.layoutParams = lp
+            }
+          }
+        }
+      }
+      insets
+    }
+    ViewCompat.requestApplyInsets(contentRoot)
+
+    val controller = WindowInsetsControllerCompat(window, window.decorView)
+    controller.isAppearanceLightStatusBars = false
+    controller.isAppearanceLightNavigationBars = true
+  }
+
   inner class SystemBarsBridge {
     @JavascriptInterface
     fun setLightStatusBar(isLight: Boolean) {
       runOnUiThread {
         val target = mainWebView ?: window.decorView
         WindowInsetsControllerCompat(window, target).isAppearanceLightStatusBars = isLight
+      }
+    }
+
+    @JavascriptInterface
+    fun setSystemBarAppearance(isDarkTheme: Boolean, hasOrangeHeader: Boolean) {
+      runOnUiThread {
+        val topColor = when {
+          hasOrangeHeader -> Color.parseColor("#FF683B")
+          isDarkTheme -> Color.parseColor("#0D0E12")
+          else -> Color.parseColor("#FAFAF9")
+        }
+        val bottomColor = if (isDarkTheme) {
+          Color.parseColor("#0D0E12")
+        } else {
+          Color.parseColor("#FAFAF9")
+        }
+        statusBarBackdropView?.setBackgroundColor(topColor)
+        navBarBackdropView?.setBackgroundColor(bottomColor)
+
+        val target = mainWebView ?: window.decorView
+        val controller = WindowInsetsControllerCompat(window, target)
+        controller.isAppearanceLightStatusBars = !hasOrangeHeader && !isDarkTheme
+        controller.isAppearanceLightNavigationBars = !isDarkTheme
       }
     }
   }
