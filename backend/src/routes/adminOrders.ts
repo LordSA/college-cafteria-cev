@@ -691,10 +691,7 @@ adminOrdersRouter.post(
     const qrConfig = await getQrExpiryConfig(adminClient);
     const isExpired = isOrderQrExpired(order.created_at, new Date(), qrConfig);
 
-    if (stage === 'CANCELLED') {
-      isEligible = false;
-      ineligibilityReason = 'Order was cancelled and refunded to wallet';
-    } else if (order.payment_status !== 'paid' && order.payment_method !== 'pay_later') {
+    if (order.payment_status !== 'paid' && order.payment_method !== 'pay_later') {
       isEligible = false;
       ineligibilityReason = 'Order has not been paid yet';
     } else if (stage === 'COLLECTED' || order.qr_consumed_at) {
@@ -779,13 +776,6 @@ adminOrdersRouter.post(
     }
 
     const stage = resolveNormalizedOrderStage(order);
-
-    if (stage === 'CANCELLED') {
-      return c.json(
-        { success: false, error: { code: 'ORDER_CANCELLED', message: 'Cancelled orders cannot be collected' } },
-        400
-      );
-    }
 
     if (stage === 'COLLECTED' || order.qr_consumed_at) {
       return c.json(
@@ -1004,13 +994,6 @@ adminOrdersRouter.post('/:id/collect', requireRole(['developer', 'admin', 'staff
   }
 
   const stage = resolveNormalizedOrderStage(order);
-
-  if (stage === 'CANCELLED') {
-    return c.json(
-      { success: false, error: { code: 'ORDER_CANCELLED', message: 'Cancelled orders cannot be collected' } },
-      400
-    );
-  }
 
   if (stage === 'COLLECTED' || order.qr_consumed_at) {
     return c.json(

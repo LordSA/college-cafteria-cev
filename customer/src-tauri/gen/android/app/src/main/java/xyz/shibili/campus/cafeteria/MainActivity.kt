@@ -12,6 +12,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Message
 import android.provider.Settings
 import android.util.Log
@@ -21,6 +23,7 @@ import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -49,11 +52,17 @@ import com.razorpay.PaymentData
 import com.razorpay.PaymentResultWithDataListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
+import java.io.BufferedInputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.zip.ZipInputStream
 
 class MainActivity : TauriActivity(), PaymentResultWithDataListener {
   private var popupWebView: WebView? = null
@@ -61,8 +70,16 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
   private var activeRazorpayOrderId: String? = null
   private var lastSafeTopDp: Int = 0
   private var lastSafeBottomDp: Int = 0
+  private val otaSyncInFlight = AtomicBoolean(false)
+  private val otaStateLock = Any()
+  @Volatile private var activeOtaRootDir: File? = null
+  @Volatile private var activeOtaVersionTag: String? = null
+  @Volatile private var lastOtaSyncAttemptMs: Long = 0L
+  private val mainHandler = Handler(Looper.getMainLooper())
+  private var otaBootWatchdog: Runnable? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    prepareActiveOtaBundleForBoot()
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
 
@@ -107,6 +124,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     webView.addJavascriptInterface(GoogleAuthBridge(webView), "AndroidGoogleAuth")
     webView.addJavascriptInterface(RazorpayBridge(), "AndroidRazorpay")
     webView.addJavascriptInterface(AppUpdaterBridge(webView), "AndroidAppUpdater")
+    webView.addJavascriptInterface(OtaUpdaterBridge(webView), "AndroidOtaUpdater")
     webView.addJavascriptInterface(NotificationBridge(), "AndroidNotifications")
     webView.addJavascriptInterface(SystemBarsBridge(), "AndroidSystemBars")
 
@@ -126,6 +144,22 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     // Wrap Tauri's WebViewClient to support UPI links without breaking tauri.localhost
     val baseWebViewClient = webView.webViewClient
     webView.webViewClient = object : WebViewClient() {
+      override fun shouldInterceptRequest(
+        view: WebView?,
+        request: WebResourceRequest?
+      ): WebResourceResponse? {
+        val root = activeOtaRootDir
+        if (root != null && request != null && request.method.equals("GET", ignoreCase = true)) {
+          val url = request.url
+          val host = url?.host?.lowercase()
+          val scheme = url?.scheme?.lowercase()
+          if (host == "tauri.localhost" || scheme == "tauri") {
+            resolveOtaWebResource(root, url?.path)?.let { return it }
+          }
+        }
+        return baseWebViewClient?.shouldInterceptRequest(view, request)
+      }
+
       override fun shouldOverrideUrlLoading(
         view: WebView?,
         request: WebResourceRequest?
@@ -586,6 +620,34 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     }
 
     @JavascriptInterface
+    fun openPlayStore(playUrl: String): Boolean {
+      val trimmed = playUrl.trim()
+      if (trimmed.isEmpty()) return false
+      return try {
+        val parsed = Uri.parse(trimmed)
+        val pkgId = parsed.getQueryParameter("id")?.trim()
+        if (!pkgId.isNullOrEmpty()) {
+          try {
+            val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkgId")).apply {
+              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(marketIntent)
+            return true
+          } catch (_: ActivityNotFoundException) {
+          }
+        }
+        val webIntent = Intent(Intent.ACTION_VIEW, parsed).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivity(webIntent)
+        true
+      } catch (e: Exception) {
+        Log.w("AppUpdaterBridge", "Unable to open Play Store: ${e.message}")
+        false
+      }
+    }
+
+    @JavascriptInterface
     fun downloadAndInstallApk(apkUrl: String, versionTag: String) {
       val trimmedUrl = apkUrl.trim()
       if (!trimmedUrl.startsWith("https://") && !trimmedUrl.startsWith("http://")) {
@@ -799,6 +861,523 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
       runOnUiThread {
         val target = mainWebView ?: window.decorView
         WindowInsetsControllerCompat(window, target).isAppearanceLightStatusBars = isLight
+      }
+    }
+  }
+
+  private fun otaRootDir(): File = File(filesDir, "ota")
+  private fun otaBundlesDir(): File = File(otaRootDir(), "bundles")
+  private fun otaStagingDir(): File = File(otaRootDir(), "staging")
+  private fun otaStateFile(): File = File(otaRootDir(), "state.json")
+
+  private fun sanitizeOtaVersionFolder(raw: String): String {
+    return raw.trim().replace(Regex("[^a-zA-Z0-9._-]"), "_").ifEmpty { "1.0.0" }
+  }
+
+  private fun currentNativeVersionName(): String {
+    return try {
+      val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+      } else {
+        @Suppress("DEPRECATION")
+        packageManager.getPackageInfo(packageName, 0)
+      }
+      info.versionName ?: "1.0.0"
+    } catch (_: Exception) {
+      "1.0.0"
+    }
+  }
+
+  private fun readOtaStateLocked(): JSONObject {
+    val file = otaStateFile()
+    if (!file.exists()) return JSONObject()
+    return try {
+      JSONObject(file.readText(Charsets.UTF_8))
+    } catch (_: Exception) {
+      JSONObject()
+    }
+  }
+
+  private fun writeOtaStateLocked(state: JSONObject) {
+    try {
+      val root = otaRootDir()
+      if (!root.exists()) root.mkdirs()
+      val tmp = File(root, "state.json.tmp")
+      tmp.writeText(state.toString(), Charsets.UTF_8)
+      val target = otaStateFile()
+      if (target.exists()) target.delete()
+      if (!tmp.renameTo(target)) {
+        tmp.copyTo(target, overwrite = true)
+        tmp.delete()
+      }
+    } catch (e: Exception) {
+      Log.w("OtaManager", "Failed to save OTA state: ${e.message}")
+    }
+  }
+
+  private fun jsonArrayContains(arr: JSONArray?, value: String): Boolean {
+    if (arr == null || value.isEmpty()) return false
+    for (i in 0 until arr.length()) {
+      if (arr.optString(i) == value) return true
+    }
+    return false
+  }
+
+  private fun appendFailedOtaVersion(state: JSONObject, version: String) {
+    if (version.isEmpty()) return
+    val arr = state.optJSONArray("failedVersions") ?: JSONArray()
+    if (!jsonArrayContains(arr, version)) {
+      arr.put(version)
+    }
+    state.put("failedVersions", arr)
+  }
+
+  private fun pruneUnusedOtaBundlesLocked(keepVersions: Set<String>) {
+    try {
+      val bundles = otaBundlesDir()
+      if (!bundles.exists()) return
+      val keepFolders = keepVersions.filter { it.isNotBlank() }.map { sanitizeOtaVersionFolder(it) }.toSet()
+      bundles.listFiles()?.forEach { child ->
+        if (child.isDirectory && child.name !in keepFolders) {
+          child.deleteRecursively()
+        }
+      }
+    } catch (_: Exception) {
+    }
+  }
+
+  private fun prepareActiveOtaBundleForBoot() {
+    try {
+      synchronized(otaStateLock) {
+        val nativeVer = currentNativeVersionName()
+        val state = readOtaStateLocked()
+        val storedNativeVer = state.optString("nativeVersion", "")
+
+        if (storedNativeVer.isNotEmpty() && storedNativeVer != nativeVer) {
+          otaBundlesDir().deleteRecursively()
+          otaStagingDir().deleteRecursively()
+          val cleanState = JSONObject().put("nativeVersion", nativeVer)
+          writeOtaStateLocked(cleanState)
+          activeOtaRootDir = null
+          activeOtaVersionTag = null
+          return
+        }
+
+        state.put("nativeVersion", nativeVer)
+
+        var activeVer = state.optString("activeVersion", "")
+        val stagedVer = state.optString("stagedVersion", "")
+        var pendingBootVer = state.optString("pendingBootVersion", "")
+        var bootFailures = state.optInt("bootFailures", 0)
+        val failedArr = state.optJSONArray("failedVersions")
+
+        if (stagedVer.isNotEmpty() && !jsonArrayContains(failedArr, stagedVer)) {
+          val stagedDir = File(otaBundlesDir(), sanitizeOtaVersionFolder(stagedVer))
+          if (File(stagedDir, "index.html").exists()) {
+            activeVer = stagedVer
+            pendingBootVer = stagedVer
+            bootFailures = 1
+            state.put("activeVersion", activeVer)
+            state.put("stagedVersion", "")
+            state.put("pendingBootVersion", pendingBootVer)
+            state.put("bootFailures", bootFailures)
+          } else {
+            state.put("stagedVersion", "")
+          }
+        } else if (activeVer.isNotEmpty() && activeVer == pendingBootVer) {
+          bootFailures += 1
+          if (bootFailures >= 2) {
+            appendFailedOtaVersion(state, activeVer)
+            File(otaBundlesDir(), sanitizeOtaVersionFolder(activeVer)).deleteRecursively()
+            activeVer = ""
+            pendingBootVer = ""
+            bootFailures = 0
+            state.put("activeVersion", "")
+            state.put("pendingBootVersion", "")
+            state.put("bootFailures", 0)
+          } else {
+            state.put("bootFailures", bootFailures)
+          }
+        }
+
+        writeOtaStateLocked(state)
+
+        if (activeVer.isNotEmpty() && !jsonArrayContains(state.optJSONArray("failedVersions"), activeVer)) {
+          val candidateRoot = File(otaBundlesDir(), sanitizeOtaVersionFolder(activeVer))
+          if (File(candidateRoot, "index.html").exists()) {
+            activeOtaRootDir = candidateRoot
+            activeOtaVersionTag = activeVer
+            pruneUnusedOtaBundlesLocked(setOf(activeVer))
+            if (pendingBootVer == activeVer) {
+              armOtaBootWatchdog(activeVer)
+            }
+            return
+          } else {
+            state.put("activeVersion", "")
+            state.put("pendingBootVersion", "")
+            state.put("bootFailures", 0)
+            writeOtaStateLocked(state)
+          }
+        }
+
+        activeOtaRootDir = null
+        activeOtaVersionTag = null
+      }
+    } catch (t: Throwable) {
+      Log.e("OtaManager", "Boot OTA recovery fallback triggered: ${t.message}", t)
+      activeOtaRootDir = null
+      activeOtaVersionTag = null
+    }
+  }
+
+  private fun armOtaBootWatchdog(bootingVersion: String) {
+    otaBootWatchdog?.let { mainHandler.removeCallbacks(it) }
+    val watchdog = Runnable {
+      var shouldReloadFallback = false
+      synchronized(otaStateLock) {
+        val state = readOtaStateLocked()
+        if (state.optString("pendingBootVersion", "") == bootingVersion &&
+          state.optString("activeVersion", "") == bootingVersion
+        ) {
+          Log.w("OtaManager", "Boot watchdog timed out for OTA $bootingVersion; reverting to APK assets")
+          appendFailedOtaVersion(state, bootingVersion)
+          state.put("activeVersion", "")
+          state.put("pendingBootVersion", "")
+          state.put("bootFailures", 0)
+          writeOtaStateLocked(state)
+          File(otaBundlesDir(), sanitizeOtaVersionFolder(bootingVersion)).deleteRecursively()
+          activeOtaRootDir = null
+          activeOtaVersionTag = null
+          shouldReloadFallback = true
+        }
+      }
+      if (shouldReloadFallback) {
+        mainWebView?.let { wv ->
+          wv.loadUrl("https://tauri.localhost/")
+        }
+      }
+    }
+    otaBootWatchdog = watchdog
+    mainHandler.postDelayed(watchdog, 15000L)
+  }
+
+  private fun resolveOtaWebResource(bundleRoot: File, rawPath: String?): WebResourceResponse? {
+    return try {
+      val cleanPath = (rawPath ?: "/").trimStart('/').replace('\\', '/')
+      if (cleanPath.contains("..")) return null
+
+      val candidates = mutableListOf<File>()
+      if (cleanPath.isEmpty()) {
+        candidates.add(File(bundleRoot, "index.html"))
+      } else {
+        val trimmed = cleanPath.trimEnd('/')
+        candidates.add(File(bundleRoot, trimmed))
+        candidates.add(File(bundleRoot, "$trimmed/index.html"))
+        if (!trimmed.contains('.')) {
+          candidates.add(File(bundleRoot, "$trimmed.html"))
+        }
+      }
+
+      val rootCanonical = bundleRoot.canonicalPath
+      val target = candidates.firstOrNull { file ->
+        file.exists() && file.isFile && file.canonicalPath.startsWith("$rootCanonical${File.separator}")
+      } ?: return null
+
+      val mime = guessMimeType(target.name)
+      val encoding = if (
+        mime.startsWith("text/") ||
+        mime == "application/javascript" ||
+        mime == "application/json" ||
+        mime == "image/svg+xml"
+      ) "UTF-8" else null
+
+      WebResourceResponse(mime, encoding, BufferedInputStream(FileInputStream(target)))
+    } catch (_: Throwable) {
+      null
+    }
+  }
+
+  private fun guessMimeType(fileName: String): String {
+    val ext = fileName.substringAfterLast('.', "").lowercase()
+    return when (ext) {
+      "html", "htm" -> "text/html"
+      "js", "mjs" -> "application/javascript"
+      "css" -> "text/css"
+      "json" -> "application/json"
+      "webmanifest" -> "application/manifest+json"
+      "svg" -> "image/svg+xml"
+      "png" -> "image/png"
+      "jpg", "jpeg" -> "image/jpeg"
+      "webp" -> "image/webp"
+      "gif" -> "image/gif"
+      "ico" -> "image/x-icon"
+      "woff2" -> "font/woff2"
+      "woff" -> "font/woff"
+      "ttf" -> "font/ttf"
+      "txt" -> "text/plain"
+      "xml" -> "application/xml"
+      else -> "application/octet-stream"
+    }
+  }
+
+  private fun sha256Hex(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    FileInputStream(file).use { fis ->
+      val buf = ByteArray(16 * 1024)
+      while (true) {
+        val n = fis.read(buf)
+        if (n <= 0) break
+        digest.update(buf, 0, n)
+      }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+  }
+
+  private fun unzipSafely(zipFile: File, destDir: File) {
+    if (destDir.exists()) destDir.deleteRecursively()
+    destDir.mkdirs()
+    val destCanonical = destDir.canonicalPath
+    ZipInputStream(BufferedInputStream(FileInputStream(zipFile))).use { zis ->
+      val buffer = ByteArray(16 * 1024)
+      while (true) {
+        val entry = zis.nextEntry ?: break
+        val entryName = entry.name.replace('\\', '/').trimStart('/')
+        if (entryName.isEmpty() || entryName.contains("..")) {
+          zis.closeEntry()
+          continue
+        }
+        val outFile = File(destDir, entryName)
+        val outCanonical = outFile.canonicalPath
+        if (!outCanonical.startsWith("$destCanonical${File.separator}") && outCanonical != destCanonical) {
+          throw SecurityException("Blocked invalid zip path: ${entry.name}")
+        }
+        if (entry.isDirectory) {
+          outFile.mkdirs()
+        } else {
+          outFile.parentFile?.mkdirs()
+          FileOutputStream(outFile).use { fos ->
+            while (true) {
+              val n = zis.read(buffer)
+              if (n <= 0) break
+              fos.write(buffer, 0, n)
+            }
+          }
+        }
+        zis.closeEntry()
+      }
+    }
+  }
+
+  private fun emitOtaStateToWeb(webView: WebView?, payload: JSONObject) {
+    val target = webView ?: mainWebView ?: return
+    target.post {
+      target.evaluateJavascript(
+        "window.__onOtaUpdateState && window.__onOtaUpdateState(${payload});",
+        null
+      )
+    }
+  }
+
+  inner class OtaUpdaterBridge(private val webView: WebView) {
+    @JavascriptInterface
+    fun confirmBoot() {
+      otaBootWatchdog?.let { mainHandler.removeCallbacks(it) }
+      lifecycleScope.launch(Dispatchers.IO) {
+        synchronized(otaStateLock) {
+          val state = readOtaStateLocked()
+          if (state.optString("pendingBootVersion", "").isNotEmpty() || state.optInt("bootFailures", 0) != 0) {
+            state.put("pendingBootVersion", "")
+            state.put("bootFailures", 0)
+            writeOtaStateLocked(state)
+          }
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun getOtaStatus(): String {
+      return synchronized(otaStateLock) {
+        val state = readOtaStateLocked()
+        JSONObject()
+          .put("nativeVersion", currentNativeVersionName())
+          .put("activeOtaVersion", activeOtaVersionTag ?: "")
+          .put("stagedOtaVersion", state.optString("stagedVersion", ""))
+          .toString()
+      }
+    }
+
+    @JavascriptInterface
+    fun applyStagedUpdateNow(): Boolean {
+      var promotedDir: File? = null
+      var promotedVer: String? = null
+      synchronized(otaStateLock) {
+        val state = readOtaStateLocked()
+        val stagedVer = state.optString("stagedVersion", "")
+        if (stagedVer.isEmpty()) return false
+        val dir = File(otaBundlesDir(), sanitizeOtaVersionFolder(stagedVer))
+        if (!File(dir, "index.html").exists()) return false
+        state.put("activeVersion", stagedVer)
+        state.put("stagedVersion", "")
+        state.put("pendingBootVersion", stagedVer)
+        state.put("bootFailures", 1)
+        writeOtaStateLocked(state)
+        promotedDir = dir
+        promotedVer = stagedVer
+      }
+      activeOtaRootDir = promotedDir
+      activeOtaVersionTag = promotedVer
+      armOtaBootWatchdog(promotedVer!!)
+      runOnUiThread {
+        webView.loadUrl("https://tauri.localhost/")
+      }
+      return true
+    }
+
+    @JavascriptInterface
+    fun syncOta(apiBaseUrl: String) {
+      val cleanBase = apiBaseUrl.trim().trimEnd('/')
+      if (!cleanBase.startsWith("https://") && !cleanBase.startsWith("http://")) return
+
+      val now = System.currentTimeMillis()
+      if (now - lastOtaSyncAttemptMs < 30_000L) return
+      if (!otaSyncInFlight.compareAndSet(false, true)) return
+      lastOtaSyncAttemptMs = now
+
+      try {
+        getSharedPreferences("cafteria_ota_prefs", Context.MODE_PRIVATE)
+          .edit()
+          .putString("api_base_url", cleanBase)
+          .apply()
+      } catch (_: Exception) {
+      }
+
+      lifecycleScope.launch(Dispatchers.IO) {
+        try {
+          val nativeVer = currentNativeVersionName()
+          val manifestUrl = "$cleanBase/api/v1/store-status/ota-manifest?native_version=${Uri.encode(nativeVer)}&t=$now"
+          val conn = (URL(manifestUrl).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10000
+            readTimeout = 15000
+            requestMethod = "GET"
+            setRequestProperty("Accept", "application/json")
+          }
+          val status = conn.responseCode
+          val body = try {
+            if (status in 200..299) conn.inputStream.bufferedReader().readText() else ""
+          } finally {
+            conn.disconnect()
+          }
+          if (body.isEmpty()) return@launch
+
+          val rootJson = JSONObject(body)
+          if (!rootJson.optBoolean("success", false)) return@launch
+          val manifest = rootJson.optJSONObject("data") ?: return@launch
+          if (!manifest.optBoolean("update_available", false)) return@launch
+          if (!manifest.optBoolean("compatible", false)) return@launch
+
+          val otaVer = manifest.optString("ota_version", "").trim()
+          val bundleUrl = manifest.optString("bundle_url", "").trim()
+          val expectedSha = manifest.optString("sha256", "").trim().lowercase()
+          val applyMode = manifest.optString("apply_mode", "next_launch").trim()
+          if (otaVer.isEmpty() || bundleUrl.isEmpty() || expectedSha.length != 64) return@launch
+
+          synchronized(otaStateLock) {
+            val state = readOtaStateLocked()
+            val curActive = state.optString("activeVersion", "")
+            val curStaged = state.optString("stagedVersion", "")
+            val failed = state.optJSONArray("failedVersions")
+            if (otaVer == curActive || otaVer == curStaged || jsonArrayContains(failed, otaVer)) {
+              if (otaVer == curStaged && applyMode == "prompt_reload") {
+                emitOtaStateToWeb(
+                  webView,
+                  JSONObject()
+                    .put("status", "staged")
+                    .put("otaVersion", otaVer)
+                    .put("applyMode", applyMode)
+                )
+              }
+              return@launch
+            }
+          }
+
+          val stagingRoot = otaStagingDir()
+          if (!stagingRoot.exists()) stagingRoot.mkdirs()
+          val zipTmp = File(stagingRoot, "bundle-${sanitizeOtaVersionFolder(otaVer)}.zip.tmp")
+          val extractTmp = File(stagingRoot, "extract-${sanitizeOtaVersionFolder(otaVer)}")
+          if (zipTmp.exists()) zipTmp.delete()
+          if (extractTmp.exists()) extractTmp.deleteRecursively()
+
+          val dlConn = (URL(bundleUrl).openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = true
+            connectTimeout = 15000
+            readTimeout = 45000
+            requestMethod = "GET"
+          }
+          try {
+            val dlCode = dlConn.responseCode
+            if (dlCode !in 200..299) {
+              throw IllegalStateException("OTA download failed with HTTP $dlCode")
+            }
+            var totalRead = 0L
+            dlConn.inputStream.use { input ->
+              FileOutputStream(zipTmp).use { fos ->
+                val buf = ByteArray(16 * 1024)
+                while (true) {
+                  val n = input.read(buf)
+                  if (n <= 0) break
+                  totalRead += n
+                  if (totalRead > 60L * 1024L * 1024L) {
+                    throw IllegalStateException("OTA bundle exceeded size limit")
+                  }
+                  fos.write(buf, 0, n)
+                }
+              }
+            }
+          } finally {
+            dlConn.disconnect()
+          }
+
+          val actualSha = sha256Hex(zipTmp)
+          if (!actualSha.equals(expectedSha, ignoreCase = true)) {
+            zipTmp.delete()
+            throw SecurityException("OTA SHA-256 verification failed")
+          }
+
+          unzipSafely(zipTmp, extractTmp)
+          zipTmp.delete()
+
+          if (!File(extractTmp, "index.html").exists()) {
+            extractTmp.deleteRecursively()
+            throw IllegalStateException("OTA bundle missing index.html")
+          }
+
+          val finalBundleDir = File(otaBundlesDir(), sanitizeOtaVersionFolder(otaVer))
+          if (finalBundleDir.exists()) finalBundleDir.deleteRecursively()
+          finalBundleDir.parentFile?.mkdirs()
+          if (!extractTmp.renameTo(finalBundleDir)) {
+            extractTmp.copyRecursively(finalBundleDir, overwrite = true)
+            extractTmp.deleteRecursively()
+          }
+
+          synchronized(otaStateLock) {
+            val state = readOtaStateLocked()
+            state.put("stagedVersion", otaVer)
+            writeOtaStateLocked(state)
+            pruneUnusedOtaBundlesLocked(setOf(state.optString("activeVersion", ""), otaVer))
+          }
+
+          emitOtaStateToWeb(
+            webView,
+            JSONObject()
+              .put("status", "staged")
+              .put("otaVersion", otaVer)
+              .put("applyMode", applyMode)
+          )
+        } catch (e: Exception) {
+          Log.w("OtaManager", "Background OTA sync skipped/failed: ${e.message}")
+        } finally {
+          otaSyncInFlight.set(false)
+        }
       }
     }
   }

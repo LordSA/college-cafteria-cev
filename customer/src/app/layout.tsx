@@ -7,6 +7,7 @@ import { StoreStatusProvider } from '../context/StoreStatusContext';
 import { StoreStatusGuard } from '../components/StoreStatusGuard';
 import { MobileBottomNav } from '../components/MobileBottomNav';
 import { AppUpdatePrompt } from '../components/AppUpdatePrompt';
+import { OtaUpdateBridge } from '../components/OtaUpdateBridge';
 import {
   DEFAULT_DESCRIPTION,
   GOOGLE_SITE_VERIFICATION,
@@ -142,6 +143,7 @@ export default function RootLayout({
                     {children}
                   </StoreStatusGuard>
                   <AppUpdatePrompt />
+                  <OtaUpdateBridge />
                   <MobileBottomNav />
                 </NotificationProvider>
               </CartProvider>

@@ -7,6 +7,8 @@ import { getSupabaseAdminClient } from '../lib/supabase';
 import { sendEmail } from '../lib/mailer';
 import { getQrExpiryConfig, normalizeQrExpiryConfig } from '../utils/orderExpiry';
 import { getAppDownloadConfig, normalizeAppDownloadConfig } from '../utils/appDownloadConfig';
+import { getOtaUpdateConfig, normalizeOtaUpdateConfig } from '../utils/otaConfig';
+import { getStorageProvider } from '../lib/storage';
 import {
   getNotificationAnnouncements,
   getNotificationConfig,
@@ -891,6 +893,187 @@ adminRouter.patch('/system/download-config', requireDeveloper, zValidator('json'
     data: nextConfig,
     message: 'App download configuration updated',
   });
+});
+
+const OtaBundleEntrySchema = z.object({
+  id: z.string().max(80).optional().default(''),
+  ota_version: z.string().max(60),
+  bundle_url: OptionalHttpUrlSchema,
+  sha256: z.string().max(128).optional().default(''),
+  size_bytes: z.number().int().min(0).optional().default(0),
+  min_native_version: z.string().max(40).optional().default('1.0.0'),
+  notes: z.string().max(500).optional().default(''),
+  published_at: z.string().max(80).optional().default(''),
+});
+
+const OtaUpdateConfigSchema = z.object({
+  enabled: z.boolean(),
+  ota_version: z.string().min(1, 'OTA version is required').max(60),
+  bundle_url: OptionalHttpUrlSchema.optional().default(''),
+  sha256: z.string().max(128).optional().default(''),
+  size_bytes: z.number().int().min(0).optional().default(0),
+  min_native_version: z.string().max(40).optional().default('1.0.0'),
+  apply_mode: z.enum(['next_launch', 'prompt_reload']).optional().default('next_launch'),
+  notes: z.string().max(500).optional().default(''),
+  previous_bundles: z.array(OtaBundleEntrySchema).max(15).optional().default([]),
+});
+
+adminRouter.get('/system/ota-config', requireDeveloper, async (c) => {
+  const adminClient = getSupabaseAdminClient(c.env);
+  const config = await getOtaUpdateConfig(adminClient);
+  return c.json({
+    success: true,
+    data: config,
+  });
+});
+
+adminRouter.patch(
+  '/system/ota-config',
+  requireDeveloper,
+  zValidator('json', OtaUpdateConfigSchema),
+  async (c) => {
+    const adminClient = getSupabaseAdminClient(c.env);
+    const user = c.get('user');
+    if (!adminClient) {
+      return c.json(
+        { success: false, error: { code: 'DATABASE_ERROR', message: 'Database unconfigured' } },
+        500
+      );
+    }
+
+    const payload = c.req.valid('json');
+    if (payload.enabled && (!payload.bundle_url.trim() || !/^[a-fA-F0-9]{64}$/.test(payload.sha256.trim()))) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'INVALID_OTA_BUNDLE',
+            message: 'Enabling OTA requires a valid bundle URL and 64-character SHA-256 checksum.',
+          },
+        },
+        400
+      );
+    }
+
+    const now = new Date().toISOString();
+    const nextConfig = normalizeOtaUpdateConfig({
+      ...payload,
+      updated_at: now,
+    });
+
+    const { error } = await adminClient
+      .from('store_settings')
+      .upsert({
+        key: 'ota_update_config',
+        value: nextConfig,
+        updated_at: now,
+        updated_by: user.id,
+      });
+
+    if (error) {
+      return c.json(
+        { success: false, error: { code: 'UPDATE_FAILED', message: error.message } },
+        500
+      );
+    }
+
+    return c.json({
+      success: true,
+      data: nextConfig,
+      message: 'OTA update configuration saved',
+    });
+  }
+);
+
+adminRouter.post('/system/ota-upload', requireDeveloper, async (c) => {
+  try {
+    const formData = await c.req.formData();
+    const fileEntry = formData.get('file');
+    const rawVersion = String(formData.get('ota_version') || '1.0.0').trim();
+
+    if (!fileEntry || typeof fileEntry === 'string') {
+      return c.json(
+        { success: false, error: { code: 'MISSING_FILE', message: 'A .zip web bundle file is required' } },
+        400
+      );
+    }
+
+    const file = fileEntry as unknown as {
+      size: number;
+      type?: string;
+      name?: string;
+      arrayBuffer: () => Promise<ArrayBuffer>;
+    };
+
+    const maxBytes = 50 * 1024 * 1024;
+    if (file.size <= 0 || file.size > maxBytes) {
+      return c.json(
+        { success: false, error: { code: 'INVALID_BUNDLE_SIZE', message: 'OTA bundle must be between 1 byte and 50 MB' } },
+        400
+      );
+    }
+
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const hasZipSignature =
+      bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+    if (!hasZipSignature) {
+      return c.json(
+        { success: false, error: { code: 'INVALID_ZIP_FILE', message: 'Uploaded file must be a valid PKZIP archive' } },
+        400
+      );
+    }
+
+    const digestBuffer = await crypto.subtle.digest('SHA-256', bytes);
+    const sha256 = Array.from(new Uint8Array(digestBuffer))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+
+    const safeVersion = rawVersion.replace(/[^a-zA-Z0-9._-]/g, '_') || '1.0.0';
+    const objectKey = `ota/customer/${safeVersion}-${sha256.slice(0, 12)}.zip`;
+
+    const provider = getStorageProvider(c.env);
+    if (!provider.putObject) {
+      return c.json(
+        { success: false, error: { code: 'UNSUPPORTED', message: 'Storage provider cannot store OTA bundles' } },
+        500
+      );
+    }
+
+    const uploaded = await provider.putObject({
+      objectKey,
+      body: bytes,
+      contentType: 'application/zip',
+      cacheControl: 'public, max-age=31536000, immutable',
+    });
+
+    if (!uploaded) {
+      return c.json(
+        { success: false, error: { code: 'UPLOAD_FAILED', message: 'Failed to upload OTA bundle to R2' } },
+        500
+      );
+    }
+
+    const publicBase = (c.env.R2_PUBLIC_URL || '').replace(/\/+$/, '');
+    const bundleUrl = publicBase
+      ? `${publicBase}/${objectKey}`
+      : `/api/v1/store-status/ota-bundle/${objectKey}`;
+
+    return c.json({
+      success: true,
+      data: {
+        object_key: objectKey,
+        bundle_url: bundleUrl,
+        sha256,
+        size_bytes: bytes.length,
+        ota_version: rawVersion,
+      },
+    });
+  } catch (err: any) {
+    return c.json(
+      { success: false, error: { code: 'UPLOAD_FAILED', message: err?.message || 'OTA bundle upload failed' } },
+      500
+    );
+  }
 });
 
 const NotificationConfigSchema = z.object({

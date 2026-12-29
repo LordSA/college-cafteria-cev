@@ -6,6 +6,12 @@ import { requireAuth, requireRole } from '../middleware/auth';
 import { getSupabaseAdminClient } from '../lib/supabase';
 import { getQrExpiryConfig } from '../utils/orderExpiry';
 import { DEFAULT_APP_DOWNLOAD_CONFIG, getAppDownloadConfig } from '../utils/appDownloadConfig';
+import {
+  DEFAULT_OTA_UPDATE_CONFIG,
+  compareSemverCore,
+  getOtaUpdateConfig,
+} from '../utils/otaConfig';
+import { getStorageProvider } from '../lib/storage';
 
 const StoreStatusUpdateSchema = z.object({
   is_open: z.boolean(),
@@ -93,6 +99,106 @@ publicStoreStatusRouter.get('/download-config', async (c) => {
     success: true,
     data: config,
   });
+});
+
+publicStoreStatusRouter.get('/ota-manifest', async (c) => {
+  c.header('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  const adminClient = getSupabaseAdminClient(c.env);
+  const nativeVersion = (c.req.query('native_version') || '').trim();
+
+  const config = adminClient
+    ? await getOtaUpdateConfig(adminClient)
+    : { ...DEFAULT_OTA_UPDATE_CONFIG };
+
+  const compatible =
+    !nativeVersion ||
+    !config.min_native_version ||
+    compareSemverCore(nativeVersion, config.min_native_version) >= 0;
+
+  let resolvedBundleUrl = config.bundle_url;
+  if (resolvedBundleUrl.startsWith('/')) {
+    try {
+      const origin = new URL(c.req.url).origin;
+      resolvedBundleUrl = `${origin}${resolvedBundleUrl}`;
+    } catch {}
+  }
+
+  const updateAvailable = Boolean(
+    config.enabled &&
+      compatible &&
+      resolvedBundleUrl &&
+      config.sha256 &&
+      config.ota_version
+  );
+
+  return c.json({
+    success: true,
+    data: {
+      enabled: config.enabled,
+      update_available: updateAvailable,
+      compatible,
+      ota_version: config.ota_version,
+      bundle_url: updateAvailable ? resolvedBundleUrl : '',
+      sha256: updateAvailable ? config.sha256 : '',
+      size_bytes: updateAvailable ? config.size_bytes : 0,
+      min_native_version: config.min_native_version,
+      apply_mode: config.apply_mode,
+      notes: config.notes,
+      updated_at: config.updated_at || null,
+    },
+  });
+});
+
+publicStoreStatusRouter.get('/ota-bundle/*', async (c) => {
+  const prefix = '/api/v1/store-status/ota-bundle/';
+  const pathname = new URL(c.req.url).pathname;
+  const rawKey = pathname.startsWith(prefix) ? decodeURIComponent(pathname.slice(prefix.length)) : '';
+  const cleanKey = rawKey.replace(/^\/+/, '');
+
+  if (
+    !cleanKey ||
+    !cleanKey.startsWith('ota/') ||
+    !cleanKey.endsWith('.zip') ||
+    cleanKey.includes('..')
+  ) {
+    return c.json(
+      { success: false, error: { code: 'NOT_FOUND', message: 'OTA bundle not found' } },
+      404
+    );
+  }
+
+  try {
+    const provider = getStorageProvider(c.env);
+    if (!provider.getObject) {
+      return c.json(
+        { success: false, error: { code: 'UNSUPPORTED', message: 'Storage retrieval unavailable' } },
+        500
+      );
+    }
+
+    const object = await provider.getObject(cleanKey);
+    if (!object || !object.body) {
+      return c.json(
+        { success: false, error: { code: 'NOT_FOUND', message: 'OTA bundle not found' } },
+        404
+      );
+    }
+
+    const headers = new Headers();
+    headers.set('Content-Type', 'application/zip');
+    headers.set('Cache-Control', object.cacheControl || 'public, max-age=31536000, immutable');
+    if (object.etag) headers.set('ETag', object.etag);
+    if (typeof object.contentLength === 'number') {
+      headers.set('Content-Length', String(object.contentLength));
+    }
+
+    return new Response(object.body as any, { status: 200, headers });
+  } catch {
+    return c.json(
+      { success: false, error: { code: 'BUNDLE_FETCH_FAILED', message: 'Failed to retrieve OTA bundle' } },
+      500
+    );
+  }
 });
 
 adminStoreStatusRouter.use('*', requireAuth);

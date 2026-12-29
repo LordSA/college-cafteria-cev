@@ -7,6 +7,7 @@ import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
 import { DeveloperPrintDatasheetTab } from '../../components/DeveloperPrintDatasheetTab';
 import { DeveloperNotificationsTab } from '../../components/DeveloperNotificationsTab';
+import { DeveloperOtaTab } from '../../components/DeveloperOtaTab';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import {
   Loader2,
@@ -177,7 +178,7 @@ export default function DeveloperPage() {
   const router = useRouter();
   const { adminUser, isDeveloper, loading: authLoading, session } = useAdminAuth();
 
-  const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'api_status' | 'payments' | 'smtp' | 'qr_expiry' | 'download_config' | 'print_datasheet' | 'notifications'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'api_status' | 'payments' | 'smtp' | 'qr_expiry' | 'download_config' | 'ota_updates' | 'print_datasheet' | 'notifications'>('users');
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [healthData, setHealthData] = useState<SystemHealthData | null>(null);
   const [paymentTelemetry, setPaymentTelemetry] = useState<PaymentTelemetryData | null>(null);
@@ -1061,6 +1062,16 @@ export default function DeveloperPage() {
                   }`}
               >
                 <span>APK Configure</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('ota_updates')}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'ota_updates'
+                  ? 'bg-[#F47721] text-white shadow-xs'
+                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  }`}
+              >
+                <span>OTA Updates</span>
               </button>
 
               <button
@@ -2658,6 +2669,9 @@ export default function DeveloperPage() {
                           placeholder="Leave blank to show Coming Soon / Unavailable"
                           className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
                         />
+                        <p className="mt-1 text-[11px] text-[#666666]">
+                          When set, installed Tauri Android apps will prompt users to update via Google Play whenever Latest Version exceeds their installed version.
+                        </p>
                       </div>
 
                       <div>
@@ -2749,6 +2763,10 @@ export default function DeveloperPage() {
                   </div>
                 </form>
               </div>
+            )}
+
+            {activeTab === 'ota_updates' && (
+              <DeveloperOtaTab accessToken={session?.access_token} />
             )}
 
             {activeTab === 'print_datasheet' && (
