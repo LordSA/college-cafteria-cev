@@ -43,3 +43,4 @@ Thumbs.db
 next-env.d.ts
 
 /backend/tests/all_endpoints.test.ts
+/customer/*.zip
