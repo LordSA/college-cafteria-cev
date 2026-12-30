@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
+import { SlidingTabs } from '../../components/SlidingTabs';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   Bug,
@@ -289,22 +290,13 @@ export default function AdminSupportPage() {
             </div>
 
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
-                {STATUS_OPTIONS.map((st) => (
-                  <button
-                    key={st.key}
-                    type="button"
-                    onClick={() => setStatusFilter(st.key)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
-                      statusFilter === st.key
-                        ? 'bg-[#FF5200] text-white shadow-xs'
-                        : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#1c1917]'
-                    }`}
-                  >
-                    {st.label}
-                  </button>
-                ))}
-              </div>
+              <SlidingTabs
+                size="sm"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                items={STATUS_OPTIONS}
+                className="self-start"
+              />
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                 <select

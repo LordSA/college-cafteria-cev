@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
+import { SlidingTabs } from '../../components/SlidingTabs';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import { uploadOptimizedFoodImage } from '../../lib/imageUpload';
 import {
@@ -738,35 +739,18 @@ export default function AdminMenuPage() {
               </div>
             </div>
 
-            <div className="flex border-b border-[#e7e5e4] gap-8">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('dishes');
+            <div>
+              <SlidingTabs
+                value={activeTab}
+                onChange={(k) => {
+                  setActiveTab(k);
                   setShowAddForm(false);
                 }}
-                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${activeTab === 'dishes'
-                    ? 'border-[#FF5200] text-[#FF5200]'
-                    : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
-                  }`}
-              >
-                <Utensils className="h-4 w-4" />
-                <span>Menu Dishes ({menuItems.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('categories');
-                  setShowAddForm(false);
-                }}
-                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${activeTab === 'categories'
-                    ? 'border-[#FF5200] text-[#FF5200]'
-                    : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
-                  }`}
-              >
-                <Layers className="h-4 w-4" />
-                <span>Categories ({categories.length})</span>
-              </button>
+                items={[
+                  { key: 'dishes', label: `Menu Dishes (${menuItems.length})`, icon: <Utensils className="h-3.5 w-3.5" /> },
+                  { key: 'categories', label: `Categories (${categories.length})`, icon: <Layers className="h-3.5 w-3.5" /> },
+                ]}
+              />
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

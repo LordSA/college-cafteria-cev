@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
+import { SlidingTabs } from '../../components/SlidingTabs';
 import { DeveloperPrintDatasheetTab } from '../../components/DeveloperPrintDatasheetTab';
 import { DeveloperNotificationsTab } from '../../components/DeveloperNotificationsTab';
 import { DeveloperOtaTab } from '../../components/DeveloperOtaTab';
@@ -993,107 +994,23 @@ export default function DeveloperPage() {
               </div>
             )}
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-[#e7e5e4] pb-2">
-              <button
-                onClick={() => setActiveTab('users')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'users'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <span>Users({users.length})</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('admins')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'admins'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <span>Admins({adminUsersList.length})</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('api_status')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'api_status'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <span>API & System Health</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('payments')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'payments'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <span>Payments</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('smtp')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'smtp'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <span>SMTP</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('qr_expiry')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'qr_expiry'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <span>QR Expiry</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('download_config')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'download_config'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <span>APK Configure</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('ota_updates')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'ota_updates'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <span>OTA Updates</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('print_datasheet')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'print_datasheet'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <span>Print Datasheet</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('notifications')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'notifications'
-                  ? 'bg-[#FF5200] text-white shadow-xs'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-              >
-                <Bell className="h-3.5 w-3.5" />
-                <span>Notifications</span>
-              </button>
+            <div>
+              <SlidingTabs
+                value={activeTab}
+                onChange={setActiveTab}
+                items={[
+                  { key: 'users', label: `Users (${users.length})` },
+                  { key: 'admins', label: `Admins (${adminUsersList.length})` },
+                  { key: 'api_status', label: 'API & System Health' },
+                  { key: 'payments', label: 'Payments' },
+                  { key: 'smtp', label: 'SMTP' },
+                  { key: 'qr_expiry', label: 'QR Expiry' },
+                  { key: 'download_config', label: 'APK Configure' },
+                  { key: 'ota_updates', label: 'OTA Updates' },
+                  { key: 'print_datasheet', label: 'Print Datasheet' },
+                  { key: 'notifications', label: 'Notifications', icon: <Bell className="h-3.5 w-3.5" /> },
+                ]}
+              />
             </div>
 
             {activeTab === 'users' && (

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
+import { SlidingTabs } from '../../components/SlidingTabs';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import { fetchAndPrintTodaySalesSheet } from '../../lib/thermalReceipt';
 import {
@@ -695,73 +696,50 @@ export default function AdminFinancialPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 border-b border-[#e7e5e4] pb-3 overflow-x-auto no-scrollbar">
-              <button
-                type="button"
-                onClick={() => setActiveTab('razorpay')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'razorpay'
-                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
-                  }`}
-              >
-                <span>Razorpay Logs</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'razorpay' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
-                  {razorpayPayments.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('database')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'database'
-                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
-                  }`}
-              >
-                <span>Total Revenue</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'database' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
-                  {dbTotalCount || payments.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('wallet')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'wallet'
-                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
-                  }`}
-              >
-                <span>Wallet Accounting</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('settlement')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'settlement'
-                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
-                  }`}
-              >
-                <span>Bank Settlements</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'settlement' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
-                  {settlements.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('pay_later')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'pay_later'
-                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
-                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
-                  }`}
-              >
-                <span>Teachers Pay Later</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'pay_later' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
-                  {payLaterLogs.length}
-                </span>
-              </button>
+            <div>
+              <SlidingTabs
+                value={activeTab}
+                onChange={setActiveTab}
+                items={[
+                  {
+                    key: 'razorpay',
+                    label: 'Razorpay Logs',
+                    badge: (
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'razorpay' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
+                        {razorpayPayments.length}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'database',
+                    label: 'Total Revenue',
+                    badge: (
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'database' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
+                        {dbTotalCount || payments.length}
+                      </span>
+                    ),
+                  },
+                  { key: 'wallet', label: 'Wallet Accounting' },
+                  {
+                    key: 'settlement',
+                    label: 'Bank Settlements',
+                    badge: (
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'settlement' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
+                        {settlements.length}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'pay_later',
+                    label: 'Teachers Pay Later',
+                    badge: (
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${activeTab === 'pay_later' ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'}`}>
+                        {payLaterLogs.length}
+                      </span>
+                    ),
+                  },
+                ]}
+              />
             </div>
 
             {activeTab === 'razorpay' && (
@@ -769,26 +747,15 @@ export default function AdminFinancialPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#fafaf9] border border-[#e7e5e4] p-3.5 rounded-2xl sm:rounded-full">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-[#57534e]">Filter Range:</span>
-                    <button
-                      type="button"
-                      onClick={() => setRazorpayRange('today')}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${razorpayRange === 'today'
-                        ? 'bg-[#FF5200] text-white shadow-xs'
-                        : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:text-[#1c1917]'
-                        }`}
-                    >
-                      Today
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRazorpayRange('all')}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${razorpayRange === 'all'
-                        ? 'bg-[#FF5200] text-white shadow-xs'
-                        : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:text-[#1c1917]'
-                        }`}
-                    >
-                      All
-                    </button>
+                    <SlidingTabs
+                      size="sm"
+                      value={razorpayRange}
+                      onChange={setRazorpayRange}
+                      items={[
+                        { key: 'today', label: 'Today' },
+                        { key: 'all', label: 'All' },
+                      ]}
+                    />
 
                   </div>
                   <div className="relative flex-1 max-w-md">
@@ -957,35 +924,25 @@ export default function AdminFinancialPage() {
                         <Calendar className="h-3.5 w-3.5 text-[#FF5200]" />
                         <span>Date Filter:</span>
                       </span>
-                      {(
-                        [
+                      <SlidingTabs
+                        size="sm"
+                        value={dbRange}
+                        onChange={(next) => {
+                          setDbRange(next);
+                          if (next === 'custom' && !dbFromDate) {
+                            const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+                            setDbFromDate(todayIst);
+                            setDbToDate(todayIst);
+                          }
+                        }}
+                        items={[
                           { key: 'today', label: 'Today' },
                           { key: '7d', label: '7 Days' },
                           { key: '30d', label: '30 Days' },
                           { key: 'all', label: 'All Time' },
                           { key: 'custom', label: 'Custom Date' },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.key}
-                          type="button"
-                          onClick={() => {
-                            setDbRange(opt.key);
-                            if (opt.key === 'custom' && !dbFromDate) {
-                              const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
-                              setDbFromDate(todayIst);
-                              setDbToDate(todayIst);
-                            }
-                          }}
-                          className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
-                            dbRange === opt.key
-                              ? 'bg-[#FF5200] text-white shadow-xs'
-                              : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:text-[#1c1917]'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
+                        ]}
+                      />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -1484,35 +1441,25 @@ export default function AdminFinancialPage() {
                       <Calendar className="h-3.5 w-3.5 text-[#FF5200]" />
                       <span>Accounting Period:</span>
                     </span>
-                    {(
-                      [
+                    <SlidingTabs
+                      size="sm"
+                      value={walletRange}
+                      onChange={(next) => {
+                        setWalletRange(next);
+                        if (next === 'custom' && !walletFromDate) {
+                          const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+                          setWalletFromDate(todayIst);
+                          setWalletToDate(todayIst);
+                        }
+                      }}
+                      items={[
                         { key: 'today', label: 'Today' },
                         { key: '7d', label: '7 Days' },
                         { key: '30d', label: '30 Days' },
                         { key: 'all', label: 'All Time' },
                         { key: 'custom', label: 'Custom Date' },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.key}
-                        type="button"
-                        onClick={() => {
-                          setWalletRange(opt.key);
-                          if (opt.key === 'custom' && !walletFromDate) {
-                            const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
-                            setWalletFromDate(todayIst);
-                            setWalletToDate(todayIst);
-                          }
-                        }}
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
-                          walletRange === opt.key
-                            ? 'bg-[#FF5200] text-white shadow-xs'
-                            : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:text-[#1c1917]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
+                      ]}
+                    />
                   </div>
 
                   {walletRange === 'custom' && (

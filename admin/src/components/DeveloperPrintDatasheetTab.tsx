@@ -25,6 +25,7 @@ import {
   renderTodaySalesSheetPng,
   type TodaySalesSheetRow,
 } from '../lib/thermalReceipt';
+import { SlidingTabs } from './SlidingTabs';
 
 type DatasheetMode = 'day' | 'hour' | 'week' | 'month' | 'range' | 'dates';
 type PrintModeChoice = 'saved' | PrintDispatchMode;
@@ -331,22 +332,13 @@ export function DeveloperPrintDatasheetTab({
             <span className="block text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
               Basis
             </span>
-            <div className="flex flex-wrap gap-2">
-              {modeButtons.map((b) => (
-                <button
-                  key={b.key}
-                  type="button"
-                  onClick={() => setMode(b.key)}
-                  className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${
-                    mode === b.key
-                      ? 'bg-[#FF5200] text-white shadow-sm shadow-[#FF5200]/25'
-                      : 'bg-[#fafaf9] border border-[#e7e5e4] text-[#555555] hover:bg-[#fff1ea] hover:text-[#FF5200]'
-                  }`}
-                >
-                  {b.label}
-                </button>
-              ))}
-            </div>
+            <SlidingTabs
+              size="sm"
+              value={mode}
+              onChange={setMode}
+              items={modeButtons}
+              className="w-fit"
+            />
           </div>
 
           <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-4 space-y-3">
@@ -570,28 +562,18 @@ export function DeveloperPrintDatasheetTab({
             <span className="block text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
               Print Method (80mm Black &amp; White)
             </span>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { key: 'saved', label: `Saved (${savedDispatchLabel})` },
-                  { key: 'direct_hardware', label: 'Direct Print (USB/COM)' },
-                  { key: 'system_spooler', label: 'Spool Print (OS)' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setPrintChoice(opt.key)}
-                  className={`rounded-full px-3 py-2 text-[11px] font-bold border transition text-center ${
-                    printChoice === opt.key
-                      ? 'border-[#FF5200] bg-[#fff1ea] text-[#FF5200]'
-                      : 'border-[#e7e5e4] bg-white text-[#555555] hover:bg-[#fafaf9]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <SlidingTabs
+              variant="soft"
+              size="sm"
+              value={printChoice}
+              onChange={setPrintChoice}
+              items={[
+                { key: 'saved', label: `Saved (${savedDispatchLabel})` },
+                { key: 'direct_hardware', label: 'Direct Print (USB/COM)' },
+                { key: 'system_spooler', label: 'Spool Print (OS)' },
+              ]}
+              className="w-fit"
+            />
 
             <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534e]">
               <span>

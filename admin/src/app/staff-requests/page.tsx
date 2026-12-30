@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
+import { SlidingTabs } from '../../components/SlidingTabs';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   Users,
@@ -391,31 +392,15 @@ export default function TeacherManagementPage() {
               </div>
             </div>
 
-            <div className="flex border-b border-[#e7e5e4] gap-6">
-              <button
-                type="button"
-                onClick={() => setActiveTab('directory')}
-                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${
-                  activeTab === 'directory'
-                    ? 'border-[#FF5200] text-[#FF5200]'
-                    : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
-                }`}
-              >
-                <Users className="h-4 w-4" />
-                <span>Teachers Directory ({teachers.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('expenses')}
-                className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${
-                  activeTab === 'expenses'
-                    ? 'border-[#FF5200] text-[#FF5200]'
-                    : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
-                }`}
-              >
-                <Receipt className="h-4 w-4" />
-                <span>Teacher Expense ({expenseLogs.length})</span>
-              </button>
+            <div>
+              <SlidingTabs
+                value={activeTab}
+                onChange={setActiveTab}
+                items={[
+                  { key: 'directory', label: `Teachers Directory (${teachers.length})`, icon: <Users className="h-3.5 w-3.5" /> },
+                  { key: 'expenses', label: `Teacher Expense (${expenseLogs.length})`, icon: <Receipt className="h-3.5 w-3.5" /> },
+                ]}
+              />
             </div>
 
             {successMessage && (

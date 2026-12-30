@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
+import { SlidingTabs } from '../../components/SlidingTabs';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   Search,
@@ -223,27 +224,15 @@ export default function AdminInventoryPage() {
             )}
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setLowStockFilter(false)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${!lowStockFilter
-                    ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/20'
-                    : 'bg-white text-[#57534e] border border-[#e7e5e4] hover:bg-gray-50 hover:text-[#1c1917]'
-                    }`}
-                >
-                  All Menu
-                </button>
-                <button
-                  onClick={() => setLowStockFilter(true)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 ${lowStockFilter
-                    ? 'bg-amber-600 text-white shadow-md shadow-amber-600/20'
-                    : 'bg-white text-[#57534e] border border-[#e7e5e4] hover:bg-gray-50 hover:text-[#1c1917]'
-                    }`}
-                >
-                  <AlertTriangle className={`h-3.5 w-3.5 ${lowStockFilter ? 'text-white' : 'text-amber-500'}`} />
-                  <span>Low Stock</span>
-                </button>
-              </div>
+              <SlidingTabs
+                value={lowStockFilter ? 'low' : 'all'}
+                onChange={(k) => setLowStockFilter(k === 'low')}
+                items={[
+                  { key: 'all', label: 'All Menu' },
+                  { key: 'low', label: 'Low Stock', icon: <AlertTriangle className="h-3.5 w-3.5" /> },
+                ]}
+                className="self-start"
+              />
 
               <div className="w-full sm:w-64">
                 <div className="relative">

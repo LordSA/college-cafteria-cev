@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAdminAuth, getAdminRoleHomePath } from '../context/AdminAuthContext';
 import { AdminPageSkeleton } from '../components/AdminPageSkeleton';
 import { PrintSheetModal } from '../components/PrintSheetModal';
+import { SlidingTabs } from '../components/SlidingTabs';
 import {
   Loader2,
   Download,
@@ -596,28 +597,16 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                <div className="flex items-center gap-3 text-xs font-medium">
-                  {(
-                    [
-                      { key: 'daily', label: 'Daily' },
-                      { key: 'weekly', label: 'Weekly' },
-                      { key: 'monthly', label: 'Monthly' },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setTimeframe(tab.key)}
-                      className={`relative pb-1 transition ${
-                        timeframe === tab.key
-                          ? 'text-[#FF5200] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#FF5200]'
-                          : 'text-[#57534e] hover:text-[#1c1917]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
+                <SlidingTabs
+                  size="sm"
+                  value={timeframe}
+                  onChange={setTimeframe}
+                  items={[
+                    { key: 'daily', label: 'Daily' },
+                    { key: 'weekly', label: 'Weekly' },
+                    { key: 'monthly', label: 'Monthly' },
+                  ]}
+                />
 
                 <button
                   type="button"

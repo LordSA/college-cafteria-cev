@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../../components/Footer';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
+import { SlidingTabs } from '../../components/SlidingTabs';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   ReceiptText,
@@ -208,29 +209,15 @@ export default function AdminOrdersPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                <div className="inline-flex items-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] p-1">
-                  <button
-                    type="button"
-                    onClick={() => setDateMode('today')}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${dateMode === 'today'
-                      ? 'bg-[#FF5200] text-white shadow-xs'
-                      : 'text-[#57534e] hover:text-[#1c1917]'
-                      }`}
-                  >
-                    Today
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDateMode('custom')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${dateMode === 'custom'
-                      ? 'bg-[#FF5200] text-white shadow-xs'
-                      : 'text-[#57534e] hover:text-[#1c1917]'
-                      }`}
-                  >
-                    <Calendar className="h-3.5 w-3.5" />
-                    <span>Date Mode</span>
-                  </button>
-                </div>
+                <SlidingTabs
+                  size="sm"
+                  value={dateMode}
+                  onChange={setDateMode}
+                  items={[
+                    { key: 'today', label: 'Today' },
+                    { key: 'custom', label: 'Date Mode', icon: <Calendar className="h-3.5 w-3.5" /> },
+                  ]}
+                />
 
                 {dateMode === 'custom' && (
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -274,20 +261,12 @@ export default function AdminOrdersPage() {
             )}
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                {stageTabs.map((tab) => (
-                  <button
-                    key={tab.key}
-                    onClick={() => setStatusFilter(tab.key)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-bold whitespace-nowrap transition ${statusFilter === tab.key
-                      ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/20'
-                      : 'bg-white text-[#57534e] border border-[#e7e5e4] hover:bg-gray-50 hover:text-[#1c1917]'
-                      }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+              <SlidingTabs
+                value={statusFilter}
+                onChange={setStatusFilter}
+                items={stageTabs}
+                className="self-start"
+              />
 
               <div className="w-full sm:w-64">
                 <div className="relative">
@@ -342,102 +321,105 @@ export default function AdminOrdersPage() {
                 )}
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {orders.map((order) => {
                   const isExpanded = expandedOrders.has(order.id);
                   const stage = getOrderStage(order);
+                  const methodLabel =
+                    order.payment_method === 'pay_later'
+                      ? 'Pay Later'
+                      : order.payment_method === 'wallet'
+                        ? 'Wallet'
+                        : 'UPI';
+                  const placedTime = new Date(order.created_at).toLocaleTimeString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  });
 
                   return (
                     <div
                       key={order.id}
-                      className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-4 hover:border-[#FF5200]/30 transition"
+                      className="rounded-3xl border border-[#e7e5e4] bg-white px-4 py-3.5 sm:px-5 sm:py-4 shadow-xs space-y-3 hover:border-[#FF5200]/35 transition"
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="space-y-1.5">
-                          <div className="flex items-center gap-2.5 flex-wrap">
-                            <span className="font-mono text-base font-extrabold text-[#FF5200]">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-sm sm:text-[15px] font-extrabold text-[#FF5200]">
                               {order.order_number}
                             </span>
                             {renderStageBadge(stage)}
-                            <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${order.payment_status === 'paid'
-                              ? 'bg-green-50 text-[#269B62] border-green-200'
-                              : order.payment_status === 'refunded'
-                                ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                : 'bg-amber-50 text-amber-700 border-amber-200'
+                            {order.payment_status !== 'paid' && (
+                              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
+                                order.payment_status === 'refunded'
+                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                  : 'bg-amber-50 text-amber-700 border-amber-200'
                               }`}>
-                              {order.payment_status}
-                            </span>
-                            <span className="rounded-full bg-[#fafaf9] px-2.5 py-0.5 text-[10px] font-semibold text-[#1c1917] border border-[#e7e5e4]">
-                              {order.customer_name} ({order.customer_account_type})
-                            </span>
-                            {order.payment_method && (
-                              <span className="text-[10px] text-[#57534e]">
-                                via {order.payment_method === 'pay_later' ? 'Pay Later (Staff Credit)' : order.payment_method === 'wallet' ? 'Cafeteria Wallet' : 'UPI'}
+                                {order.payment_status}
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-3 text-xs text-[#57534e]">
-                            <span>
-                              Placed: {new Date(order.created_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} •{' '}
-                              {new Date(order.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}
-                            </span>
-                          </div>
+                          <p className="text-xs text-[#57534e] truncate">
+                            <span className="font-semibold text-[#1c1917]">{order.customer_name || 'Customer'}</span>
+                            {' · '}
+                            {placedTime}
+                            {' · '}
+                            {methodLabel}
+                          </p>
                         </div>
 
-                        <div className="flex items-center gap-3 self-end sm:self-auto">
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className="font-mono text-sm sm:text-base font-extrabold text-[#1c1917] tabular-nums mr-1">
+                            ₹{(order.total / 100).toFixed(order.total % 100 === 0 ? 0 : 2)}
+                          </span>
+
+                          {stage === 'ORDER_PLACED' && (
+                            <Link
+                              href={`/scan?token=${encodeURIComponent(order.order_number || order.qr_verification_token || '')}`}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition active:scale-95"
+                            >
+                              <QrCode className="h-3.5 w-3.5" />
+                              <span className="hidden sm:inline">Scan</span>
+                            </Link>
+                          )}
+
                           <Link
                             href={`/orders/receipt/?id=${order.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-1.5 text-[11px] font-bold text-[#1c1917] hover:text-[#FF5200] transition"
+                            aria-label="Receipt"
                             title="Print bill receipt"
+                            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200] transition active:scale-95"
                           >
-                            <Printer className="h-3 w-3 text-[#FF5200]" />
-                            <span>Receipt</span>
+                            <Printer className="h-4 w-4" />
                           </Link>
-                          <div className="text-right">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#57534e] block">
-                              Total
-                            </span>
-                            <span className="font-mono text-base font-extrabold text-[#1c1917] tabular-nums">
-                              ₹{(order.total / 100).toFixed(2)}
-                            </span>
-                          </div>
 
                           <button
+                            type="button"
                             onClick={() => toggleExpand(order.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] text-[#57534e] hover:text-[#1c1917] hover:bg-gray-100 transition"
+                            aria-label="Toggle order items"
                             title="Toggle details"
+                            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] text-[#57534e] hover:text-[#1c1917] hover:bg-stone-100 transition active:scale-95"
                           >
                             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                           </button>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#e7e5e4]">
-                        {stage === 'ORDER_PLACED' && (
-                          <Link
-                            href={`/scan?token=${encodeURIComponent(order.order_number || order.qr_verification_token || '')}`}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition"
-                          >
-                            <QrCode className="h-3.5 w-3.5" />
-                            <span>Scan QR</span>
-                          </Link>
-                        )}
-
-                        {stage === 'COLLECTED' && (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] text-[#57534e] font-medium">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-[#269B62]" />
-                            <span>
-                              Collected {order.collected_at ? `at ${new Date(order.collected_at).toLocaleTimeString()}` : ''}
-                            </span>
-                          </span>
-                        )}
-                      </div>
-
                       {isExpanded && (
-                        <div className="rounded-xl bg-[#fafaf9] p-4 border border-[#e7e5e4] space-y-3 pt-3">
-                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#FF5200]">
-                            Items Checklist
-                          </h4>
+                        <div className="rounded-2xl bg-[#fafaf9] p-4 border border-[#e7e5e4] space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#FF5200]">
+                              Items Checklist
+                            </h4>
+                            {stage === 'COLLECTED' && order.collected_at && (
+                              <span className="text-[11px] font-medium text-[#269B62]">
+                                Collected at {new Date(order.collected_at).toLocaleTimeString('en-IN', {
+                                  timeZone: 'Asia/Kolkata',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </span>
+                            )}
+                          </div>
                           <div className="divide-y divide-[#e7e5e4] text-xs">
                             {order.items.map((item) => (
                               <div key={item.id} className="py-2 flex items-center justify-between text-[#1c1917]">
@@ -448,7 +430,7 @@ export default function AdminOrdersPage() {
                                   <span>{item.item_name}</span>
                                 </div>
                                 <span className="font-mono tabular-nums text-[#57534e]">
-                                  ₹{(item.line_total / 100).toFixed(2)}
+                                  ₹{(item.line_total / 100).toFixed(item.line_total % 100 === 0 ? 0 : 2)}
                                 </span>
                               </div>
                             ))}

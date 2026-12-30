@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../../../components/Footer';
+import { SlidingTabs } from '../../../components/SlidingTabs';
 import { useAdminAuth, getAdminRoleHomePath } from '../../../context/AdminAuthContext';
 import {
   ArrowLeft,
@@ -264,45 +265,16 @@ function TeacherLedgerContent() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#e7e5e4] pb-3">
-        <button
-          type="button"
-          onClick={() => setActiveTab('all')}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
-            activeTab === 'all'
-              ? 'bg-[#FF5200] text-white shadow-sm'
-              : 'bg-[#fafaf9] text-[#57534e] hover:bg-gray-100 hover:text-[#1c1917]'
-          }`}
-        >
-          <Receipt className="h-3.5 w-3.5" />
-          <span>All Orders ({ledger.orders.length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('pay_later')}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
-            activeTab === 'pay_later'
-              ? 'bg-[#FF5200] text-white shadow-sm'
-              : 'bg-[#fafaf9] text-[#57534e] hover:bg-gray-100 hover:text-[#1c1917]'
-          }`}
-        >
-          <Clock className="h-3.5 w-3.5" />
-          <span>Pay Later Orders ({payLaterOrders.length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('settlements')}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
-            activeTab === 'settlements'
-              ? 'bg-[#FF5200] text-white shadow-sm'
-              : 'bg-[#fafaf9] text-[#57534e] hover:bg-gray-100 hover:text-[#1c1917]'
-          }`}
-        >
-          <CreditCard className="h-3.5 w-3.5" />
-          <span>Settlements &amp; Gateway Payments ({ledger.payments.length})</span>
-        </button>
+      <div>
+        <SlidingTabs
+          value={activeTab}
+          onChange={setActiveTab}
+          items={[
+            { key: 'all', label: `All Orders (${ledger.orders.length})`, icon: <Receipt className="h-3.5 w-3.5" /> },
+            { key: 'pay_later', label: `Pay Later Orders (${payLaterOrders.length})`, icon: <Clock className="h-3.5 w-3.5" /> },
+            { key: 'settlements', label: `Settlements & Gateway Payments (${ledger.payments.length})`, icon: <CreditCard className="h-3.5 w-3.5" /> },
+          ]}
+        />
       </div>
 
       {activeTab === 'settlements' ? (
