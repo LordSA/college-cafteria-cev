@@ -7,6 +7,14 @@ import { supabase } from '../lib/supabase';
 export type AppRole = 'developer' | 'admin' | 'recharge' | 'staff' | 'printer' | 'customer';
 export type AdminRole = 'developer' | 'admin' | 'recharge' | 'staff' | 'printer';
 
+export function getAdminRoleHomePath(role: AppRole | AdminRole | null | undefined): string {
+  if (role === 'staff') return '/staff';
+  if (role === 'recharge') return '/recharge';
+  if (role === 'printer') return '/printer';
+  if (role === 'developer' || role === 'admin') return '/';
+  return '/login';
+}
+
 export interface AdminProfile {
   id: string;
   display_name: string | null;

@@ -170,6 +170,28 @@ export default function CustomerWalletPage() {
     async function startCamera() {
       setCameraError(null);
       try {
+        const androidPerms = (window as any).AndroidPermissions;
+        if (androidPerms && typeof androidPerms.hasCameraPermission === 'function' && !androidPerms.hasCameraPermission()) {
+          const granted = await new Promise<boolean>((resolve) => {
+            const timeout = window.setTimeout(() => {
+              delete (window as any).__onAndroidCameraPermission;
+              resolve(false);
+            }, 20000);
+            (window as any).__onAndroidCameraPermission = (allowed: boolean) => {
+              window.clearTimeout(timeout);
+              delete (window as any).__onAndroidCameraPermission;
+              resolve(Boolean(allowed));
+            };
+            androidPerms.requestCameraPermission();
+          });
+          if (!granted) {
+            if (!cancelled) {
+              setCameraError('Camera permission denied. Allow camera access or upload a QR image below.');
+            }
+            return;
+          }
+        }
+
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: 'environment' } },
           audio: false,

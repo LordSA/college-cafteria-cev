@@ -45,16 +45,16 @@ body {
 @keyframes adminFadeUp {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    transform: translate3d(0, 4px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
 .admin-page-enter {
-  animation: adminFadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: adminFadeUp 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes adminModalIn {

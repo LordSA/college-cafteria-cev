@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import { fetchAndPrintTodaySalesSheet } from '../../lib/thermalReceipt';
 import {
   Search,
@@ -202,7 +202,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function AdminFinancialPage() {
   const router = useRouter();
-  const { adminUser, isUnauthorized, loading: authLoading, session, canAccessDashboard } = useAdminAuth();
+  const { adminUser, isUnauthorized, loading: authLoading, session, canAccessDashboard, role } = useAdminAuth();
 
   const [activeTab, setActiveTab] = useState<'razorpay' | 'database' | 'wallet' | 'settlement' | 'pay_later'>('razorpay');
   const [razorpayRange, setRazorpayRange] = useState<'today' | 'all'>('today');
@@ -273,12 +273,14 @@ export default function AdminFinancialPage() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
-      } else if (isUnauthorized || !canAccessDashboard) {
-        router.push('/unauthorized');
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
+      } else if (!canAccessDashboard) {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
-  }, [adminUser, isUnauthorized, canAccessDashboard, authLoading, router]);
+  }, [adminUser, isUnauthorized, canAccessDashboard, role, authLoading, router]);
 
   const loadRazorpayPayments = async (range: 'today' | 'all' = razorpayRange) => {
     if (!session?.access_token) return;

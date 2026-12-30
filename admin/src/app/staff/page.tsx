@@ -4,11 +4,10 @@ import { useState, useEffect, useRef, useCallback, type ChangeEvent } from 'reac
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import jsQR from 'jsqr';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import {
-  ShieldAlert,
   Loader2,
   LogOut,
   RefreshCw,
@@ -180,10 +179,19 @@ export default function StaffHomePage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (!authLoading && !adminUser) {
-      router.push('/login');
+    if (authLoading) return;
+    if (!adminUser) {
+      router.replace('/login');
+      return;
     }
-  }, [authLoading, adminUser, router]);
+    if (isUnauthorized) {
+      router.replace('/login?unauthorized=1');
+      return;
+    }
+    if (role && role !== 'staff') {
+      router.replace(getAdminRoleHomePath(role));
+    }
+  }, [authLoading, adminUser, isUnauthorized, role, router]);
 
   const fetchStaffData = useCallback(async () => {
     if (!session?.access_token || role !== 'staff') return;
@@ -560,34 +568,8 @@ export default function StaffHomePage() {
     return 'ORDER_PLACED';
   };
 
-  if (authLoading) {
+  if (authLoading || !adminUser || isUnauthorized || role !== 'staff') {
     return <AdminPageSkeleton variant="staff" />;
-  }
-
-  if (isUnauthorized || !adminUser || role !== 'staff') {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-white p-4">
-        <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-7 shadow-xl space-y-4 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-[#D94A43]">
-            <ShieldAlert className="h-7 w-7" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-[#252525]">Access Restricted</h2>
-            <p className="text-xs text-[#666666] mt-1.5 leading-relaxed">
-              This page is exclusively accessible to Staff users.
-            </p>
-          </div>
-          <div className="pt-2">
-            <Link
-              href={adminUser && !isUnauthorized ? '/' : '/login'}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-5 py-3 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
-            >
-              <span>{adminUser && !isUnauthorized ? 'Go to Dashboard' : 'Sign In'}</span>
-            </Link>
-          </div>
-        </div>
-      </main>
-    );
   }
 
   const placedTodayCount = orders.filter((o) => getOrderStage(o) === 'ORDER_PLACED').length;

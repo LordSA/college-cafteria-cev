@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   Search,
   RefreshCw,
@@ -38,7 +38,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function AdminInventoryPage() {
   const router = useRouter();
-  const { adminUser, isUnauthorized, loading: authLoading, session } = useAdminAuth();
+  const { adminUser, isUnauthorized, loading: authLoading, session, canManageInventory, role } = useAdminAuth();
 
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,12 +53,14 @@ export default function AdminInventoryPage() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
+        router.replace('/login');
       } else if (isUnauthorized) {
-        router.push('/unauthorized');
+        router.replace('/login?unauthorized=1');
+      } else if (!canManageInventory) {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
-  }, [adminUser, isUnauthorized, authLoading, router]);
+  }, [adminUser, isUnauthorized, canManageInventory, role, authLoading, router]);
 
   const loadInventory = useCallback(async () => {
     if (!session?.access_token) return;

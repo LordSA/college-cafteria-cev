@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   Users,
   Plus,
@@ -60,7 +60,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function TeacherManagementPage() {
   const router = useRouter();
-  const { adminUser, isUnauthorized, loading: authLoading, session, canReviewStaff } = useAdminAuth();
+  const { adminUser, isUnauthorized, loading: authLoading, session, canReviewStaff, role } = useAdminAuth();
 
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -101,12 +101,14 @@ export default function TeacherManagementPage() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
-      } else if (isUnauthorized || !canReviewStaff) {
-        router.push('/unauthorized');
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
+      } else if (!canReviewStaff) {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
-  }, [adminUser, isUnauthorized, canReviewStaff, authLoading, router]);
+  }, [adminUser, isUnauthorized, canReviewStaff, role, authLoading, router]);
 
   const loadData = async () => {
     if (!session?.access_token) return;

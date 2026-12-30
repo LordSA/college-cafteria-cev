@@ -8,7 +8,7 @@ import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { DeveloperPrintDatasheetTab } from '../../components/DeveloperPrintDatasheetTab';
 import { DeveloperNotificationsTab } from '../../components/DeveloperNotificationsTab';
 import { DeveloperOtaTab } from '../../components/DeveloperOtaTab';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   Loader2,
   Search,
@@ -176,7 +176,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function DeveloperPage() {
   const router = useRouter();
-  const { adminUser, isDeveloper, loading: authLoading, session } = useAdminAuth();
+  const { adminUser, isUnauthorized, isDeveloper, loading: authLoading, session, role } = useAdminAuth();
 
   const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'api_status' | 'payments' | 'smtp' | 'qr_expiry' | 'download_config' | 'ota_updates' | 'print_datasheet' | 'notifications'>('users');
   const [users, setUsers] = useState<ManagedUser[]>([]);
@@ -286,12 +286,14 @@ export default function DeveloperPage() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
       } else if (!isDeveloper) {
-        router.push('/unauthorized');
+        router.replace(getAdminRoleHomePath(role));
       }
     }
-  }, [adminUser, isDeveloper, authLoading, router]);
+  }, [adminUser, isUnauthorized, isDeveloper, role, authLoading, router]);
 
   const loadData = async () => {
     if (!session?.access_token) return;

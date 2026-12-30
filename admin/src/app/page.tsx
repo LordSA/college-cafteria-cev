@@ -3,12 +3,11 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useAdminAuth } from '../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../context/AdminAuthContext';
 import { AdminSidebar } from '../components/AdminSidebar';
 import { AdminPageSkeleton } from '../components/AdminPageSkeleton';
 import { PrintSheetModal } from '../components/PrintSheetModal';
 import {
-  ShieldAlert,
   Loader2,
   Download,
   Printer,
@@ -93,16 +92,19 @@ export default function AdminDashboardPage() {
   const { adminUser, isUnauthorized, loading, session, role, canAccessDashboard } = useAdminAuth();
 
   useEffect(() => {
-    if (!loading && adminUser) {
-      if (role === 'staff') {
-        router.push('/staff');
-      } else if (role === 'recharge') {
-        router.push('/recharge');
-      } else if (role === 'printer') {
-        router.push('/printer');
-      }
+    if (loading) return;
+    if (!adminUser) {
+      router.replace('/login');
+      return;
     }
-  }, [loading, adminUser, role, router]);
+    if (isUnauthorized) {
+      router.replace('/login?unauthorized=1');
+      return;
+    }
+    if (role && !canAccessDashboard) {
+      router.replace(getAdminRoleHomePath(role));
+    }
+  }, [loading, adminUser, isUnauthorized, role, canAccessDashboard, router]);
 
   const [stats, setStats] = useState<OperationalStats>({
     totalMenu: 0,
@@ -451,34 +453,8 @@ export default function AdminDashboardPage() {
       ? `M 20 ${points[0]!.y.toFixed(1)} L 980 ${points[0]!.y.toFixed(1)} L 980 175 L 20 175 Z`
       : `${pathD} L ${points[points.length - 1]!.x.toFixed(1)} 175 L ${points[0]!.x.toFixed(1)} 175 Z`;
 
-  if (loading) {
+  if (loading || !adminUser || isUnauthorized || !canAccessDashboard) {
     return <AdminPageSkeleton variant="dashboard" />;
-  }
-
-  if (isUnauthorized || !adminUser) {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-white p-4">
-        <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-7 shadow-xl space-y-4 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-[#D94A43]">
-            <ShieldAlert className="h-7 w-7" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-[#252525]">Access Restricted</h2>
-            <p className="text-xs text-[#666666] mt-1.5 leading-relaxed">
-              Your profile does not hold administrative access credentials.
-            </p>
-          </div>
-          <div className="pt-2">
-            <Link
-              href="/login"
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-5 py-3 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
-            >
-              <span>Sign In</span>
-            </Link>
-          </div>
-        </div>
-      </main>
-    );
   }
 
   return (

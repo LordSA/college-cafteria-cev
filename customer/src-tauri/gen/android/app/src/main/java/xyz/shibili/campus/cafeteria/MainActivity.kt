@@ -24,6 +24,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -76,6 +77,8 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
   private var lastSafeBottomDp: Int = 0
   private var statusBarBackdropView: View? = null
   private var navBarBackdropView: View? = null
+  private var pendingCameraPermissionRequest: PermissionRequest? = null
+  private val cameraPermissionRequestCode = 4413
   private val otaSyncInFlight = AtomicBoolean(false)
   private val otaStateLock = Any()
   @Volatile private var activeOtaRootDir: File? = null
@@ -136,6 +139,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     webView.addJavascriptInterface(OtaUpdaterBridge(webView), "AndroidOtaUpdater")
     webView.addJavascriptInterface(NotificationBridge(), "AndroidNotifications")
     webView.addJavascriptInterface(SystemBarsBridge(), "AndroidSystemBars")
+    webView.addJavascriptInterface(PermissionsBridge(webView), "AndroidPermissions")
 
     lastSafeTopDp = 0
     lastSafeBottomDp = 0
@@ -278,6 +282,77 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
 
       override fun onProgressChanged(view: WebView?, newProgress: Int) {
         baseChromeClient?.onProgressChanged(view, newProgress)
+      }
+
+      override fun onPermissionRequest(request: PermissionRequest?) {
+        if (request == null) return
+        val resources = request.resources ?: run {
+          request.deny()
+          return
+        }
+        val wantsVideo = resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+        if (!wantsVideo) {
+          baseChromeClient?.onPermissionRequest(request) ?: request.deny()
+          return
+        }
+        if (hasCameraPermissionGranted()) {
+          runOnUiThread {
+            try {
+              request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+            } catch (_: Exception) {
+              request.deny()
+            }
+          }
+          return
+        }
+        runOnUiThread {
+          try {
+            pendingCameraPermissionRequest?.deny()
+          } catch (_: Exception) {}
+          pendingCameraPermissionRequest = request
+          ActivityCompat.requestPermissions(
+            this@MainActivity,
+            arrayOf(Manifest.permission.CAMERA),
+            cameraPermissionRequestCode
+          )
+        }
+      }
+    }
+  }
+
+  private fun hasCameraPermissionGranted(): Boolean {
+    return ContextCompat.checkSelfPermission(
+      this,
+      Manifest.permission.CAMERA
+    ) == PackageManager.PERMISSION_GRANTED
+  }
+
+  override fun onRequestPermissionsResult(
+    requestCode: Int,
+    permissions: Array<out String>,
+    grantResults: IntArray
+  ) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    if (requestCode == cameraPermissionRequestCode) {
+      val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+      val pending = pendingCameraPermissionRequest
+      pendingCameraPermissionRequest = null
+      if (pending != null) {
+        if (granted) {
+          try {
+            pending.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+          } catch (_: Exception) {
+            pending.deny()
+          }
+        } else {
+          pending.deny()
+        }
+      }
+      mainWebView?.post {
+        mainWebView?.evaluateJavascript(
+          "window.__onAndroidCameraPermission && window.__onAndroidCameraPermission(${if (granted) "true" else "false"});",
+          null
+        )
       }
     }
   }
@@ -788,6 +863,31 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
         } finally {
           conn?.disconnect()
         }
+      }
+    }
+  }
+
+  inner class PermissionsBridge(private val webView: WebView) {
+    @JavascriptInterface
+    fun hasCameraPermission(): Boolean = hasCameraPermissionGranted()
+
+    @JavascriptInterface
+    fun requestCameraPermission() {
+      if (hasCameraPermissionGranted()) {
+        webView.post {
+          webView.evaluateJavascript(
+            "window.__onAndroidCameraPermission && window.__onAndroidCameraPermission(true);",
+            null
+          )
+        }
+        return
+      }
+      runOnUiThread {
+        ActivityCompat.requestPermissions(
+          this@MainActivity,
+          arrayOf(Manifest.permission.CAMERA),
+          cameraPermissionRequestCode
+        )
       }
     }
   }

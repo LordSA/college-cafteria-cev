@@ -4,7 +4,7 @@ import { Suspense, useState, useEffect, useCallback, useRef, type ChangeEvent } 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import jsQR from 'jsqr';
 import {
   Camera,
@@ -114,15 +114,11 @@ function RechargeContent() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
-      } else if (isUnauthorized || !canAccessRecharge) {
-        if (role === 'printer') {
-          router.push('/printer');
-        } else if (role === 'staff') {
-          router.push('/staff');
-        } else {
-          router.push('/unauthorized');
-        }
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
+      } else if (!canAccessRecharge) {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
   }, [adminUser, isUnauthorized, canAccessRecharge, role, authLoading, router]);

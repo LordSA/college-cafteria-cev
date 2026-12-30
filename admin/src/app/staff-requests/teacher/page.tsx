@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../../../components/Footer';
 import { AdminSidebar } from '../../../components/AdminSidebar';
-import { useAdminAuth } from '../../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../../context/AdminAuthContext';
 import {
   ArrowLeft,
   RefreshCw,
@@ -85,7 +85,7 @@ function TeacherLedgerContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const teacherId = searchParams.get('id');
-  const { adminUser, isUnauthorized, loading: authLoading, session, canAccessDashboard, canReviewStaff } = useAdminAuth();
+  const { adminUser, isUnauthorized, loading: authLoading, session, canAccessDashboard, canReviewStaff, role } = useAdminAuth();
 
   const [ledger, setLedger] = useState<TeacherLedgerData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -95,12 +95,14 @@ function TeacherLedgerContent() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
-      } else if (isUnauthorized || (!canReviewStaff && !canAccessDashboard)) {
-        router.push('/unauthorized');
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
+      } else if (!canReviewStaff && !canAccessDashboard) {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
-  }, [adminUser, isUnauthorized, canReviewStaff, canAccessDashboard, authLoading, router]);
+  }, [adminUser, isUnauthorized, canReviewStaff, canAccessDashboard, role, authLoading, router]);
 
   const loadLedger = useCallback(async () => {
     if (!session?.access_token || !teacherId) {

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   ReceiptText,
   Search,
@@ -86,15 +86,11 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
-      } else if (isUnauthorized || !canManageOrders) {
-        if (role === 'recharge') {
-          router.push('/recharge');
-        } else if (role === 'printer') {
-          router.push('/printer');
-        } else {
-          router.push('/unauthorized');
-        }
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
+      } else if (!canManageOrders) {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
   }, [adminUser, isUnauthorized, canManageOrders, role, authLoading, router]);

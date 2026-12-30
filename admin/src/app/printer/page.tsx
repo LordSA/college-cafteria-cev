@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import { loadPrinterSettings, savePrinterSettings, type PrinterSettingsConfig } from '../../lib/printerSettings';
 import {
   renderThermalReceiptPng,
@@ -91,7 +91,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function PrinterKioskPage() {
   const router = useRouter();
-  const { adminUser, isUnauthorized, loading: authLoading, session, canScanQr } = useAdminAuth();
+  const { adminUser, isUnauthorized, loading: authLoading, session, canScanQr, role } = useAdminAuth();
 
   const [scanToken, setScanToken] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -317,12 +317,14 @@ export default function PrinterKioskPage() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
-      } else if (isUnauthorized || !canScanQr) {
-        router.push('/unauthorized');
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
+      } else if (!canScanQr) {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
-  }, [adminUser, isUnauthorized, canScanQr, authLoading, router]);
+  }, [adminUser, isUnauthorized, canScanQr, role, authLoading, router]);
 
   useEffect(() => {
     const sync = () => setSettings(loadPrinterSettings());

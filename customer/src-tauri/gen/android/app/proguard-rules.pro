@@ -49,6 +49,14 @@
   @android.webkit.JavascriptInterface <methods>;
 }
 
+-keep class xyz.shibili.campus.cafeteria.MainActivity$PermissionsBridge {
+  *;
+}
+
+-keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$PermissionsBridge {
+  @android.webkit.JavascriptInterface <methods>;
+}
+
 -keepclassmembers class * {
   @android.webkit.JavascriptInterface <methods>;
 }

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../../components/Footer';
 import { AdminSidebar } from '../../../components/AdminSidebar';
-import { useAdminAuth } from '../../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../../context/AdminAuthContext';
 import {
   loadPrinterSettings,
   savePrinterSettings,
@@ -80,9 +80,11 @@ export default function PrinterSettingsPage() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
-      } else if (isUnauthorized || (!canScanQr && role !== 'printer')) {
-        router.push('/unauthorized');
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
+      } else if (!canScanQr && role !== 'printer') {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
   }, [adminUser, isUnauthorized, canScanQr, role, authLoading, router]);

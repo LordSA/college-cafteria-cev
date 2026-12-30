@@ -4,12 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../../components/Footer';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import { AlertCircle, Loader2, Eye, EyeOff } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const { adminUser, adminProfile, isUnauthorized, loading, signIn } = useAdminAuth();
+  const { adminUser, adminProfile, isUnauthorized, loading, signIn, signOut } = useAdminAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -17,22 +17,24 @@ export default function AdminLoginPage() {
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading) {
-      if (adminUser && adminProfile) {
-        if (adminProfile.app_role === 'developer' || adminProfile.app_role === 'admin') {
-          router.push('/');
-        } else if (adminProfile.app_role === 'staff') {
-          router.push('/staff');
-        } else if (adminProfile.app_role === 'recharge') {
-          router.push('/recharge');
-        } else if (adminProfile.app_role === 'printer') {
-          router.push('/printer');
-        }
-      } else if (adminUser && isUnauthorized) {
-        router.push('/unauthorized');
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('unauthorized') === '1') {
+        setFormError('Please sign in with an authorized administrator or staff account.');
       }
     }
-  }, [adminUser, adminProfile, isUnauthorized, loading, router]);
+  }, []);
+
+  useEffect(() => {
+    if (!loading) {
+      if (adminUser && adminProfile) {
+        router.replace(getAdminRoleHomePath(adminProfile.app_role));
+      } else if (adminUser && isUnauthorized) {
+        setFormError('This account does not have admin portal access. Please sign in with an authorized account.');
+        void signOut();
+      }
+    }
+  }, [adminUser, adminProfile, isUnauthorized, loading, router, signOut]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,7 +51,7 @@ export default function AdminLoginPage() {
 
     if (!result.success) {
       if (result.isUnauthorized) {
-        router.push('/unauthorized');
+        setFormError('This account does not have admin portal access. Please sign in with an authorized account.');
       } else {
         setFormError(result.error || 'Authentication failed. Please verify credentials.');
       }

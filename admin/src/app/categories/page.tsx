@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   Layers,
   Plus,
@@ -34,7 +34,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function AdminCategoriesPage() {
   const router = useRouter();
-  const { adminUser, isUnauthorized, loading: authLoading, session } = useAdminAuth();
+  const { adminUser, isUnauthorized, loading: authLoading, session, role } = useAdminAuth();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,12 +58,14 @@ export default function AdminCategoriesPage() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
+        router.replace('/login');
       } else if (isUnauthorized) {
-        router.push('/unauthorized');
+        router.replace('/login?unauthorized=1');
+      } else if (role && role !== 'developer' && role !== 'admin') {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
-  }, [adminUser, isUnauthorized, authLoading, router]);
+  }, [adminUser, isUnauthorized, role, authLoading, router]);
 
   const loadCategories = async () => {
     if (!session?.access_token) return;
