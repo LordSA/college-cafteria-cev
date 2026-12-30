@@ -86,22 +86,22 @@ export function PrintSheetModal({
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 admin-backdrop-enter">
       <form
         onSubmit={handleConfirmPrint}
-        className="w-full max-w-md rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl space-y-5 admin-modal-enter"
+        className="w-full max-w-md rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-2xl space-y-5 admin-modal-enter"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#EEEEEE] pb-3.5">
+        <div className="flex items-start justify-between gap-3 border-b border-[#e7e5e4] pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/20">
               <Printer className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-black text-[#252525]">Print Sales Sheet (80mm)</h2>
-              <p className="text-[11px] text-[#666666]">Choose the day or timeframe to print</p>
+              <h2 className="text-base font-black text-[#1c1917]">Print Sales Sheet (80mm)</h2>
+              <p className="text-[11px] text-[#57534e]">Choose the day or timeframe to print</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => !printing && onClose()}
-            className="rounded-lg p-1.5 text-[#888888] hover:bg-[#FAFAFA] hover:text-[#252525] transition"
+            className="rounded-lg p-1.5 text-[#78716c] hover:bg-[#fafaf9] hover:text-[#1c1917] transition"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -121,14 +121,14 @@ export function PrintSheetModal({
                 }}
                 className={`rounded-2xl border p-3 text-left transition ${
                   active
-                    ? 'border-[#F47721] bg-[#FFF7F0] ring-1 ring-[#F47721]'
-                    : 'border-[#EEEEEE] bg-white hover:bg-[#FAFAFA]'
+                    ? 'border-[#FF5200] bg-[#fff1ea] ring-1 ring-[#FF5200]'
+                    : 'border-[#e7e5e4] bg-white hover:bg-[#fafaf9]'
                 }`}
               >
-                <div className={`text-xs font-bold ${active ? 'text-[#F47721]' : 'text-[#252525]'}`}>
+                <div className={`text-xs font-bold ${active ? 'text-[#FF5200]' : 'text-[#1c1917]'}`}>
                   {opt.label}
                 </div>
-                <div className="mt-0.5 text-[10px] font-mono text-[#888888] truncate">
+                <div className="mt-0.5 text-[10px] font-mono text-[#78716c] truncate">
                   {opt.sub}
                 </div>
               </button>
@@ -137,9 +137,9 @@ export function PrintSheetModal({
         </div>
 
         {choice === 'selected_date' && (
-          <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 space-y-1.5">
-            <label className="flex items-center gap-1.5 text-xs font-bold text-[#252525]">
-              <Calendar className="h-3.5 w-3.5 text-[#F47721]" />
+          <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 space-y-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-bold text-[#1c1917]">
+              <Calendar className="h-3.5 w-3.5 text-[#FF5200]" />
               <span>Select Date</span>
             </label>
             <input
@@ -148,26 +148,26 @@ export function PrintSheetModal({
               max={todayIst}
               onChange={(e) => setSelectedDate(e.target.value)}
               required
-              className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+              className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
             />
           </div>
         )}
 
         {choice === 'selected_timeframe' && (
-          <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-[#252525] mb-1">From Date</label>
+              <label className="block text-[11px] font-bold text-[#1c1917] mb-1">From Date</label>
               <input
                 type="date"
                 value={startDate}
                 max={todayIst}
                 onChange={(e) => setStartDate(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#252525] mb-1">To Date</label>
+              <label className="block text-[11px] font-bold text-[#1c1917] mb-1">To Date</label>
               <input
                 type="date"
                 value={endDate}
@@ -175,7 +175,7 @@ export function PrintSheetModal({
                 max={todayIst}
                 onChange={(e) => setEndDate(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
               />
             </div>
           </div>
@@ -188,19 +188,19 @@ export function PrintSheetModal({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EEEEEE]">
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#e7e5e4]">
           <button
             type="button"
             onClick={onClose}
             disabled={printing}
-            className="rounded-full border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-[#FAFAFA] transition"
+            className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-[#fafaf9] transition"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={printing}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-60 transition active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-60 transition active:scale-95"
           >
             {printing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Printer className="h-3.5 w-3.5" />}
             <span>{printing ? 'Printing...' : 'Print Sheet'}</span>

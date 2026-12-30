@@ -10,11 +10,11 @@ export function AdminPageSkeleton({
   variant?: SkeletonVariant;
 }) {
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-stone-900 flex flex-col md:flex-row select-none">
       <AdminSidebar />
-      <div className="flex-1 p-4 pb-24 sm:p-7 md:pb-7 lg:p-9 min-w-0">
+      <div className="flex-1 p-4 pb-28 sm:p-7 md:pb-8 lg:p-9 min-w-0">
         <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/80 pb-5">
             <div className="space-y-2">
               <div className="h-7 w-44 rounded-full admin-skeleton" />
               <div className="h-3.5 w-64 rounded-full admin-skeleton" />

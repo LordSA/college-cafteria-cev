@@ -13,7 +13,6 @@ import {
   XCircle,
   AlertCircle,
   Printer,
-  PackageCheck,
   Loader2,
   Flashlight,
   FlashlightOff,
@@ -507,17 +506,17 @@ function AdminScanContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-6 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-6 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-xl space-y-5 admin-page-enter">
-            <div className="flex items-center justify-between gap-3 border-b border-[#EEEEEE] pb-4">
+            <div className="flex items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
               <div>
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#252525]">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#1c1917]">
                   Scan Token
                 </h1>
-                <p className="text-xs text-[#666666] mt-0.5">
+                <p className="text-xs text-[#57534e] mt-0.5">
                   Scan customer QR
                 </p>
               </div>
@@ -526,7 +525,7 @@ function AdminScanContent() {
                 <button
                   type="button"
                   onClick={resetForNextScan}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#F47721]/20 transition active:scale-95 shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#FF5200]/20 transition active:scale-95 shrink-0"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Scan Next</span>
@@ -536,7 +535,7 @@ function AdminScanContent() {
 
             {!result && (
               <div className="space-y-4">
-                <div className="relative aspect-square max-w-sm mx-auto w-full overflow-hidden rounded-3xl bg-[#0e0f13] border border-[#EEEEEE] shadow-lg flex items-center justify-center">
+                <div className="relative aspect-square max-w-sm mx-auto w-full overflow-hidden rounded-3xl bg-[#0e0f13] border border-[#e7e5e4] shadow-lg flex items-center justify-center">
                   <video
                     ref={videoRef}
                     className={`h-full w-full object-cover ${cameraActive ? 'block' : 'hidden'}`}
@@ -581,12 +580,12 @@ function AdminScanContent() {
                   {cameraActive && (
                     <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4">
                       <div className="relative w-52 h-52 sm:w-56 sm:h-56 rounded-3xl border border-white/30 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)]">
-                        <span className="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 border-[#F47721] rounded-tl-2xl" />
-                        <span className="absolute -top-1 -right-1 w-7 h-7 border-t-4 border-r-4 border-[#F47721] rounded-tr-2xl" />
-                        <span className="absolute -bottom-1 -left-1 w-7 h-7 border-b-4 border-l-4 border-[#F47721] rounded-bl-2xl" />
-                        <span className="absolute -bottom-1 -right-1 w-7 h-7 border-b-4 border-r-4 border-[#F47721] rounded-br-2xl" />
+                        <span className="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 border-[#FF5200] rounded-tl-2xl" />
+                        <span className="absolute -top-1 -right-1 w-7 h-7 border-t-4 border-r-4 border-[#FF5200] rounded-tr-2xl" />
+                        <span className="absolute -bottom-1 -left-1 w-7 h-7 border-b-4 border-l-4 border-[#FF5200] rounded-bl-2xl" />
+                        <span className="absolute -bottom-1 -right-1 w-7 h-7 border-b-4 border-r-4 border-[#FF5200] rounded-br-2xl" />
 
-                        <div className="absolute inset-x-3 h-0.5 bg-gradient-to-r from-transparent via-[#F47721] to-transparent shadow-[0_0_12px_#F47721] animate-scanner-laser" />
+                        <div className="absolute inset-x-3 h-0.5 bg-gradient-to-r from-transparent via-[#FF5200] to-transparent shadow-[0_0_12px_#FF5200] animate-scanner-laser" />
                       </div>
 
                       <p className="mt-5 text-[11px] font-semibold text-white/95 bg-black/60 px-3.5 py-1 rounded-full backdrop-blur-md border border-white/10">
@@ -598,7 +597,7 @@ function AdminScanContent() {
                   {!cameraActive && (
                     <div className="text-center p-6 space-y-3 z-10">
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-stone-300">
-                        {cameraError ? <AlertCircle className="h-6 w-6 text-rose-400" /> : <Loader2 className="h-6 w-6 animate-spin text-[#F47721]" />}
+                        {cameraError ? <AlertCircle className="h-6 w-6 text-rose-400" /> : <Loader2 className="h-6 w-6 animate-spin text-[#FF5200]" />}
                       </div>
                       <div>
                         <p className="text-xs font-bold text-white">
@@ -615,7 +614,7 @@ function AdminScanContent() {
                           <button
                             type="button"
                             onClick={startCamera}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-[#E06310] transition active:scale-95"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-[#E04800] transition active:scale-95"
                           >
                             <Camera className="h-3.5 w-3.5" />
                             <span>Retry Camera</span>
@@ -640,20 +639,20 @@ function AdminScanContent() {
                     if (!manualToken.trim()) return;
                     handleVerify(manualToken);
                   }}
-                  className="rounded-full border border-[#EEEEEE] bg-white p-1.5 shadow-xs flex items-center gap-2"
+                  className="rounded-full border border-[#e7e5e4] bg-white p-1.5 shadow-xs flex items-center gap-2"
                 >
-                  <Search className="h-4 w-4 text-[#888888] ml-3 shrink-0" />
+                  <Search className="h-4 w-4 text-[#78716c] ml-3 shrink-0" />
                   <input
                     type="text"
                     value={manualToken}
                     onChange={(e) => setManualToken(e.target.value)}
                     placeholder="Enter order ID (e.g. CAF-261230-A1B2)"
-                    className="flex-1 min-w-0 bg-transparent py-2 font-mono text-xs text-[#252525] placeholder:text-stone-400 focus:outline-none"
+                    className="flex-1 min-w-0 bg-transparent py-2 font-mono text-xs text-[#1c1917] placeholder:text-stone-400 focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={verifying || !manualToken.trim()}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition active:scale-95 shrink-0"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition active:scale-95 shrink-0"
                   >
                     {verifying && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>{verifying ? 'Checking' : 'Verify'}</span>
@@ -663,11 +662,11 @@ function AdminScanContent() {
             )}
 
             {result && (
-              <div className="rounded-3xl border border-[#EEEEEE] bg-white p-5 sm:p-6 shadow-sm space-y-5 admin-modal-enter">
-                <div className="flex items-start justify-between border-b border-[#EEEEEE] pb-4 gap-3">
+              <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 sm:p-6 shadow-sm space-y-5 admin-modal-enter">
+                <div className="flex items-start justify-between border-b border-[#e7e5e4] pb-4 gap-3">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xl sm:text-2xl font-black text-[#F47721]">
+                      <span className="font-mono text-xl sm:text-2xl font-black text-[#FF5200]">
                         #{result.order_number}
                       </span>
                       <span
@@ -684,7 +683,7 @@ function AdminScanContent() {
 
                     <div className="flex items-center gap-2.5 flex-wrap text-xs text-stone-600">
                       <span className="flex items-center gap-1 font-semibold text-stone-900">
-                        <User className="h-3.5 w-3.5 text-[#F47721]" />
+                        <User className="h-3.5 w-3.5 text-[#FF5200]" />
                         {result.customer.display_name}
                       </span>
                       <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold uppercase text-stone-600">
@@ -755,18 +754,18 @@ function AdminScanContent() {
                     <h3 className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
                       Items ({result.items.length})
                     </h3>
-                    <div className="divide-y divide-[#EEEEEE] rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] overflow-hidden">
+                    <div className="divide-y divide-[#e7e5e4] rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] overflow-hidden">
                       {result.items.map((item) => (
                         <div key={item.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="font-mono text-xs font-bold text-[#F47721] shrink-0">
+                            <span className="font-mono text-xs font-bold text-[#FF5200] shrink-0">
                               {item.quantity}×
                             </span>
-                            <span className="text-xs font-semibold text-[#252525] truncate">
+                            <span className="text-xs font-semibold text-[#1c1917] truncate">
                               {item.item_name}
                             </span>
                           </div>
-                          <span className="font-mono text-xs font-bold text-[#252525] tabular-nums shrink-0">
+                          <span className="font-mono text-xs font-bold text-[#1c1917] tabular-nums shrink-0">
                             ₹{(item.line_total / 100).toFixed(2)}
                           </span>
                         </div>
@@ -797,7 +796,7 @@ function AdminScanContent() {
 
                   <Link
                     href={`/orders/receipt/?id=${result.order_id}`}
-                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-stone-200 bg-white hover:bg-stone-50 px-5 py-2.5 text-xs font-bold text-[#252525] transition active:scale-95"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-stone-200 bg-white hover:bg-stone-50 px-5 py-2.5 text-xs font-bold text-[#1c1917] transition active:scale-95"
                   >
                     <Printer className="h-4 w-4 text-stone-500" />
                   </Link>
@@ -805,7 +804,7 @@ function AdminScanContent() {
                   <button
                     type="button"
                     onClick={resetForNextScan}
-                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-[#F47721]/30 bg-[#FFF7F0] hover:bg-orange-100/60 px-5 py-2.5 text-xs font-bold text-[#F47721] transition active:scale-95"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-[#FF5200]/30 bg-[#fff1ea] hover:bg-orange-100/60 px-5 py-2.5 text-xs font-bold text-[#FF5200] transition active:scale-95"
                   >
                     <span>Next</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -824,20 +823,20 @@ function AdminScanContent() {
             if (e.target === e.currentTarget) resetForNextScan();
           }}
         >
-          <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl text-center space-y-4 admin-modal-enter">
+          <div className="w-full max-w-sm rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-2xl text-center space-y-4 admin-modal-enter">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-[#D94A43]">
               <XCircle className="h-8 w-8" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-[#252525]">Invalid QR Code</h3>
-              <p className="text-xs text-[#666666] mt-1.5 leading-relaxed">
+              <h3 className="text-lg font-black text-[#1c1917]">Invalid QR Code</h3>
+              <p className="text-xs text-[#57534e] mt-1.5 leading-relaxed">
                 {invalidPopupMessage}
               </p>
             </div>
             <button
               type="button"
               onClick={resetForNextScan}
-              className="w-full min-h-[44px] rounded-full bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
+              className="w-full min-h-[44px] rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
             >
               Scan Again
             </button>

@@ -60,18 +60,18 @@ export default function AdminLoginPage() {
 
   return (
     <>
-      <main className="flex-1 flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="w-full max-w-md space-y-6 bg-white p-8 rounded-3xl border border-[#EEEEEE] shadow-sm">
+      <main className="flex-1 flex items-center justify-center py-14 px-4 sm:px-6 lg:px-8 bg-[#fafaf9]">
+        <div className="w-full max-w-md space-y-6 bg-white p-8 rounded-3xl border border-[#e7e5e4] shadow-sm">
           <div className="text-center">
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-stone-900 dark:text-white leading-[1.1]">
-              <img src="/logo/logo_clr.svg" alt="icon" className="h-16 w-full object-contain drop-shadow-md" />
+            <div className="flex flex-col items-center">
+              <img src="/logo/logo_clr.svg" alt="Cafeteria CEV" className="h-14 w-auto object-contain" />
               <img
                 src='/lg_title_blk.svg'
                 alt="Cafeteria CEV title"
-                className="mt-4 h-6 w-full object-contain drop-shadow-md"
+                className="mt-3.5 h-5 w-auto object-contain"
               />
-            </h1>
-            <h1 className="mt-6 text-2xl font-black tracking-tight text-[#252525]">Sign In</h1>
+            </div>
+            <h1 className="mt-6 text-2xl font-black tracking-tight text-[#1c1917]">Sign In</h1>
           </div>
           {formError && (
             <div className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-[#D94A43]">
@@ -82,7 +82,7 @@ export default function AdminLoginPage() {
 
           <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="email">
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="email">
                 Email Address
               </label>
               <input
@@ -92,18 +92,18 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@college.edu"
-                className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-4 py-2.5 text-sm text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                className="w-full rounded-full border border-[#e7e5e4] hover:border-stone-300 bg-[#fafaf9] px-4 py-3 text-sm text-[#1c1917] placeholder:text-[#78716c] focus:bg-white focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-[#252525]" htmlFor="password">
+                <label className="block text-xs font-semibold text-[#1c1917]" htmlFor="password">
                   Password
                 </label>
                 <Link
                   href="/forgot-password"
-                  className="text-[11px] font-bold text-[#F47721] hover:underline"
+                  className="text-[11px] font-bold text-[#FF5200] hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -117,13 +117,13 @@ export default function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-4 py-2.5 pr-12 text-sm text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                  className="w-full rounded-full border border-[#e7e5e4] hover:border-stone-300 bg-[#fafaf9] px-4 py-3 pr-12 text-sm text-[#1c1917] placeholder:text-[#78716c] focus:bg-white focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#888888] hover:text-[#F47721] transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#78716c] hover:text-[#FF5200] transition-colors"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -135,7 +135,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-[#F47721] hover:bg-[#E06310] py-3 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition active:scale-95"
+              className="w-full min-h-[46px] flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
             >
               {submitting ? (
                 <>

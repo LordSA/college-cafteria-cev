@@ -108,8 +108,8 @@ const RELEASE_CHANNELS: Array<{
     {
       id: 'pre_release',
       label: 'Pre-Release',
-      activePillClass: 'bg-[#F47721]',
-      badgeClass: 'bg-[#FFF7F0] border-[#F47721]/30 text-[#F47721]',
+      activePillClass: 'bg-[#FF5200]',
+      badgeClass: 'bg-[#fff1ea] border-[#FF5200]/30 text-[#FF5200]',
     },
     {
       id: 'beta',
@@ -146,7 +146,7 @@ function ReleaseChannelToggle({
 
   return (
     <div
-      className={`relative grid grid-cols-4 items-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] p-1 select-none ${compact ? 'h-8' : 'h-10'
+      className={`relative grid grid-cols-4 items-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] p-1 select-none ${compact ? 'h-8' : 'h-10'
         }`}
     >
       <span
@@ -162,7 +162,7 @@ function ReleaseChannelToggle({
             type="button"
             onClick={() => onChange(opt.id)}
             className={`relative z-10 flex items-center justify-center rounded-full font-bold transition-colors whitespace-nowrap ${compact ? 'text-[10px]' : 'text-[11px]'
-              } ${isActive ? 'text-white' : 'text-[#666666] hover:text-[#252525]'}`}
+              } ${isActive ? 'text-white' : 'text-[#57534e] hover:text-[#1c1917]'}`}
           >
             {opt.label}
           </button>
@@ -959,14 +959,14 @@ export default function DeveloperPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-8 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e7e5e4] pb-6">
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
+                <h1 className="text-2xl font-black tracking-tight text-[#1c1917] sm:text-3xl">
                   Developer Kottaaa
                 </h1>
               </div>
@@ -974,9 +974,9 @@ export default function DeveloperPage() {
               <button
                 onClick={loadData}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition shadow-xs self-start sm:self-auto"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh Data</span>
               </button>
             </div>
@@ -995,12 +995,12 @@ export default function DeveloperPage() {
               </div>
             )}
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-[#EEEEEE] pb-2">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-[#e7e5e4] pb-2">
               <button
                 onClick={() => setActiveTab('users')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'users'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <span>Users({users.length})</span>
@@ -1009,8 +1009,8 @@ export default function DeveloperPage() {
               <button
                 onClick={() => setActiveTab('admins')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'admins'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <span>Admins({adminUsersList.length})</span>
@@ -1019,8 +1019,8 @@ export default function DeveloperPage() {
               <button
                 onClick={() => setActiveTab('api_status')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'api_status'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <span>API & System Health</span>
@@ -1029,8 +1029,8 @@ export default function DeveloperPage() {
               <button
                 onClick={() => setActiveTab('payments')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'payments'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <span>Payments</span>
@@ -1039,8 +1039,8 @@ export default function DeveloperPage() {
               <button
                 onClick={() => setActiveTab('smtp')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'smtp'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <span>SMTP</span>
@@ -1049,8 +1049,8 @@ export default function DeveloperPage() {
               <button
                 onClick={() => setActiveTab('qr_expiry')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'qr_expiry'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <span>QR Expiry</span>
@@ -1059,8 +1059,8 @@ export default function DeveloperPage() {
               <button
                 onClick={() => setActiveTab('download_config')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'download_config'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <span>APK Configure</span>
@@ -1069,8 +1069,8 @@ export default function DeveloperPage() {
               <button
                 onClick={() => setActiveTab('ota_updates')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'ota_updates'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <span>OTA Updates</span>
@@ -1079,8 +1079,8 @@ export default function DeveloperPage() {
               <button
                 onClick={() => setActiveTab('print_datasheet')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'print_datasheet'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <span>Print Datasheet</span>
@@ -1089,8 +1089,8 @@ export default function DeveloperPage() {
               <button
                 onClick={() => setActiveTab('notifications')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'notifications'
-                  ? 'bg-[#F47721] text-white shadow-xs'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                  ? 'bg-[#FF5200] text-white shadow-xs'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
               >
                 <Bell className="h-3.5 w-3.5" />
@@ -1101,25 +1101,25 @@ export default function DeveloperPage() {
             {activeTab === 'users' && (
               <div className="space-y-6">
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs">
-                    <span className="text-xs font-semibold text-[#666666]">Total Users</span>
-                    <div className="mt-2 text-2xl font-black text-[#252525]">{users.length}</div>
+                  <div className="rounded-2xl bg-white border border-[#e7e5e4] p-5 shadow-xs">
+                    <span className="text-xs font-semibold text-[#57534e]">Total Users</span>
+                    <div className="mt-2 text-2xl font-black text-[#1c1917]">{users.length}</div>
                   </div>
-                  <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs">
-                    <span className="text-xs font-semibold text-[#666666]">Registered Students</span>
-                    <div className="mt-2 text-2xl font-black text-[#252525]">{studentUsersList.length}</div>
+                  <div className="rounded-2xl bg-white border border-[#e7e5e4] p-5 shadow-xs">
+                    <span className="text-xs font-semibold text-[#57534e]">Registered Students</span>
+                    <div className="mt-2 text-2xl font-black text-[#1c1917]">{studentUsersList.length}</div>
                   </div>
-                  <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs">
-                    <span className="text-xs font-semibold text-[#666666]">Faculty Teachers</span>
-                    <div className="mt-2 text-2xl font-black text-[#F47721]">{teacherUsersList.length}</div>
+                  <div className="rounded-2xl bg-white border border-[#e7e5e4] p-5 shadow-xs">
+                    <span className="text-xs font-semibold text-[#57534e]">Faculty Teachers</span>
+                    <div className="mt-2 text-2xl font-black text-[#FF5200]">{teacherUsersList.length}</div>
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#EEEEEE] shadow-xs overflow-hidden">
-                  <div className="p-5 border-b border-[#EEEEEE] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FAFAFA]">
+                <div className="rounded-2xl bg-white border border-[#e7e5e4] shadow-xs overflow-hidden">
+                  <div className="p-5 border-b border-[#e7e5e4] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#fafaf9]">
                     <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-bold text-[#252525]">Users</h2>
-                      <span className="text-xs text-[#888888]">({filteredUsers.length} shown)</span>
+                      <h2 className="text-sm font-bold text-[#1c1917]">Users</h2>
+                      <span className="text-xs text-[#78716c]">({filteredUsers.length} shown)</span>
                     </div>
 
                     <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
@@ -1129,14 +1129,14 @@ export default function DeveloperPage() {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search users..."
-                          className="w-full rounded-xl bg-white border border-[#EEEEEE] hover:border-gray-300 pl-9 pr-4 py-1.5 text-xs font-medium text-[#252525] placeholder:text-[#888888] focus:outline-none focus:border-[#F47721] focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                          className="w-full rounded-xl bg-white border border-[#e7e5e4] hover:border-gray-300 pl-9 pr-4 py-1.5 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:outline-none focus:border-[#FF5200] focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                         />
-                        <Search className="absolute left-3 top-2 h-3.5 w-3.5 text-[#888888]" />
+                        <Search className="absolute left-3 top-2 h-3.5 w-3.5 text-[#78716c]" />
                       </div>
 
                       <button
                         onClick={() => setShowCreateUserModal(true)}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white shadow-xs transition"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-xs transition"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>Add User</span>
@@ -1145,8 +1145,8 @@ export default function DeveloperPage() {
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-[#252525]">
-                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                    <table className="w-full text-left text-xs text-[#1c1917]">
+                      <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                         <tr>
                           <th className="px-6 py-3.5 font-bold">User</th>
                           <th className="px-6 py-3.5 font-bold">Email</th>
@@ -1155,32 +1155,32 @@ export default function DeveloperPage() {
                           <th className="px-6 py-3.5 font-bold text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                      <tbody className="divide-y divide-[#e7e5e4] font-medium">
                         {loading ? (
                           <tr>
-                            <td colSpan={5} className="py-12 text-center text-[#666666]">
-                              <Loader2 className="h-6 w-6 animate-spin text-[#F47721] mx-auto mb-2" />
+                            <td colSpan={5} className="py-12 text-center text-[#57534e]">
+                              <Loader2 className="h-6 w-6 animate-spin text-[#FF5200] mx-auto mb-2" />
                               <span>Loading user directory...</span>
                             </td>
                           </tr>
                         ) : filteredUsers.length === 0 ? (
                           <tr>
-                            <td colSpan={5} className="py-12 text-center text-[#666666]">
+                            <td colSpan={5} className="py-12 text-center text-[#57534e]">
                               No users match your search query.
                             </td>
                           </tr>
                         ) : (
                           filteredUsers.map((u) => (
-                            <tr key={u.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                            <tr key={u.id} className="hover:bg-[#fff1ea]/30 transition-colors">
                               <td className="px-6 py-4">
-                                <div className="font-bold text-[#252525]">
+                                <div className="font-bold text-[#1c1917]">
                                   {u.display_name || 'Unnamed Diner'}
                                 </div>
-                                <div className="text-[10px] font-mono text-[#888888] mt-0.5">
+                                <div className="text-[10px] font-mono text-[#78716c] mt-0.5">
                                   {u.id.slice(0, 8)}...
                                 </div>
                               </td>
-                              <td className="px-6 py-4 text-[#666666]">
+                              <td className="px-6 py-4 text-[#57534e]">
                                 {u.email}
                               </td>
                               <td className="px-6 py-4">
@@ -1207,10 +1207,10 @@ export default function DeveloperPage() {
                                   className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${u.app_role === 'developer'
                                     ? 'bg-purple-50 border-purple-200 text-purple-700'
                                     : u.app_role === 'admin'
-                                      ? 'bg-[#FFF7F0] border-[#F47721]/30 text-[#F47721]'
+                                      ? 'bg-[#fff1ea] border-[#FF5200]/30 text-[#FF5200]'
                                       : u.app_role === 'staff'
                                         ? 'bg-green-50 border-green-200 text-[#269B62]'
-                                        : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                                        : 'bg-[#fafaf9] border-[#e7e5e4] text-[#57534e]'
                                     }`}
                                 >
                                   {u.app_role.toUpperCase()}
@@ -1221,7 +1221,7 @@ export default function DeveloperPage() {
                                   <button
                                     onClick={() => handleOpenEditUser(u)}
                                     title="Edit user details and password"
-                                    className="p-1.5 rounded-lg border border-[#EEEEEE] hover:bg-[#FFF7F0] text-[#252525] hover:text-[#F47721] transition shadow-2xs"
+                                    className="p-1.5 rounded-lg border border-[#e7e5e4] hover:bg-[#fff1ea] text-[#1c1917] hover:text-[#FF5200] transition shadow-2xs"
                                   >
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
@@ -1247,19 +1247,19 @@ export default function DeveloperPage() {
 
             {activeTab === 'admins' && (
               <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e7e5e4] pb-4">
 
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setShowAssignAdminModal(true)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3.5 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-xs"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-xs"
                     >
-                      <UserCheck className="h-3.5 w-3.5 text-[#F47721]" />
+                      <UserCheck className="h-3.5 w-3.5 text-[#FF5200]" />
                       <span>Promote User</span>
                     </button>
                     <button
                       onClick={() => setShowCreateAdminModal(true)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white shadow-xs transition"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-xs transition"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add New Admin</span>
@@ -1267,10 +1267,10 @@ export default function DeveloperPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#EEEEEE] shadow-xs overflow-hidden">
+                <div className="rounded-2xl bg-white border border-[#e7e5e4] shadow-xs overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-[#252525]">
-                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                    <table className="w-full text-left text-xs text-[#1c1917]">
+                      <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                         <tr>
                           <th className="px-6 py-3.5 font-bold">Admin Member</th>
                           <th className="px-6 py-3.5 font-bold">Email</th>
@@ -1278,25 +1278,25 @@ export default function DeveloperPage() {
                           <th className="px-6 py-3.5 font-bold text-right">Adjust Authority</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                      <tbody className="divide-y divide-[#e7e5e4] font-medium">
                         {adminUsersList.length === 0 ? (
                           <tr>
-                            <td colSpan={4} className="py-12 text-center text-[#666666]">
+                            <td colSpan={4} className="py-12 text-center text-[#57534e]">
                               No active administrators configured.
                             </td>
                           </tr>
                         ) : (
                           adminUsersList.map((u) => (
-                            <tr key={u.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                            <tr key={u.id} className="hover:bg-[#fff1ea]/30 transition-colors">
                               <td className="px-6 py-4">
-                                <div className="font-bold text-[#252525]">
+                                <div className="font-bold text-[#1c1917]">
                                   {u.display_name || 'Admin User'}
                                 </div>
-                                <div className="text-[10px] font-mono text-[#888888]">
+                                <div className="text-[10px] font-mono text-[#78716c]">
                                   {u.id.slice(0, 10)}...
                                 </div>
                               </td>
-                              <td className="px-6 py-4 text-[#666666]">
+                              <td className="px-6 py-4 text-[#57534e]">
                                 {u.email}
                               </td>
                               <td className="px-6 py-4">
@@ -1304,10 +1304,10 @@ export default function DeveloperPage() {
                                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${u.app_role === 'developer'
                                     ? 'bg-purple-50 border-purple-200 text-purple-700'
                                     : u.app_role === 'admin'
-                                      ? 'bg-[#FFF7F0] border-[#F47721]/30 text-[#F47721]'
+                                      ? 'bg-[#fff1ea] border-[#FF5200]/30 text-[#FF5200]'
                                       : u.app_role === 'staff'
                                         ? 'bg-green-50 border-green-200 text-[#269B62]'
-                                        : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666]'
+                                        : 'bg-[#fafaf9] border-[#e7e5e4] text-[#57534e]'
                                     }`}
                                 >
                                   {u.app_role.toUpperCase()}
@@ -1315,12 +1315,12 @@ export default function DeveloperPage() {
                               </td>
                               <td className="px-6 py-4 text-right">
                                 {updatingUserId === u.id ? (
-                                  <Loader2 className="h-4 w-4 animate-spin text-[#F47721] ml-auto" />
+                                  <Loader2 className="h-4 w-4 animate-spin text-[#FF5200] ml-auto" />
                                 ) : (
                                   <select
                                     value={u.app_role}
                                     onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                                    className="rounded-lg bg-white border border-[#EEEEEE] px-2.5 py-1 text-xs font-semibold text-[#252525] focus:outline-none focus:border-[#F47721]"
+                                    className="rounded-lg bg-white border border-[#e7e5e4] px-2.5 py-1 text-xs font-semibold text-[#1c1917] focus:outline-none focus:border-[#FF5200]"
                                   >
                                     <option value="developer">Developer (Full Control)</option>
                                     <option value="admin">Admin (Operations & Menu)</option>
@@ -1343,15 +1343,15 @@ export default function DeveloperPage() {
 
             {activeTab === 'api_status' && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+                <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-4">
                   <div>
-                    <h2 className="text-sm font-bold text-[#252525]">System & API Telemetry</h2>
-                    <p className="text-xs text-[#666666] mt-0.5">
+                    <h2 className="text-sm font-bold text-[#1c1917]">System & API Telemetry</h2>
+                    <p className="text-xs text-[#57534e] mt-0.5">
                       Live status, response latency, and database connectivity measurements
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#888888]">Latency</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#78716c]">Latency</span>
                     <p className="text-sm font-black text-[#269B62]">
                       {healthData?.total_response_time_ms ?? '—'} ms
                     </p>
@@ -1359,27 +1359,27 @@ export default function DeveloperPage() {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-3">
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Globe className="h-4 w-4 text-[#F47721]" />
-                        <span className="text-xs font-bold text-[#252525]">Core API Engine</span>
+                        <Globe className="h-4 w-4 text-[#FF5200]" />
+                        <span className="text-xs font-bold text-[#1c1917]">Core API Engine</span>
                       </div>
                       <span className="rounded-full bg-green-50 border border-green-200 px-2 py-0.5 text-[10px] font-bold text-[#269B62]">
                         {healthData?.services?.api_root?.status ?? 'Active'}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#666666] space-y-1">
+                    <div className="text-[11px] text-[#57534e] space-y-1">
                       <p>Hono Cloudflare Worker runtime</p>
                       <p>Response Latency: <strong>{healthData?.services?.api_root?.latency_ms ?? 1}ms</strong></p>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-3">
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Database className="h-4 w-4 text-[#F47721]" />
-                        <span className="text-xs font-bold text-[#252525]">PostgreSQL Database</span>
+                        <Database className="h-4 w-4 text-[#FF5200]" />
+                        <span className="text-xs font-bold text-[#1c1917]">PostgreSQL Database</span>
                       </div>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${healthData?.services?.database?.status === 'healthy'
                         ? 'bg-green-50 border-green-200 text-[#269B62]'
@@ -1388,17 +1388,17 @@ export default function DeveloperPage() {
                         {healthData?.services?.database?.status ?? 'Connecting'}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#666666] space-y-1">
+                    <div className="text-[11px] text-[#57534e] space-y-1">
                       <p>Supabase REST & RLS Schema</p>
                       <p>Ping Latency: <strong>{healthData?.services?.database?.latency_ms ?? '—'}ms</strong></p>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-3">
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <CreditCard className="h-4 w-4 text-[#F47721]" />
-                        <span className="text-xs font-bold text-[#252525]">Razorpay Gateway</span>
+                        <CreditCard className="h-4 w-4 text-[#FF5200]" />
+                        <span className="text-xs font-bold text-[#1c1917]">Razorpay Gateway</span>
                       </div>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${healthData?.services?.razorpay_gateway?.status === 'healthy'
                         ? 'bg-green-50 border-green-200 text-[#269B62]'
@@ -1407,17 +1407,17 @@ export default function DeveloperPage() {
                         {healthData?.services?.razorpay_gateway?.status ?? 'Unconfigured'}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#666666] space-y-1">
+                    <div className="text-[11px] text-[#57534e] space-y-1">
                       <p>API Status: <strong>{healthData?.services?.razorpay_gateway?.message ?? 'Testing'}</strong></p>
                       <p>Gateway Latency: <strong>{healthData?.services?.razorpay_gateway?.latency_ms ?? '—'}ms</strong></p>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-3">
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <HardDrive className="h-4 w-4 text-[#F47721]" />
-                        <span className="text-xs font-bold text-[#252525]">Storage Provider</span>
+                        <HardDrive className="h-4 w-4 text-[#FF5200]" />
+                        <span className="text-xs font-bold text-[#1c1917]">Storage Provider</span>
                       </div>
                       <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${healthData?.services?.storage_provider?.status === 'configured'
                         ? 'bg-blue-50 border-blue-200 text-blue-700'
@@ -1426,17 +1426,17 @@ export default function DeveloperPage() {
                         {healthData?.services?.storage_provider?.provider ?? 'r2'}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#666666] space-y-1">
+                    <div className="text-[11px] text-[#57534e] space-y-1">
                       <p>Bucket: <strong>{healthData?.services?.storage_provider?.bucket || 'Not set'}</strong></p>
                       <p>Public CDN: <strong>{healthData?.services?.storage_provider?.public_url || 'Worker Media Proxy'}</strong></p>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-3">
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-[#F47721]" />
-                        <span className="text-xs font-bold text-[#252525]">SMTP Mail Delivery</span>
+                        <Mail className="h-4 w-4 text-[#FF5200]" />
+                        <span className="text-xs font-bold text-[#1c1917]">SMTP Mail Delivery</span>
                       </div>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${healthData?.services?.smtp_mailer?.configured
                         ? 'bg-green-50 border-green-200 text-[#269B62]'
@@ -1445,7 +1445,7 @@ export default function DeveloperPage() {
                         {healthData?.services?.smtp_mailer?.configured ? 'Ready' : 'Unconfigured'}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#666666] space-y-1">
+                    <div className="text-[11px] text-[#57534e] space-y-1">
                       <p>Host: <strong>{healthData?.services?.smtp_mailer?.host || 'Not set'}</strong></p>
                       <p>Port: <strong>{healthData?.services?.smtp_mailer?.port || '587'}</strong></p>
                     </div>
@@ -1573,13 +1573,13 @@ export default function DeveloperPage() {
                   </div>
                 )}
 
-                <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs space-y-4">
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-4">
+                <div className="rounded-2xl bg-white border border-[#e7e5e4] p-5 shadow-xs space-y-4">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#e7e5e4] pb-4">
                     <div>
-                      <h3 className="text-sm font-black text-[#252525]">
+                      <h3 className="text-sm font-black text-[#1c1917]">
                         Multi-Sheet Operational Export (.xlsx)
                       </h3>
-                      <p className="text-[11px] text-[#666666] mt-0.5">
+                      <p className="text-[11px] text-[#57534e] mt-0.5">
                         Downloads one Google Sheets / Excel workbook containing separate sheets (Summary, Order Logs, Item Sales, Payment Logs, Wallet Ledger, Pay Later — excluding user PII and system logs).
                       </p>
                     </div>
@@ -1587,7 +1587,7 @@ export default function DeveloperPage() {
                       type="button"
                       onClick={handleDownloadWorkbook}
                       disabled={downloadingWorkbook}
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2.5 text-xs font-black text-white shadow-sm disabled:opacity-50 transition whitespace-nowrap self-start lg:self-auto"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-black text-white shadow-sm disabled:opacity-50 transition whitespace-nowrap self-start lg:self-auto"
                     >
                       {downloadingWorkbook ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                       <span>{downloadingWorkbook ? 'Preparing Workbook...' : 'Download Sheet (.xlsx)'}</span>
@@ -1610,8 +1610,8 @@ export default function DeveloperPage() {
                         onClick={() => setWbMode(opt.key)}
                         className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition ${
                           wbMode === opt.key
-                            ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
-                            : 'border-[#EEEEEE] bg-[#FAFAFA] text-[#666666] hover:text-[#252525]'
+                            ? 'border-[#FF5200] bg-[#fff1ea] text-[#FF5200]'
+                            : 'border-[#e7e5e4] bg-[#fafaf9] text-[#57534e] hover:text-[#1c1917]'
                         }`}
                       >
                         {opt.label}
@@ -1623,7 +1623,7 @@ export default function DeveloperPage() {
                         type="date"
                         value={wbDate}
                         onChange={(e) => e.target.value && setWbDate(e.target.value)}
-                        className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                        className="rounded-full border border-[#e7e5e4] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                       />
                     )}
 
@@ -1632,7 +1632,7 @@ export default function DeveloperPage() {
                         type="month"
                         value={wbMonth}
                         onChange={(e) => e.target.value && setWbMonth(e.target.value)}
-                        className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                        className="rounded-full border border-[#e7e5e4] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                       />
                     )}
 
@@ -1647,24 +1647,24 @@ export default function DeveloperPage() {
                               if (!wbTo || e.target.value > wbTo) setWbTo(e.target.value);
                             }
                           }}
-                          className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                          className="rounded-full border border-[#e7e5e4] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                         />
-                        <span className="text-xs text-[#888888]">to</span>
+                        <span className="text-xs text-[#78716c]">to</span>
                         <input
                           type="date"
                           value={wbTo}
                           min={wbFrom}
                           onChange={(e) => e.target.value && setWbTo(e.target.value)}
-                          className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                          className="rounded-full border border-[#e7e5e4] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                         />
                       </div>
                     )}
                   </div>
 
                   {monthlyArchiveInfo && (
-                    <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px]">
-                      <div className="space-y-0.5 text-[#666666]">
-                        <p className="font-bold text-[#252525]">
+                    <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px]">
+                      <div className="space-y-0.5 text-[#57534e]">
+                        <p className="font-bold text-[#1c1917]">
                           Month-End Auto-Email &amp; Cleanup ({monthlyArchiveInfo.recipients.length} Developer/Admin recipients)
                         </p>
                         <p>
@@ -1682,19 +1682,19 @@ export default function DeveloperPage() {
                         type="button"
                         onClick={handleTriggerMonthlyArchive}
                         disabled={runningMonthlyArchive}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3.5 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition self-start sm:self-auto"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-1.5 text-[11px] font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition self-start sm:self-auto"
                       >
-                        {runningMonthlyArchive ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3 text-[#F47721]" />}
+                        {runningMonthlyArchive ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3 text-[#FF5200]" />}
                         <span>Send {monthlyArchiveInfo.next_ended_month_key} Now</span>
                       </button>
                     </div>
                   )}
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#EEEEEE] p-4 shadow-xs space-y-4">
+                <div className="rounded-2xl bg-white border border-[#e7e5e4] p-4 shadow-xs space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="relative flex-1">
-                      <Search className="h-4 w-4 text-[#888888] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Search className="h-4 w-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         value={paymentSearchQuery}
@@ -1706,7 +1706,7 @@ export default function DeveloperPage() {
                           }
                         }}
                         placeholder="Search by Razorpay payment ID, order #, email, contact, method, status, or webhook event..."
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] pl-10 pr-9 py-2.5 text-xs font-medium text-[#252525] placeholder:text-[#888888] focus:bg-white focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/15 transition"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-[#fafaf9] pl-10 pr-9 py-2.5 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:bg-white focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/15 transition"
                       />
                       {paymentSearchQuery && (
                         <button
@@ -1715,7 +1715,7 @@ export default function DeveloperPage() {
                             setPaymentSearchQuery('');
                             handleRefreshPayments('');
                           }}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#888888] hover:text-[#252525] hover:bg-gray-100 transition"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#78716c] hover:text-[#1c1917] hover:bg-gray-100 transition"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -1725,7 +1725,7 @@ export default function DeveloperPage() {
                       type="button"
                       onClick={() => handleRefreshPayments(paymentSearchQuery)}
                       disabled={refreshingPayments}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-4 py-2.5 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-2.5 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition whitespace-nowrap"
                     >
                       <RefreshCw className={`h-3.5 w-3.5 ${refreshingPayments ? 'animate-spin' : ''}`} />
                       <span>{refreshingPayments ? 'Syncing...' : 'Search & Sync'}</span>
@@ -1733,51 +1733,51 @@ export default function DeveloperPage() {
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] p-3">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                    <div className="rounded-xl bg-[#fafaf9] border border-[#e7e5e4] p-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#57534e] block">
                         Net Gateway Captured
                       </span>
                       <span className="mt-1 block text-base font-black text-[#269B62] tabular-nums">
                         ₹{(netGatewayCapturedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
-                    <div className="rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] p-3">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                    <div className="rounded-xl bg-[#fafaf9] border border-[#e7e5e4] p-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#57534e] block">
                         Gateway Records
                       </span>
-                      <span className="mt-1 block text-base font-black text-[#252525] tabular-nums">
+                      <span className="mt-1 block text-base font-black text-[#1c1917] tabular-nums">
                         {filteredGateway.length}
                       </span>
                     </div>
-                    <div className="rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] p-3">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                    <div className="rounded-xl bg-[#fafaf9] border border-[#e7e5e4] p-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#57534e] block">
                         DB Payments
                       </span>
-                      <span className="mt-1 block text-base font-black text-[#252525] tabular-nums">
+                      <span className="mt-1 block text-base font-black text-[#1c1917] tabular-nums">
                         {filteredDatabase.length}
                       </span>
                     </div>
-                    <div className="rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] p-3">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                    <div className="rounded-xl bg-[#fafaf9] border border-[#e7e5e4] p-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#57534e] block">
                         Webhook Events
                       </span>
-                      <span className="mt-1 block text-base font-black text-[#F47721] tabular-nums">
+                      <span className="mt-1 block text-base font-black text-[#FF5200] tabular-nums">
                         {filteredWebhooks.length}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#EEEEEE] shadow-xs overflow-hidden">
-                  <div className="p-4 border-b border-[#EEEEEE] bg-[#FAFAFA] flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">
+                <div className="rounded-2xl bg-white border border-[#e7e5e4] shadow-xs overflow-hidden">
+                  <div className="p-4 border-b border-[#e7e5e4] bg-[#fafaf9] flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
                       Razorpay Gateway Charges ({filteredGateway.length})
                     </h3>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-[#252525]">
-                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                    <table className="w-full text-left text-xs text-[#1c1917]">
+                      <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                         <tr>
                           <th className="px-4 py-3 font-bold">Payment &amp; RZP Order ID</th>
                           <th className="px-4 py-3 font-bold">Order # &amp; Customer</th>
@@ -1788,28 +1788,28 @@ export default function DeveloperPage() {
                           <th className="px-4 py-3 font-bold text-right">Details</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                      <tbody className="divide-y divide-[#e7e5e4] font-medium">
                         {filteredGateway.length === 0 ? (
                           <tr>
-                            <td colSpan={7} className="py-10 text-center text-[#666666]">
+                            <td colSpan={7} className="py-10 text-center text-[#57534e]">
                               No gateway transactions match your filter or API keys are unconfigured.
                             </td>
                           </tr>
                         ) : (
                           filteredGateway.map((p: any) => (
-                            <tr key={p.id} className="hover:bg-[#FFF7F0]/30 transition-colors align-top">
+                            <tr key={p.id} className="hover:bg-[#fff1ea]/30 transition-colors align-top">
                               <td className="px-4 py-3.5">
-                                <div className="font-mono text-[11px] font-bold text-[#252525]">{p.id}</div>
+                                <div className="font-mono text-[11px] font-bold text-[#1c1917]">{p.id}</div>
                                 {p.order_id && (
-                                  <div className="font-mono text-[10px] text-[#888888] mt-0.5">{p.order_id}</div>
+                                  <div className="font-mono text-[10px] text-[#78716c] mt-0.5">{p.order_id}</div>
                                 )}
                               </td>
                               <td className="px-4 py-3.5">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {p.order_number ? (
-                                    <span className="font-mono text-[11px] font-bold text-[#252525]">#{p.order_number}</span>
+                                    <span className="font-mono text-[11px] font-bold text-[#1c1917]">#{p.order_number}</span>
                                   ) : (
-                                    <span className="text-[11px] text-[#888888]">No linked order</span>
+                                    <span className="text-[11px] text-[#78716c]">No linked order</span>
                                   )}
                                   {p.pay_later_settlement && (
                                     <span className="rounded-full bg-purple-50 border border-purple-200 px-1.5 py-0.5 text-[9px] font-bold text-purple-700">
@@ -1817,17 +1817,17 @@ export default function DeveloperPage() {
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[11px] text-[#666666] mt-0.5 truncate max-w-[190px]">
+                                <div className="text-[11px] text-[#57534e] mt-0.5 truncate max-w-[190px]">
                                   {p.customer_name || p.email || '—'}
                                 </div>
                                 {(p.email || p.contact) && (
-                                  <div className="text-[10px] text-[#888888] truncate max-w-[190px]">
+                                  <div className="text-[10px] text-[#78716c] truncate max-w-[190px]">
                                     {[p.email, p.contact].filter(Boolean).join(' • ')}
                                   </div>
                                 )}
                               </td>
                               <td className="px-4 py-3.5">
-                                <div className="font-bold text-[#F47721] tabular-nums">
+                                <div className="font-bold text-[#FF5200] tabular-nums">
                                   ₹{(Number(p.amount || 0) / 100).toFixed(2)}
                                 </div>
                                 {Number(p.amount_refunded || 0) > 0 && (
@@ -1836,15 +1836,15 @@ export default function DeveloperPage() {
                                   </div>
                                 )}
                                 {Number(p.fee || 0) > 0 && (
-                                  <div className="text-[10px] text-[#888888]">
+                                  <div className="text-[10px] text-[#78716c]">
                                     Fee ₹{(Number(p.fee) / 100).toFixed(2)}{Number(p.tax || 0) > 0 ? ` + Tax ₹${(Number(p.tax) / 100).toFixed(2)}` : ''}
                                   </div>
                                 )}
                               </td>
-                              <td className="px-4 py-3.5 text-[#666666] text-[11px]">
+                              <td className="px-4 py-3.5 text-[#57534e] text-[11px]">
                                 <div className="uppercase font-semibold">{p.method || '—'}</div>
                                 {(p.vpa || p.bank || p.wallet) && (
-                                  <div className="text-[10px] text-[#888888] truncate max-w-[140px]">
+                                  <div className="text-[10px] text-[#78716c] truncate max-w-[140px]">
                                     {p.vpa || p.bank || p.wallet}
                                   </div>
                                 )}
@@ -1866,7 +1866,7 @@ export default function DeveloperPage() {
                                   </div>
                                 )}
                               </td>
-                              <td className="px-4 py-3.5 text-[#888888] text-[11px] whitespace-nowrap">
+                              <td className="px-4 py-3.5 text-[#78716c] text-[11px] whitespace-nowrap">
                                 {new Date(p.created_at * 1000).toLocaleString('en-IN', {
                                   timeZone: 'Asia/Kolkata',
                                   dateStyle: 'short',
@@ -1877,7 +1877,7 @@ export default function DeveloperPage() {
                                 <button
                                   type="button"
                                   onClick={() => setInspectingPayment(p)}
-                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F47721] hover:underline"
+                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF5200] hover:underline"
                                 >
                                   <Eye className="h-3 w-3" />
                                   <span>JSON</span>
@@ -1891,16 +1891,16 @@ export default function DeveloperPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#EEEEEE] shadow-xs overflow-hidden">
-                  <div className="p-4 border-b border-[#EEEEEE] bg-[#FAFAFA] flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">
+                <div className="rounded-2xl bg-white border border-[#e7e5e4] shadow-xs overflow-hidden">
+                  <div className="p-4 border-b border-[#e7e5e4] bg-[#fafaf9] flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
                       Internal Database Payments Ledger ({filteredDatabase.length})
                     </h3>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-[#252525]">
-                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                    <table className="w-full text-left text-xs text-[#1c1917]">
+                      <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                         <tr>
                           <th className="px-4 py-3 font-bold">Internal &amp; Razorpay ID</th>
                           <th className="px-4 py-3 font-bold">Order # &amp; Stage</th>
@@ -1912,46 +1912,46 @@ export default function DeveloperPage() {
                           <th className="px-4 py-3 font-bold text-right">Details</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                      <tbody className="divide-y divide-[#e7e5e4] font-medium">
                         {filteredDatabase.length === 0 ? (
                           <tr>
-                            <td colSpan={8} className="py-10 text-center text-[#666666]">
+                            <td colSpan={8} className="py-10 text-center text-[#57534e]">
                               No database payments match your search.
                             </td>
                           </tr>
                         ) : (
                           filteredDatabase.map((p: any) => (
-                            <tr key={p.id} className="hover:bg-[#FFF7F0]/30 transition-colors align-top">
+                            <tr key={p.id} className="hover:bg-[#fff1ea]/30 transition-colors align-top">
                               <td className="px-4 py-3.5 font-mono text-[11px]">
-                                <div className="text-[#252525] font-bold">{p.id.slice(0, 8)}...</div>
+                                <div className="text-[#1c1917] font-bold">{p.id.slice(0, 8)}...</div>
                                 {(p.razorpay_payment_id || p.razorpay_order_id) && (
-                                  <div className="text-[10px] text-[#888888] mt-0.5">
+                                  <div className="text-[10px] text-[#78716c] mt-0.5">
                                     {p.razorpay_payment_id || p.razorpay_order_id}
                                   </div>
                                 )}
                               </td>
                               <td className="px-4 py-3.5">
-                                <div className="font-bold text-[#252525]">
+                                <div className="font-bold text-[#1c1917]">
                                   {p.orders?.order_number ? `#${p.orders.order_number}` : '—'}
                                 </div>
                                 {p.orders?.stage && (
-                                  <div className="text-[10px] text-[#888888] uppercase mt-0.5">
+                                  <div className="text-[10px] text-[#78716c] uppercase mt-0.5">
                                     {p.orders.stage}
                                   </div>
                                 )}
                               </td>
                               <td className="px-4 py-3.5">
-                                <div className="text-[11px] font-semibold text-[#252525]">
+                                <div className="text-[11px] font-semibold text-[#1c1917]">
                                   {p.customer_name || '—'}
                                 </div>
                                 {p.customer_email && (
-                                  <div className="text-[10px] text-[#888888]">{p.customer_email}</div>
+                                  <div className="text-[10px] text-[#78716c]">{p.customer_email}</div>
                                 )}
                               </td>
-                              <td className="px-4 py-3.5 font-bold text-[#252525] tabular-nums">
+                              <td className="px-4 py-3.5 font-bold text-[#1c1917] tabular-nums">
                                 ₹{(Number(p.amount || 0) / 100).toFixed(2)}
                               </td>
-                              <td className="px-4 py-3.5 uppercase text-[10px] text-[#666666] font-semibold">
+                              <td className="px-4 py-3.5 uppercase text-[10px] text-[#57534e] font-semibold">
                                 {p.payment_method || '—'}
                               </td>
                               <td className="px-4 py-3.5">
@@ -1964,7 +1964,7 @@ export default function DeveloperPage() {
                                   {p.status}
                                 </span>
                               </td>
-                              <td className="px-4 py-3.5 text-[11px] text-[#888888] whitespace-nowrap">
+                              <td className="px-4 py-3.5 text-[11px] text-[#78716c] whitespace-nowrap">
                                 {new Date(p.created_at).toLocaleString('en-IN', {
                                   timeZone: 'Asia/Kolkata',
                                   dateStyle: 'short',
@@ -1975,7 +1975,7 @@ export default function DeveloperPage() {
                                 <button
                                   type="button"
                                   onClick={() => setInspectingPayment(p)}
-                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F47721] hover:underline"
+                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF5200] hover:underline"
                                 >
                                   <Eye className="h-3 w-3" />
                                   <span>JSON</span>
@@ -1989,16 +1989,16 @@ export default function DeveloperPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#EEEEEE] shadow-xs overflow-hidden">
-                  <div className="p-4 border-b border-[#EEEEEE] bg-[#FAFAFA] flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">
+                <div className="rounded-2xl bg-white border border-[#e7e5e4] shadow-xs overflow-hidden">
+                  <div className="p-4 border-b border-[#e7e5e4] bg-[#fafaf9] flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
                       Razorpay Webhook Events ({filteredWebhooks.length})
                     </h3>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-[#252525]">
-                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                    <table className="w-full text-left text-xs text-[#1c1917]">
+                      <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                         <tr>
                           <th className="px-4 py-3 font-bold">Event Type</th>
                           <th className="px-4 py-3 font-bold">Entity / Reference</th>
@@ -2007,20 +2007,20 @@ export default function DeveloperPage() {
                           <th className="px-4 py-3 font-bold text-right">Details</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                      <tbody className="divide-y divide-[#e7e5e4] font-medium">
                         {filteredWebhooks.length === 0 ? (
                           <tr>
-                            <td colSpan={5} className="py-10 text-center text-[#666666]">
+                            <td colSpan={5} className="py-10 text-center text-[#57534e]">
                               No webhook events recorded for this filter.
                             </td>
                           </tr>
                         ) : (
                           filteredWebhooks.map((ev: any) => (
-                            <tr key={ev.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                              <td className="px-4 py-3.5 font-mono text-[11px] font-bold text-[#252525]">
+                            <tr key={ev.id} className="hover:bg-[#fff1ea]/30 transition-colors">
+                              <td className="px-4 py-3.5 font-mono text-[11px] font-bold text-[#1c1917]">
                                 {ev.event || ev.event_type || 'webhook'}
                               </td>
-                              <td className="px-4 py-3.5 font-mono text-[10px] text-[#666666]">
+                              <td className="px-4 py-3.5 font-mono text-[10px] text-[#57534e]">
                                 {ev.razorpay_payment_id || ev.razorpay_order_id || ev.provider_event_id || ev.id}
                               </td>
                               <td className="px-4 py-3.5">
@@ -2032,7 +2032,7 @@ export default function DeveloperPage() {
                                   {ev.status || (ev.processed ? 'processed' : 'received')}
                                 </span>
                               </td>
-                              <td className="px-4 py-3.5 text-[11px] text-[#888888] whitespace-nowrap">
+                              <td className="px-4 py-3.5 text-[11px] text-[#78716c] whitespace-nowrap">
                                 {ev.created_at
                                   ? new Date(ev.created_at).toLocaleString('en-IN', {
                                       timeZone: 'Asia/Kolkata',
@@ -2045,7 +2045,7 @@ export default function DeveloperPage() {
                                 <button
                                   type="button"
                                   onClick={() => setInspectingPayment(ev)}
-                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F47721] hover:underline"
+                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF5200] hover:underline"
                                 >
                                   <Eye className="h-3 w-3" />
                                   <span>JSON</span>
@@ -2065,11 +2065,11 @@ export default function DeveloperPage() {
             {activeTab === 'smtp' && (
               <div className="space-y-6">
                 <div className="grid gap-6 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-4">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">Current Configuration</h3>
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">Current Configuration</h3>
                     <div className="space-y-3 text-xs">
-                      <div className="flex items-center justify-between py-2 border-b border-[#EEEEEE]">
-                        <span className="text-[#888888]">SMTP Status:</span>
+                      <div className="flex items-center justify-between py-2 border-b border-[#e7e5e4]">
+                        <span className="text-[#78716c]">SMTP Status:</span>
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${healthData?.services?.smtp_mailer?.configured
                           ? 'bg-green-50 border-green-200 text-[#269B62]'
                           : 'bg-amber-50 border-amber-200 text-amber-700'
@@ -2078,45 +2078,45 @@ export default function DeveloperPage() {
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between py-2 border-b border-[#EEEEEE]">
-                        <span className="text-[#888888]">SMTP Host:</span>
-                        <code className="font-mono text-[#252525] font-bold">
+                      <div className="flex items-center justify-between py-2 border-b border-[#e7e5e4]">
+                        <span className="text-[#78716c]">SMTP Host:</span>
+                        <code className="font-mono text-[#1c1917] font-bold">
                           {healthData?.services?.smtp_mailer?.host || 'Not configured'}
                         </code>
                       </div>
 
-                      <div className="flex items-center justify-between py-2 border-b border-[#EEEEEE]">
-                        <span className="text-[#888888]">SMTP Port:</span>
-                        <code className="font-mono text-[#252525] font-bold">
+                      <div className="flex items-center justify-between py-2 border-b border-[#e7e5e4]">
+                        <span className="text-[#78716c]">SMTP Port:</span>
+                        <code className="font-mono text-[#1c1917] font-bold">
                           {healthData?.services?.smtp_mailer?.port || '587'}
                         </code>
                       </div>
 
-                      <div className="flex items-center justify-between py-2 border-b border-[#EEEEEE]">
-                        <span className="text-[#888888]">Sender (From):</span>
-                        <code className="font-mono text-[#252525]">
+                      <div className="flex items-center justify-between py-2 border-b border-[#e7e5e4]">
+                        <span className="text-[#78716c]">Sender (From):</span>
+                        <code className="font-mono text-[#1c1917]">
                           {healthData?.services?.smtp_mailer?.from}
                         </code>
                       </div>
 
                       <div className="flex items-center justify-between py-2">
-                        <span className="text-[#888888]">Developer Alert Target:</span>
-                        <code className="font-mono text-[#F47721] font-bold">
+                        <span className="text-[#78716c]">Developer Alert Target:</span>
+                        <code className="font-mono text-[#FF5200] font-bold">
                           {healthData?.services?.smtp_mailer?.developer_email}
                         </code>
                       </div>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-4">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">Send Diagnostic Verification Email</h3>
-                    <p className="text-xs text-[#666666]">
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">Send Diagnostic Verification Email</h3>
+                    <p className="text-xs text-[#57534e]">
                       Test your backend SMTP connection by dispatching an end-to-end verification message to any inbox.
                     </p>
 
                     <form onSubmit={handleSendTestEmail} className="space-y-3">
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1">
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1">
                           Recipient Email Address
                         </label>
                         <input
@@ -2125,14 +2125,14 @@ export default function DeveloperPage() {
                           value={testEmailTo}
                           onChange={(e) => setTestEmailTo(e.target.value)}
                           placeholder="your-email@cev.ac.in"
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                         />
                       </div>
 
                       <button
                         type="submit"
                         disabled={sendingTestEmail}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
                       >
                         {sendingTestEmail ? (
                           <>
@@ -2148,7 +2148,7 @@ export default function DeveloperPage() {
                       </button>
 
                       {testEmailResult && (
-                        <div className="mt-3 p-3 rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] text-xs font-mono text-[#252525]">
+                        <div className="mt-3 p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] text-xs font-mono text-[#1c1917]">
                           {testEmailResult}
                         </div>
                       )}
@@ -2161,27 +2161,27 @@ export default function DeveloperPage() {
             {activeTab === 'qr_expiry' && (
               <div className="space-y-6">
                 <form onSubmit={handleSaveQrConfig} className="grid gap-6 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-5">
-                    <div className="flex items-center gap-2.5 border-b border-[#EEEEEE] pb-4">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/20">
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5">
+                    <div className="flex items-center gap-2.5 border-b border-[#e7e5e4] pb-4">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/20">
                         <QrCode className="h-4 w-4" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-[#252525]">QR Pass Expiration Rules</h3>
-                        <p className="text-[11px] text-[#666666]">
+                        <h3 className="text-sm font-bold text-[#1c1917]">QR Pass Expiration Rules</h3>
+                        <p className="text-[11px] text-[#57534e]">
                           Control when customer pickup QR codes automatically expire
                         </p>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <span className="block text-xs font-semibold text-[#252525]">
+                      <span className="block text-xs font-semibold text-[#1c1917]">
                         Expiration Status
                       </span>
                       <button
                         type="button"
                         onClick={() => setQrEnabled(!qrEnabled)}
-                        className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                        className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#e7e5e4] cursor-pointer transition-colors"
                       >
                         <span
                           className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${qrEnabled
@@ -2189,10 +2189,10 @@ export default function DeveloperPage() {
                             : 'translate-x-full bg-stone-600'
                             }`}
                         />
-                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrEnabled ? 'text-white' : 'text-[#666666]'}`}>
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrEnabled ? 'text-white' : 'text-[#57534e]'}`}>
                           Enforced
                         </span>
-                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!qrEnabled ? 'text-white' : 'text-[#666666]'}`}>
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!qrEnabled ? 'text-white' : 'text-[#57534e]'}`}>
                           Disabled (Never)
                         </span>
                       </button>
@@ -2201,24 +2201,24 @@ export default function DeveloperPage() {
                     {qrEnabled && (
                       <>
                         <div className="space-y-2">
-                          <span className="block text-xs font-semibold text-[#252525]">
+                          <span className="block text-xs font-semibold text-[#1c1917]">
                             Expiration Mode
                           </span>
                           <button
                             type="button"
                             onClick={() => setQrMode(qrMode === 'daily_cutoff' ? 'duration_hours' : 'daily_cutoff')}
-                            className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                            className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#e7e5e4] cursor-pointer transition-colors"
                           >
                             <span
                               className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${qrMode === 'daily_cutoff'
-                                ? 'translate-x-0 bg-[#F47721]'
-                                : 'translate-x-full bg-[#F47721]'
+                                ? 'translate-x-0 bg-[#FF5200]'
+                                : 'translate-x-full bg-[#FF5200]'
                                 }`}
                             />
-                            <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrMode === 'daily_cutoff' ? 'text-white' : 'text-[#666666]'}`}>
+                            <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrMode === 'daily_cutoff' ? 'text-white' : 'text-[#57534e]'}`}>
                               Daily Cutoff Time
                             </span>
-                            <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrMode === 'duration_hours' ? 'text-white' : 'text-[#666666]'}`}>
+                            <span className={`relative z-10 text-center text-xs font-bold transition-colors ${qrMode === 'duration_hours' ? 'text-white' : 'text-[#57534e]'}`}>
                               Fixed Duration
                             </span>
                           </button>
@@ -2226,7 +2226,7 @@ export default function DeveloperPage() {
 
                         {qrMode === 'daily_cutoff' ? (
                           <div className="space-y-2.5">
-                            <label className="block text-xs font-semibold text-[#252525]" htmlFor="qrCutoffTime">
+                            <label className="block text-xs font-semibold text-[#1c1917]" htmlFor="qrCutoffTime">
                               Daily Cutoff Time (IST — Asia/Kolkata)
                             </label>
                             <input
@@ -2235,7 +2235,7 @@ export default function DeveloperPage() {
                               required
                               value={qrCutoffTime}
                               onChange={(e) => setQrCutoffTime(e.target.value)}
-                              className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                              className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                             />
                             <div className="flex flex-wrap gap-1.5">
                               {[
@@ -2250,8 +2250,8 @@ export default function DeveloperPage() {
                                   type="button"
                                   onClick={() => setQrCutoffTime(preset.val)}
                                   className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${qrCutoffTime === preset.val
-                                    ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
-                                    : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666] hover:border-gray-300'
+                                    ? 'bg-[#fff1ea] border-[#FF5200] text-[#FF5200]'
+                                    : 'bg-[#fafaf9] border-[#e7e5e4] text-[#57534e] hover:border-gray-300'
                                     }`}
                                 >
                                   {preset.label}
@@ -2261,7 +2261,7 @@ export default function DeveloperPage() {
                           </div>
                         ) : (
                           <div className="space-y-2.5">
-                            <label className="block text-xs font-semibold text-[#252525]" htmlFor="qrDurationHours">
+                            <label className="block text-xs font-semibold text-[#1c1917]" htmlFor="qrDurationHours">
                               Validity Duration After Order (Hours)
                             </label>
                             <input
@@ -2272,7 +2272,7 @@ export default function DeveloperPage() {
                               required
                               value={qrDurationHours}
                               onChange={(e) => setQrDurationHours(Math.min(168, Math.max(1, parseInt(e.target.value || '1', 10))))}
-                              className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                              className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                             />
                             <div className="flex flex-wrap gap-1.5">
                               {[1, 2, 4, 6, 12, 24].map((hrs) => (
@@ -2281,8 +2281,8 @@ export default function DeveloperPage() {
                                   type="button"
                                   onClick={() => setQrDurationHours(hrs)}
                                   className={`rounded-full px-3 py-1 text-[11px] font-bold border transition ${qrDurationHours === hrs
-                                    ? 'bg-[#FFF7F0] border-[#F47721] text-[#F47721]'
-                                    : 'bg-[#FAFAFA] border-[#EEEEEE] text-[#666666] hover:border-gray-300'
+                                    ? 'bg-[#fff1ea] border-[#FF5200] text-[#FF5200]'
+                                    : 'bg-[#fafaf9] border-[#e7e5e4] text-[#57534e] hover:border-gray-300'
                                     }`}
                                 >
                                   {hrs} hr{hrs > 1 ? 's' : ''}
@@ -2294,11 +2294,11 @@ export default function DeveloperPage() {
                       </>
                     )}
 
-                    <div className="pt-3 border-t border-[#EEEEEE]">
+                    <div className="pt-3 border-t border-[#e7e5e4]">
                       <button
                         type="submit"
                         disabled={savingQrConfig}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition active:scale-95"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
                       >
                         {savingQrConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                         <span>{savingQrConfig ? 'Saving Configuration...' : 'Save QR Expiry Settings'}</span>
@@ -2306,28 +2306,28 @@ export default function DeveloperPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">Active Policy Preview</h3>
-                    <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-4 space-y-3 text-xs">
-                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
-                        <span className="text-[#666666]">Enforcement:</span>
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">Active Policy Preview</h3>
+                    <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4 space-y-3 text-xs">
+                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                        <span className="text-[#57534e]">Enforcement:</span>
                         <span className={`font-bold ${qrEnabled ? 'text-[#269B62]' : 'text-stone-500'}`}>
                           {qrEnabled ? 'Active' : 'Disabled (QR Never Expires)'}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
-                        <span className="text-[#666666]">Expiration Type:</span>
-                        <span className="font-bold text-[#252525]">
+                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                        <span className="text-[#57534e]">Expiration Type:</span>
+                        <span className="font-bold text-[#1c1917]">
                           {qrEnabled ? (qrMode === 'daily_cutoff' ? 'Daily Service Cutoff' : 'Rolling Hour Window') : 'None'}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
-                        <span className="text-[#666666]">Timezone:</span>
-                        <span className="font-mono font-bold text-[#252525]">Asia/Kolkata (IST)</span>
+                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                        <span className="text-[#57534e]">Timezone:</span>
+                        <span className="font-mono font-bold text-[#1c1917]">Asia/Kolkata (IST)</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[#666666]">Rule:</span>
-                        <span className="font-mono font-bold text-[#F47721]">
+                        <span className="text-[#57534e]">Rule:</span>
+                        <span className="font-mono font-bold text-[#FF5200]">
                           {!qrEnabled
                             ? 'No expiration'
                             : qrMode === 'daily_cutoff'
@@ -2336,7 +2336,7 @@ export default function DeveloperPage() {
                         </span>
                       </div>
                     </div>
-                    <p className="text-[11px] text-[#666666] leading-relaxed">
+                    <p className="text-[11px] text-[#57534e] leading-relaxed">
                       Changes take effect immediately across backend QR verification, customer tracking/receipt pages, and all staff QR scanners.
                     </p>
                   </div>
@@ -2348,11 +2348,11 @@ export default function DeveloperPage() {
               <div className="space-y-6">
                 <form onSubmit={handleSaveDownloadConfig} className="grid gap-6 lg:grid-cols-2 items-start">
                   <div className="space-y-5">
-                    <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-5">
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEEEEE] pb-4">
+                    <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
                         <div className="flex items-center gap-3">
                           <div>
-                            <h2 className="text-sm font-bold text-[#252525]">Latest Release</h2>
+                            <h2 className="text-sm font-bold text-[#1c1917]">Latest Release</h2>
                           </div>
                         </div>
 
@@ -2375,7 +2375,7 @@ export default function DeveloperPage() {
                           <button
                             type="button"
                             onClick={openNewReleaseModal}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             <span>New Release</span>
@@ -2385,7 +2385,7 @@ export default function DeveloperPage() {
 
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div>
-                          <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="latestVersionInput">
+                          <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="latestVersionInput">
                             Version
                           </label>
                           <input
@@ -2395,12 +2395,12 @@ export default function DeveloperPage() {
                             value={latestVersion}
                             onChange={(e) => setLatestVersion(e.target.value)}
                             placeholder="1.0.0"
-                            className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                            className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="latestSizeInput">
+                          <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="latestSizeInput">
                             APK File Size
                           </label>
                           <input
@@ -2409,20 +2409,20 @@ export default function DeveloperPage() {
                             value={latestSize}
                             onChange={(e) => setLatestSize(e.target.value)}
                             placeholder="e.g. 24 MB"
-                            className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs font-medium text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                            className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs font-medium text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <span className="block text-xs font-semibold text-[#252525] mb-1.5">
+                        <span className="block text-xs font-semibold text-[#1c1917] mb-1.5">
                           Release Stability
                         </span>
                         <ReleaseChannelToggle value={latestChannel} onChange={setLatestChannel} />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="latestApkUrlInput">
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="latestApkUrlInput">
                           Download URL
                         </label>
                         <input
@@ -2431,15 +2431,15 @@ export default function DeveloperPage() {
                           value={latestApkUrl}
                           onChange={(e) => setLatestApkUrl(e.target.value)}
                           placeholder="https://github.com/.../releases/download/v1.0.0/cafeteria-cev.apk"
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                         />
-                        <p className="text-[11px] text-[#888888] mt-1">
+                        <p className="text-[11px] text-[#78716c] mt-1">
                           Leave blank to mark direct Android APK download as unavailable.
                         </p>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="latestNotesInput">
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="latestNotesInput">
                           Release Summary
                         </label>
                         <input
@@ -2448,22 +2448,22 @@ export default function DeveloperPage() {
                           value={latestNotes}
                           onChange={(e) => setLatestNotes(e.target.value)}
                           placeholder="Native Razorpay UPI & QR pickup build"
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                         />
                       </div>
 
-                      <label className="flex items-start gap-3 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 cursor-pointer hover:border-[#F47721]/40 transition">
+                      <label className="flex items-start gap-3 rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 cursor-pointer hover:border-[#FF5200]/40 transition">
                         <input
                           type="checkbox"
                           checked={notifyUpdate}
                           onChange={(e) => setNotifyUpdate(e.target.checked)}
-                          className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#F47721] focus:ring-[#F47721]"
+                          className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#FF5200] focus:ring-[#FF5200]"
                         />
                         <div className="min-w-0">
-                          <span className="block text-xs font-bold text-[#252525]">
+                          <span className="block text-xs font-bold text-[#1c1917]">
                             Notify Mobile App Users About This Update
                           </span>
-                          <span className="block text-[11px] text-[#666666] mt-0.5 leading-relaxed">
+                          <span className="block text-[11px] text-[#57534e] mt-0.5 leading-relaxed">
                             {notifyUpdate
                               ? `Active: Android app versions older than v${latestVersion || '1.0.0'} will be prompted to download and install this release until updated.`
                               : 'Off: New release stays available on the Download page without in-app update prompts.'}
@@ -2472,23 +2472,23 @@ export default function DeveloperPage() {
                       </label>
                     </div>
 
-                    <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
-                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
+                    <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
+                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
                         <div>
-                          <h3 className="text-sm font-bold text-[#252525]">Older Versions</h3>
+                          <h3 className="text-sm font-bold text-[#1c1917]">Older Versions</h3>
                         </div>
                         <button
                           type="button"
                           onClick={handleAddPreviousRelease}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] hover:bg-[#FFF7F0] px-3 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] transition"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] px-3 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition"
                         >
-                          <Plus className="h-3.5 w-3.5 text-[#F47721]" />
+                          <Plus className="h-3.5 w-3.5 text-[#FF5200]" />
                           <span>Add Old Version</span>
                         </button>
                       </div>
 
                       {previousReleases.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-4 text-center text-xs text-[#888888]">
+                        <div className="rounded-xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-4 text-center text-xs text-[#78716c]">
                           No older releases added. Click &quot;Add Old Version&quot; to publish a fallback APK build.
                         </div>
                       ) : (
@@ -2500,8 +2500,8 @@ export default function DeveloperPage() {
                               <div
                                 key={rel.id}
                                 className={`rounded-xl border transition-colors ${isExpanded
-                                  ? 'border-[#F47721]/50 bg-[#FAFAFA]'
-                                  : 'border-[#EEEEEE] bg-[#FAFAFA] hover:border-gray-300'
+                                  ? 'border-[#FF5200]/50 bg-[#fafaf9]'
+                                  : 'border-[#e7e5e4] bg-[#fafaf9] hover:border-gray-300'
                                   }`}
                               >
                                 <div className="flex items-center justify-between gap-2 px-3.5 py-3">
@@ -2511,7 +2511,7 @@ export default function DeveloperPage() {
                                     className="flex-1 flex items-center justify-between gap-2 text-left min-w-0"
                                   >
                                     <div className="min-w-0 flex flex-wrap items-center gap-2">
-                                      <span className="font-mono text-xs font-bold text-[#252525]">
+                                      <span className="font-mono text-xs font-bold text-[#1c1917]">
                                         {rel.version.trim() ? `v${rel.version.trim()}` : 'Untitled Version'}
                                       </span>
                                       <span
@@ -2520,21 +2520,21 @@ export default function DeveloperPage() {
                                         {channelMeta.label}
                                       </span>
                                       {rel.file_size.trim() && (
-                                        <span className="font-mono text-[10px] text-[#888888]">
+                                        <span className="font-mono text-[10px] text-[#78716c]">
                                           {rel.file_size.trim()}
                                         </span>
                                       )}
                                       {idx >= 3 && (
-                                        <span className="rounded-full bg-gray-100 border border-[#EEEEEE] px-2 py-0.5 text-[9px] font-semibold text-[#888888]">
+                                        <span className="rounded-full bg-gray-100 border border-[#e7e5e4] px-2 py-0.5 text-[9px] font-semibold text-[#78716c]">
                                           Too old
                                         </span>
                                       )}
                                     </div>
-                                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#666666] flex-shrink-0">
-                                      <Pencil className="h-3 w-3 text-[#F47721]" />
+                                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#57534e] flex-shrink-0">
+                                      <Pencil className="h-3 w-3 text-[#FF5200]" />
                                       <span>{isExpanded ? 'Editing' : 'Edit'}</span>
                                       <ChevronDown
-                                        className={`h-3.5 w-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-[#F47721]' : ''
+                                        className={`h-3.5 w-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-[#FF5200]' : ''
                                           }`}
                                       />
                                     </div>
@@ -2551,9 +2551,9 @@ export default function DeveloperPage() {
                                 </div>
 
                                 {isExpanded && (
-                                  <div className="border-t border-[#EEEEEE] px-3.5 pb-3.5 pt-3 space-y-3">
+                                  <div className="border-t border-[#e7e5e4] px-3.5 pb-3.5 pt-3 space-y-3">
                                     <div>
-                                      <label className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                      <label className="block text-[11px] font-semibold text-[#57534e] mb-1">
                                         Version Tag
                                       </label>
                                       <input
@@ -2561,12 +2561,12 @@ export default function DeveloperPage() {
                                         value={rel.version}
                                         onChange={(e) => handleUpdatePreviousRelease(rel.id, 'version', e.target.value)}
                                         placeholder="Version (e.g. 0.9.5)"
-                                        className="w-full rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                                        className="w-full rounded-lg border border-[#e7e5e4] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                                       />
                                     </div>
 
                                     <div>
-                                      <span className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                      <span className="block text-[11px] font-semibold text-[#57534e] mb-1">
                                         Release Stability
                                       </span>
                                       <ReleaseChannelToggle
@@ -2577,7 +2577,7 @@ export default function DeveloperPage() {
                                     </div>
 
                                     <div>
-                                      <label className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                      <label className="block text-[11px] font-semibold text-[#57534e] mb-1">
                                         Download URL
                                       </label>
                                       <input
@@ -2585,13 +2585,13 @@ export default function DeveloperPage() {
                                         value={rel.apk_url}
                                         onChange={(e) => handleUpdatePreviousRelease(rel.id, 'apk_url', e.target.value)}
                                         placeholder="https://.../cafeteria-v0.9.5.apk"
-                                        className="w-full rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                                        className="w-full rounded-lg border border-[#e7e5e4] bg-white px-3 py-1.5 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                                       />
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-2.5">
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                        <label className="block text-[11px] font-semibold text-[#57534e] mb-1">
                                           File Size
                                         </label>
                                         <input
@@ -2599,11 +2599,11 @@ export default function DeveloperPage() {
                                           value={rel.file_size}
                                           onChange={(e) => handleUpdatePreviousRelease(rel.id, 'file_size', e.target.value)}
                                           placeholder="Size (e.g. 22 MB)"
-                                          className="w-full rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                                          className="w-full rounded-lg border border-[#e7e5e4] bg-white px-3 py-1.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#666666] mb-1">
+                                        <label className="block text-[11px] font-semibold text-[#57534e] mb-1">
                                           Short Note
                                         </label>
                                         <input
@@ -2611,7 +2611,7 @@ export default function DeveloperPage() {
                                           value={rel.notes}
                                           onChange={(e) => handleUpdatePreviousRelease(rel.id, 'notes', e.target.value)}
                                           placeholder="Short note"
-                                          className="w-full rounded-lg border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                                          className="w-full rounded-lg border border-[#e7e5e4] bg-white px-3 py-1.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                                         />
                                       </div>
                                     </div>
@@ -2620,7 +2620,7 @@ export default function DeveloperPage() {
                                       <button
                                         type="button"
                                         onClick={() => setExpandedOldReleaseId(null)}
-                                        className="inline-flex items-center gap-1 rounded-lg border border-[#EEEEEE] bg-white px-3 py-1 text-[11px] font-bold text-[#666666] hover:text-[#252525] transition"
+                                        className="inline-flex items-center gap-1 rounded-lg border border-[#e7e5e4] bg-white px-3 py-1 text-[11px] font-bold text-[#57534e] hover:text-[#1c1917] transition"
                                       >
                                         <Check className="h-3 w-3 text-[#269B62]" />
                                         <span>Done Editing</span>
@@ -2637,10 +2637,10 @@ export default function DeveloperPage() {
                               type="button"
                               onClick={handleLoadTooOldAdminBuilds}
                               disabled={loadingTooOldAdminBuilds}
-                              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] hover:bg-[#FFF7F0] hover:border-[#F47721]/40 px-4 py-2.5 text-xs font-bold text-[#666666] hover:text-[#F47721] transition disabled:opacity-70"
+                              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] hover:border-[#FF5200]/40 px-4 py-2.5 text-xs font-bold text-[#57534e] hover:text-[#FF5200] transition disabled:opacity-70"
                             >
                               <Loader2
-                                className={`h-3.5 w-3.5 text-[#F47721] ${loadingTooOldAdminBuilds ? 'animate-spin' : ''
+                                className={`h-3.5 w-3.5 text-[#FF5200] ${loadingTooOldAdminBuilds ? 'animate-spin' : ''
                                   }`}
                               />
                               <span>
@@ -2654,13 +2654,13 @@ export default function DeveloperPage() {
                       )}
                     </div>
 
-                    <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
-                      <div className="border-b border-[#EEEEEE] pb-3">
-                        <h3 className="text-sm font-bold text-[#252525]">Store Links</h3>
+                    <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
+                      <div className="border-b border-[#e7e5e4] pb-3">
+                        <h3 className="text-sm font-bold text-[#1c1917]">Store Links</h3>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="googlePlayUrlInput">
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="googlePlayUrlInput">
                           Google Play Store
                         </label>
                         <input
@@ -2669,15 +2669,15 @@ export default function DeveloperPage() {
                           value={googlePlayUrl}
                           onChange={(e) => setGooglePlayUrl(e.target.value)}
                           placeholder="Leave blank to show Coming Soon / Unavailable"
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                         />
-                        <p className="mt-1 text-[11px] text-[#666666]">
+                        <p className="mt-1 text-[11px] text-[#57534e]">
                           When set, installed Tauri Android apps will prompt users to update via Google Play whenever Latest Version exceeds their installed version.
                         </p>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="appStoreUrlInput">
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="appStoreUrlInput">
                           Apple App Store
                         </label>
                         <input
@@ -2686,15 +2686,15 @@ export default function DeveloperPage() {
                           value={appStoreUrl}
                           onChange={(e) => setAppStoreUrl(e.target.value)}
                           placeholder="Leave blank to show Unavailable"
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                         />
                       </div>
 
-                      <div className="pt-2 border-t border-[#EEEEEE]">
+                      <div className="pt-2 border-t border-[#e7e5e4]">
                         <button
                           type="submit"
                           disabled={savingDownloadConfig}
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition active:scale-95"
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
                         >
                           {savingDownloadConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                           <span>{savingDownloadConfig ? 'Saving Configuration...' : 'Save Download Configuration'}</span>
@@ -2703,25 +2703,25 @@ export default function DeveloperPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">Download Demo</h3>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">Download Demo</h3>
                       <a
                         href="https://cafeteria.cev.ac.in/download/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F47721] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF5200] hover:underline"
                       >
                         <span>Open Page</span>
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
 
-                    <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-4 space-y-3 text-xs">
-                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
-                        <span className="text-[#666666]">Latest APK:</span>
+                    <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4 space-y-3 text-xs">
+                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                        <span className="text-[#57534e]">Latest APK:</span>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-[#252525]">v{latestVersion || '1.0.0'}</span>
+                          <span className="font-mono font-bold text-[#1c1917]">v{latestVersion || '1.0.0'}</span>
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${getChannelMeta(latestChannel).badgeClass}`}
                           >
@@ -2730,36 +2730,36 @@ export default function DeveloperPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
-                        <span className="text-[#666666]">Direct APK URL:</span>
+                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                        <span className="text-[#57534e]">Direct APK URL:</span>
                         <span className={`font-bold ${latestApkUrl.trim() ? 'text-[#269B62]' : 'text-[#D94A43]'}`}>
                           {latestApkUrl.trim() ? 'Active Link Set' : 'Not Configured'}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
-                        <span className="text-[#666666]">Older Builds:</span>
-                        <span className="font-mono font-bold text-[#252525]">
+                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                        <span className="text-[#57534e]">Older Builds:</span>
+                        <span className="font-mono font-bold text-[#1c1917]">
                           {previousReleases.filter((r) => r.apk_url.trim()).length} published
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-2.5">
-                        <span className="text-[#666666]">Google Play Store:</span>
-                        <span className={`font-bold ${googlePlayUrl.trim() ? 'text-[#269B62]' : 'text-[#888888]'}`}>
+                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                        <span className="text-[#57534e]">Google Play Store:</span>
+                        <span className={`font-bold ${googlePlayUrl.trim() ? 'text-[#269B62]' : 'text-[#78716c]'}`}>
                           {googlePlayUrl.trim() ? 'Redirect Active' : 'Coming Soon / Unavailable'}
                         </span>
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <span className="text-[#666666]">Apple App Store:</span>
-                        <span className={`font-bold ${appStoreUrl.trim() ? 'text-[#269B62]' : 'text-[#888888]'}`}>
+                        <span className="text-[#57534e]">Apple App Store:</span>
+                        <span className={`font-bold ${appStoreUrl.trim() ? 'text-[#269B62]' : 'text-[#78716c]'}`}>
                           {appStoreUrl.trim() ? 'Redirect Active' : 'Unavailable'}
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-[#666666] leading-relaxed">
+                    <p className="text-[11px] text-[#57534e] leading-relaxed">
                       Changes publish immediately to the customer app download page without needing a frontend rebuild.
                     </p>
                   </div>
@@ -2781,23 +2781,23 @@ export default function DeveloperPage() {
 
             {showNewReleaseModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Download className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <Download className="h-4 w-4 text-[#FF5200]" />
                       <span>Publish New APK Release</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setShowNewReleaseModal(false)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
                   </div>
 
                   {(latestVersion.trim() || latestApkUrl.trim()) && (
-                    <div className="rounded-xl bg-[#FFF7F0] border border-[#F47721]/30 p-3 text-[11px] text-[#252525]">
+                    <div className="rounded-xl bg-[#fff1ea] border border-[#FF5200]/30 p-3 text-[11px] text-[#1c1917]">
                       Current <span className="font-mono font-bold">v{latestVersion || '1.0.0'}</span> will automatically move into{' '}
                       <span className="font-bold">Older APK Versions</span> (editable).
                     </div>
@@ -2806,85 +2806,85 @@ export default function DeveloperPage() {
                   <form onSubmit={handlePublishNewRelease} className="space-y-4">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1">Version Tag</label>
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1">Version Tag</label>
                         <input
                           type="text"
                           required
                           value={newRelVersion}
                           onChange={(e) => setNewRelVersion(e.target.value)}
                           placeholder="1.1.0"
-                          className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                          className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1">File Size (Optional)</label>
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1">File Size (Optional)</label>
                         <input
                           type="text"
                           value={newRelSize}
                           onChange={(e) => setNewRelSize(e.target.value)}
                           placeholder="24 MB"
-                          className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                          className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <span className="block text-xs font-semibold text-[#252525] mb-1.5">Release Stability</span>
+                      <span className="block text-xs font-semibold text-[#1c1917] mb-1.5">Release Stability</span>
                       <ReleaseChannelToggle value={newRelChannel} onChange={setNewRelChannel} />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Direct .APK Download URL</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Direct .APK Download URL</label>
                       <input
                         type="url"
                         required
                         value={newRelApkUrl}
                         onChange={(e) => setNewRelApkUrl(e.target.value)}
                         placeholder="https://github.com/.../releases/download/v1.1.0/cafeteria.apk"
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Release Note (Optional)</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Release Note (Optional)</label>
                       <input
                         type="text"
                         value={newRelNotes}
                         onChange={(e) => setNewRelNotes(e.target.value)}
                         placeholder="Bug fixes and performance updates"
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                       />
                     </div>
 
-                    <label className="flex items-start gap-2.5 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 cursor-pointer hover:border-[#F47721]/40 transition">
+                    <label className="flex items-start gap-2.5 rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3 cursor-pointer hover:border-[#FF5200]/40 transition">
                       <input
                         type="checkbox"
                         checked={newRelNotifyUpdate}
                         onChange={(e) => setNewRelNotifyUpdate(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#F47721] focus:ring-[#F47721]"
+                        className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#FF5200] focus:ring-[#FF5200]"
                       />
                       <div>
-                        <span className="block text-xs font-bold text-[#252525]">
+                        <span className="block text-xs font-bold text-[#1c1917]">
                           Notify Update to Mobile App Users
                         </span>
-                        <span className="block text-[11px] text-[#666666] mt-0.5">
+                        <span className="block text-[11px] text-[#57534e] mt-0.5">
                           Prompts older APK versions to update directly in-app until they reach this version.
                         </span>
                       </div>
                     </label>
 
-                    <div className="pt-3 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-3 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setShowNewReleaseModal(false)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={savingDownloadConfig}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
                       >
                         {savingDownloadConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                         <span>Publish New Release</span>
@@ -2897,32 +2897,32 @@ export default function DeveloperPage() {
 
             {showRemoveLatestModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
                       <Trash2 className="h-4 w-4 text-[#D94A43]" />
                       <span>Remove Current Release</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setShowRemoveLatestModal(false)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
                   </div>
 
                   {previousReleases.length > 0 ? (
-                    <div className="rounded-xl bg-[#FFF7F0] border border-[#F47721]/30 p-3.5 text-xs text-[#252525] space-y-1.5">
+                    <div className="rounded-xl bg-[#fff1ea] border border-[#FF5200]/30 p-3.5 text-xs text-[#1c1917] space-y-1.5">
                       <p>
                         Removing current <span className="font-mono font-bold">v{latestVersion || '1.0.0'}</span> will immediately promote{' '}
-                        <span className="font-mono font-bold text-[#F47721]">
+                        <span className="font-mono font-bold text-[#FF5200]">
                           v{previousReleases[0]?.version || '1.0.0'}
                         </span>{' '}
                         to the <span className="font-bold">Latest Android APK Release</span>.
                       </p>
                       {previousReleases[0]?.notes && (
-                        <p className="text-[11px] text-[#666666]">{previousReleases[0].notes}</p>
+                        <p className="text-[11px] text-[#57534e]">{previousReleases[0].notes}</p>
                       )}
                     </div>
                   ) : (
@@ -2931,11 +2931,11 @@ export default function DeveloperPage() {
                     </div>
                   )}
 
-                  <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                  <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                     <button
                       type="button"
                       onClick={() => setShowRemoveLatestModal(false)}
-                      className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                      className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                     >
                       Cancel
                     </button>
@@ -2955,16 +2955,16 @@ export default function DeveloperPage() {
 
             {showCreateUserModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Plus className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <Plus className="h-4 w-4 text-[#FF5200]" />
                       <span>Create New User Account</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setShowCreateUserModal(false)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -2972,30 +2972,30 @@ export default function DeveloperPage() {
 
                   <form onSubmit={handleCreateUser} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Full Name</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Full Name</label>
                       <input
                         type="text"
                         value={createName}
                         onChange={(e) => setCreateName(e.target.value)}
                         placeholder="John Doe"
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Email Address</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Email Address</label>
                       <input
                         type="email"
                         required
                         value={createEmail}
                         onChange={(e) => setCreateEmail(e.target.value)}
                         placeholder="student@cev.ac.in"
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Temporary Password</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Temporary Password</label>
                       <input
                         type="password"
                         required
@@ -3003,34 +3003,34 @@ export default function DeveloperPage() {
                         value={createPassword}
                         onChange={(e) => setCreatePassword(e.target.value)}
                         placeholder="Minimum 6 characters"
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Campus Classification</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Campus Classification</label>
                       <select
                         value={createAccountType}
                         onChange={(e) => setCreateAccountType(e.target.value as any)}
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                       >
                         <option value="student">Student (Standard Meal Ordering)</option>
                         <option value="staff_t">Teacher (Post-Pay Active)</option>
                       </select>
                     </div>
 
-                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setShowCreateUserModal(false)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={creatingUser}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
                       >
                         {creatingUser ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                         <span>Create Account</span>
@@ -3043,16 +3043,16 @@ export default function DeveloperPage() {
 
             {editingUser && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Pencil className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <Pencil className="h-4 w-4 text-[#FF5200]" />
                       <span>Edit User Details & Password</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setEditingUser(null)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -3060,45 +3060,45 @@ export default function DeveloperPage() {
 
                   <form onSubmit={handleSaveEditUser} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Full Name</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Full Name</label>
                       <input
                         type="text"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Email Address</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Email Address</label>
                       <input
                         type="email"
                         required
                         value={editEmail}
                         onChange={(e) => setEditEmail(e.target.value)}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Reset Password</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Reset Password</label>
                       <input
                         type="password"
                         value={editPassword}
                         onChange={(e) => setEditPassword(e.target.value)}
                         placeholder="Leave blank to retain current password"
                         minLength={6}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1">Classification</label>
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1">Classification</label>
                         <select
                           value={editAccountType}
                           onChange={(e) => setEditAccountType(e.target.value as any)}
-                          className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs text-[#252525] focus:border-[#F47721]"
+                          className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs text-[#1c1917] focus:border-[#FF5200]"
                         >
                           <option value="student">Student</option>
                           <option value="staff_t">Teacher</option>
@@ -3106,11 +3106,11 @@ export default function DeveloperPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1">Role Authority</label>
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1">Role Authority</label>
                         <select
                           value={editRole}
                           onChange={(e) => setEditRole(e.target.value)}
-                          className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs text-[#252525] focus:border-[#F47721]"
+                          className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs text-[#1c1917] focus:border-[#FF5200]"
                         >
                           <option value="customer">Customer</option>
                           <option value="staff">Staff</option>
@@ -3122,18 +3122,18 @@ export default function DeveloperPage() {
                       </div>
                     </div>
 
-                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setEditingUser(null)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={savingEdit}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition"
                       >
                         {savingEdit ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                         <span>Save Changes</span>
@@ -3146,16 +3146,16 @@ export default function DeveloperPage() {
 
             {showCreateAdminModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Plus className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <Plus className="h-4 w-4 text-[#FF5200]" />
                       <span>Provision New Administrator</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setShowCreateAdminModal(false)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -3163,30 +3163,30 @@ export default function DeveloperPage() {
 
                   <form onSubmit={handleCreateAdmin} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Full Name</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Full Name</label>
                       <input
                         type="text"
                         value={newAdminName}
                         onChange={(e) => setNewAdminName(e.target.value)}
                         placeholder="Admin Name"
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721]"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Admin Email</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Admin Email</label>
                       <input
                         type="email"
                         required
                         value={newAdminEmail}
                         onChange={(e) => setNewAdminEmail(e.target.value)}
                         placeholder="admin@cev.ac.in"
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721]"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Temporary Password</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Temporary Password</label>
                       <input
                         type="password"
                         required
@@ -3194,16 +3194,16 @@ export default function DeveloperPage() {
                         value={newAdminPassword}
                         onChange={(e) => setNewAdminPassword(e.target.value)}
                         placeholder="Minimum 6 characters"
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721]"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Role Authority Tier</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Role Authority Tier</label>
                       <select
                         value={newAdminRole}
                         onChange={(e) => setNewAdminRole(e.target.value as any)}
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721]"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200]"
                       >
                         <option value="admin">Admin (Operations & Menu)</option>
                         <option value="staff">Staff (Kitchen Dispatch & Inventory)</option>
@@ -3213,18 +3213,18 @@ export default function DeveloperPage() {
                       </select>
                     </div>
 
-                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setShowCreateAdminModal(false)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666]"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e]"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={creatingAdmin}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-bold text-white disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-bold text-white disabled:opacity-50 transition"
                       >
                         {creatingAdmin ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                         <span>Create Admin</span>
@@ -3237,16 +3237,16 @@ export default function DeveloperPage() {
 
             {showAssignAdminModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <UserCheck className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <UserCheck className="h-4 w-4 text-[#FF5200]" />
                       <span>Promote Existing User to Admin</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setShowAssignAdminModal(false)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -3254,12 +3254,12 @@ export default function DeveloperPage() {
 
                   <form onSubmit={handleAssignAdmin} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Select Candidate User</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Select Candidate User</label>
                       <select
                         required
                         value={assignCandidateId}
                         onChange={(e) => setAssignCandidateId(e.target.value)}
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721]"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200]"
                       >
                         <option value="">Select a user...</option>
                         {users.map((u) => (
@@ -3271,11 +3271,11 @@ export default function DeveloperPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1">Target Authority Tier</label>
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1">Target Authority Tier</label>
                       <select
                         value={assignRole}
                         onChange={(e) => setAssignRole(e.target.value as any)}
-                        className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721]"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200]"
                       >
                         <option value="admin">Admin (Operations & Menu)</option>
                         <option value="staff">Staff (Kitchen Dispatch & Inventory)</option>
@@ -3285,18 +3285,18 @@ export default function DeveloperPage() {
                       </select>
                     </div>
 
-                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setShowAssignAdminModal(false)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666]"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e]"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={assigningAdmin || !assignCandidateId}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-bold text-white disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-bold text-white disabled:opacity-50 transition"
                       >
                         {assigningAdmin ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                         <span>Assign Authority</span>
@@ -3309,16 +3309,16 @@ export default function DeveloperPage() {
 
             {inspectingPayment && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <CreditCard className="h-4 w-4 text-[#FF5200]" />
                       <span>Razorpay Payload Inspection ({inspectingPayment.id})</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setInspectingPayment(null)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -3332,7 +3332,7 @@ export default function DeveloperPage() {
                     <button
                       type="button"
                       onClick={() => setInspectingPayment(null)}
-                      className="rounded-full bg-[#252525] px-4 py-2 text-xs font-bold text-white hover:bg-black transition"
+                      className="rounded-full bg-[#1c1917] px-4 py-2 text-xs font-bold text-white hover:bg-black transition"
                     >
                       Close Inspector
                     </button>

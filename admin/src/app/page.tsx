@@ -458,14 +458,14 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
 
-      <div className="flex-1 p-4 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-7 overflow-x-hidden min-w-0 admin-page-enter">
+      <div className="flex-1 p-4 pb-28 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-7 overflow-x-hidden min-w-0 admin-page-enter">
         <main className="xl:col-span-8 space-y-6 min-w-0">
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-[#252525] mt-1">
+              <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-[#1c1917] mt-1">
                 Dashboard
               </h1>
             </div>
@@ -514,24 +514,24 @@ export default function AdminDashboardPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <Link
               href="/orders"
-              className="rounded-2xl bg-gradient-to-br from-[#FFF7F0] via-white to-white border-2 border-[#F47721]/30 p-5 shadow-xs flex flex-col justify-between hover:border-[#F47721] hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group"
+              className="rounded-3xl bg-white border border-stone-200/80 p-5 shadow-xs flex flex-col justify-between hover:border-[#FF5200]/60 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group"
             >
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                    <h3 className="text-xs font-bold text-[#252525] tracking-wide">Live Orders Queue</h3>
+                    <h3 className="text-xs font-bold text-[#1c1917] tracking-wide">Live Orders Queue</h3>
                   </div>
                   {statsLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#F47721]" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF5200]" />
                   ) : (
-                    <span className="rounded-full bg-[#F47721] text-white text-[10px] font-black px-2.5 py-0.5 shadow-xs">
+                    <span className="rounded-full bg-[#FF5200] text-white text-[10px] font-black px-2.5 py-0.5 shadow-xs">
                       {stats.activeOrders} Placed
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#F47721]/20 flex items-center justify-between text-[11px] text-[#F47721] font-bold">
+              <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-[#FF5200] font-bold">
                 <span>View Queue</span>
                 <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition" />
               </div>
@@ -539,20 +539,20 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/inventory"
-              className="rounded-2xl bg-gradient-to-br from-amber-50/50 via-white to-white border border-amber-200/80 p-5 shadow-xs flex flex-col justify-between hover:border-amber-400 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group"
+              className="rounded-3xl bg-white border border-stone-200/80 p-5 shadow-xs flex flex-col justify-between hover:border-amber-400 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group"
             >
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                    <h3 className="text-xs font-bold text-[#252525] tracking-wide">Pantry Inventory</h3>
+                    <h3 className="text-xs font-bold text-[#1c1917] tracking-wide">Pantry Inventory</h3>
                   </div>
-                  <span className="rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold px-2 py-0.5 border border-amber-300">
+                  <span className="rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 border border-amber-200">
                     {stats.availableMenu}/{stats.totalMenu} Live
                   </span>
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-[11px] text-amber-700 font-bold group-hover:text-amber-800">
+              <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-amber-700 font-bold group-hover:text-amber-800">
                 <span>Manage Pantry</span>
                 <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition" />
               </div>
@@ -560,36 +560,36 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/staff-requests"
-              className="rounded-2xl bg-gradient-to-br from-[#FFF7F0]/40 via-white to-white border border-[#EEEEEE] p-5 shadow-xs flex flex-col justify-between hover:border-[#F47721]/40 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group"
+              className="rounded-3xl bg-white border border-stone-200/80 p-5 shadow-xs flex flex-col justify-between hover:border-[#FF5200]/60 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group"
             >
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                    <h3 className="text-xs font-bold text-[#252525] tracking-wide">Teachers</h3>
+                    <h3 className="text-xs font-bold text-[#1c1917] tracking-wide">Teachers</h3>
                   </div>
-                  <span className="rounded-full bg-[#FFF7F0] text-[#F47721] text-[10px] font-bold px-2 py-0.5 border border-[#F47721]/30">
+                  <span className="rounded-full bg-[#fff1ea] text-[#FF5200] text-[10px] font-bold px-2.5 py-0.5 border border-[#FF5200]/25">
                     {teachersCount} Registered
                   </span>
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#EEEEEE] flex items-center justify-between text-[11px] text-[#F47721] font-bold">
+              <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-[#FF5200] font-bold">
                 <span>Manage Teachers</span>
                 <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition" />
               </div>
             </Link>
           </div>
 
-          <div className="rounded-2xl bg-white border border-[#EEEEEE] p-6 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-4">
+          <div className="rounded-3xl bg-white border border-[#e7e5e4] p-6 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e7e5e4] pb-4">
               <div>
-                <h2 className="text-sm font-bold text-[#252525] tracking-wide">Real-time Financial Velocity</h2>
+                <h2 className="text-sm font-bold text-[#1c1917] tracking-wide">Real-time Financial Velocity</h2>
                 <div className="flex items-center gap-2.5 mt-2 text-[11px] flex-wrap">
-                  <span className="rounded-lg bg-[#FAFAFA] border border-[#EEEEEE] px-2.5 py-1 text-[#666666]">
-                    Gross: <strong className="text-[#252525] font-black">₹{((financialStats?.totalRevenuePaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                  <span className="rounded-lg bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-1 text-[#57534e]">
+                    Gross: <strong className="text-[#1c1917] font-black">₹{((financialStats?.totalRevenuePaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
                   </span>
-                  <span className="rounded-lg bg-[#FFF7F0] border border-[#F47721]/30 px-2.5 py-1 text-[#F47721]">
-                    UPI: <strong className="text-[#F47721] font-black">₹{((financialStats?.paymentBreakdown?.razorpayPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                  <span className="rounded-lg bg-[#fff1ea] border border-[#FF5200]/30 px-2.5 py-1 text-[#FF5200]">
+                    UPI: <strong className="text-[#FF5200] font-black">₹{((financialStats?.paymentBreakdown?.razorpayPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
                   </span>
                   <span className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1 text-amber-800">
                     Faculty Post-Pay: <strong className="text-amber-900 font-black">₹{((financialStats?.paymentBreakdown?.payLaterPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
@@ -612,8 +612,8 @@ export default function AdminDashboardPage() {
                       onClick={() => setTimeframe(tab.key)}
                       className={`relative pb-1 transition ${
                         timeframe === tab.key
-                          ? 'text-[#F47721] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#F47721]'
-                          : 'text-[#666666] hover:text-[#252525]'
+                          ? 'text-[#FF5200] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#FF5200]'
+                          : 'text-[#57534e] hover:text-[#1c1917]'
                       }`}
                     >
                       {tab.label}
@@ -624,9 +624,9 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={handleOpenPrintSheetModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3.5 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] transition active:scale-95 shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition active:scale-95 shadow-xs"
                 >
-                  <Printer className="h-3.5 w-3.5 text-[#F47721]" />
+                  <Printer className="h-3.5 w-3.5 text-[#FF5200]" />
                   <span>Print Sheet</span>
                 </button>
 
@@ -634,7 +634,7 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={handleExportExcel}
                   disabled={exporting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition active:scale-95"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
                 >
                   {exporting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -666,7 +666,7 @@ export default function AdminDashboardPage() {
             )}
 
             <div className="mt-6 relative h-56 w-full">
-              <div className="w-14 absolute left-0 top-0 bottom-7 flex flex-col justify-between text-right pr-2 text-[11px] font-mono text-[#888888]">
+              <div className="w-14 absolute left-0 top-0 bottom-7 flex flex-col justify-between text-right pr-2 text-[11px] font-mono text-[#78716c]">
                 <span>₹{maxTick >= 1000 ? `${(maxTick / 1000).toFixed(1)}k` : maxTick}</span>
                 <span>₹{Math.round(maxTick * 0.75) >= 1000 ? `${(Math.round(maxTick * 0.75) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.75)}</span>
                 <span>₹{Math.round(maxTick * 0.5) >= 1000 ? `${(Math.round(maxTick * 0.5) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.5)}</span>
@@ -677,7 +677,7 @@ export default function AdminDashboardPage() {
               <div className="ml-16 h-full relative">
                 {chartLoading && (
                   <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-[1px]">
-                    <Loader2 className="h-5 w-5 animate-spin text-[#F47721]" />
+                    <Loader2 className="h-5 w-5 animate-spin text-[#FF5200]" />
                   </div>
                 )}
 
@@ -685,19 +685,19 @@ export default function AdminDashboardPage() {
                   <svg viewBox="0 0 1000 200" className="h-full w-full overflow-visible" preserveAspectRatio="none">
                     <defs>
                       <linearGradient id="primaryGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#F47721" stopOpacity="0.35" />
-                        <stop offset="100%" stopColor="#F47721" stopOpacity="0.02" />
+                        <stop offset="0%" stopColor="#FF5200" stopOpacity="0.35" />
+                        <stop offset="100%" stopColor="#FF5200" stopOpacity="0.02" />
                       </linearGradient>
                     </defs>
 
-                    <line x1="0" y1="20" x2="1000" y2="20" stroke="#EEEEEE" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-                    <line x1="0" y1="60" x2="1000" y2="60" stroke="#EEEEEE" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-                    <line x1="0" y1="100" x2="1000" y2="100" stroke="#EEEEEE" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-                    <line x1="0" y1="140" x2="1000" y2="140" stroke="#EEEEEE" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-                    <line x1="0" y1="175" x2="1000" y2="175" stroke="#EEEEEE" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="20" x2="1000" y2="20" stroke="#e7e5e4" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="60" x2="1000" y2="60" stroke="#e7e5e4" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="100" x2="1000" y2="100" stroke="#e7e5e4" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="140" x2="1000" y2="140" stroke="#e7e5e4" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="175" x2="1000" y2="175" stroke="#e7e5e4" vectorEffect="non-scaling-stroke" />
 
                     <path d={areaD} fill="url(#primaryGradient)" />
-                    <path d={pathD} fill="none" stroke="#F47721" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+                    <path d={pathD} fill="none" stroke="#FF5200" strokeWidth="3" vectorEffect="non-scaling-stroke" />
                   </svg>
 
                   {points.map((p, idx) => {
@@ -719,14 +719,14 @@ export default function AdminDashboardPage() {
                           aria-label={`${p.label} ₹${p.totalRevenue}`}
                           className={`block rounded-full border-2 border-white shadow-xs transition-transform cursor-pointer ${
                             isActive
-                              ? 'h-3.5 w-3.5 bg-[#E06310] scale-110 ring-2 ring-[#F47721]/30'
-                              : 'h-2.5 w-2.5 bg-[#F47721] hover:scale-125'
+                              ? 'h-3.5 w-3.5 bg-[#E04800] scale-110 ring-2 ring-[#FF5200]/30'
+                              : 'h-2.5 w-2.5 bg-[#FF5200] hover:scale-125'
                           }`}
                         />
                         {isActive && (
-                          <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#252525] px-2.5 py-1.5 text-[10px] text-white shadow-lg z-30">
+                          <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#1c1917] px-2.5 py-1.5 text-[10px] text-white shadow-lg z-30">
                             <div className="font-bold">{p.label} · {p.date}</div>
-                            <div className="font-mono text-[#FFB380]">
+                            <div className="font-mono text-[#ffb088]">
                               ₹{p.totalRevenue.toLocaleString('en-IN')} ({p.orderCount} orders)
                             </div>
                           </div>
@@ -736,7 +736,7 @@ export default function AdminDashboardPage() {
                   })}
                 </div>
 
-                <div className="relative h-6 text-[10px] sm:text-[11px] font-mono text-[#888888] pt-2 overflow-hidden">
+                <div className="relative h-6 text-[10px] sm:text-[11px] font-mono text-[#78716c] pt-2 overflow-hidden">
                   {points.map((pt, idx) => {
                     const mobileStride = points.length > 10 ? Math.ceil(points.length / 5) : 1;
                     const hideOnMobile =
@@ -758,10 +758,10 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EEEEEE] pb-4">
+          <div className="rounded-2xl bg-white border border-[#e7e5e4] p-6 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
               <div>
-                <h2 className="text-sm font-bold text-[#252525] tracking-wide">Teachers Pay Later Logs</h2>
+                <h2 className="text-sm font-bold text-[#1c1917] tracking-wide">Teachers Pay Later Logs</h2>
                 <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                   <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
                     Unsettled Dues: ₹{(payLaterUnpaidPaise / 100).toFixed(2)}
@@ -777,29 +777,29 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={loadPayLaterLogs}
                   disabled={payLaterLoading}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-2xs disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-2xs disabled:opacity-50"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${payLaterLoading ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${payLaterLoading ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
                 </button>
               </div>
             </div>
 
             {payLaterLoading && payLaterLogs.length === 0 ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-[#666666]">
-                <Loader2 className="h-6 w-6 animate-spin text-[#F47721]" />
+              <div className="py-12 flex flex-col items-center justify-center gap-2 text-[#57534e]">
+                <Loader2 className="h-6 w-6 animate-spin text-[#FF5200]" />
                 <p className="text-xs font-semibold">Loading pay later logs...</p>
               </div>
             ) : payLaterLogs.length === 0 ? (
-              <div className="p-8 text-center rounded-xl bg-[#FAFAFA] border border-dashed border-[#EEEEEE]">
-                <p className="text-xs text-[#666666]">No Pay Later orders recorded yet.</p>
-                <p className="text-[10px] text-[#888888] mt-1">Orders placed by verified faculty teachers using Pay Later will appear here with settlement tracking.</p>
+              <div className="p-8 text-center rounded-xl bg-[#fafaf9] border border-dashed border-[#e7e5e4]">
+                <p className="text-xs text-[#57534e]">No Pay Later orders recorded yet.</p>
+                <p className="text-[10px] text-[#78716c] mt-1">Orders placed by verified faculty teachers using Pay Later will appear here with settlement tracking.</p>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="hidden sm:block overflow-x-auto">
-                  <table className="w-full text-left text-xs text-[#252525]">
-                    <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                  <table className="w-full text-left text-xs text-[#1c1917]">
+                    <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                       <tr>
                         <th className="px-4 py-2.5 font-bold">Teacher / Faculty</th>
                         <th className="px-3 py-2.5 font-bold">Order #</th>
@@ -808,29 +808,29 @@ export default function AdminDashboardPage() {
                         <th className="px-4 py-2.5 font-bold text-right">Settlement Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                    <tbody className="divide-y divide-[#e7e5e4] font-medium">
                       {payLaterLogs.slice(0, 8).map((log) => (
                         <tr
                           key={log.id}
                           onClick={() => log.customer_id && router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
-                          className="hover:bg-[#FFF7F0]/50 cursor-pointer transition-colors"
+                          className="hover:bg-[#fff1ea]/50 cursor-pointer transition-colors"
                         >
                           <td className="px-4 py-3">
-                            <div className="font-bold text-[#252525]">{log.teacher_name}</div>
+                            <div className="font-bold text-[#1c1917]">{log.teacher_name}</div>
                             {log.teacher_email && (
-                              <div className="text-[10px] text-[#888888]">{log.teacher_email}</div>
+                              <div className="text-[10px] text-[#78716c]">{log.teacher_email}</div>
                             )}
                           </td>
-                          <td className="px-3 py-3 font-mono font-bold text-[#252525]">
+                          <td className="px-3 py-3 font-mono font-bold text-[#1c1917]">
                             {log.order_number}
                           </td>
-                          <td className="px-3 py-3 text-[11px] text-[#666666]">
+                          <td className="px-3 py-3 text-[11px] text-[#57534e]">
                             {new Date(log.created_at).toLocaleString('en-IN', {
                               dateStyle: 'medium',
                               timeStyle: 'short',
                             })}
                           </td>
-                          <td className="px-3 py-3 font-mono font-black text-sm text-[#252525] tabular-nums">
+                          <td className="px-3 py-3 font-mono font-black text-sm text-[#1c1917] tabular-nums">
                             ₹{(log.amount_paise / 100).toFixed(2)}
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -841,7 +841,7 @@ export default function AdminDashboardPage() {
                                   <span>Settled</span>
                                 </span>
                                 {log.settled_at && (
-                                  <span className="text-[9px] text-[#888888] mt-0.5">
+                                  <span className="text-[9px] text-[#78716c] mt-0.5">
                                     {new Date(log.settled_at).toLocaleDateString('en-IN')}
                                   </span>
                                 )}
@@ -863,25 +863,25 @@ export default function AdminDashboardPage() {
                     <div
                       key={log.id}
                       onClick={() => log.customer_id && router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
-                      className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:border-[#F47721]/40 p-3 text-xs space-y-2 cursor-pointer transition"
+                      className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] hover:border-[#FF5200]/40 p-3 text-xs space-y-2 cursor-pointer transition"
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <div className="font-bold text-[#252525]">{log.teacher_name}</div>
-                          <div className="text-[10px] text-[#888888]">Order #{log.order_number}</div>
+                          <div className="font-bold text-[#1c1917]">{log.teacher_name}</div>
+                          <div className="text-[10px] text-[#78716c]">Order #{log.order_number}</div>
                         </div>
                         <div className="text-right">
-                          <div className="font-mono font-black text-sm text-[#252525]">
+                          <div className="font-mono font-black text-sm text-[#1c1917]">
                             ₹{(log.amount_paise / 100).toFixed(2)}
                           </div>
-                          <div className="text-[9px] text-[#888888]">
+                          <div className="text-[9px] text-[#78716c]">
                             {new Date(log.created_at).toLocaleDateString('en-IN')}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-1 border-t border-[#EEEEEE]">
-                        <span className="text-[10px] text-[#666666]">Status:</span>
+                      <div className="flex items-center justify-between pt-1 border-t border-[#e7e5e4]">
+                        <span className="text-[10px] text-[#57534e]">Status:</span>
                         {log.is_settled ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-[#269B62]">
                             <CheckCircle2 className="h-3 w-3" />
@@ -902,12 +902,12 @@ export default function AdminDashboardPage() {
         </main>
 
         <aside className="xl:col-span-4 space-y-6 min-w-0">
-          <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs space-y-3">
-            <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
+          <div className="rounded-2xl bg-white border border-[#e7e5e4] p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
               <div className="flex items-center gap-2">
-                <h3 className="text-xs font-bold text-[#252525] tracking-wide">Low Stock Alerts</h3>
+                <h3 className="text-xs font-bold text-[#1c1917] tracking-wide">Low Stock Alerts</h3>
               </div>
-              <Link href="/inventory" className="text-[11px] font-bold text-[#F47721] hover:underline">
+              <Link href="/inventory" className="text-[11px] font-bold text-[#FF5200] hover:underline">
                 Manage
               </Link>
             </div>
@@ -915,15 +915,15 @@ export default function AdminDashboardPage() {
             {lowStockItems.length === 0 ? (
               <div className="p-4 text-center">
                 <CheckCircle2 className="h-6 w-6 text-[#269B62] mx-auto mb-1" />
-                <p className="text-xs text-[#666666]">All Stocks ok</p>
+                <p className="text-xs text-[#57534e]">All Stocks ok</p>
               </div>
             ) : (
               <div className="space-y-2.5">
                 {lowStockItems.map((item) => (
                   <div key={item.id} className="rounded-xl bg-amber-50/40 p-3 border border-amber-200/60 flex items-center justify-between text-xs">
                     <div>
-                      <p className="font-semibold text-[#252525]">{item.name}</p>
-                      <p className="text-[10px] text-[#666666]">
+                      <p className="font-semibold text-[#1c1917]">{item.name}</p>
+                      <p className="text-[10px] text-[#57534e]">
                         Remaining: <strong className="text-[#D94A43]">{item.stock_quantity}</strong> portions (min {item.low_stock_threshold})
                       </p>
                     </div>
@@ -939,15 +939,15 @@ export default function AdminDashboardPage() {
             )}
           </div>
 
-          <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs space-y-3">
-            <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
+          <div className="rounded-2xl bg-white border border-[#e7e5e4] p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
               <div className="flex items-center gap-2">
 
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-xs font-bold text-[#252525] tracking-wide">Today&apos;s Live Payments</h3>
+                    <h3 className="text-xs font-bold text-[#1c1917] tracking-wide">Today&apos;s Live Payments</h3>
                   </div>
-                  <p className="text-[10px] text-[#888888]">Razorpay gateway</p>
+                  <p className="text-[10px] text-[#78716c]">Razorpay gateway</p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
@@ -958,9 +958,9 @@ export default function AdminDashboardPage() {
                   title="Refresh Razorpay Logs"
                   className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition disabled:opacity-50"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${refreshingPayments ? 'animate-spin text-[#F47721]' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 ${refreshingPayments ? 'animate-spin text-[#FF5200]' : ''}`} />
                 </button>
-                <Link href="/financial?tab=razorpay" className="text-[11px] font-bold text-[#F47721] hover:underline flex items-center gap-0.5">
+                <Link href="/financial?tab=razorpay" className="text-[11px] font-bold text-[#FF5200] hover:underline flex items-center gap-0.5">
                   <span>View More</span>
                   <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -968,7 +968,7 @@ export default function AdminDashboardPage() {
             </div>
 
             {todayPayments.length > 0 && (
-              <div className="rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/80 p-3 flex items-center justify-between">
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5 flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">
                     Razorpay Received Today
@@ -993,9 +993,9 @@ export default function AdminDashboardPage() {
 
             {todayPayments.length === 0 ? (
               <div className="p-5 text-center">
-                <CreditCard className="h-6 w-6 text-[#888888] mx-auto mb-1" />
-                <p className="text-xs text-[#666666]">No Razorpay payments recorded today yet.</p>
-                <p className="text-[10px] text-[#888888] mt-1">Logs stream directly from Razorpay once payments are completed.</p>
+                <CreditCard className="h-6 w-6 text-[#78716c] mx-auto mb-1" />
+                <p className="text-xs text-[#57534e]">No Razorpay payments recorded today yet.</p>
+                <p className="text-[10px] text-[#78716c] mt-1">Logs stream directly from Razorpay once payments are completed.</p>
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -1004,17 +1004,17 @@ export default function AdminDashboardPage() {
                   const timeStr = payDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
                   return (
-                    <div key={pay.id} className="rounded-xl bg-[#FAFAFA] p-3 border border-[#EEEEEE] hover:border-orange-200 flex items-center justify-between text-xs transition">
+                    <div key={pay.id} className="rounded-xl bg-[#fafaf9] p-3 border border-[#e7e5e4] hover:border-orange-200 flex items-center justify-between text-xs transition">
                       <div className="min-w-0 pr-2">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#252525] truncate max-w-[130px]">
+                          <span className="font-bold text-[#1c1917] truncate max-w-[130px]">
                             {pay.customer_name}
                           </span>
-                          <span className="text-[9px] font-mono text-[#888888] truncate max-w-[100px]" title={pay.id}>
+                          <span className="text-[9px] font-mono text-[#78716c] truncate max-w-[100px]" title={pay.id}>
                             {pay.id}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] text-[#666666] mt-0.5">
+                        <div className="flex items-center gap-2 text-[10px] text-[#57534e] mt-0.5">
                           <span>{timeStr}</span>
                           <span>•</span>
                           <span className="uppercase text-[9px] font-bold px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200">
@@ -1023,7 +1023,7 @@ export default function AdminDashboardPage() {
                           {pay.order_number && (
                             <>
                               <span>•</span>
-                              <span className="font-mono text-[9px] text-[#888888]">#{pay.order_number}</span>
+                              <span className="font-mono text-[9px] text-[#78716c]">#{pay.order_number}</span>
                             </>
                           )}
                         </div>

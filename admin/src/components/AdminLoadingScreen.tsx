@@ -12,7 +12,7 @@ export function AdminLoadingScreen({
 
   return (
     <main
-      className="min-h-screen w-full bg-gradient-to-b from-[#FF9C3B] via-[#FF7337] to-[#FF4C33] text-white flex flex-col items-center justify-center px-6 select-none"
+      className="min-h-screen w-full bg-[#FF5200] text-white flex flex-col items-center justify-center px-6 select-none"
       role="status"
       aria-live="polite"
       aria-label={message || 'Loading'}

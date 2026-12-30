@@ -8,17 +8,22 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-sans)', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
       colors: {
         primary: {
-          DEFAULT: '#F47721',
-          hover: '#E06310',
-          light: '#FFF7F0',
+          DEFAULT: '#FF5200',
+          hover: '#E04800',
+          light: '#fff1ea',
         },
-        'dark-text': '#252525',
-        'secondary-text': '#666666',
-        'muted-text': '#777777',
-        'border-default': '#EEEEEE',
-        'surface-gray': '#FAFAFA',
+        'dark-text': '#1c1917',
+        'secondary-text': '#57534e',
+        'muted-text': '#78716c',
+        'border-default': '#e7e5e4',
+        'surface-gray': '#fafaf9',
         success: '#269B62',
         error: '#D94A43',
         warning: '#F59E0B',

@@ -16,7 +16,6 @@ import {
   AlertCircle,
   Plus,
   Minus,
-  Utensils,
 } from 'lucide-react';
 
 interface InventoryItem {
@@ -194,26 +193,26 @@ export default function AdminInventoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-8 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e7e5e4] pb-6">
               <div>
-                <h1 className="mt-1 text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
+                <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c1917] sm:text-3xl">
                   Inventory Management
                 </h1>
-                <p className="mt-1 text-xs text-[#666666]">
+                <p className="mt-1 text-xs text-[#57534e]">
                   Tap any item card to update tracked stock count or availability
                 </p>
               </div>
 
               <button
                 onClick={loadInventory}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition active:scale-95 shadow-xs self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition active:scale-95 shadow-xs self-start sm:self-auto"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
               </button>
             </div>
@@ -230,8 +229,8 @@ export default function AdminInventoryPage() {
                 <button
                   onClick={() => setLowStockFilter(false)}
                   className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${!lowStockFilter
-                    ? 'bg-[#F47721] text-white shadow-md shadow-[#F47721]/20'
-                    : 'bg-white text-[#666666] border border-[#EEEEEE] hover:bg-gray-50 hover:text-[#252525]'
+                    ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/20'
+                    : 'bg-white text-[#57534e] border border-[#e7e5e4] hover:bg-gray-50 hover:text-[#1c1917]'
                     }`}
                 >
                   All Menu
@@ -240,7 +239,7 @@ export default function AdminInventoryPage() {
                   onClick={() => setLowStockFilter(true)}
                   className={`rounded-full px-4 py-1.5 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 ${lowStockFilter
                     ? 'bg-amber-600 text-white shadow-md shadow-amber-600/20'
-                    : 'bg-white text-[#666666] border border-[#EEEEEE] hover:bg-gray-50 hover:text-[#252525]'
+                    : 'bg-white text-[#57534e] border border-[#e7e5e4] hover:bg-gray-50 hover:text-[#1c1917]'
                     }`}
                 >
                   <AlertTriangle className={`h-3.5 w-3.5 ${lowStockFilter ? 'text-white' : 'text-amber-500'}`} />
@@ -250,13 +249,13 @@ export default function AdminInventoryPage() {
 
               <div className="w-full sm:w-64">
                 <div className="relative">
-                  <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#888888]" />
+                  <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#78716c]" />
                   <input
                     type="text"
                     placeholder="Search item name..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-full border border-[#EEEEEE] hover:border-gray-300 bg-white pl-9 pr-4 py-2 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                    className="w-full rounded-full border border-[#e7e5e4] hover:border-gray-300 bg-white pl-9 pr-4 py-2 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                   />
                 </div>
               </div>
@@ -265,13 +264,13 @@ export default function AdminInventoryPage() {
             {loading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
                 {Array.from({ length: 8 }).map((_, idx) => (
-                  <div key={idx} className="h-52 sm:h-60 rounded-2xl border border-[#EEEEEE] admin-skeleton" />
+                  <div key={idx} className="h-52 sm:h-60 rounded-2xl border border-[#e7e5e4] admin-skeleton" />
                 ))}
               </div>
             ) : items.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center space-y-3">
-                <h2 className="text-sm font-bold text-[#252525]">No items match</h2>
-                <p className="text-xs text-[#666666]">
+              <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center space-y-3">
+                <h2 className="text-sm font-bold text-[#1c1917]">No items match</h2>
+                <p className="text-xs text-[#57534e]">
                   {lowStockFilter
                     ? 'All inventory items are currently above their low-stock thresholds.'
                     : 'No menu items found.'}
@@ -291,7 +290,7 @@ export default function AdminInventoryPage() {
                         openEditModal(item);
                       }
                     }}
-                    className="group relative h-52 sm:h-60 w-full overflow-hidden rounded-2xl border border-[#EEEEEE] bg-[#1a1817] shadow-xs cursor-pointer hover:border-[#F47721] hover:shadow-lg active:scale-[0.98] transition-all text-left flex flex-col justify-between p-3.5"
+                    className="group relative h-52 sm:h-60 w-full overflow-hidden rounded-3xl border border-[#e7e5e4] bg-[#1a1817] shadow-xs cursor-pointer hover:border-[#FF5200] hover:shadow-lg active:scale-[0.98] transition-all text-left flex flex-col justify-between p-3.5"
                   >
                     {item.image_url ? (
                       <img
@@ -300,8 +299,8 @@ export default function AdminInventoryPage() {
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-[#35261e] via-[#241d1a] to-[#161413] flex items-center justify-center">
-                        <Utensils className="h-10 w-10 text-white/15" />
+                      <div className="absolute inset-0 bg-[#241d1a] flex items-center justify-center">
+                        <img src="/logo/logo_clr.svg" alt="" className="h-12 w-12 object-contain opacity-30" />
                       </div>
                     )}
 
@@ -377,41 +376,43 @@ export default function AdminInventoryPage() {
 
             {editingItem && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs admin-backdrop-enter">
-                <div className="w-full max-w-md rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-2xl space-y-5 admin-modal-enter">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
+                <div className="w-full max-w-md rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-2xl space-y-5 admin-modal-enter">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-10 w-10 rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center flex-shrink-0">
+                      <div className={`h-10 w-10 rounded-xl border border-[#e7e5e4] overflow-hidden flex items-center justify-center flex-shrink-0 ${
+                        editingItem.image_url ? 'bg-[#fafaf9]' : 'bg-[#f4ece6]'
+                      }`}>
                         {editingItem.image_url ? (
                           <img src={editingItem.image_url} alt={editingItem.name} className="h-full w-full object-cover" />
                         ) : (
-                          <Utensils className="h-4 w-4 text-[#888888]" />
+                          <img src="/logo/logo_clr.svg" alt="" className="h-6 w-6 object-contain opacity-90" />
                         )}
                       </div>
-                      <h3 className="text-base font-bold text-[#252525] truncate">
+                      <h3 className="text-base font-bold text-[#1c1917] truncate">
                         {editingItem.name}
                       </h3>
                     </div>
                     <button
                       type="button"
                       onClick={() => setEditingItem(null)}
-                      className="text-[#888888] hover:text-[#252525] p-1"
+                      className="text-[#78716c] hover:text-[#1c1917] p-1"
                     >
                       ✕
                     </button>
                   </div>
 
                   <div className="space-y-4 text-xs">
-                    <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-4 py-3 flex items-center justify-between gap-2">
+                    <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] px-4 py-3 flex items-center justify-between gap-2">
                       <div>
-                        <span className="block text-[#252525] font-semibold">Mode</span>
-                        <span className="block text-[10px] text-[#888888]">
+                        <span className="block text-[#1c1917] font-semibold">Mode</span>
+                        <span className="block text-[10px] text-[#78716c]">
                           Configured in Menu Management
                         </span>
                       </div>
                       <span
                         className={`rounded-full px-3 py-1 text-[11px] font-bold ${
                           editingItem.track_inventory
-                            ? 'bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/30'
+                            ? 'bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/30'
                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         }`}
                       >
@@ -421,14 +422,14 @@ export default function AdminInventoryPage() {
 
                     {editingItem.track_inventory ? (
                       <div>
-                        <label className="block text-[#666666] mb-2 font-semibold">
+                        <label className="block text-[#57534e] mb-2 font-semibold">
                           Stock Quantity
                         </label>
                         <div className="flex items-center gap-3 w-full">
                           <button
                             type="button"
                             onClick={() => updateEditStockValue(editStock - 1)}
-                            className="flex h-12 w-14 sm:h-14 sm:w-16 flex-shrink-0 items-center justify-center rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100 active:scale-95 transition"
+                            className="flex h-12 w-14 sm:h-14 sm:w-16 flex-shrink-0 items-center justify-center rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] text-[#1c1917] hover:bg-gray-100 active:scale-95 transition"
                           >
                             <Minus className="h-5 w-5" />
                           </button>
@@ -437,12 +438,12 @@ export default function AdminInventoryPage() {
                             min="0"
                             value={editStock}
                             onChange={(e) => updateEditStockValue(parseInt(e.target.value || '0', 10))}
-                            className="flex-1 min-w-0 h-12 sm:h-14 rounded-2xl border-2 border-[#EEEEEE] bg-white px-4 py-2 font-mono text-center text-lg sm:text-xl font-black text-[#252525] focus:outline-none focus:border-[#F47721] transition"
+                            className="flex-1 min-w-0 h-12 sm:h-14 rounded-2xl border-2 border-[#e7e5e4] bg-white px-4 py-2 font-mono text-center text-lg sm:text-xl font-black text-[#1c1917] focus:outline-none focus:border-[#FF5200] transition"
                           />
                           <button
                             type="button"
                             onClick={() => updateEditStockValue(editStock + 1)}
-                            className="flex h-12 w-14 sm:h-14 sm:w-16 flex-shrink-0 items-center justify-center rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100 active:scale-95 transition"
+                            className="flex h-12 w-14 sm:h-14 sm:w-16 flex-shrink-0 items-center justify-center rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] text-[#1c1917] hover:bg-gray-100 active:scale-95 transition"
                           >
                             <Plus className="h-5 w-5" />
                           </button>
@@ -455,13 +456,13 @@ export default function AdminInventoryPage() {
                     )}
 
                     <div>
-                      <span className="block text-[#666666] mb-1.5 font-semibold">
+                      <span className="block text-[#57534e] mb-1.5 font-semibold">
                         Item Availability
                       </span>
                       <button
                         type="button"
                         onClick={() => setEditAvailable(!editAvailable)}
-                        className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#EEEEEE] cursor-pointer transition-colors"
+                        className="relative grid grid-cols-2 items-center w-full h-11 rounded-full bg-[#F4F4F5] p-1 border border-[#e7e5e4] cursor-pointer transition-colors"
                       >
                         <span
                           className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-xs ${
@@ -470,22 +471,22 @@ export default function AdminInventoryPage() {
                               : 'translate-x-full bg-[#D94A43]'
                           }`}
                         />
-                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${editAvailable ? 'text-white' : 'text-[#666666]'}`}>
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${editAvailable ? 'text-white' : 'text-[#57534e]'}`}>
                           Available
                         </span>
-                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!editAvailable ? 'text-white' : 'text-[#666666]'}`}>
+                        <span className={`relative z-10 text-center text-xs font-bold transition-colors ${!editAvailable ? 'text-white' : 'text-[#57534e]'}`}>
                           Not Available (Sold Out)
                         </span>
                       </button>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EEEEEE]">
+                  <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#e7e5e4]">
                     <button
                       type="button"
                       onClick={() => setEditingItem(null)}
                       disabled={saving}
-                      className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50"
+                      className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50"
                     >
                       Cancel
                     </button>
@@ -493,7 +494,7 @@ export default function AdminInventoryPage() {
                       type="button"
                       onClick={handleSaveInventory}
                       disabled={saving}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50"
                     >
                       {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       <span>Save</span>

@@ -618,26 +618,26 @@ export default function AdminFinancialPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-8 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e7e5e4] pb-6">
               <div>
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F47721] hover:underline mb-2"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF5200] hover:underline mb-2"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Back to Dashboard</span>
                 </Link>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
+                  <h1 className="text-2xl font-black tracking-tight text-[#1c1917] sm:text-3xl">
                     Financial Overview
                   </h1>
                 </div>
-                <p className="mt-1 text-xs text-[#666666]">
+                <p className="mt-1 text-xs text-[#57534e]">
                   Transaction logs from payment logs
                 </p>
               </div>
@@ -659,9 +659,9 @@ export default function AdminFinancialPage() {
                     }
                   }}
                   disabled={loading || razorpayLoading || walletAccountingLoading || loadingRecharges || settlementsLoading || payLaterLoading}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition shadow-xs"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${(loading || razorpayLoading || walletAccountingLoading || loadingRecharges || settlementsLoading || payLaterLoading) ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${(loading || razorpayLoading || walletAccountingLoading || loadingRecharges || settlementsLoading || payLaterLoading) ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
                 </button>
 
@@ -671,19 +671,19 @@ export default function AdminFinancialPage() {
                       type="button"
                       onClick={handlePrintTodaySheet}
                       disabled={printingSheet}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition shadow-xs"
                     >
                       {printingSheet ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#F47721]" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF5200]" />
                       ) : (
-                        <Printer className="h-3.5 w-3.5 text-[#F47721]" />
+                        <Printer className="h-3.5 w-3.5 text-[#FF5200]" />
                       )}
                       <span>Print Sheet</span>
                     </button>
                     <button
                       onClick={handleExportExcel}
                       disabled={exporting}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
                     >
                       {exporting ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -697,13 +697,13 @@ export default function AdminFinancialPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 border-b border-[#EEEEEE] pb-3 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-3 border-b border-[#e7e5e4] pb-3 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setActiveTab('razorpay')}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'razorpay'
-                  ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
+                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
                   }`}
               >
                 <span>Razorpay Logs</span>
@@ -716,8 +716,8 @@ export default function AdminFinancialPage() {
                 type="button"
                 onClick={() => setActiveTab('database')}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'database'
-                  ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
+                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
                   }`}
               >
                 <span>Total Revenue</span>
@@ -730,8 +730,8 @@ export default function AdminFinancialPage() {
                 type="button"
                 onClick={() => setActiveTab('wallet')}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'wallet'
-                  ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
+                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
                   }`}
               >
                 <span>Wallet Accounting</span>
@@ -741,8 +741,8 @@ export default function AdminFinancialPage() {
                 type="button"
                 onClick={() => setActiveTab('settlement')}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'settlement'
-                  ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
+                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
                   }`}
               >
                 <span>Bank Settlements</span>
@@ -755,8 +755,8 @@ export default function AdminFinancialPage() {
                 type="button"
                 onClick={() => setActiveTab('pay_later')}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition shadow-xs whitespace-nowrap ${activeTab === 'pay_later'
-                  ? 'bg-[#F47721] text-white shadow-[#F47721]/25'
-                  : 'bg-[#FAFAFA] text-[#666666] hover:bg-stone-100 hover:text-[#252525]'
+                  ? 'bg-[#FF5200] text-white shadow-[#FF5200]/25'
+                  : 'bg-[#fafaf9] text-[#57534e] hover:bg-stone-100 hover:text-[#1c1917]'
                   }`}
               >
                 <span>Teachers Pay Later</span>
@@ -768,15 +768,15 @@ export default function AdminFinancialPage() {
 
             {activeTab === 'razorpay' && (
               <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAFAFA] border border-[#EEEEEE] p-3.5 rounded-2xl sm:rounded-full">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#fafaf9] border border-[#e7e5e4] p-3.5 rounded-2xl sm:rounded-full">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#666666]">Filter Range:</span>
+                    <span className="text-xs font-bold text-[#57534e]">Filter Range:</span>
                     <button
                       type="button"
                       onClick={() => setRazorpayRange('today')}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${razorpayRange === 'today'
-                        ? 'bg-[#F47721] text-white shadow-xs'
-                        : 'bg-white border border-[#EEEEEE] text-[#666666] hover:text-[#252525]'
+                        ? 'bg-[#FF5200] text-white shadow-xs'
+                        : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:text-[#1c1917]'
                         }`}
                     >
                       Today
@@ -785,8 +785,8 @@ export default function AdminFinancialPage() {
                       type="button"
                       onClick={() => setRazorpayRange('all')}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${razorpayRange === 'all'
-                        ? 'bg-[#F47721] text-white shadow-xs'
-                        : 'bg-white border border-[#EEEEEE] text-[#666666] hover:text-[#252525]'
+                        ? 'bg-[#FF5200] text-white shadow-xs'
+                        : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:text-[#1c1917]'
                         }`}
                     >
                       All
@@ -799,14 +799,14 @@ export default function AdminFinancialPage() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search by Payment ID"
-                      className="w-full rounded-full bg-white border border-[#EEEEEE] hover:border-gray-300 pl-4 pr-9 py-2.5 text-xs font-medium text-[#252525] placeholder:text-[#888888] focus:outline-none focus:border-[#F47721] focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                      className="w-full rounded-full bg-white border border-[#e7e5e4] hover:border-gray-300 pl-4 pr-9 py-2.5 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:outline-none focus:border-[#FF5200] focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                     />
-                    <Search className="absolute right-3.5 top-3 h-3.5 w-3.5 text-[#888888]" />
+                    <Search className="absolute right-3.5 top-3 h-3.5 w-3.5 text-[#78716c]" />
                   </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 p-5 shadow-xs">
+                  <div className="rounded-3xl bg-emerald-50 border border-emerald-200 p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-emerald-800 tracking-wide uppercase">
                       Total Received (Net Captured)
                     </span>
@@ -815,11 +815,11 @@ export default function AdminFinancialPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-5 shadow-xs">
-                    <span className="text-[11px] font-bold text-[#666666] tracking-wide uppercase">
+                  <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-5 shadow-xs">
+                    <span className="text-[11px] font-bold text-[#57534e] tracking-wide uppercase">
                       Successful Transactions
                     </span>
-                    <div className="mt-2 text-2xl font-black text-[#252525] font-mono">
+                    <div className="mt-2 text-2xl font-black text-[#1c1917] font-mono">
                       {filteredRazorpay.filter((p) => p.status === 'captured').length}
                     </div>
                   </div>
@@ -831,22 +831,22 @@ export default function AdminFinancialPage() {
                 </div>
 
                 {razorpayLoading ? (
-                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#57534e]">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                     <p className="text-xs font-semibold">Loading...</p>
                   </div>
                 ) : filteredRazorpay.length === 0 ? (
-                  <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
-                    <h3 className="mt-3 text-sm font-bold text-[#252525]">No Payments Found</h3>
-                    <p className="mt-1 text-xs text-[#666666]">
+                  <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center">
+                    <h3 className="mt-3 text-sm font-bold text-[#1c1917]">No Payments Found</h3>
+                    <p className="mt-1 text-xs text-[#57534e]">
                       {searchQuery ? 'Try matching another query or clear the filter.' : 'Live payments completed via Razorpay will appear here instantly.'}
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                  <div className="overflow-hidden rounded-2xl border border-[#e7e5e4] bg-white shadow-xs">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs text-[#252525]">
-                        <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                      <table className="w-full text-left text-xs text-[#1c1917]">
+                        <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                           <tr>
                             <th className="px-6 py-3.5 font-bold">Razorpay Payment ID</th>
                             <th className="px-6 py-3.5 font-bold">Payer / Contact</th>
@@ -857,7 +857,7 @@ export default function AdminFinancialPage() {
                             <th className="px-6 py-3.5 font-bold text-right">Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                        <tbody className="divide-y divide-[#e7e5e4] font-medium">
                           {filteredRazorpay.map((p) => {
                             const d = new Date(p.created_at);
                             const dateFormatted = d.toLocaleDateString('en-IN', {
@@ -874,12 +874,12 @@ export default function AdminFinancialPage() {
                             });
 
                             return (
-                              <tr key={p.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                                <td className="px-6 py-4 font-mono font-bold text-[#252525]">
+                              <tr key={p.id} className="hover:bg-[#fff1ea]/30 transition-colors">
+                                <td className="px-6 py-4 font-mono font-bold text-[#1c1917]">
                                   <div>{p.id}</div>
                                   <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                                     {p.order_number && (
-                                      <span className="text-[10px] font-mono text-[#888888]">#{p.order_number}</span>
+                                      <span className="text-[10px] font-mono text-[#78716c]">#{p.order_number}</span>
                                     )}
                                     {p.payment_purpose === 'pay_later_settlement' && (
                                       <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700 border border-indigo-200">
@@ -894,16 +894,16 @@ export default function AdminFinancialPage() {
                                   </div>
                                 </td>
                                 <td className="px-6 py-4">
-                                  <div className="font-bold text-[#252525]">{p.customer_name}</div>
+                                  <div className="font-bold text-[#1c1917]">{p.customer_name}</div>
                                   {p.contact && (
-                                    <div className="text-[10px] text-[#666666] font-mono">{p.contact}</div>
+                                    <div className="text-[10px] text-[#57534e] font-mono">{p.contact}</div>
                                   )}
                                   {p.email && (
-                                    <div className="text-[10px] text-[#888888]">{p.email}</div>
+                                    <div className="text-[10px] text-[#78716c]">{p.email}</div>
                                   )}
                                 </td>
-                                <td className="px-6 py-4 text-[#666666]">
-                                  <div className="font-semibold text-[#252525]">{dateFormatted}</div>
+                                <td className="px-6 py-4 text-[#57534e]">
+                                  <div className="font-semibold text-[#1c1917]">{dateFormatted}</div>
                                   <div className="text-[10px]">{timeFormatted}</div>
                                 </td>
                                 <td className="px-6 py-4">
@@ -919,7 +919,7 @@ export default function AdminFinancialPage() {
                                     </div>
                                   )}
                                 </td>
-                                <td className="px-6 py-4 font-mono text-xs text-[#888888] tabular-nums">
+                                <td className="px-6 py-4 font-mono text-xs text-[#78716c] tabular-nums">
                                   ₹{p.fee_inr}
                                 </td>
                                 <td className="px-6 py-4 text-right">
@@ -952,11 +952,11 @@ export default function AdminFinancialPage() {
 
             {activeTab === 'database' && (
               <div className="space-y-6">
-                <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-4 space-y-3">
+                <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#666666] mr-1">
-                        <Calendar className="h-3.5 w-3.5 text-[#F47721]" />
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#57534e] mr-1">
+                        <Calendar className="h-3.5 w-3.5 text-[#FF5200]" />
                         <span>Date Filter:</span>
                       </span>
                       {(
@@ -981,8 +981,8 @@ export default function AdminFinancialPage() {
                           }}
                           className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
                             dbRange === opt.key
-                              ? 'bg-[#F47721] text-white shadow-xs'
-                              : 'bg-white border border-[#EEEEEE] text-[#666666] hover:text-[#252525]'
+                              ? 'bg-[#FF5200] text-white shadow-xs'
+                              : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:text-[#1c1917]'
                           }`}
                         >
                           {opt.label}
@@ -994,7 +994,7 @@ export default function AdminFinancialPage() {
                       <select
                         value={dbMethodFilter}
                         onChange={(e) => setDbMethodFilter(e.target.value as 'all' | 'razorpay' | 'wallet' | 'pay_later')}
-                        className="rounded-xl bg-white border border-[#EEEEEE] px-3 py-2 text-xs font-semibold text-[#252525] focus:outline-none focus:border-[#F47721]"
+                        className="rounded-xl bg-white border border-[#e7e5e4] px-3 py-2 text-xs font-semibold text-[#1c1917] focus:outline-none focus:border-[#FF5200]"
                       >
                         <option value="all">All Methods</option>
                         <option value="razorpay">Razorpay / UPI</option>
@@ -1005,7 +1005,7 @@ export default function AdminFinancialPage() {
                       <select
                         value={dbStatusFilter}
                         onChange={(e) => setDbStatusFilter(e.target.value as 'all' | 'paid' | 'unpaid')}
-                        className="rounded-xl bg-white border border-[#EEEEEE] px-3 py-2 text-xs font-semibold text-[#252525] focus:outline-none focus:border-[#F47721]"
+                        className="rounded-xl bg-white border border-[#e7e5e4] px-3 py-2 text-xs font-semibold text-[#1c1917] focus:outline-none focus:border-[#FF5200]"
                       >
                         <option value="all">All Statuses</option>
                         <option value="paid">Paid</option>
@@ -1017,8 +1017,8 @@ export default function AdminFinancialPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     {dbRange === 'custom' ? (
                       <div className="flex flex-wrap items-center gap-2">
-                        <div className="flex items-center gap-1.5 bg-white border border-[#EEEEEE] rounded-xl px-3 py-1.5">
-                          <span className="text-[10px] font-bold uppercase text-[#888888]">From</span>
+                        <div className="flex items-center gap-1.5 bg-white border border-[#e7e5e4] rounded-xl px-3 py-1.5">
+                          <span className="text-[10px] font-bold uppercase text-[#78716c]">From</span>
                           <input
                             type="date"
                             value={dbFromDate}
@@ -1028,24 +1028,24 @@ export default function AdminFinancialPage() {
                                 setDbToDate(e.target.value);
                               }
                             }}
-                            className="text-xs font-semibold text-[#252525] bg-transparent focus:outline-none"
+                            className="text-xs font-semibold text-[#1c1917] bg-transparent focus:outline-none"
                           />
                         </div>
-                        <div className="flex items-center gap-1.5 bg-white border border-[#EEEEEE] rounded-xl px-3 py-1.5">
-                          <span className="text-[10px] font-bold uppercase text-[#888888]">To</span>
+                        <div className="flex items-center gap-1.5 bg-white border border-[#e7e5e4] rounded-xl px-3 py-1.5">
+                          <span className="text-[10px] font-bold uppercase text-[#78716c]">To</span>
                           <input
                             type="date"
                             value={dbToDate || dbFromDate}
                             min={dbFromDate || undefined}
                             onChange={(e) => setDbToDate(e.target.value)}
-                            className="text-xs font-semibold text-[#252525] bg-transparent focus:outline-none"
+                            className="text-xs font-semibold text-[#1c1917] bg-transparent focus:outline-none"
                           />
                         </div>
                       </div>
                     ) : (
-                      <div className="text-[11px] font-semibold text-[#666666]">
-                        Showing <span className="font-bold text-[#252525]">{payments.length}</span> of{' '}
-                        <span className="font-bold text-[#F47721]">{dbTotalCount}</span> matching records (20 per batch)
+                      <div className="text-[11px] font-semibold text-[#57534e]">
+                        Showing <span className="font-bold text-[#1c1917]">{payments.length}</span> of{' '}
+                        <span className="font-bold text-[#FF5200]">{dbTotalCount}</span> matching records (20 per batch)
                       </div>
                     )}
 
@@ -1055,34 +1055,34 @@ export default function AdminFinancialPage() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search Order #, Customer, Email, Items, or Razorpay ID..."
-                        className="w-full rounded-xl bg-white border border-[#EEEEEE] hover:border-gray-300 pl-4 pr-9 py-2.5 text-xs font-medium text-[#252525] placeholder:text-[#888888] focus:outline-none focus:border-[#F47721] focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl bg-white border border-[#e7e5e4] hover:border-gray-300 pl-4 pr-9 py-2.5 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:outline-none focus:border-[#FF5200] focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
-                      <Search className="absolute right-3.5 top-3 h-3.5 w-3.5 text-[#888888]" />
+                      <Search className="absolute right-3.5 top-3 h-3.5 w-3.5 text-[#78716c]" />
                     </div>
                   </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-5 shadow-xs">
-                    <span className="text-[11px] font-bold text-[#666666] tracking-wide uppercase">
+                  <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-5 shadow-xs">
+                    <span className="text-[11px] font-bold text-[#57534e] tracking-wide uppercase">
                       Realized Food Sales (Paid)
                     </span>
-                    <div className="mt-2 text-2xl font-black text-[#252525] font-mono">
+                    <div className="mt-2 text-2xl font-black text-[#1c1917] font-mono">
                       ₹{(totalCollectedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
-                    <p className="mt-1 text-[11px] font-semibold text-[#666666]">
+                    <p className="mt-1 text-[11px] font-semibold text-[#57534e]">
                       {(dbSummary?.razorpay_count || 0) + (dbSummary?.wallet_count || 0) + (dbSummary?.pay_later_settled_count || 0)} paid food orders
                     </p>
                   </div>
 
                   <div className="rounded-2xl bg-orange-50/50 border border-orange-200/80 p-5 shadow-xs">
-                    <span className="text-[11px] font-bold text-[#F47721] tracking-wide uppercase">
+                    <span className="text-[11px] font-bold text-[#FF5200] tracking-wide uppercase">
                       Direct Razorpay Sales
                     </span>
-                    <div className="mt-2 text-2xl font-black text-[#F47721] font-mono">
+                    <div className="mt-2 text-2xl font-black text-[#FF5200] font-mono">
                       ₹{(razorpayPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
-                    <p className="mt-1 text-[11px] font-semibold text-[#F47721]/80">
+                    <p className="mt-1 text-[11px] font-semibold text-[#FF5200]/80">
                       {dbSummary?.razorpay_count || 0} direct food orders
                     </p>
                   </div>
@@ -1120,24 +1120,24 @@ export default function AdminFinancialPage() {
                 )}
 
                 {loading ? (
-                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#57534e]">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                     <p className="text-xs font-semibold">Fetching payment records from database...</p>
                   </div>
                 ) : payments.length === 0 ? (
-                  <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
-                    <h3 className="mt-3 text-sm font-bold text-[#252525]">No Database Orders Found</h3>
-                    <p className="mt-1 text-xs text-[#666666]">
+                  <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center">
+                    <h3 className="mt-3 text-sm font-bold text-[#1c1917]">No Database Orders Found</h3>
+                    <p className="mt-1 text-xs text-[#57534e]">
                       {searchQuery || dbRange !== 'all'
                         ? 'Try widening the date range or clearing the search filter.'
                         : 'Completed orders will be recorded here.'}
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                  <div className="overflow-hidden rounded-2xl border border-[#e7e5e4] bg-white shadow-xs">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs text-[#252525]">
-                        <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                      <table className="w-full text-left text-xs text-[#1c1917]">
+                        <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                           <tr>
                             <th className="px-5 py-3.5 font-bold">Order &amp; Items</th>
                             <th className="px-5 py-3.5 font-bold">Customer</th>
@@ -1149,7 +1149,7 @@ export default function AdminFinancialPage() {
                             <th className="px-5 py-3.5 font-bold text-right">Details</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                        <tbody className="divide-y divide-[#e7e5e4] font-medium">
                           {payments.map((p) => {
                             const d = new Date(p.paid_at || p.created_at);
                             const dateFormatted = d.toLocaleDateString('en-IN', {
@@ -1177,24 +1177,24 @@ export default function AdminFinancialPage() {
                                     router.push(`/staff-requests/teacher/?id=${p.customer_id}`);
                                   }
                                 }}
-                                className={`hover:bg-[#FFF7F0]/30 transition-colors align-top ${
+                                className={`hover:bg-[#fff1ea]/30 transition-colors align-top ${
                                   canRedirectTeacher ? 'cursor-pointer' : ''
                                 }`}
                               >
                                 <td className="px-5 py-4">
-                                  <div className="font-mono font-bold text-[#252525]">#{p.order_number}</div>
+                                  <div className="font-mono font-bold text-[#1c1917]">#{p.order_number}</div>
                                   {p.items_summary ? (
-                                    <div className="text-[10px] text-[#666666] mt-0.5 max-w-[210px] line-clamp-2">
+                                    <div className="text-[10px] text-[#57534e] mt-0.5 max-w-[210px] line-clamp-2">
                                       {p.items_summary}
                                     </div>
                                   ) : (
-                                    <div className="text-[10px] text-[#888888] mt-0.5">
+                                    <div className="text-[10px] text-[#78716c] mt-0.5">
                                       {p.total_items_count || 0} items
                                     </div>
                                   )}
                                 </td>
                                 <td className="px-5 py-4">
-                                  <div className="font-bold text-[#252525] flex items-center gap-1.5">
+                                  <div className="font-bold text-[#1c1917] flex items-center gap-1.5">
                                     <span>{p.customer_name}</span>
                                     {p.account_type === 'staff_t' && (
                                       <span className="rounded bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700">
@@ -1202,13 +1202,13 @@ export default function AdminFinancialPage() {
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-[10px] text-[#666666]">{p.customer_email}</div>
+                                  <div className="text-[10px] text-[#57534e]">{p.customer_email}</div>
                                   {p.customer_phone && (
-                                    <div className="text-[10px] text-[#888888] font-mono">{p.customer_phone}</div>
+                                    <div className="text-[10px] text-[#78716c] font-mono">{p.customer_phone}</div>
                                   )}
                                 </td>
-                                <td className="px-5 py-4 text-[#666666] whitespace-nowrap">
-                                  <div className="font-semibold text-[#252525]">{dateFormatted}</div>
+                                <td className="px-5 py-4 text-[#57534e] whitespace-nowrap">
+                                  <div className="font-semibold text-[#1c1917]">{dateFormatted}</div>
                                   <div className="text-[10px]">{timeFormatted}</div>
                                   {p.pay_later_settled_at && (
                                     <div className="text-[10px] text-[#269B62] mt-0.5">
@@ -1222,7 +1222,7 @@ export default function AdminFinancialPage() {
                                   )}
                                 </td>
                                 <td className="px-5 py-4">
-                                  <span className="inline-block uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF7F0] text-[#F47721] border border-[#F47721]/30">
+                                  <span className="inline-block uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/30">
                                     {p.payment_method === 'razorpay'
                                       ? 'Razorpay / UPI'
                                       : p.payment_method === 'wallet'
@@ -1231,14 +1231,14 @@ export default function AdminFinancialPage() {
                                           ? 'Pay Later'
                                           : p.payment_method}
                                   </span>
-                                  <div className="text-[10px] text-[#888888] mt-1 font-semibold">
+                                  <div className="text-[10px] text-[#78716c] mt-1 font-semibold">
                                     {p.order_stage === 'COLLECTED' ? 'Collected' : 'Order Placed'}
                                   </div>
                                 </td>
-                                <td className="px-5 py-4 font-mono text-[10px] text-[#666666]">
+                                <td className="px-5 py-4 font-mono text-[10px] text-[#57534e]">
                                   <div>{p.razorpay_payment_id || '—'}</div>
                                   {p.razorpay_order_id && (
-                                    <div className="text-[#888888] mt-0.5">{p.razorpay_order_id}</div>
+                                    <div className="text-[#78716c] mt-0.5">{p.razorpay_order_id}</div>
                                   )}
                                   {p.pay_later_settled_via && (
                                     <div className="text-indigo-700 mt-0.5 truncate max-w-[150px]">
@@ -1267,7 +1267,7 @@ export default function AdminFinancialPage() {
                                       e.stopPropagation();
                                       setInspectingRecord(p);
                                     }}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] px-2.5 py-1.5 text-[11px] font-bold text-[#F47721] hover:bg-[#FFF7F0] transition"
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#e7e5e4] bg-[#fafaf9] px-2.5 py-1.5 text-[11px] font-bold text-[#FF5200] hover:bg-[#fff1ea] transition"
                                   >
                                     <Eye className="h-3.5 w-3.5" />
                                     <span>View</span>
@@ -1282,15 +1282,15 @@ export default function AdminFinancialPage() {
 
                     <div
                       ref={loadMoreSentinelRef}
-                      className="border-t border-[#EEEEEE] bg-[#FAFAFA] px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#666666]"
+                      className="border-t border-[#e7e5e4] bg-[#fafaf9] px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#57534e]"
                     >
                       <span className="font-semibold">
-                        Loaded <span className="font-bold text-[#252525]">{payments.length}</span> of{' '}
-                        <span className="font-bold text-[#252525]">{dbTotalCount}</span> payment records
+                        Loaded <span className="font-bold text-[#1c1917]">{payments.length}</span> of{' '}
+                        <span className="font-bold text-[#1c1917]">{dbTotalCount}</span> payment records
                       </span>
 
                       {loadingMore ? (
-                        <div className="inline-flex items-center gap-2 font-bold text-[#F47721]">
+                        <div className="inline-flex items-center gap-2 font-bold text-[#FF5200]">
                           <Loader2 className="h-4 w-4 animate-spin" />
                           <span>Loading more payments...</span>
                         </div>
@@ -1298,7 +1298,7 @@ export default function AdminFinancialPage() {
                         <button
                           type="button"
                           onClick={() => loadDatabasePayments(false)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-1.5 text-xs font-bold text-[#F47721] transition shadow-2xs"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-1.5 text-xs font-bold text-[#FF5200] transition shadow-2xs"
                         >
                           <span>Load Next 20</span>
                         </button>
@@ -1318,79 +1318,79 @@ export default function AdminFinancialPage() {
                   >
                     <div
                       onClick={(e) => e.stopPropagation()}
-                      className="w-full max-w-xl rounded-3xl bg-white border border-[#EEEEEE] shadow-2xl overflow-hidden max-h-[88vh] flex flex-col"
+                      className="w-full max-w-xl rounded-3xl bg-white border border-[#e7e5e4] shadow-2xl overflow-hidden max-h-[88vh] flex flex-col"
                     >
-                      <div className="flex items-center justify-between border-b border-[#EEEEEE] px-6 py-4 bg-[#FAFAFA]">
+                      <div className="flex items-center justify-between border-b border-[#e7e5e4] px-6 py-4 bg-[#fafaf9]">
                         <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#F47721]">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF5200]">
                             Full Payment Details
                           </span>
-                          <h3 className="text-base font-black text-[#252525] font-mono">
+                          <h3 className="text-base font-black text-[#1c1917] font-mono">
                             #{inspectingRecord.order_number}
                           </h3>
                         </div>
                         <button
                           type="button"
                           onClick={() => setInspectingRecord(null)}
-                          className="rounded-full p-1.5 text-[#666666] hover:bg-gray-200/70 transition"
+                          className="rounded-full p-1.5 text-[#57534e] hover:bg-gray-200/70 transition"
                         >
                           <X className="h-4 w-4" />
                         </button>
                       </div>
 
                       <div className="p-6 space-y-5 overflow-y-auto text-xs">
-                        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-4">
+                        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-4">
                           <div>
-                            <span className="text-[10px] font-bold uppercase text-[#888888]">Customer</span>
-                            <p className="font-bold text-[#252525] mt-0.5">{inspectingRecord.customer_name}</p>
-                            <p className="text-[11px] text-[#666666]">{inspectingRecord.customer_email}</p>
+                            <span className="text-[10px] font-bold uppercase text-[#78716c]">Customer</span>
+                            <p className="font-bold text-[#1c1917] mt-0.5">{inspectingRecord.customer_name}</p>
+                            <p className="text-[11px] text-[#57534e]">{inspectingRecord.customer_email}</p>
                             {inspectingRecord.customer_phone && (
-                              <p className="text-[11px] font-mono text-[#666666]">{inspectingRecord.customer_phone}</p>
+                              <p className="text-[11px] font-mono text-[#57534e]">{inspectingRecord.customer_phone}</p>
                             )}
                           </div>
                           <div className="text-right">
-                            <span className="text-[10px] font-bold uppercase text-[#888888]">Total Amount</span>
+                            <span className="text-[10px] font-bold uppercase text-[#78716c]">Total Amount</span>
                             <p className="text-xl font-black font-mono text-[#269B62] mt-0.5">
                               ₹{inspectingRecord.amount_inr}
                             </p>
-                            <p className="text-[11px] font-bold uppercase text-[#F47721]">
+                            <p className="text-[11px] font-bold uppercase text-[#FF5200]">
                               {inspectingRecord.payment_method} &bull; {inspectingRecord.payment_status}
                             </p>
                           </div>
                         </div>
 
-                        <div className="space-y-2 rounded-2xl border border-[#EEEEEE] p-4">
-                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#666666]">
+                        <div className="space-y-2 rounded-2xl border border-[#e7e5e4] p-4">
+                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#57534e]">
                             Gateway &amp; Audit References
                           </h4>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
                             <div>
-                              <span className="text-[#888888] block">Razorpay Payment ID</span>
-                              <span className="font-mono font-bold text-[#252525]">
+                              <span className="text-[#78716c] block">Razorpay Payment ID</span>
+                              <span className="font-mono font-bold text-[#1c1917]">
                                 {inspectingRecord.razorpay_payment_id || '—'}
                               </span>
                             </div>
                             <div>
-                              <span className="text-[#888888] block">Razorpay Order ID</span>
-                              <span className="font-mono font-bold text-[#252525]">
+                              <span className="text-[#78716c] block">Razorpay Order ID</span>
+                              <span className="font-mono font-bold text-[#1c1917]">
                                 {inspectingRecord.razorpay_order_id || '—'}
                               </span>
                             </div>
                             <div>
-                              <span className="text-[#888888] block">Gateway Status</span>
-                              <span className="font-bold uppercase text-[#252525]">
+                              <span className="text-[#78716c] block">Gateway Status</span>
+                              <span className="font-bold uppercase text-[#1c1917]">
                                 {inspectingRecord.gateway_status || inspectingRecord.payment_status}
                               </span>
                             </div>
                             <div>
-                              <span className="text-[#888888] block">Order Stage</span>
-                              <span className="font-bold text-[#252525]">
+                              <span className="text-[#78716c] block">Order Stage</span>
+                              <span className="font-bold text-[#1c1917]">
                                 {inspectingRecord.order_stage}
                               </span>
                             </div>
                             <div>
-                              <span className="text-[#888888] block">Created (IST)</span>
-                              <span className="font-semibold text-[#252525]">
+                              <span className="text-[#78716c] block">Created (IST)</span>
+                              <span className="font-semibold text-[#1c1917]">
                                 {new Date(inspectingRecord.created_at).toLocaleString('en-IN', {
                                   timeZone: 'Asia/Kolkata',
                                   dateStyle: 'medium',
@@ -1399,8 +1399,8 @@ export default function AdminFinancialPage() {
                               </span>
                             </div>
                             <div>
-                              <span className="text-[#888888] block">Paid / Captured (IST)</span>
-                              <span className="font-semibold text-[#252525]">
+                              <span className="text-[#78716c] block">Paid / Captured (IST)</span>
+                              <span className="font-semibold text-[#1c1917]">
                                 {inspectingRecord.paid_at || inspectingRecord.gateway_captured_at
                                   ? new Date(
                                       inspectingRecord.paid_at || inspectingRecord.gateway_captured_at || ''
@@ -1414,7 +1414,7 @@ export default function AdminFinancialPage() {
                             </div>
                             {inspectingRecord.pay_later_settled_via && (
                               <div className="sm:col-span-2">
-                                <span className="text-[#888888] block">Settlement Reference</span>
+                                <span className="text-[#78716c] block">Settlement Reference</span>
                                 <span className="font-mono font-bold text-indigo-700">
                                   {inspectingRecord.pay_later_settled_via}
                                 </span>
@@ -1422,7 +1422,7 @@ export default function AdminFinancialPage() {
                             )}
                             {inspectingRecord.error_description && (
                               <div className="sm:col-span-2">
-                                <span className="text-[#888888] block">Gateway Error</span>
+                                <span className="text-[#78716c] block">Gateway Error</span>
                                 <span className="font-semibold text-[#D94A43]">
                                   {inspectingRecord.error_description}
                                 </span>
@@ -1432,21 +1432,21 @@ export default function AdminFinancialPage() {
                         </div>
 
                         {inspectingRecord.items && inspectingRecord.items.length > 0 && (
-                          <div className="space-y-2 rounded-2xl border border-[#EEEEEE] p-4">
-                            <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#666666]">
+                          <div className="space-y-2 rounded-2xl border border-[#e7e5e4] p-4">
+                            <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#57534e]">
                               Ordered Items ({inspectingRecord.total_items_count || inspectingRecord.items.length})
                             </h4>
-                            <div className="divide-y divide-[#EEEEEE]">
+                            <div className="divide-y divide-[#e7e5e4]">
                               {inspectingRecord.items.map((item) => (
                                 <div key={item.id} className="py-2 flex items-center justify-between">
                                   <div>
-                                    <span className="font-bold text-[#252525]">{item.quantity}x </span>
-                                    <span className="text-[#252525]">{item.item_name}</span>
-                                    <span className="text-[10px] text-[#888888] ml-1.5">
+                                    <span className="font-bold text-[#1c1917]">{item.quantity}x </span>
+                                    <span className="text-[#1c1917]">{item.item_name}</span>
+                                    <span className="text-[10px] text-[#78716c] ml-1.5">
                                       (@ ₹{(item.unit_price / 100).toFixed(2)})
                                     </span>
                                   </div>
-                                  <span className="font-mono font-bold text-[#252525]">
+                                  <span className="font-mono font-bold text-[#1c1917]">
                                     ₹{(item.line_total / 100).toFixed(2)}
                                   </span>
                                 </div>
@@ -1456,10 +1456,10 @@ export default function AdminFinancialPage() {
                         )}
                       </div>
 
-                      <div className="border-t border-[#EEEEEE] px-6 py-4 bg-[#FAFAFA] flex items-center justify-between">
+                      <div className="border-t border-[#e7e5e4] px-6 py-4 bg-[#fafaf9] flex items-center justify-between">
                         <Link
                           href={`/orders/receipt/?id=${inspectingRecord.id}`}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white transition"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white transition"
                         >
                           <Printer className="h-3.5 w-3.5" />
                           <span>Open Receipt</span>
@@ -1467,7 +1467,7 @@ export default function AdminFinancialPage() {
                         <button
                           type="button"
                           onClick={() => setInspectingRecord(null)}
-                          className="rounded-full border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:text-[#252525] transition"
+                          className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:text-[#1c1917] transition"
                         >
                           Close
                         </button>
@@ -1480,10 +1480,10 @@ export default function AdminFinancialPage() {
 
             {activeTab === 'wallet' && (
               <div className="space-y-6">
-                <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#666666] mr-1">
-                      <Calendar className="h-3.5 w-3.5 text-[#F47721]" />
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#57534e] mr-1">
+                      <Calendar className="h-3.5 w-3.5 text-[#FF5200]" />
                       <span>Accounting Period:</span>
                     </span>
                     {(
@@ -1508,8 +1508,8 @@ export default function AdminFinancialPage() {
                         }}
                         className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
                           walletRange === opt.key
-                            ? 'bg-[#F47721] text-white shadow-xs'
-                            : 'bg-white border border-[#EEEEEE] text-[#666666] hover:text-[#252525]'
+                            ? 'bg-[#FF5200] text-white shadow-xs'
+                            : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:text-[#1c1917]'
                         }`}
                       >
                         {opt.label}
@@ -1528,23 +1528,23 @@ export default function AdminFinancialPage() {
                             setWalletToDate(e.target.value);
                           }
                         }}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs font-semibold text-[#252525]"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-3 py-1.5 text-xs font-semibold text-[#1c1917]"
                       />
-                      <span className="text-xs text-[#888888]">to</span>
+                      <span className="text-xs text-[#78716c]">to</span>
                       <input
                         type="date"
                         value={walletToDate || walletFromDate}
                         min={walletFromDate || undefined}
                         onChange={(e) => setWalletToDate(e.target.value)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs font-semibold text-[#252525]"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-3 py-1.5 text-xs font-semibold text-[#1c1917]"
                       />
                     </div>
                   )}
                 </div>
 
                 {walletAccountingLoading ? (
-                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#57534e]">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                     <p className="text-xs font-semibold">Reconciling closed-loop wallet ledger...</p>
                   </div>
                 ) : walletAccounting ? (
@@ -1603,11 +1603,11 @@ export default function AdminFinancialPage() {
                       </div>
                     </div>
 
-                    <div className="rounded-3xl border border-[#EEEEEE] bg-white p-5 sm:p-6 shadow-xs space-y-5">
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#EEEEEE] pb-4">
+                    <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 sm:p-6 shadow-xs space-y-5">
+                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#e7e5e4] pb-4">
                         <div>
-                          <h3 className="text-base font-black text-[#252525]">Wallet Recharge Ledger</h3>
-                          <p className="text-xs text-[#666666]">
+                          <h3 className="text-base font-black text-[#1c1917]">Wallet Recharge Ledger</h3>
+                          <p className="text-xs text-[#57534e]">
                             Filter store cash counter credits and online top-ups by IST date
                           </p>
                         </div>
@@ -1617,15 +1617,15 @@ export default function AdminFinancialPage() {
                             type="date"
                             value={rechargeDate === 'all' ? '' : rechargeDate}
                             onChange={(e) => setRechargeDate(e.target.value || 'all')}
-                            className="rounded-full border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                            className="rounded-full border border-[#e7e5e4] bg-[#fafaf9] px-3.5 py-1.5 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => setRechargeDate(rechargeDate === 'all' ? new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10) : 'all')}
                             className={`rounded-full px-3 py-1.5 text-xs font-bold border transition ${
                               rechargeDate === 'all'
-                                ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
-                                : 'border-[#EEEEEE] bg-[#FAFAFA] text-[#666666] hover:text-[#252525]'
+                                ? 'border-[#FF5200] bg-[#fff1ea] text-[#FF5200]'
+                                : 'border-[#e7e5e4] bg-[#fafaf9] text-[#57534e] hover:text-[#1c1917]'
                             }`}
                           >
                             All Dates
@@ -1633,20 +1633,20 @@ export default function AdminFinancialPage() {
                           <select
                             value={rechargeSource}
                             onChange={(e) => setRechargeSource(e.target.value as 'all' | 'store_cash' | 'online')}
-                            className="rounded-full border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                            className="rounded-full border border-[#e7e5e4] bg-[#fafaf9] px-3.5 py-1.5 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                           >
                             <option value="all">All Sources</option>
                             <option value="store_cash">Store Cash</option>
                             <option value="online">Online Top-ups</option>
                           </select>
                           <div className="relative flex-1 min-w-[180px]">
-                            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#888888]" />
+                            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#78716c]" />
                             <input
                               type="text"
                               value={rechargeSearch}
                               onChange={(e) => setRechargeSearch(e.target.value)}
                               placeholder="Student, operator or payment ID..."
-                              className="w-full rounded-full border border-[#EEEEEE] bg-[#FAFAFA] pl-8 pr-3.5 py-1.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                              className="w-full rounded-full border border-[#e7e5e4] bg-[#fafaf9] pl-8 pr-3.5 py-1.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                             />
                           </div>
                         </div>
@@ -1654,27 +1654,27 @@ export default function AdminFinancialPage() {
 
                       {rechargeSummary && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                          <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
-                            <span className="text-[10px] font-bold uppercase text-[#666666]">Recharges</span>
-                            <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
+                          <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5">
+                            <span className="text-[10px] font-bold uppercase text-[#57534e]">Recharges</span>
+                            <p className="mt-1 font-mono text-lg font-black text-[#1c1917] tabular-nums">
                               {rechargeSummary.total_count}
                             </p>
                           </div>
-                          <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
-                            <span className="text-[10px] font-bold uppercase text-[#666666]">Store Cash</span>
-                            <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
+                          <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5">
+                            <span className="text-[10px] font-bold uppercase text-[#57534e]">Store Cash</span>
+                            <p className="mt-1 font-mono text-lg font-black text-[#1c1917] tabular-nums">
                               ₹{(rechargeSummary.store_cash_paise / 100).toFixed(2)}
                             </p>
                           </div>
-                          <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5">
-                            <span className="text-[10px] font-bold uppercase text-[#666666]">Online Top-ups</span>
-                            <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
+                          <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5">
+                            <span className="text-[10px] font-bold uppercase text-[#57534e]">Online Top-ups</span>
+                            <p className="mt-1 font-mono text-lg font-black text-[#1c1917] tabular-nums">
                               ₹{(rechargeSummary.online_topup_paise / 100).toFixed(2)}
                             </p>
                           </div>
-                          <div className="rounded-2xl border border-[#F47721]/25 bg-[#FFF7F0] p-3.5">
-                            <span className="text-[10px] font-bold uppercase text-[#F47721]">Total Credited</span>
-                            <p className="mt-1 font-mono text-lg font-black text-[#252525] tabular-nums">
+                          <div className="rounded-2xl border border-[#FF5200]/25 bg-[#fff1ea] p-3.5">
+                            <span className="text-[10px] font-bold uppercase text-[#FF5200]">Total Credited</span>
+                            <p className="mt-1 font-mono text-lg font-black text-[#1c1917] tabular-nums">
                               ₹{(rechargeSummary.total_recharged_paise / 100).toFixed(2)}
                             </p>
                           </div>
@@ -1683,18 +1683,18 @@ export default function AdminFinancialPage() {
 
                       {loadingRecharges ? (
                         <div className="py-10 flex justify-center">
-                          <Loader2 className="h-6 w-6 animate-spin text-[#F47721]" />
+                          <Loader2 className="h-6 w-6 animate-spin text-[#FF5200]" />
                         </div>
                       ) : rechargeRows.length === 0 ? (
-                        <p className="py-8 text-center text-xs text-[#666666]">
+                        <p className="py-8 text-center text-xs text-[#57534e]">
                           No wallet recharges matched the selected filters.
                         </p>
                       ) : (
                         <>
                           <div className="hidden sm:block overflow-x-auto">
-                            <table className="w-full text-left text-xs text-[#252525]">
+                            <table className="w-full text-left text-xs text-[#1c1917]">
                               <thead>
-                                <tr className="border-b border-[#EEEEEE] bg-[#FAFAFA] text-[10px] font-bold uppercase tracking-wider text-[#666666]">
+                                <tr className="border-b border-[#e7e5e4] bg-[#fafaf9] text-[10px] font-bold uppercase tracking-wider text-[#57534e]">
                                   <th className="px-4 py-3">Date &amp; Time (IST)</th>
                                   <th className="px-4 py-3">Student</th>
                                   <th className="px-4 py-3">Channel</th>
@@ -1703,10 +1703,10 @@ export default function AdminFinancialPage() {
                                   <th className="px-4 py-3 text-right">New Balance</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-[#EEEEEE]">
+                              <tbody className="divide-y divide-[#e7e5e4]">
                                 {rechargeRows.map((row) => (
-                                  <tr key={row.id} className="hover:bg-[#FFF7F0]/30">
-                                    <td className="px-4 py-3 font-mono text-[11px] text-[#666666] whitespace-nowrap">
+                                  <tr key={row.id} className="hover:bg-[#fff1ea]/30">
+                                    <td className="px-4 py-3 font-mono text-[11px] text-[#57534e] whitespace-nowrap">
                                       {new Date(row.created_at).toLocaleString('en-IN', {
                                         timeZone: 'Asia/Kolkata',
                                         dateStyle: 'medium',
@@ -1714,9 +1714,9 @@ export default function AdminFinancialPage() {
                                       })}
                                     </td>
                                     <td className="px-4 py-3">
-                                      <div className="font-bold text-[#252525]">{row.student_name}</div>
+                                      <div className="font-bold text-[#1c1917]">{row.student_name}</div>
                                       {row.student_email && (
-                                        <div className="text-[11px] text-[#888888]">{row.student_email}</div>
+                                        <div className="text-[11px] text-[#78716c]">{row.student_email}</div>
                                       )}
                                     </td>
                                     <td className="px-4 py-3">
@@ -1724,7 +1724,7 @@ export default function AdminFinancialPage() {
                                         className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase border ${
                                           row.source_channel === 'store_cash'
                                             ? 'bg-green-50 text-[#269B62] border-green-200'
-                                            : 'bg-orange-50 text-[#F47721] border-orange-200'
+                                            : 'bg-orange-50 text-[#FF5200] border-orange-200'
                                         }`}
                                       >
                                         {row.source_channel === 'store_cash'
@@ -1734,7 +1734,7 @@ export default function AdminFinancialPage() {
                                             : 'Online'}
                                       </span>
                                     </td>
-                                    <td className="px-4 py-3 text-[11px] text-[#666666]">
+                                    <td className="px-4 py-3 text-[11px] text-[#57534e]">
                                       {row.razorpay_payment_id ? (
                                         <span className="font-mono">{row.razorpay_payment_id}</span>
                                       ) : (
@@ -1747,7 +1747,7 @@ export default function AdminFinancialPage() {
                                     <td className="px-4 py-3 text-right font-mono font-bold text-[#269B62] tabular-nums">
                                       +₹{(row.amount_paise / 100).toFixed(2)}
                                     </td>
-                                    <td className="px-4 py-3 text-right font-mono font-bold text-[#252525] tabular-nums">
+                                    <td className="px-4 py-3 text-right font-mono font-bold text-[#1c1917] tabular-nums">
                                       ₹{(row.balance_after_paise / 100).toFixed(2)}
                                     </td>
                                   </tr>
@@ -1758,11 +1758,11 @@ export default function AdminFinancialPage() {
 
                           <div className="sm:hidden space-y-2.5">
                             {rechargeRows.map((row) => (
-                              <div key={row.id} className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 text-xs space-y-1.5">
+                              <div key={row.id} className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 text-xs space-y-1.5">
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0">
-                                    <p className="font-bold text-[#252525] truncate">{row.student_name}</p>
-                                    <p className="text-[10px] text-[#666666]">
+                                    <p className="font-bold text-[#1c1917] truncate">{row.student_name}</p>
+                                    <p className="text-[10px] text-[#57534e]">
                                       {new Date(row.created_at).toLocaleString('en-IN', {
                                         timeZone: 'Asia/Kolkata',
                                         dateStyle: 'medium',
@@ -1774,16 +1774,16 @@ export default function AdminFinancialPage() {
                                     <p className="font-mono font-black text-[#269B62]">
                                       +₹{(row.amount_paise / 100).toFixed(2)}
                                     </p>
-                                    <p className="font-mono text-[10px] text-[#666666]">
+                                    <p className="font-mono text-[10px] text-[#57534e]">
                                       Bal ₹{(row.balance_after_paise / 100).toFixed(2)}
                                     </p>
                                   </div>
                                 </div>
-                                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EEEEEE] text-[10px]">
-                                  <span className="font-bold text-[#F47721] uppercase">
+                                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#e7e5e4] text-[10px]">
+                                  <span className="font-bold text-[#FF5200] uppercase">
                                     {row.source_channel === 'store_cash' ? 'Store Cash' : 'Online Top-up'}
                                   </span>
-                                  <span className="text-[#666666] truncate">
+                                  <span className="text-[#57534e] truncate">
                                     {row.razorpay_payment_id || row.actor_name || 'Counter'}
                                   </span>
                                 </div>
@@ -1794,23 +1794,23 @@ export default function AdminFinancialPage() {
                       )}
                     </div>
 
-                    <div className="overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
-                      <div className="border-b border-[#EEEEEE] bg-[#FAFAFA] px-6 py-3.5 flex items-center justify-between">
-                        <h3 className="text-xs font-black uppercase tracking-wider text-[#252525]">
+                    <div className="overflow-hidden rounded-2xl border border-[#e7e5e4] bg-white shadow-xs">
+                      <div className="border-b border-[#e7e5e4] bg-[#fafaf9] px-6 py-3.5 flex items-center justify-between">
+                        <h3 className="text-xs font-black uppercase tracking-wider text-[#1c1917]">
                           Immutable Wallet Ledger Entries
                         </h3>
-                        <span className="text-[11px] font-semibold text-[#666666]">
+                        <span className="text-[11px] font-semibold text-[#57534e]">
                           Latest {walletAccounting.recent_transactions.length} entries
                         </span>
                       </div>
                       {walletAccounting.recent_transactions.length === 0 ? (
-                        <div className="p-10 text-center text-xs text-[#666666]">
+                        <div className="p-10 text-center text-xs text-[#57534e]">
                           No wallet transactions recorded in this period.
                         </div>
                       ) : (
                         <div className="overflow-x-auto">
-                          <table className="w-full text-left text-xs text-[#252525]">
-                            <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                          <table className="w-full text-left text-xs text-[#1c1917]">
+                            <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                               <tr>
                                 <th className="px-5 py-3 font-bold">Student Wallet</th>
                                 <th className="px-5 py-3 font-bold">Type &amp; Channel</th>
@@ -1820,10 +1820,10 @@ export default function AdminFinancialPage() {
                                 <th className="px-5 py-3 font-bold text-right">Balance After</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                            <tbody className="divide-y divide-[#e7e5e4] font-medium">
                               {walletAccounting.recent_transactions.map((tx) => (
-                                <tr key={tx.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                                  <td className="px-5 py-3.5 font-bold text-[#252525]">
+                                <tr key={tx.id} className="hover:bg-[#fff1ea]/30 transition-colors">
+                                  <td className="px-5 py-3.5 font-bold text-[#1c1917]">
                                     {tx.wallet_user_name}
                                   </td>
                                   <td className="px-5 py-3.5">
@@ -1833,7 +1833,7 @@ export default function AdminFinancialPage() {
                                         : tx.entry_type === 'order_refund'
                                           ? 'bg-purple-50 text-purple-700 border-purple-200'
                                           : tx.direction === 'debit'
-                                            ? 'bg-orange-50 text-[#F47721] border-orange-200'
+                                            ? 'bg-orange-50 text-[#FF5200] border-orange-200'
                                             : 'bg-emerald-50 text-[#269B62] border-emerald-200'
                                     }`}>
                                       {tx.entry_type === 'topup_store_cash'
@@ -1847,13 +1847,13 @@ export default function AdminFinancialPage() {
                                               : 'Order Payment'}
                                     </span>
                                   </td>
-                                  <td className="px-5 py-3.5 text-[11px] text-[#666666]">
+                                  <td className="px-5 py-3.5 text-[11px] text-[#57534e]">
                                     <div>{tx.actor_name || 'System'}</div>
                                     {tx.reference_code && (
-                                      <div className="font-mono text-[10px] text-[#888888]">{tx.reference_code}</div>
+                                      <div className="font-mono text-[10px] text-[#78716c]">{tx.reference_code}</div>
                                     )}
                                   </td>
-                                  <td className="px-5 py-3.5 text-[11px] text-[#666666]">
+                                  <td className="px-5 py-3.5 text-[11px] text-[#57534e]">
                                     {new Date(tx.created_at).toLocaleString('en-IN', {
                                       timeZone: 'Asia/Kolkata',
                                       dateStyle: 'medium',
@@ -1861,11 +1861,11 @@ export default function AdminFinancialPage() {
                                     })}
                                   </td>
                                   <td className={`px-5 py-3.5 text-right font-mono font-extrabold tabular-nums ${
-                                    tx.direction === 'credit' ? 'text-[#269B62]' : 'text-[#F47721]'
+                                    tx.direction === 'credit' ? 'text-[#269B62]' : 'text-[#FF5200]'
                                   }`}>
                                     {tx.direction === 'credit' ? '+' : '-'}₹{(tx.amount_paise / 100).toFixed(2)}
                                   </td>
-                                  <td className="px-5 py-3.5 text-right font-mono font-bold text-[#252525] tabular-nums">
+                                  <td className="px-5 py-3.5 text-right font-mono font-bold text-[#1c1917] tabular-nums">
                                     ₹{(tx.balance_after_paise / 100).toFixed(2)}
                                   </td>
                                 </tr>
@@ -1883,34 +1883,34 @@ export default function AdminFinancialPage() {
             {activeTab === 'settlement' && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#888888]">
+                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#78716c]">
                       Total Bank Payouts
                     </span>
-                    <div className="mt-1 font-mono text-2xl font-black text-[#252525] tabular-nums">
+                    <div className="mt-1 font-mono text-2xl font-black text-[#1c1917] tabular-nums">
                       ₹{(settlementsTotalPaise / 100).toFixed(2)}
                     </div>
                   </div>
                 </div>
 
                 {settlementsLoading ? (
-                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#57534e]">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                     <p className="text-xs font-semibold">Connecting to Razorpay Settlements API...</p>
                   </div>
                 ) : settlements.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center space-y-2">
-                    <Landmark className="mx-auto h-8 w-8 text-[#888888]" />
-                    <h3 className="text-sm font-bold text-[#252525]">No Bank Settlements Found</h3>
-                    <p className="text-xs text-[#666666] max-w-md mx-auto">
+                  <div className="rounded-2xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center space-y-2">
+                    <Landmark className="mx-auto h-8 w-8 text-[#78716c]" />
+                    <h3 className="text-sm font-bold text-[#1c1917]">No Bank Settlements Found</h3>
+                    <p className="text-xs text-[#57534e] max-w-md mx-auto">
                       Settlement logs stream directly from Razorpay once the daily settlement cycle completes and funds are dispatched to your verified bank account.
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                  <div className="overflow-hidden rounded-2xl border border-[#e7e5e4] bg-white shadow-xs">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs text-[#252525]">
-                        <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                      <table className="w-full text-left text-xs text-[#1c1917]">
+                        <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                           <tr>
                             <th className="px-6 py-3.5 font-bold">Settlement ID</th>
                             <th className="px-6 py-3.5 font-bold">Transfer Amount (₹)</th>
@@ -1920,21 +1920,21 @@ export default function AdminFinancialPage() {
                             <th className="px-6 py-3.5 font-bold text-right">Settled Date</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                        <tbody className="divide-y divide-[#e7e5e4] font-medium">
                           {settlements.map((s) => (
-                            <tr key={s.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                              <td className="px-6 py-4 font-mono font-bold text-[#252525]">
+                            <tr key={s.id} className="hover:bg-[#fff1ea]/30 transition-colors">
+                              <td className="px-6 py-4 font-mono font-bold text-[#1c1917]">
                                 {s.id}
                               </td>
                               <td className="px-6 py-4 font-mono text-sm font-black text-[#269B62] tabular-nums">
                                 ₹{s.amount_inr}
                               </td>
-                              <td className="px-6 py-4 text-[11px] text-[#666666]">
+                              <td className="px-6 py-4 text-[11px] text-[#57534e]">
                                 <div>Fee: ₹{s.fees_inr}</div>
-                                <div className="text-[10px] text-[#888888]">Tax: ₹{s.tax_inr}</div>
+                                <div className="text-[10px] text-[#78716c]">Tax: ₹{s.tax_inr}</div>
                               </td>
-                              <td className="px-6 py-4 font-mono text-xs font-semibold text-[#252525]">
-                                {s.utr || <span className="text-[#888888]">Pending</span>}
+                              <td className="px-6 py-4 font-mono text-xs font-semibold text-[#1c1917]">
+                                {s.utr || <span className="text-[#78716c]">Pending</span>}
                               </td>
                               <td className="px-6 py-4">
                                 <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${s.status === 'processed'
@@ -1947,7 +1947,7 @@ export default function AdminFinancialPage() {
                                   <span>{s.status}</span>
                                 </span>
                               </td>
-                              <td className="px-6 py-4 text-right text-[11px] text-[#666666]">
+                              <td className="px-6 py-4 text-right text-[11px] text-[#57534e]">
                                 {new Date(s.created_at).toLocaleString('en-IN', {
                                   timeZone: 'Asia/Kolkata',
                                   dateStyle: 'medium',
@@ -1967,22 +1967,22 @@ export default function AdminFinancialPage() {
             {activeTab === 'pay_later' && (
               <div className="space-y-6">
                 {payLaterLoading ? (
-                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#57534e]">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                     <p className="text-xs font-semibold">Loading teachers pay later logs...</p>
                   </div>
                 ) : payLaterLogs.length === 0 ? (
-                  <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
-                    <h3 className="text-sm font-bold text-[#252525]">No Teacher Pay Later Logs</h3>
-                    <p className="mt-1 text-xs text-[#666666]">
+                  <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center">
+                    <h3 className="text-sm font-bold text-[#1c1917]">No Teacher Pay Later Logs</h3>
+                    <p className="mt-1 text-xs text-[#57534e]">
                       Click any teacher pay later log once recorded to view full ledger history.
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                  <div className="overflow-hidden rounded-2xl border border-[#e7e5e4] bg-white shadow-xs">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs text-[#252525]">
-                        <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                      <table className="w-full text-left text-xs text-[#1c1917]">
+                        <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                           <tr>
                             <th className="px-6 py-3.5 font-bold">Teacher</th>
                             <th className="px-4 py-3.5 font-bold">Order #</th>
@@ -1991,30 +1991,30 @@ export default function AdminFinancialPage() {
                             <th className="px-6 py-3.5 font-bold text-right">Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                        <tbody className="divide-y divide-[#e7e5e4] font-medium">
                           {payLaterLogs.map((log) => (
                             <tr
                               key={log.id}
                               onClick={() => router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
-                              className="hover:bg-[#FFF7F0]/50 cursor-pointer transition-colors"
+                              className="hover:bg-[#fff1ea]/50 cursor-pointer transition-colors"
                             >
                               <td className="px-6 py-4">
-                                <div className="font-bold text-[#252525]">{log.teacher_name}</div>
+                                <div className="font-bold text-[#1c1917]">{log.teacher_name}</div>
                                 {log.teacher_email && (
-                                  <div className="text-[10px] text-[#888888]">{log.teacher_email}</div>
+                                  <div className="text-[10px] text-[#78716c]">{log.teacher_email}</div>
                                 )}
                               </td>
-                              <td className="px-4 py-4 font-mono font-bold text-[#252525]">
+                              <td className="px-4 py-4 font-mono font-bold text-[#1c1917]">
                                 #{log.order_number}
                               </td>
-                              <td className="px-4 py-4 text-[11px] text-[#666666]">
+                              <td className="px-4 py-4 text-[11px] text-[#57534e]">
                                 {new Date(log.created_at).toLocaleString('en-IN', {
                                   timeZone: 'Asia/Kolkata',
                                   dateStyle: 'medium',
                                   timeStyle: 'short',
                                 })}
                               </td>
-                              <td className="px-4 py-4 font-mono text-sm font-black text-[#252525] tabular-nums">
+                              <td className="px-4 py-4 font-mono text-sm font-black text-[#1c1917] tabular-nums">
                                 ₹{(log.amount_paise / 100).toFixed(2)}
                               </td>
                               <td className="px-6 py-4 text-right">

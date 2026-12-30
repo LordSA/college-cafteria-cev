@@ -190,33 +190,33 @@ export default function AdminOrdersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-8 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e7e5e4] pb-6">
               <div>
-                <h1 className="mt-1 text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
+                <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c1917] sm:text-3xl">
                   Orders
                 </h1>
-                <p className="mt-1 text-xs text-[#666666]">
+                <p className="mt-1 text-xs text-[#57534e]">
                   {dateMode === 'today'
                     ? `Today's orders (${formatIstDateHeading(todayIstYmd)})`
                     : `Past orders for ${formatIstDateHeading(selectedDate)}`}{' '}
-                  &bull; <span className="font-bold text-[#252525]">{orders.length}</span> orders &bull;{' '}
-                  <span className="font-bold text-[#F47721]">{totalItemsCount}</span> items total
+                  &bull; <span className="font-bold text-[#1c1917]">{orders.length}</span> orders &bull;{' '}
+                  <span className="font-bold text-[#FF5200]">{totalItemsCount}</span> items total
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                <div className="inline-flex items-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] p-1">
+                <div className="inline-flex items-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] p-1">
                   <button
                     type="button"
                     onClick={() => setDateMode('today')}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${dateMode === 'today'
-                      ? 'bg-[#F47721] text-white shadow-xs'
-                      : 'text-[#666666] hover:text-[#252525]'
+                      ? 'bg-[#FF5200] text-white shadow-xs'
+                      : 'text-[#57534e] hover:text-[#1c1917]'
                       }`}
                   >
                     Today
@@ -225,8 +225,8 @@ export default function AdminOrdersPage() {
                     type="button"
                     onClick={() => setDateMode('custom')}
                     className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${dateMode === 'custom'
-                      ? 'bg-[#F47721] text-white shadow-xs'
-                      : 'text-[#666666] hover:text-[#252525]'
+                      ? 'bg-[#FF5200] text-white shadow-xs'
+                      : 'text-[#57534e] hover:text-[#1c1917]'
                       }`}
                   >
                     <Calendar className="h-3.5 w-3.5" />
@@ -240,8 +240,8 @@ export default function AdminOrdersPage() {
                       type="button"
                       onClick={() => setSelectedDate(yesterdayIstYmd)}
                       className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${selectedDate === yesterdayIstYmd
-                        ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
-                        : 'border-[#EEEEEE] bg-white text-[#666666] hover:text-[#252525]'
+                        ? 'border-[#FF5200] bg-[#fff1ea] text-[#FF5200]'
+                        : 'border-[#e7e5e4] bg-white text-[#57534e] hover:text-[#1c1917]'
                         }`}
                     >
                       Yesterday
@@ -253,16 +253,16 @@ export default function AdminOrdersPage() {
                       onChange={(e) => {
                         if (e.target.value) setSelectedDate(e.target.value);
                       }}
-                      className="rounded-full border border-[#EEEEEE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                      className="rounded-full border border-[#e7e5e4] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                     />
                   </div>
                 )}
 
                 <button
                   onClick={loadOrders}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-xs"
                 >
-                  <RefreshCw className="h-3.5 w-3.5 text-[#F47721]" />
+                  <RefreshCw className="h-3.5 w-3.5 text-[#FF5200]" />
                   <span>Refresh</span>
                 </button>
               </div>
@@ -282,8 +282,8 @@ export default function AdminOrdersPage() {
                     key={tab.key}
                     onClick={() => setStatusFilter(tab.key)}
                     className={`rounded-full px-4 py-1.5 text-xs font-bold whitespace-nowrap transition ${statusFilter === tab.key
-                      ? 'bg-[#F47721] text-white shadow-md shadow-[#F47721]/20'
-                      : 'bg-white text-[#666666] border border-[#EEEEEE] hover:bg-gray-50 hover:text-[#252525]'
+                      ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/20'
+                      : 'bg-white text-[#57534e] border border-[#e7e5e4] hover:bg-gray-50 hover:text-[#1c1917]'
                       }`}
                   >
                     {tab.label}
@@ -293,13 +293,13 @@ export default function AdminOrdersPage() {
 
               <div className="w-full sm:w-64">
                 <div className="relative">
-                  <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#888888]" />
+                  <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#78716c]" />
                   <input
                     type="text"
                     placeholder="Search order #..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-full border border-[#EEEEEE] hover:border-gray-300 bg-white pl-9 pr-4 py-2 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                    className="w-full rounded-full border border-[#e7e5e4] hover:border-gray-300 bg-white pl-9 pr-4 py-2 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                   />
                 </div>
               </div>
@@ -308,16 +308,16 @@ export default function AdminOrdersPage() {
             {loading ? (
               <div className="space-y-4">
                 {Array.from({ length: 5 }).map((_, idx) => (
-                  <div key={idx} className="h-28 rounded-2xl border border-[#EEEEEE] admin-skeleton" />
+                  <div key={idx} className="h-28 rounded-2xl border border-[#e7e5e4] admin-skeleton" />
                 ))}
               </div>
             ) : orders.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center space-y-3">
-                <ReceiptText className="mx-auto h-8 w-8 text-[#888888]" />
-                <h2 className="text-sm font-bold text-[#252525]">
+              <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center space-y-3">
+                <ReceiptText className="mx-auto h-8 w-8 text-[#78716c]" />
+                <h2 className="text-sm font-bold text-[#1c1917]">
                   {dateMode === 'today' ? 'No orders placed today' : `No orders on ${formatIstDateHeading(selectedDate)}`}
                 </h2>
-                <p className="text-xs text-[#666666]">
+                <p className="text-xs text-[#57534e]">
                   {statusFilter !== 'all'
                     ? `No orders found in "${statusFilter}" status for this date.`
                     : dateMode === 'today'
@@ -328,16 +328,16 @@ export default function AdminOrdersPage() {
                   <button
                     type="button"
                     onClick={() => setDateMode('custom')}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition"
                   >
-                    <Calendar className="h-3.5 w-3.5 text-[#F47721]" />
+                    <Calendar className="h-3.5 w-3.5 text-[#FF5200]" />
                     <span>View Past Orders</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setDateMode('today')}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white transition"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white transition"
                   >
                     <span>Back to Today</span>
                   </button>
@@ -352,12 +352,12 @@ export default function AdminOrdersPage() {
                   return (
                     <div
                       key={order.id}
-                      className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-4 hover:border-[#F47721]/30 transition"
+                      className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-4 hover:border-[#FF5200]/30 transition"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="space-y-1.5">
                           <div className="flex items-center gap-2.5 flex-wrap">
-                            <span className="font-mono text-base font-extrabold text-[#F47721]">
+                            <span className="font-mono text-base font-extrabold text-[#FF5200]">
                               {order.order_number}
                             </span>
                             {renderStageBadge(stage)}
@@ -369,16 +369,16 @@ export default function AdminOrdersPage() {
                               }`}>
                               {order.payment_status}
                             </span>
-                            <span className="rounded-full bg-[#FAFAFA] px-2.5 py-0.5 text-[10px] font-semibold text-[#252525] border border-[#EEEEEE]">
+                            <span className="rounded-full bg-[#fafaf9] px-2.5 py-0.5 text-[10px] font-semibold text-[#1c1917] border border-[#e7e5e4]">
                               {order.customer_name} ({order.customer_account_type})
                             </span>
                             {order.payment_method && (
-                              <span className="text-[10px] text-[#666666]">
+                              <span className="text-[10px] text-[#57534e]">
                                 via {order.payment_method === 'pay_later' ? 'Pay Later (Staff Credit)' : order.payment_method === 'wallet' ? 'Cafeteria Wallet' : 'UPI'}
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-3 text-xs text-[#666666]">
+                          <div className="flex items-center gap-3 text-xs text-[#57534e]">
                             <span>
                               Placed: {new Date(order.created_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} •{' '}
                               {new Date(order.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}
@@ -389,24 +389,24 @@ export default function AdminOrdersPage() {
                         <div className="flex items-center gap-3 self-end sm:self-auto">
                           <Link
                             href={`/orders/receipt/?id=${order.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3 py-1.5 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3 py-1.5 text-[11px] font-bold text-[#1c1917] hover:text-[#FF5200] transition"
                             title="Print bill receipt"
                           >
-                            <Printer className="h-3 w-3 text-[#F47721]" />
+                            <Printer className="h-3 w-3 text-[#FF5200]" />
                             <span>Receipt</span>
                           </Link>
                           <div className="text-right">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#57534e] block">
                               Total
                             </span>
-                            <span className="font-mono text-base font-extrabold text-[#252525] tabular-nums">
+                            <span className="font-mono text-base font-extrabold text-[#1c1917] tabular-nums">
                               ₹{(order.total / 100).toFixed(2)}
                             </span>
                           </div>
 
                           <button
                             onClick={() => toggleExpand(order.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#EEEEEE] bg-[#FAFAFA] text-[#666666] hover:text-[#252525] hover:bg-gray-100 transition"
+                            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] text-[#57534e] hover:text-[#1c1917] hover:bg-gray-100 transition"
                             title="Toggle details"
                           >
                             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -414,11 +414,11 @@ export default function AdminOrdersPage() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EEEEEE]">
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#e7e5e4]">
                         {stage === 'ORDER_PLACED' && (
                           <Link
                             href={`/scan?token=${encodeURIComponent(order.order_number || order.qr_verification_token || '')}`}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition"
                           >
                             <QrCode className="h-3.5 w-3.5" />
                             <span>Scan QR</span>
@@ -426,7 +426,7 @@ export default function AdminOrdersPage() {
                         )}
 
                         {stage === 'COLLECTED' && (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] text-[#666666] font-medium">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] text-[#57534e] font-medium">
                             <CheckCircle2 className="h-3.5 w-3.5 text-[#269B62]" />
                             <span>
                               Collected {order.collected_at ? `at ${new Date(order.collected_at).toLocaleTimeString()}` : ''}
@@ -436,20 +436,20 @@ export default function AdminOrdersPage() {
                       </div>
 
                       {isExpanded && (
-                        <div className="rounded-xl bg-[#FAFAFA] p-4 border border-[#EEEEEE] space-y-3 pt-3">
-                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#F47721]">
+                        <div className="rounded-xl bg-[#fafaf9] p-4 border border-[#e7e5e4] space-y-3 pt-3">
+                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#FF5200]">
                             Items Checklist
                           </h4>
-                          <div className="divide-y divide-[#EEEEEE] text-xs">
+                          <div className="divide-y divide-[#e7e5e4] text-xs">
                             {order.items.map((item) => (
-                              <div key={item.id} className="py-2 flex items-center justify-between text-[#252525]">
+                              <div key={item.id} className="py-2 flex items-center justify-between text-[#1c1917]">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-mono font-bold text-[#F47721] min-w-[20px]">
+                                  <span className="font-mono font-bold text-[#FF5200] min-w-[20px]">
                                     {item.quantity}×
                                   </span>
                                   <span>{item.item_name}</span>
                                 </div>
-                                <span className="font-mono tabular-nums text-[#666666]">
+                                <span className="font-mono tabular-nums text-[#57534e]">
                                   ₹{(item.line_total / 100).toFixed(2)}
                                 </span>
                               </div>

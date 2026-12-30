@@ -304,14 +304,14 @@ export function DeveloperPrintDatasheetTab({
   return (
     <div className="grid gap-6 lg:grid-cols-12 items-start">
       <div className="lg:col-span-7 space-y-5">
-        <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEEEEE] pb-4">
+        <div className="rounded-3xl bg-white border border-[#e7e5e4] p-6 shadow-xs space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
             <div>
-              <h2 className="text-base font-black text-[#252525] flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-[#F47721]" />
+              <h2 className="text-base font-black text-[#1c1917] flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-[#FF5200]" />
                 <span>Print Datasheet</span>
               </h2>
-              <p className="text-xs text-[#666666] mt-0.5">
+              <p className="text-xs text-[#57534e] mt-0.5">
                 Filter sold items by day, hour window, week, month, date range, or specific calendar days and print to your 80mm receipt printer.
               </p>
             </div>
@@ -320,15 +320,15 @@ export function DeveloperPrintDatasheetTab({
               type="button"
               onClick={fetchDatasheet}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] hover:bg-[#FFF7F0] px-3 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] px-3 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition"
             >
-              <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
           </div>
 
           <div className="space-y-2">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#666666]">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
               Basis
             </span>
             <div className="flex flex-wrap gap-2">
@@ -339,8 +339,8 @@ export function DeveloperPrintDatasheetTab({
                   onClick={() => setMode(b.key)}
                   className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                     mode === b.key
-                      ? 'bg-[#F47721] text-white shadow-sm shadow-[#F47721]/25'
-                      : 'bg-[#FAFAFA] border border-[#EEEEEE] text-[#555555] hover:bg-[#FFF7F0] hover:text-[#F47721]'
+                      ? 'bg-[#FF5200] text-white shadow-sm shadow-[#FF5200]/25'
+                      : 'bg-[#fafaf9] border border-[#e7e5e4] text-[#555555] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
                 >
                   {b.label}
@@ -349,15 +349,15 @@ export function DeveloperPrintDatasheetTab({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-4 space-y-3">
+          <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-4 space-y-3">
             {mode === 'day' && (
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#252525]">Select Day</label>
+                <label className="block text-xs font-bold text-[#1c1917]">Select Day</label>
                 <input
                   type="date"
                   value={singleDate}
                   onChange={(e) => setSingleDate(e.target.value)}
-                  className="w-full sm:w-64 rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                  className="w-full sm:w-64 rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                 />
               </div>
             )}
@@ -365,17 +365,17 @@ export function DeveloperPrintDatasheetTab({
             {mode === 'hour' && (
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-[#252525]">Date</label>
+                  <label className="block text-xs font-bold text-[#1c1917]">Date</label>
                   <input
                     type="date"
                     value={hourDate}
                     onChange={(e) => setHourDate(e.target.value)}
-                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                    className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-[#252525] flex items-center gap-1">
-                    <Clock className="h-3 w-3 text-[#F47721]" />
+                  <label className="block text-xs font-bold text-[#1c1917] flex items-center gap-1">
+                    <Clock className="h-3 w-3 text-[#FF5200]" />
                     <span>From Hour</span>
                   </label>
                   <select
@@ -385,7 +385,7 @@ export function DeveloperPrintDatasheetTab({
                       setStartHour(val);
                       if (endHour < val) setEndHour(val);
                     }}
-                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                    className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                   >
                     {hourOptions.map((h) => (
                       <option key={h.value} value={h.value}>
@@ -395,14 +395,14 @@ export function DeveloperPrintDatasheetTab({
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-[#252525] flex items-center gap-1">
-                    <Clock className="h-3 w-3 text-[#F47721]" />
+                  <label className="block text-xs font-bold text-[#1c1917] flex items-center gap-1">
+                    <Clock className="h-3 w-3 text-[#FF5200]" />
                     <span>To Hour</span>
                   </label>
                   <select
                     value={Math.max(startHour, endHour)}
                     onChange={(e) => setEndHour(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                    className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                   >
                     {hourOptions
                       .filter((h) => h.value >= startHour)
@@ -419,22 +419,22 @@ export function DeveloperPrintDatasheetTab({
             {mode === 'week' && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-[#252525]">Week Start Day</label>
+                  <label className="block text-xs font-bold text-[#1c1917]">Week Start Day</label>
                   <input
                     type="date"
                     value={weekStart}
                     onChange={(e) => handleWeekStartChange(e.target.value)}
-                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                    className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-[#252525]">Week End Day</label>
+                  <label className="block text-xs font-bold text-[#1c1917]">Week End Day</label>
                   <input
                     type="date"
                     value={weekEnd}
                     min={weekStart}
                     onChange={(e) => setWeekEnd(e.target.value)}
-                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                    className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                   />
                 </div>
               </div>
@@ -442,12 +442,12 @@ export function DeveloperPrintDatasheetTab({
 
             {mode === 'month' && (
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#252525]">Select Month</label>
+                <label className="block text-xs font-bold text-[#1c1917]">Select Month</label>
                 <input
                   type="month"
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="w-full sm:w-64 rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                  className="w-full sm:w-64 rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                 />
               </div>
             )}
@@ -455,7 +455,7 @@ export function DeveloperPrintDatasheetTab({
             {mode === 'range' && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-[#252525]">From Date</label>
+                  <label className="block text-xs font-bold text-[#1c1917]">From Date</label>
                   <input
                     type="date"
                     value={rangeStart}
@@ -464,17 +464,17 @@ export function DeveloperPrintDatasheetTab({
                       setRangeStart(val);
                       if (rangeEnd < val) setRangeEnd(val);
                     }}
-                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                    className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-[#252525]">To Date</label>
+                  <label className="block text-xs font-bold text-[#1c1917]">To Date</label>
                   <input
                     type="date"
                     value={rangeEnd}
                     min={rangeStart}
                     onChange={(e) => setRangeEnd(e.target.value)}
-                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                    className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                   />
                 </div>
               </div>
@@ -486,23 +486,23 @@ export function DeveloperPrintDatasheetTab({
                   <button
                     type="button"
                     onClick={() => shiftCalendarMonth(-1)}
-                    className="rounded-lg border border-[#EEEEEE] bg-white p-1.5 text-[#555555] hover:border-[#F47721] hover:text-[#F47721] transition"
+                    className="rounded-lg border border-[#e7e5e4] bg-white p-1.5 text-[#555555] hover:border-[#FF5200] hover:text-[#FF5200] transition"
                     aria-label="Previous month"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
-                  <span className="text-xs font-black text-[#252525]">{monthHeading}</span>
+                  <span className="text-xs font-black text-[#1c1917]">{monthHeading}</span>
                   <button
                     type="button"
                     onClick={() => shiftCalendarMonth(1)}
-                    className="rounded-lg border border-[#EEEEEE] bg-white p-1.5 text-[#555555] hover:border-[#F47721] hover:text-[#F47721] transition"
+                    className="rounded-lg border border-[#e7e5e4] bg-white p-1.5 text-[#555555] hover:border-[#FF5200] hover:text-[#FF5200] transition"
                     aria-label="Next month"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#888888]">
+                <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#78716c]">
                   <span>Sun</span>
                   <span>Mon</span>
                   <span>Tue</span>
@@ -525,8 +525,8 @@ export function DeveloperPrintDatasheetTab({
                         onClick={() => toggleCalendarDate(cell.ymd)}
                         className={`h-8 rounded-lg text-xs font-bold transition ${
                           isSelected
-                            ? 'bg-[#F47721] text-white shadow-xs'
-                            : 'bg-white border border-[#EEEEEE] text-[#252525] hover:border-[#F47721] hover:text-[#F47721]'
+                            ? 'bg-[#FF5200] text-white shadow-xs'
+                            : 'bg-white border border-[#e7e5e4] text-[#1c1917] hover:border-[#FF5200] hover:text-[#FF5200]'
                         }`}
                       >
                         {cell.day}
@@ -539,7 +539,7 @@ export function DeveloperPrintDatasheetTab({
                   {selectedDates.map((d) => (
                     <span
                       key={d}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#FFF7F0] border border-[#F47721]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#F47721]"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#fff1ea] border border-[#FF5200]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#FF5200]"
                     >
                       <span>{d}</span>
                       <button
@@ -556,7 +556,7 @@ export function DeveloperPrintDatasheetTab({
                     <button
                       type="button"
                       onClick={() => setSelectedDates([])}
-                      className="text-[10px] font-bold text-[#666666] hover:text-[#D94A43] ml-1"
+                      className="text-[10px] font-bold text-[#57534e] hover:text-[#D94A43] ml-1"
                     >
                       Clear All
                     </button>
@@ -567,7 +567,7 @@ export function DeveloperPrintDatasheetTab({
           </div>
 
           <div className="space-y-2.5">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#666666]">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
               Print Method (80mm Black &amp; White)
             </span>
             <div className="grid grid-cols-3 gap-2">
@@ -584,8 +584,8 @@ export function DeveloperPrintDatasheetTab({
                   onClick={() => setPrintChoice(opt.key)}
                   className={`rounded-xl px-3 py-2 text-[11px] font-bold border transition text-center ${
                     printChoice === opt.key
-                      ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
-                      : 'border-[#EEEEEE] bg-white text-[#555555] hover:bg-[#FAFAFA]'
+                      ? 'border-[#FF5200] bg-[#fff1ea] text-[#FF5200]'
+                      : 'border-[#e7e5e4] bg-white text-[#555555] hover:bg-[#fafaf9]'
                   }`}
                 >
                   {opt.label}
@@ -593,19 +593,19 @@ export function DeveloperPrintDatasheetTab({
               ))}
             </div>
 
-            <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#666666]">
+            <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534e]">
               <span>
-                Applied: <strong className="text-[#252525]">{printerSettings.paperWidthMm}mm</strong> &middot;{' '}
-                <strong className="text-[#252525]">
+                Applied: <strong className="text-[#1c1917]">{printerSettings.paperWidthMm}mm</strong> &middot;{' '}
+                <strong className="text-[#1c1917]">
                   {printerSettings.printMode === 'text' ? 'Plain Text' : 'Monochrome Image'}
                 </strong>{' '}
-                &middot; Copies: <strong className="text-[#252525]">{printerSettings.copies}</strong> &middot; Margin:{' '}
-                <strong className="text-[#252525]">{printerSettings.printMarginMm}mm</strong> &middot; Baud:{' '}
-                <strong className="text-[#252525]">{printerSettings.serialBaudRate}</strong>
+                &middot; Copies: <strong className="text-[#1c1917]">{printerSettings.copies}</strong> &middot; Margin:{' '}
+                <strong className="text-[#1c1917]">{printerSettings.printMarginMm}mm</strong> &middot; Baud:{' '}
+                <strong className="text-[#1c1917]">{printerSettings.serialBaudRate}</strong>
               </span>
               <Link
                 href="/printer/settings"
-                className="inline-flex items-center gap-1 font-bold text-[#F47721] hover:underline"
+                className="inline-flex items-center gap-1 font-bold text-[#FF5200] hover:underline"
               >
                 <Settings className="h-3 w-3" />
                 <span>Printer Settings</span>
@@ -631,7 +631,7 @@ export function DeveloperPrintDatasheetTab({
             type="button"
             onClick={handlePrint}
             disabled={printing || loading || !sheetData}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F47721] hover:bg-[#E06310] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#F47721]/25 disabled:opacity-50 transition active:scale-[0.99]"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#FF5200]/25 disabled:opacity-50 transition active:scale-[0.99]"
           >
             {printing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}
             <span>{printing ? 'Printing 80mm Datasheet...' : 'Print 80mm Datasheet'}</span>
@@ -639,21 +639,21 @@ export function DeveloperPrintDatasheetTab({
         </div>
 
         {sheetData && (
-          <div className="rounded-3xl bg-white border border-[#EEEEEE] overflow-hidden shadow-xs">
-            <div className="px-6 py-4 border-b border-[#EEEEEE] flex items-center justify-between">
+          <div className="rounded-3xl bg-white border border-[#e7e5e4] overflow-hidden shadow-xs">
+            <div className="px-6 py-4 border-b border-[#e7e5e4] flex items-center justify-between">
               <div>
-                <h3 className="text-xs font-black uppercase tracking-wider text-[#252525]">
+                <h3 className="text-xs font-black uppercase tracking-wider text-[#1c1917]">
                   Sold Items Summary ({sheetData.orders_count} Orders)
                 </h3>
-                <p className="text-[11px] text-[#666666] mt-0.5">{sheetData.date_label}</p>
+                <p className="text-[11px] text-[#57534e] mt-0.5">{sheetData.date_label}</p>
               </div>
-              <span className="font-mono text-sm font-black text-[#F47721]">
+              <span className="font-mono text-sm font-black text-[#FF5200]">
                 Total: ₹{(sheetData.total_income_paise / 100).toFixed(2)}
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAFAFA] text-[#666666] border-b border-[#EEEEEE]">
+                <thead className="bg-[#fafaf9] text-[#57534e] border-b border-[#e7e5e4]">
                   <tr>
                     <th className="px-5 py-3 font-bold">Item</th>
                     <th className="px-4 py-3 font-bold text-right">Count</th>
@@ -661,22 +661,22 @@ export function DeveloperPrintDatasheetTab({
                     <th className="px-5 py-3 font-bold text-right">Total Rate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEEEEE]">
+                <tbody className="divide-y divide-[#e7e5e4]">
                   {sheetData.items.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-5 py-8 text-center text-[#888888]">
+                      <td colSpan={4} className="px-5 py-8 text-center text-[#78716c]">
                         No sold items recorded for this period.
                       </td>
                     </tr>
                   ) : (
                     sheetData.items.map((row) => (
                       <tr key={`${row.item_name}-${row.unit_price}`}>
-                        <td className="px-5 py-3 font-semibold text-[#252525]">{row.item_name}</td>
-                        <td className="px-4 py-3 font-mono text-right text-[#252525]">{row.count}</td>
-                        <td className="px-4 py-3 font-mono text-right text-[#666666]">
+                        <td className="px-5 py-3 font-semibold text-[#1c1917]">{row.item_name}</td>
+                        <td className="px-4 py-3 font-mono text-right text-[#1c1917]">{row.count}</td>
+                        <td className="px-4 py-3 font-mono text-right text-[#57534e]">
                           ₹{(row.unit_price / 100).toFixed(0)}
                         </td>
-                        <td className="px-5 py-3 font-mono font-bold text-right text-[#252525]">
+                        <td className="px-5 py-3 font-mono font-bold text-right text-[#1c1917]">
                           ₹{(row.total_rate / 100).toFixed(2)}
                         </td>
                       </tr>
@@ -690,20 +690,20 @@ export function DeveloperPrintDatasheetTab({
       </div>
 
       <div className="lg:col-span-5">
-        <div className="rounded-3xl bg-white border border-[#EEEEEE] p-5 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-[#252525]">
+        <div className="rounded-3xl bg-white border border-[#e7e5e4] p-5 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+            <h3 className="text-xs font-black uppercase tracking-wider text-[#1c1917]">
               80mm Black &amp; White Preview
             </h3>
-            <span className="rounded-full bg-[#FAFAFA] border border-[#EEEEEE] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#666666]">
+            <span className="rounded-full bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#57534e]">
               80mm Roll
             </span>
           </div>
 
           <div className="rounded-2xl bg-[#F4F4F5] p-4 flex justify-center">
             {loading ? (
-              <div className="py-16 flex flex-col items-center gap-2 text-[#666666]">
-                <Loader2 className="h-6 w-6 animate-spin text-[#F47721]" />
+              <div className="py-16 flex flex-col items-center gap-2 text-[#57534e]">
+                <Loader2 className="h-6 w-6 animate-spin text-[#FF5200]" />
                 <span className="text-xs font-semibold">Rendering preview...</span>
               </div>
             ) : previewPngUrl ? (
@@ -715,7 +715,7 @@ export function DeveloperPrintDatasheetTab({
                 />
               </div>
             ) : (
-              <div className="py-16 text-xs text-[#888888]">No preview loaded</div>
+              <div className="py-16 text-xs text-[#78716c]">No preview loaded</div>
             )}
           </div>
         </div>

@@ -9,17 +9,17 @@
 
 ## 1. Visual Identity & Color Tokens
 
-The Admin portal shares visual parity with the customer experience: crisp pure-white `#FFFFFF` / soft `#F8F9FA` surfaces, `#252525` high-contrast typography, `#EEEEEE` borders, soft peach `#FFF7F0` highlights, and warm culinary orange `#F47721` (`#E06310` hover) interactive controls.
+The Admin portal shares complete visual parity with the Customer application: warm stone canvas (`#fafaf9`) with crisp white `rounded-3xl` cards, high-contrast stone typography (`#1c1917`), subtle `#e7e5e4` borders, soft peach `#fff1ea` highlights, single solid food orange `#FF5200` (`#E04800` hover) interactive controls, and self-hosted `DM Sans` / `Bricolage Grotesque` / `JetBrains Mono` fonts.
 
 ### 1.1 Light-Canvas Brand & Semantic Tokens
 | Token | Hex Value | Usage |
 |---|---|---|
-| Primary Brand | `#F47721` | Active navigation pills, primary CTAs, badges, scanner corners |
-| Primary Hover | `#E06310` | Button press/hover states |
-| Soft Peach Fill | `#FFF7F0` | Active nav rail container, alert/info accents |
-| Root / Card Canvas | `#FFFFFF` / `#F8F9FA` | Main operations workspace and cards |
-| Primary / Muted Text | `#252525` / `#666666` / `#888888` | Headings, table rows, timestamps |
-| Borders & Dividers | `#EEEEEE` | Clean card outlines and list separators |
+| Primary Brand | `#FF5200` | Active navigation pills, primary CTAs, badges, scanner corners |
+| Primary Hover | `#E04800` | Button press/hover states |
+| Soft Peach Fill | `#fff1ea` | Active nav rail container, alert/info accents |
+| Root / Card Canvas | `#fafaf9` / `#FFFFFF` | Warm stone workspace canvas and elevated cards |
+| Primary / Muted Text | `#1c1917` / `#57534e` / `#78716c` | Headings, table rows, timestamps |
+| Borders & Dividers | `#e7e5e4` | Clean card outlines and list separators |
 | Success / Paid / Open | `#269B62` | Collected badges, Open status toggle, Paid confirmation |
 | Error / Expired / Closed | `#D94A43` | Expired passes, Sold Out / Closed badges |
 

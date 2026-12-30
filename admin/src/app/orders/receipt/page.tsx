@@ -102,7 +102,7 @@ function AdminReceiptContent() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
       </div>
     );
   }
@@ -111,11 +111,11 @@ function AdminReceiptContent() {
     return (
       <div className="mx-auto max-w-md rounded-3xl border border-red-200 bg-white p-8 text-center space-y-4 my-12 shadow-sm">
         <Shield className="mx-auto h-12 w-12 text-[#D94A43]" />
-        <h2 className="text-base font-bold text-[#252525]">Access Denied</h2>
-        <p className="text-xs text-[#666666]">Staff privileges required to view register receipts.</p>
+        <h2 className="text-base font-bold text-[#1c1917]">Access Denied</h2>
+        <p className="text-xs text-[#57534e]">Staff privileges required to view register receipts.</p>
         <Link
           href="/login"
-          className="inline-block rounded-xl bg-[#F47721] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 hover:bg-[#E06310] transition"
+          className="inline-block rounded-full bg-[#FF5200] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 hover:bg-[#E04800] transition"
         >
           Sign In
         </Link>
@@ -126,7 +126,7 @@ function AdminReceiptContent() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
       </div>
     );
   }
@@ -135,11 +135,11 @@ function AdminReceiptContent() {
     return (
       <div className="mx-auto max-w-md rounded-3xl border border-red-200 bg-white p-8 text-center space-y-4 my-12 shadow-sm">
         <AlertCircle className="mx-auto h-10 w-10 text-[#D94A43]" />
-        <h2 className="text-base font-bold text-[#252525]">Receipt Not Found</h2>
-        <p className="text-xs text-[#666666]">{error || 'Could not load receipt for this order.'}</p>
+        <h2 className="text-base font-bold text-[#1c1917]">Receipt Not Found</h2>
+        <p className="text-xs text-[#57534e]">{error || 'Could not load receipt for this order.'}</p>
         <Link
           href="/orders"
-          className="inline-block rounded-xl bg-[#F47721] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 hover:bg-[#E06310] transition"
+          className="inline-block rounded-full bg-[#FF5200] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 hover:bg-[#E04800] transition"
         >
           Back to Orders Queue
         </Link>
@@ -174,7 +174,7 @@ function AdminReceiptContent() {
       <div className="flex items-center justify-between print:hidden">
         <Link
           href="/orders"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#666666] hover:text-[#252525] transition"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#57534e] hover:text-[#1c1917] transition"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Orders</span>
@@ -182,7 +182,7 @@ function AdminReceiptContent() {
 
         <button
           onClick={handlePrint}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
         >
           <Printer className="h-4 w-4" />
           <span>Print</span>
@@ -233,7 +233,7 @@ function AdminReceiptContent() {
             <span className="text-[10px] font-bold text-[#888888] uppercase tracking-wider block">
               Payment
             </span>
-            <p className={`font-bold uppercase ${receipt.payment_status === 'paid' ? 'text-[#269B62]' : 'text-[#F47721]'}`}>
+            <p className={`font-bold uppercase ${receipt.payment_status === 'paid' ? 'text-[#269B62]' : 'text-[#FF5200]'}`}>
               {receipt.payment_status} • {receipt.payment_method === 'pay_later' ? 'Pay Later (Staff Credit)' : 'UPI'}
             </p>
             {receipt.paid_at && (
@@ -316,18 +316,18 @@ function AdminReceiptContent() {
 
 export default function AdminReceiptPage() {
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <div className="print:hidden">
         <AdminSidebar />
       </div>
       <div className="flex-1 flex flex-col min-w-0">
         <div className="print:hidden">
         </div>
-        <main className="flex-1 pt-10 pb-24 md:py-10 px-4 sm:px-6 lg:px-8 print:p-0 print:m-0 print:bg-white">
+        <main className="flex-1 pt-10 pb-28 md:py-10 px-4 sm:px-6 lg:px-8 print:p-0 print:m-0 print:bg-white">
           <Suspense
             fallback={
               <div className="flex items-center justify-center py-24">
-                <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
               </div>
             }
           >

@@ -638,19 +638,19 @@ export default function StaffHomePage() {
   );
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
 
-      <div className="flex-1 p-4 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-7 overflow-x-hidden min-w-0 admin-page-enter">
-        <header className="xl:col-span-12 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#EEEEEE] pb-5">
+      <div className="flex-1 p-4 pb-28 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-7 overflow-x-hidden min-w-0 admin-page-enter">
+        <header className="xl:col-span-12 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#e7e5e4] pb-5">
           <div className="w-full sm:w-auto">
             <div className="flex items-center justify-between gap-3">
-              <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-[#252525]">
-                DashBoard
+              <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-[#1c1917]">
+                Staff Desk
               </h1>
               <div className="sm:hidden shrink-0">{signOutButton}</div>
             </div>
-            <p className="text-xs text-[#666666] mt-0.5">
+            <p className="text-xs text-[#57534e] mt-0.5">
               Welcome back, {adminProfile?.display_name || adminUser.email?.split('@')[0]}
             </p>
           </div>
@@ -662,9 +662,9 @@ export default function StaffHomePage() {
               type="button"
               onClick={fetchStaffData}
               disabled={dataLoading}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3.5 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-xs disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-xs disabled:opacity-50"
             >
-              <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${dataLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${dataLoading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
 
@@ -673,11 +673,11 @@ export default function StaffHomePage() {
         </header>
 
         <main className="xl:col-span-8 space-y-6 min-w-0">
-          <div className="rounded-2xl bg-gradient-to-br from-[#FFF7F0] via-white to-white border-2 border-[#F47721]/30 p-6 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F47721]/15 pb-4">
+          <div className="rounded-3xl bg-white border border-stone-200/80 p-6 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
               <div className="flex items-center gap-3">
                 <div>
-                  <h2 className="text-sm font-bold text-[#252525] tracking-wide">
+                  <h2 className="text-sm font-bold text-[#1c1917] tracking-wide">
                     QR Scanner
                   </h2>
                 </div>
@@ -685,14 +685,14 @@ export default function StaffHomePage() {
 
               <Link
                 href="/scan"
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F47721] hover:underline self-start sm:self-auto"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF5200] hover:underline self-start sm:self-auto"
               >
                 <span>Scanner Page</span>
                 <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
 
-            <div className="relative aspect-square max-w-sm mx-auto w-full overflow-hidden rounded-2xl bg-[#111216] border border-[#EEEEEE] flex items-center justify-center">
+            <div className="relative aspect-square max-w-sm mx-auto w-full overflow-hidden rounded-2xl bg-[#111216] border border-[#e7e5e4] flex items-center justify-center">
               <video
                 ref={videoRef}
                 playsInline
@@ -704,11 +704,11 @@ export default function StaffHomePage() {
                 <>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-4">
                     <div className="relative h-44 w-44 sm:h-48 sm:w-48 rounded-2xl border-2 border-white/40 shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]">
-                      <span className="absolute -top-1 -left-1 w-5 h-5 border-t-4 border-l-4 border-[#F47721] rounded-tl-lg" />
-                      <span className="absolute -top-1 -right-1 w-5 h-5 border-t-4 border-r-4 border-[#F47721] rounded-tr-lg" />
-                      <span className="absolute -bottom-1 -left-1 w-5 h-5 border-b-4 border-l-4 border-[#F47721] rounded-bl-lg" />
-                      <span className="absolute -bottom-1 -right-1 w-5 h-5 border-b-4 border-r-4 border-[#F47721] rounded-br-lg" />
-                      <div className="absolute inset-x-2 h-0.5 bg-gradient-to-r from-transparent via-[#F47721] to-transparent shadow-[0_0_10px_#F47721] animate-scanner-laser" />
+                      <span className="absolute -top-1 -left-1 w-5 h-5 border-t-4 border-l-4 border-[#FF5200] rounded-tl-lg" />
+                      <span className="absolute -top-1 -right-1 w-5 h-5 border-t-4 border-r-4 border-[#FF5200] rounded-tr-lg" />
+                      <span className="absolute -bottom-1 -left-1 w-5 h-5 border-b-4 border-l-4 border-[#FF5200] rounded-bl-lg" />
+                      <span className="absolute -bottom-1 -right-1 w-5 h-5 border-b-4 border-r-4 border-[#FF5200] rounded-br-lg" />
+                      <div className="absolute inset-x-2 h-0.5 bg-gradient-to-r from-transparent via-[#FF5200] to-transparent shadow-[0_0_10px_#FF5200] animate-scanner-laser" />
                     </div>
                     <span className="mt-3 text-[11px] font-semibold text-white/90 bg-black/60 px-3 py-1 rounded-full backdrop-blur-xs">
                       {verifying ? 'Verifying QR pass...' : 'Align customer QR code inside frame'}
@@ -735,7 +735,7 @@ export default function StaffHomePage() {
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/30 transition active:scale-95"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/30 transition active:scale-95"
                     >
                       <span>Scan QR</span>
                     </button>
@@ -774,11 +774,11 @@ export default function StaffHomePage() {
             )}
 
             {scanResult && (
-              <div className="rounded-2xl border border-[#EEEEEE] bg-white p-4 shadow-xs space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEEEEE] pb-3">
+              <div className="rounded-2xl border border-[#e7e5e4] bg-white p-4 shadow-xs space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e7e5e4] pb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-black text-[#F47721]">
+                      <span className="font-mono text-sm font-black text-[#FF5200]">
                         #{scanResult.order_number}
                       </span>
                       <span
@@ -792,16 +792,16 @@ export default function StaffHomePage() {
                         {isScanCompleted ? 'Order Collected' : isScanExpired ? 'Expired' : 'Order Placed'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#666666] mt-0.5">
-                      Customer: <strong className="text-[#252525]">{scanResult.customer.display_name}</strong>
+                    <p className="text-[11px] text-[#57534e] mt-0.5">
+                      Customer: <strong className="text-[#1c1917]">{scanResult.customer.display_name}</strong>
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <span className="font-mono text-sm font-black text-[#252525]">
+                    <span className="font-mono text-sm font-black text-[#1c1917]">
                       ₹{(scanResult.total / 100).toFixed(2)}
                     </span>
-                    <div className="text-[10px] font-bold uppercase text-[#888888]">
+                    <div className="text-[10px] font-bold uppercase text-[#78716c]">
                       {scanResult.payment_method.replace('_', ' ')}
                     </div>
                   </div>
@@ -828,11 +828,11 @@ export default function StaffHomePage() {
                 {!isScanCompleted && !isScanExpired && (
                   <div className="space-y-1.5">
                     {scanResult.items.map((item) => (
-                      <div key={item.id} className="flex items-center justify-between text-xs bg-[#FAFAFA] rounded-lg px-3 py-1.5 border border-[#EEEEEE]">
-                        <span className="font-semibold text-[#252525]">
+                      <div key={item.id} className="flex items-center justify-between text-xs bg-[#fafaf9] rounded-lg px-3 py-1.5 border border-[#e7e5e4]">
+                        <span className="font-semibold text-[#1c1917]">
                           {item.quantity}x {item.item_name}
                         </span>
-                        <span className="font-mono text-[11px] text-[#666666]">
+                        <span className="font-mono text-[11px] text-[#57534e]">
                           ₹{(item.line_total / 100).toFixed(2)}
                         </span>
                       </div>
@@ -862,7 +862,7 @@ export default function StaffHomePage() {
                     <button
                       type="button"
                       onClick={resumeScanning}
-                      className="min-h-[42px] rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:text-[#252525] transition"
+                      className="min-h-[42px] rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:text-[#1c1917] transition"
                     >
                       Scan Next
                     </button>
@@ -872,7 +872,7 @@ export default function StaffHomePage() {
                     <button
                       type="button"
                       onClick={resumeScanning}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#F47721]/30 bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#F47721] transition active:scale-95"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#FF5200]/30 bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#FF5200] transition active:scale-95"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>Scan Next Order</span>
@@ -883,10 +883,10 @@ export default function StaffHomePage() {
             )}
           </div>
 
-          <div className="rounded-2xl bg-white border border-[#EEEEEE] p-6 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EEEEEE] pb-4">
+          <div className="rounded-2xl bg-white border border-[#e7e5e4] p-6 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
               <div>
-                <h2 className="text-sm font-bold text-[#252525] tracking-wide">
+                <h2 className="text-sm font-bold text-[#1c1917] tracking-wide">
                   Today&apos;s Order List
                 </h2>
                 <div className="flex items-center gap-2 mt-1.5 flex-wrap tabular-nums">
@@ -896,7 +896,7 @@ export default function StaffHomePage() {
                   <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
                     Collected: {collectedTodayCount}
                   </span>
-                  <span className="rounded-full bg-[#FAFAFA] border border-[#EEEEEE] px-2.5 py-0.5 text-[11px] font-bold text-[#666666]">
+                  <span className="rounded-full bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-0.5 text-[11px] font-bold text-[#57534e]">
                     Total Today: {orders.length}
                   </span>
                 </div>
@@ -904,7 +904,7 @@ export default function StaffHomePage() {
 
               <Link
                 href="/orders"
-                className="text-[11px] font-bold text-[#F47721] hover:underline flex items-center gap-0.5 self-start sm:self-auto"
+                className="text-[11px] font-bold text-[#FF5200] hover:underline flex items-center gap-0.5 self-start sm:self-auto"
               >
                 <span>View More</span>
                 <ArrowRight className="h-3 w-3" />
@@ -918,15 +918,15 @@ export default function StaffHomePage() {
                 ))}
               </div>
             ) : visibleOrders.length === 0 ? (
-              <div className="p-8 text-center rounded-xl bg-[#FAFAFA] border border-dashed border-[#EEEEEE] space-y-1.5">
-                <ReceiptText className="h-6 w-6 text-[#888888] mx-auto" />
-                <p className="text-xs font-semibold text-[#666666]">No orders placed today yet.</p>
+              <div className="p-8 text-center rounded-xl bg-[#fafaf9] border border-dashed border-[#e7e5e4] space-y-1.5">
+                <ReceiptText className="h-6 w-6 text-[#78716c] mx-auto" />
+                <p className="text-xs font-semibold text-[#57534e]">No orders placed today yet.</p>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="hidden sm:block overflow-x-auto">
-                  <table className="w-full text-left text-xs text-[#252525]">
-                    <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                  <table className="w-full text-left text-xs text-[#1c1917]">
+                    <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                       <tr>
                         <th className="px-4 py-2.5 font-bold">Order #</th>
                         <th className="px-3 py-2.5 font-bold">Customer</th>
@@ -936,7 +936,7 @@ export default function StaffHomePage() {
                         <th className="px-4 py-2.5 font-bold text-right">Stage</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                    <tbody className="divide-y divide-[#e7e5e4] font-medium">
                       {visibleOrders.map((order) => {
                         const stage = getOrderStage(order);
                         const itemSummary =
@@ -944,29 +944,29 @@ export default function StaffHomePage() {
                             ? order.items.map((i) => `${i.quantity}x ${i.item_name}`).join(', ')
                             : 'Order items';
                         return (
-                          <tr key={order.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                            <td className="px-4 py-3 font-mono font-bold text-[#F47721]">
+                          <tr key={order.id} className="hover:bg-[#fff1ea]/30 transition-colors">
+                            <td className="px-4 py-3 font-mono font-bold text-[#FF5200]">
                               #{order.order_number}
                             </td>
                             <td className="px-3 py-3">
-                              <div className="font-bold text-[#252525]">
+                              <div className="font-bold text-[#1c1917]">
                                 {order.customer_name || 'Customer'}
                               </div>
                               {order.customer_account_type === 'staff_t' && (
-                                <span className="text-[9px] font-bold text-[#F47721]">Faculty</span>
+                                <span className="text-[9px] font-bold text-[#FF5200]">Faculty</span>
                               )}
                             </td>
-                            <td className="px-3 py-3 max-w-[200px] truncate text-[11px] text-[#666666]" title={itemSummary}>
+                            <td className="px-3 py-3 max-w-[200px] truncate text-[11px] text-[#57534e]" title={itemSummary}>
                               {itemSummary}
                             </td>
-                            <td className="px-3 py-3 text-[11px] text-[#666666] whitespace-nowrap">
+                            <td className="px-3 py-3 text-[11px] text-[#57534e] whitespace-nowrap">
                               {new Date(order.created_at).toLocaleTimeString('en-IN', {
                                 timeZone: 'Asia/Kolkata',
                                 hour: '2-digit',
                                 minute: '2-digit',
                               })}
                             </td>
-                            <td className="px-3 py-3 font-mono font-black text-sm text-[#252525] tabular-nums">
+                            <td className="px-3 py-3 font-mono font-black text-sm text-[#1c1917] tabular-nums">
                               ₹{(order.total / 100).toFixed(2)}
                             </td>
                             <td className="px-4 py-3 text-right">
@@ -999,20 +999,20 @@ export default function StaffHomePage() {
                     return (
                       <div
                         key={order.id}
-                        className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 text-xs space-y-2"
+                        className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3 text-xs space-y-2"
                       >
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="font-mono font-bold text-[#F47721]">#{order.order_number}</div>
-                            <div className="font-bold text-[#252525] mt-0.5">
+                            <div className="font-mono font-bold text-[#FF5200]">#{order.order_number}</div>
+                            <div className="font-bold text-[#1c1917] mt-0.5">
                               {order.customer_name || 'Customer'}
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="font-mono font-black text-sm text-[#252525]">
+                            <div className="font-mono font-black text-sm text-[#1c1917]">
                               ₹{(order.total / 100).toFixed(2)}
                             </div>
-                            <div className="text-[10px] text-[#888888]">
+                            <div className="text-[10px] text-[#78716c]">
                               {new Date(order.created_at).toLocaleTimeString('en-IN', {
                                 timeZone: 'Asia/Kolkata',
                                 hour: '2-digit',
@@ -1021,9 +1021,9 @@ export default function StaffHomePage() {
                             </div>
                           </div>
                         </div>
-                        <p className="text-[11px] text-[#666666] truncate">{itemSummary}</p>
-                        <div className="flex items-center justify-between pt-1 border-t border-[#EEEEEE]">
-                          <span className="text-[10px] text-[#666666]">Stage:</span>
+                        <p className="text-[11px] text-[#57534e] truncate">{itemSummary}</p>
+                        <div className="flex items-center justify-between pt-1 border-t border-[#e7e5e4]">
+                          <span className="text-[10px] text-[#57534e]">Stage:</span>
                           {stage === 'COLLECTED' ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-green-50 border border-green-200 px-2 py-0.5 text-[10px] font-bold text-[#269B62]">
                               <CheckCircle2 className="h-3 w-3" />
@@ -1046,14 +1046,14 @@ export default function StaffHomePage() {
         </main>
 
         <aside className="xl:col-span-4 space-y-6">
-          <div className="rounded-2xl bg-white border border-[#EEEEEE] p-5 shadow-xs space-y-3">
-            <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
+          <div className="rounded-2xl bg-white border border-[#e7e5e4] p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
               <div className="flex items-center gap-2">
                 <div>
-                  <h3 className="text-xs font-bold text-[#252525] tracking-wide">Inventory</h3>
+                  <h3 className="text-xs font-bold text-[#1c1917] tracking-wide">Inventory</h3>
                 </div>
               </div>
-              <Link href="/inventory" className="text-[11px] font-bold text-[#F47721] hover:underline flex items-center gap-0.5">
+              <Link href="/inventory" className="text-[11px] font-bold text-[#FF5200] hover:underline flex items-center gap-0.5">
                 <span>More</span>
                 <ArrowRight className="h-3 w-3" />
               </Link>
@@ -1068,7 +1068,7 @@ export default function StaffHomePage() {
             ) : visibleInventory.length === 0 ? (
               <div className="p-5 text-center">
                 <CheckCircle2 className="h-6 w-6 text-[#269B62] mx-auto mb-1" />
-                <p className="text-xs text-[#666666]">No inventory items found.</p>
+                <p className="text-xs text-[#57534e]">No inventory items found.</p>
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -1079,14 +1079,14 @@ export default function StaffHomePage() {
                       key={item.id}
                       className={`rounded-xl p-3 border flex items-center justify-between gap-2 text-xs transition ${isLow
                         ? 'bg-amber-50/40 border-amber-200/60'
-                        : 'bg-[#FAFAFA] border-[#EEEEEE]'
+                        : 'bg-[#fafaf9] border-[#e7e5e4]'
                         }`}
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <p className="font-semibold text-[#252525] truncate">{item.name}</p>
+                          <p className="font-semibold text-[#1c1917] truncate">{item.name}</p>
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-[10px] text-[#666666]">
+                        <div className="flex items-center gap-2 mt-0.5 text-[10px] text-[#57534e]">
                           {item.category_name && (
                             <span className="truncate max-w-[100px]">{item.category_name}</span>
                           )}
@@ -1107,13 +1107,13 @@ export default function StaffHomePage() {
                               ? 'bg-red-50 text-[#D94A43] border-red-200'
                               : isLow
                                 ? 'bg-amber-100 text-amber-900 border-amber-300'
-                                : 'bg-white text-[#252525] border-[#EEEEEE]'
+                                : 'bg-[#fafaf9] text-[#1c1917] border-[#e7e5e4]'
                               }`}
                           >
                             {item.stock_quantity} left
                           </span>
                         ) : (
-                          <span className="inline-block rounded-lg bg-white border border-[#EEEEEE] px-2.5 py-1 text-[10px] font-bold text-[#666666]">
+                          <span className="inline-block rounded-lg bg-white border border-[#e7e5e4] px-2.5 py-1 text-[10px] font-bold text-[#57534e]">
                             Unlimited
                           </span>
                         )}
@@ -1129,20 +1129,20 @@ export default function StaffHomePage() {
 
       {invalidPopup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 admin-backdrop-enter">
-          <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl text-center space-y-4 admin-modal-enter">
+          <div className="w-full max-w-sm rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-2xl text-center space-y-4 admin-modal-enter">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-[#D94A43]">
               <XCircle className="h-7 w-7" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-[#252525]">Invalid QR Code</h3>
-              <p className="text-xs text-[#666666] mt-1.5 leading-relaxed">
+              <h3 className="text-lg font-black text-[#1c1917]">Invalid QR Code</h3>
+              <p className="text-xs text-[#57534e] mt-1.5 leading-relaxed">
                 {invalidPopup}
               </p>
             </div>
             <button
               type="button"
               onClick={resumeScanning}
-              className="w-full min-h-[44px] rounded-xl bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
+              className="w-full min-h-[44px] rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
             >
               Scan Again
             </button>

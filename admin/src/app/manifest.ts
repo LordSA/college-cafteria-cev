@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Operations, kitchen display, inventory, and order management dashboard.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#FFFFFF',
-    theme_color: '#F47721',
+    background_color: '#fafaf9',
+    theme_color: '#FF5200',
     icons: [
       {
         src: '/icons/cafe%20ico%201.png',

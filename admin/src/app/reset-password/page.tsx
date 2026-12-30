@@ -59,17 +59,17 @@ export default function AdminResetPasswordPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-white text-[#252525] min-h-screen">
-        <div className="w-full max-w-md space-y-6 bg-white p-8 rounded-3xl border border-[#EEEEEE] shadow-sm">
+      <main className="flex-1 flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-[#fafaf9] text-[#1c1917] min-h-screen">
+        <div className="w-full max-w-md space-y-6 bg-white p-8 rounded-3xl border border-[#e7e5e4] shadow-sm">
           <div className="text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF7F0] border border-[#F47721]/30 text-[#F47721] shadow-xs">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fff1ea] border border-[#FF5200]/30 text-[#FF5200] shadow-xs">
               <Lock className="h-6 w-6" />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-[#F47721] block mt-4">
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#FF5200] block mt-4">
               Cafeteria.cev • Password Update
             </span>
-            <h1 className="mt-1 text-2xl font-black tracking-tight text-[#252525]">Update Admin Password</h1>
-            <p className="mt-1 text-xs text-[#666666]">
+            <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c1917]">Update Admin Password</h1>
+            <p className="mt-1 text-xs text-[#57534e]">
               Set new access credentials for canteen administration
             </p>
           </div>
@@ -90,7 +90,7 @@ export default function AdminResetPasswordPage() {
 
           <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="password">
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="password">
                 New Password (min. 6 characters)
               </label>
               <input
@@ -101,12 +101,12 @@ export default function AdminResetPasswordPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-4 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-4 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="confirmPassword">
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="confirmPassword">
                 Confirm New Password
               </label>
               <input
@@ -117,14 +117,14 @@ export default function AdminResetPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-4 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-4 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading || success}
-              className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-4 py-3 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition active:scale-95"
+              className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
             >
               {loading ? (
                 <>
@@ -137,10 +137,10 @@ export default function AdminResetPasswordPage() {
             </button>
           </form>
 
-          <div className="text-center pt-2 border-t border-[#EEEEEE]">
+          <div className="text-center pt-2 border-t border-[#e7e5e4]">
             <Link
               href="/login"
-              className="text-xs font-bold text-[#666666] hover:text-[#F47721] transition"
+              className="text-xs font-bold text-[#57534e] hover:text-[#FF5200] transition"
             >
               Return to Administrator Login
             </Link>

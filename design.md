@@ -10,11 +10,11 @@
 Cafteria provides a harmonious, appetizing, and ultra-crisp campus dining experience across both the customer mobile ordering app and the staff kitchen management dashboard:
 
 1. **The Customer Experience (`customer/`):** Fast, appetizing, warm, and optimized for one-handed mobile ordering between lectures.
-2. **The Operations & Kitchen Experience (`admin/`):** Clean, high-contrast, expansive pure-white canvas (`#FFFFFF`) with brand warm orange accents (`#F47721`), soft peach card highlights (`#FFF7F0`), and instant touch-first operational controls.
+2. **The Operations & Kitchen Experience (`admin/`):** Matching visual parity on a warm `#fafaf9` canvas with pure-white elevated `rounded-3xl` cards, self-hosted `DM Sans` + `Bricolage Grotesque` + `JetBrains Mono` typography, single solid food-orange accents (`#FF5200`), soft peach active highlights (`#fff1ea`), a floating pill mobile navigation dock, and instant touch-first operational controls.
 
 | Dimension | Customer Application | Admin & Kitchen Operations |
 |---|---|---|
-| **Primary Theme** | Single Swiggy Food Orange (`#FF5200`) & Clean Canvas | Warm Orange (`#F47721`) & Pure White Canvas (`#FFFFFF`) |
+| **Primary Theme** | Single Swiggy Food Orange (`#FF5200`) & Clean Canvas (`#fafaf9`) | Single Swiggy Food Orange (`#FF5200`) & Warm Canvas (`#fafaf9`) |
 | **Primary Goal** | Minimize time to order & reduce queue stress | Maximize order throughput, inventory tracking & dispatch |
 | **Primary Target** | Mobile smartphones (360px–430px) | Tablets, kitchen dispatch displays (KDS), desktop browsers |
 | **Target Contrast** | WCAG AA / AAA | WCAG AAA (>= 7:1) |
@@ -27,7 +27,7 @@ Cafteria provides a harmonious, appetizing, and ultra-crisp campus dining experi
 
 ### 2.1 Typography
 - **Customer Application (`customer/`):** Self-hosted via `next/font/google` (offline-ready for Web, Tauri Android APK, and OTA bundles) using **Bricolage Grotesque** (`--font-display`) for headings/display figures, **DM Sans** (`--font-sans` with `tabular-nums`) for body, buttons, stock counts, and currency (`₹`), and **JetBrains Mono** (`--font-mono`) strictly for pickup tokens (`CAF-...`), payment refs, OTPs, and thermal receipts. (Alternative presets Option 1 **Plus Jakarta Sans** and Option 3 **Manrope** archived in [docs/backups/font_options_backup_2026_12_30.md](docs/backups/font_options_backup_2026_12_30.md)).
-- **Admin Application (`admin/`):** High-contrast `Inter` / system sans-serif typography paired with monospace numerals (`tabular-nums font-mono`) for dense dashboards and ledger tables.
+- **Admin Application (`admin/`):** Self-hosted via `next/font/google` using **Bricolage Grotesque** (`--font-display`), **DM Sans** (`--font-sans`), and **JetBrains Mono** (`--font-mono`) with `tabular-nums` alignment and slightly enlarged `16.5px` screen root scale (leaving thermal print CSS untouched).
 
 ### 2.2 Iconography
 Exclusively powered by `lucide-react` across both applications:
@@ -83,10 +83,10 @@ For full color scales, component anatomy, layout grids, and interactive states:
   - Order token cards
 
 - **Admin & KDS Design System Specification:** [docs/design_admin.md](docs/design_admin.md)
-  - Pure-White Canvas (`#FFFFFF`) & Soft Light Surface (`#F8F9FA`) with Warm Culinary Orange (`#F47721`) accents and Soft Peach (`#FFF7F0`) cards
+  - Warm Canvas (`#fafaf9`) & Elevated White `rounded-3xl` Cards (`#FFFFFF`) with Single Swiggy Food Orange (`#FF5200` / hover `#E04800`) accents and Soft Peach (`#fff1ea`) active highlights
   - Dual-Mode Responsive Navigation (`AdminSidebar.tsx`) & Skeleton Transitions (`AdminPageSkeleton.tsx`):
-    - Desktop (`md:` and above): Compact scrollable left-side vertical rail (`hidden md:flex md:w-20`) with role-gated navigation icons, smooth active `#F47721` orange highlight, and bottom Sign Out (hidden for `staff`, whose Sign Out lives in the `/staff` header; `printer` scoped to `Printer` & `Printer Settings`).
-    - Mobile (`< md`): Frosted-glass docked bottom navigation strip (`bg-white/90 backdrop-blur-xl`) with icon + label, safe area spacing, and smooth horizontal scrolling (`.no-scrollbar`).
+    - Desktop (`md:` and above): Compact scrollable left-side vertical rail (`hidden md:flex md:w-20`) with role-gated navigation icons, smooth active `#FF5200` rounded-2xl highlight, and bottom Sign Out (hidden for `staff`, whose Sign Out lives in the `/staff` header; `printer` scoped to `Printer` & `Printer Settings`).
+    - Mobile (`< md`): Floating pill glass dock (`fixed bottom-3 left-3 right-3 rounded-full bg-white/95 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.12)]`) with `#fff1ea` active pill highlight, `pb-28` scroll clearance, and smooth horizontal scrolling (`.no-scrollbar`).
     - Internal routes preserve the sidebar shell with structured `.admin-skeleton` placeholders and GPU-composited `.admin-page-enter` / `.admin-modal-enter` micro-animations instead of full-screen blocking splash transitions.
   - Inventory clickable full-bleed photo cards (`image_url` background with dark scrim) showing read-only **Mode: Stock** / **Mode: Unlimited** tags, enlarged full-width `h-12 sm:h-14` Stock Quantity adjusters, and slidable **Item Availability** (`Available`/`Not Available`) switches (while **Unlimited**/**Stock** mode switching lives on Menu Management cards, rows, and item modals)
   - GPay-style continuous optical camera QR scanner (`/scan`, `/staff`) with modal invalid QR popup and `Order Completed` / `Expired` states

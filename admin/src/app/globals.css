@@ -1,21 +1,25 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --color-primary: #F47721;
-  --color-primary-light: #FFF7F0;
-  --color-primary-hover: #E06310;
-  --color-dark-text: #252525;
-  --color-secondary-text: #666666;
-  --color-border: #EEEEEE;
+  --color-primary: #FF5200;
+  --color-primary-light: #fff1ea;
+  --color-primary-hover: #E04800;
+  --color-dark-text: #1c1917;
+  --color-secondary-text: #57534e;
+  --color-border: #e7e5e4;
   --color-success: #269B62;
   --color-error: #D94A43;
   --color-warning: #F59E0B;
-  --background: #FFFFFF;
-  --foreground: #252525;
+  --background: #fafaf9;
+  --foreground: #1c1917;
+}
+
+@media screen {
+  html {
+    font-size: 16.5px;
+  }
 }
 
 html {
@@ -26,8 +30,18 @@ html {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -103,17 +117,21 @@ body {
 .btn-glazed-orange {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, #F68536 0%, #F47721 52%, #E46610 100%);
+  background-color: #FF5200;
   color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: 0 4px 14px rgba(244, 119, 33, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.42);
-  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(255, 82, 0, 0.24);
+  border-radius: 9999px;
   min-height: 44px;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.btn-glazed-orange:hover {
+  background-color: #E04800;
 }
 
 .focus-ring:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #F47721;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #FF5200;
 }
 
 @keyframes scanner-laser {

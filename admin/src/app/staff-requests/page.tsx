@@ -350,17 +350,17 @@ export default function TeacherManagementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-8 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e7e5e4] pb-6">
               <div>
-                <h1 className="mt-1 text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
+                <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c1917] sm:text-3xl">
                   Teachers Management
                 </h1>
-                <p className="mt-1 text-xs text-[#666666]">
+                <p className="mt-1 text-xs text-[#57534e]">
                   Directly register faculty teachers or assign existing accounts to teacher post-pay status
                 </p>
               </div>
@@ -369,23 +369,23 @@ export default function TeacherManagementPage() {
                 <button
                   onClick={loadData}
                   disabled={loading}
-                  className="col-span-2 sm:col-auto inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
+                  className="col-span-2 sm:col-auto inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition shadow-xs"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${loading ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${loading ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
                 </button>
 
                 <button
                   onClick={() => setShowAssignModal(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-xs"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-xs"
                 >
-                  <UserPlus className="h-3.5 w-3.5 text-[#F47721]" />
+                  <UserPlus className="h-3.5 w-3.5 text-[#FF5200]" />
                   <span>Assign User</span>
                 </button>
 
                 <button
                   onClick={() => setShowCreateModal(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Teacher</span>
@@ -393,14 +393,14 @@ export default function TeacherManagementPage() {
               </div>
             </div>
 
-            <div className="flex border-b border-[#EEEEEE] gap-6">
+            <div className="flex border-b border-[#e7e5e4] gap-6">
               <button
                 type="button"
                 onClick={() => setActiveTab('directory')}
                 className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${
                   activeTab === 'directory'
-                    ? 'border-[#F47721] text-[#F47721]'
-                    : 'border-transparent text-[#666666] hover:text-[#252525]'
+                    ? 'border-[#FF5200] text-[#FF5200]'
+                    : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
                 }`}
               >
                 <Users className="h-4 w-4" />
@@ -411,8 +411,8 @@ export default function TeacherManagementPage() {
                 onClick={() => setActiveTab('expenses')}
                 className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${
                   activeTab === 'expenses'
-                    ? 'border-[#F47721] text-[#F47721]'
-                    : 'border-transparent text-[#666666] hover:text-[#252525]'
+                    ? 'border-[#FF5200] text-[#FF5200]'
+                    : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
                 }`}
               >
                 <Receipt className="h-4 w-4" />
@@ -435,8 +435,8 @@ export default function TeacherManagementPage() {
             )}
 
             {loading ? (
-              <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
-                <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+              <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#57534e]">
+                <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                 <p className="text-xs font-semibold">Loading teachers data...</p>
               </div>
             ) : activeTab === 'expenses' ? (
@@ -461,10 +461,10 @@ export default function TeacherManagementPage() {
                 </div>
 
                 {expenseLogs.length === 0 ? (
-                  <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center space-y-2">
-                    <Receipt className="mx-auto h-8 w-8 text-[#888888]" />
-                    <h3 className="text-sm font-bold text-[#252525]">No Teacher Pay Later Logs</h3>
-                    <p className="text-xs text-[#666666]">
+                  <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center space-y-2">
+                    <Receipt className="mx-auto h-8 w-8 text-[#78716c]" />
+                    <h3 className="text-sm font-bold text-[#1c1917]">No Teacher Pay Later Logs</h3>
+                    <p className="text-xs text-[#57534e]">
                       Orders placed using Faculty Pay Later will appear here. Click any entry to open the full teacher ledger.
                     </p>
                   </div>
@@ -476,15 +476,15 @@ export default function TeacherManagementPage() {
                           key={log.id}
                           type="button"
                           onClick={() => router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
-                          className="w-full text-left rounded-2xl border border-[#EEEEEE] bg-white p-4 shadow-xs hover:border-[#F47721]/40 transition space-y-2"
+                          className="w-full text-left rounded-2xl border border-[#e7e5e4] bg-white p-4 shadow-xs hover:border-[#FF5200]/40 transition space-y-2"
                         >
                           <div className="flex items-center justify-between">
                             <div>
-                              <div className="font-bold text-xs text-[#252525]">{log.teacher_name}</div>
-                              <div className="font-mono text-[10px] text-[#888888]">#{log.order_number}</div>
+                              <div className="font-bold text-xs text-[#1c1917]">{log.teacher_name}</div>
+                              <div className="font-mono text-[10px] text-[#78716c]">#{log.order_number}</div>
                             </div>
                             <div className="text-right">
-                              <div className="font-mono text-sm font-black text-[#252525]">
+                              <div className="font-mono text-sm font-black text-[#1c1917]">
                                 ₹{(log.amount_paise / 100).toFixed(2)}
                               </div>
                               <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${log.is_settled ? 'bg-emerald-50 text-[#269B62]' : 'bg-amber-50 text-amber-800'}`}>
@@ -492,9 +492,9 @@ export default function TeacherManagementPage() {
                               </span>
                             </div>
                           </div>
-                          <div className="flex items-center justify-between pt-2 border-t border-[#EEEEEE] text-[10px] text-[#666666]">
+                          <div className="flex items-center justify-between pt-2 border-t border-[#e7e5e4] text-[10px] text-[#57534e]">
                             <span>{new Date(log.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                            <span className="inline-flex items-center gap-1 font-bold text-[#F47721]">
+                            <span className="inline-flex items-center gap-1 font-bold text-[#FF5200]">
                               <span>Full Logs</span>
                               <ArrowRight className="h-3 w-3" />
                             </span>
@@ -503,10 +503,10 @@ export default function TeacherManagementPage() {
                       ))}
                     </div>
 
-                    <div className="hidden md:block overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                    <div className="hidden md:block overflow-hidden rounded-2xl border border-[#e7e5e4] bg-white shadow-xs">
                       <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs text-[#252525]">
-                          <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                        <table className="w-full text-left text-xs text-[#1c1917]">
+                          <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                             <tr>
                               <th className="px-6 py-3.5 font-bold">Teacher</th>
                               <th className="px-4 py-3.5 font-bold">Order #</th>
@@ -516,29 +516,29 @@ export default function TeacherManagementPage() {
                               <th className="px-6 py-3.5 font-bold text-right">Details</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                          <tbody className="divide-y divide-[#e7e5e4] font-medium">
                             {expenseLogs.map((log) => (
                               <tr
                                 key={log.id}
                                 onClick={() => router.push(`/staff-requests/teacher/?id=${log.customer_id}`)}
-                                className="hover:bg-[#FFF7F0]/50 cursor-pointer transition-colors"
+                                className="hover:bg-[#fff1ea]/50 cursor-pointer transition-colors"
                               >
                                 <td className="px-6 py-4">
-                                  <div className="font-bold text-[#252525]">{log.teacher_name}</div>
+                                  <div className="font-bold text-[#1c1917]">{log.teacher_name}</div>
                                   {log.teacher_email && (
-                                    <div className="text-[10px] text-[#888888]">{log.teacher_email}</div>
+                                    <div className="text-[10px] text-[#78716c]">{log.teacher_email}</div>
                                   )}
                                 </td>
-                                <td className="px-4 py-4 font-mono font-bold text-[#252525]">
+                                <td className="px-4 py-4 font-mono font-bold text-[#1c1917]">
                                   #{log.order_number}
                                 </td>
-                                <td className="px-4 py-4 text-[11px] text-[#666666]">
+                                <td className="px-4 py-4 text-[11px] text-[#57534e]">
                                   {new Date(log.created_at).toLocaleString('en-IN', {
                                     dateStyle: 'medium',
                                     timeStyle: 'short',
                                   })}
                                 </td>
-                                <td className="px-4 py-4 font-mono text-sm font-black text-[#252525] tabular-nums">
+                                <td className="px-4 py-4 font-mono text-sm font-black text-[#1c1917] tabular-nums">
                                   ₹{(log.amount_paise / 100).toFixed(2)}
                                 </td>
                                 <td className="px-4 py-4">
@@ -554,7 +554,7 @@ export default function TeacherManagementPage() {
                                   )}
                                 </td>
                                 <td className="px-6 py-4 text-right">
-                                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F47721]">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#FF5200]">
                                     <span>View Ledger</span>
                                     <ArrowRight className="h-3.5 w-3.5" />
                                   </span>
@@ -569,10 +569,10 @@ export default function TeacherManagementPage() {
                 )}
               </div>
             ) : teachers.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
-                <Users className="mx-auto h-8 w-8 text-[#888888]" />
-                <h3 className="mt-3 text-sm font-bold text-[#252525]">No Teachers Registered</h3>
-                <p className="mt-1 text-xs text-[#666666]">
+              <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center">
+                <Users className="mx-auto h-8 w-8 text-[#78716c]" />
+                <h3 className="mt-3 text-sm font-bold text-[#1c1917]">No Teachers Registered</h3>
+                <p className="mt-1 text-xs text-[#57534e]">
                   Click &quot;Add Teacher&quot; to register a faculty member with email and password or promote an existing account.
                 </p>
               </div>
@@ -582,11 +582,11 @@ export default function TeacherManagementPage() {
                   {teachers.map((teacher) => (
                     <div
                       key={teacher.id}
-                      className="flex flex-col justify-between rounded-2xl border border-[#EEEEEE] bg-white p-3.5 shadow-xs hover:border-[#F47721]/30 transition"
+                      className="flex flex-col justify-between rounded-2xl border border-[#e7e5e4] bg-white p-3.5 shadow-xs hover:border-[#FF5200]/30 transition"
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <div className="h-8 w-8 rounded-full bg-[#FFF7F0] border border-[#F47721]/20 flex items-center justify-center text-[#F47721] font-black text-xs flex-shrink-0">
+                          <div className="h-8 w-8 rounded-full bg-[#fff1ea] border border-[#FF5200]/20 flex items-center justify-center text-[#FF5200] font-black text-xs flex-shrink-0">
                             {((teacher.display_name || teacher.email || 'T')[0] || 'T').toUpperCase()}
                           </div>
                           <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[9px] font-bold text-blue-700">
@@ -596,23 +596,23 @@ export default function TeacherManagementPage() {
                         </div>
 
                         <div>
-                          <h4 className="font-bold text-xs text-[#252525] line-clamp-1">
+                          <h4 className="font-bold text-xs text-[#1c1917] line-clamp-1">
                             {teacher.display_name || 'Faculty Member'}
                           </h4>
-                          <div className="flex items-center gap-1 text-[10px] text-[#666666] line-clamp-1 mt-0.5">
-                            <Mail className="h-2.5 w-2.5 text-[#888888] flex-shrink-0" />
+                          <div className="flex items-center gap-1 text-[10px] text-[#57534e] line-clamp-1 mt-0.5">
+                            <Mail className="h-2.5 w-2.5 text-[#78716c] flex-shrink-0" />
                             <span className="truncate">{teacher.email || 'No email'}</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-1.5 pt-3 mt-2 border-t border-[#EEEEEE]">
+                      <div className="grid grid-cols-2 gap-1.5 pt-3 mt-2 border-t border-[#e7e5e4]">
                         <button
                           type="button"
                           onClick={() => handleOpenEditModal(teacher)}
-                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] py-1.5 px-2 text-[11px] font-bold text-[#252525] hover:text-[#F47721] transition shadow-2xs"
+                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] py-1.5 px-2 text-[11px] font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-2xs"
                         >
-                          <Pencil className="h-3 w-3 text-[#F47721]" />
+                          <Pencil className="h-3 w-3 text-[#FF5200]" />
                           <span>Edit</span>
                         </button>
                         <button
@@ -629,10 +629,10 @@ export default function TeacherManagementPage() {
                   ))}
                 </div>
 
-                <div className="hidden md:block overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                <div className="hidden md:block overflow-hidden rounded-2xl border border-[#e7e5e4] bg-white shadow-xs">
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-[#252525]">
-                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                    <table className="w-full text-left text-xs text-[#1c1917]">
+                      <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                         <tr>
                           <th className="px-6 py-3.5 font-bold">Faculty Name</th>
                           <th className="px-6 py-3.5 font-bold">Email</th>
@@ -640,22 +640,22 @@ export default function TeacherManagementPage() {
                           <th className="px-6 py-3.5 font-bold text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                      <tbody className="divide-y divide-[#e7e5e4] font-medium">
                         {teachers.map((teacher) => (
-                          <tr key={teacher.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                          <tr key={teacher.id} className="hover:bg-[#fff1ea]/30 transition-colors">
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-2.5">
-                                <div className="h-8 w-8 rounded-full bg-[#FFF7F0] border border-[#F47721]/20 flex items-center justify-center text-[#F47721] font-bold text-xs">
+                                <div className="h-8 w-8 rounded-full bg-[#fff1ea] border border-[#FF5200]/20 flex items-center justify-center text-[#FF5200] font-bold text-xs">
                                   {((teacher.display_name || teacher.email || 'T')[0] || 'T').toUpperCase()}
                                 </div>
-                                <span className="font-bold text-[#252525]">
+                                <span className="font-bold text-[#1c1917]">
                                   {teacher.display_name || 'Faculty Member'}
                                 </span>
                               </div>
                             </td>
-                            <td className="px-6 py-4 text-[#666666]">
+                            <td className="px-6 py-4 text-[#57534e]">
                               <div className="flex items-center gap-1.5">
-                                <Mail className="h-3.5 w-3.5 text-[#888888]" />
+                                <Mail className="h-3.5 w-3.5 text-[#78716c]" />
                                 <span>{teacher.email || 'No email on record'}</span>
                               </div>
                             </td>
@@ -671,9 +671,9 @@ export default function TeacherManagementPage() {
                                   type="button"
                                   onClick={() => handleOpenEditModal(teacher)}
                                   title="Edit faculty teacher details"
-                                  className="inline-flex items-center gap-1 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-2xs"
+                                  className="inline-flex items-center gap-1 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-2xs"
                                 >
-                                  <Pencil className="h-3.5 w-3.5 text-[#F47721]" />
+                                  <Pencil className="h-3.5 w-3.5 text-[#FF5200]" />
                                   <span>Edit</span>
                                 </button>
                                 <button
@@ -698,16 +698,16 @@ export default function TeacherManagementPage() {
 
             {showCreateModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Plus className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <Plus className="h-4 w-4 text-[#FF5200]" />
                       <span>Register New Teacher</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setShowCreateModal(false)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -715,7 +715,7 @@ export default function TeacherManagementPage() {
 
                   <form onSubmit={handleCreateTeacher} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="newName">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="newName">
                         Faculty Full Name
                       </label>
                       <input
@@ -724,12 +724,12 @@ export default function TeacherManagementPage() {
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
                         placeholder="Dr. Rajesh Kumar"
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="newEmail">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="newEmail">
                         Email Address <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -739,12 +739,12 @@ export default function TeacherManagementPage() {
                         value={newEmail}
                         onChange={(e) => setNewEmail(e.target.value)}
                         placeholder="teacher@cev.ac.in"
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="newPassword">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="newPassword">
                         Initial Password <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -755,22 +755,22 @@ export default function TeacherManagementPage() {
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="Minimum 6 characters"
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
-                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setShowCreateModal(false)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={creating}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
                       >
                         {creating ? (
                           <>
@@ -792,16 +792,16 @@ export default function TeacherManagementPage() {
 
             {showAssignModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <UserPlus className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <UserPlus className="h-4 w-4 text-[#FF5200]" />
                       <span>Assign Existing Account to Teacher</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setShowAssignModal(false)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -809,18 +809,18 @@ export default function TeacherManagementPage() {
 
                   <form onSubmit={handleAssignCandidate} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="candidateSelect">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="candidateSelect">
                         Select Existing User
                       </label>
                       {candidates.length === 0 ? (
-                        <p className="text-xs text-[#666666] py-2">No student accounts available to promote.</p>
+                        <p className="text-xs text-[#57534e] py-2">No student accounts available to promote.</p>
                       ) : (
                         <select
                           id="candidateSelect"
                           required
                           value={selectedCandidateId}
                           onChange={(e) => setSelectedCandidateId(e.target.value)}
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                         >
                           {candidates.map((c) => (
                             <option key={c.id} value={c.id}>
@@ -831,18 +831,18 @@ export default function TeacherManagementPage() {
                       )}
                     </div>
 
-                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setShowAssignModal(false)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={assigning || candidates.length === 0}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
                       >
                         {assigning ? (
                           <>
@@ -864,16 +864,16 @@ export default function TeacherManagementPage() {
 
             {editingTeacher && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Pencil className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <Pencil className="h-4 w-4 text-[#FF5200]" />
                       <span>Edit Teacher Details</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setEditingTeacher(null)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -881,7 +881,7 @@ export default function TeacherManagementPage() {
 
                   <form onSubmit={handleSaveEditTeacher} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editTeacherName">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editTeacherName">
                         Faculty Full Name
                       </label>
                       <input
@@ -890,12 +890,12 @@ export default function TeacherManagementPage() {
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
                         placeholder="Dr. Rajesh Kumar"
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editTeacherEmail">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editTeacherEmail">
                         Email Address
                       </label>
                       <input
@@ -905,12 +905,12 @@ export default function TeacherManagementPage() {
                         value={editEmail}
                         onChange={(e) => setEditEmail(e.target.value)}
                         placeholder="teacher@cev.ac.in"
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editTeacherPassword">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editTeacherPassword">
                         New Password (Optional)
                       </label>
                       <input
@@ -920,23 +920,23 @@ export default function TeacherManagementPage() {
                         onChange={(e) => setEditPassword(e.target.value)}
                         placeholder="Leave blank to keep current password"
                         minLength={6}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
-                      <p className="mt-1 text-[11px] text-[#888888]">Minimum 6 characters if updating</p>
+                      <p className="mt-1 text-[11px] text-[#78716c]">Minimum 6 characters if updating</p>
                     </div>
 
-                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setEditingTeacher(null)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={savingEdit}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
                       >
                         {savingEdit ? (
                           <>

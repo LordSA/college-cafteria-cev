@@ -41,15 +41,15 @@ export function ApiHealthBadge() {
   }, []);
 
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs text-[#252525] shadow-xs backdrop-blur-sm">
-      <span className="flex items-center gap-1.5 font-semibold text-[#666666]">
-        <Activity className="h-3.5 w-3.5 text-[#F47721]" />
+    <div className="inline-flex items-center gap-2 rounded-full border border-[#e7e5e4] bg-white px-3 py-1.5 text-xs text-[#1c1917] shadow-xs backdrop-blur-sm">
+      <span className="flex items-center gap-1.5 font-semibold text-[#57534e]">
+        <Activity className="h-3.5 w-3.5 text-[#FF5200]" />
         API:
       </span>
 
       {loading ? (
-        <span className="flex items-center gap-1 text-[#666666]">
-          <RefreshCw className="h-3 w-3 animate-spin text-[#666666]" />
+        <span className="flex items-center gap-1 text-[#57534e]">
+          <RefreshCw className="h-3 w-3 animate-spin text-[#57534e]" />
           Checking...
         </span>
       ) : error ? (

@@ -593,7 +593,7 @@ export default function PrinterKioskPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
+    <div className="min-h-screen bg-[#F8F9FA] text-[#1c1917] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
       <style>{`
         @page {
           size: 80mm auto;
@@ -643,17 +643,17 @@ export default function PrinterKioskPage() {
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0 print:hidden">
         <main className="flex-1 pt-6 pb-20 md:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#EEEEEE] gap-4 print:hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#e7e5e4] gap-4 print:hidden">
             <div className="flex items-center gap-3">
               <div>
-                <h1 className="text-xl sm:text-2xl font-black text-[#252525] tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-black text-[#1c1917] tracking-tight">
                   Printer Dashboard
                 </h1>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <label className="text-[11px] font-bold text-[#666666]" htmlFor="activePrinterSelect">
+              <label className="text-[11px] font-bold text-[#57534e]" htmlFor="activePrinterSelect">
                 Printer:
               </label>
               <select
@@ -671,7 +671,7 @@ export default function PrinterKioskPage() {
                   setSettings(next);
                   savePrinterSettings(next);
                 }}
-                className="rounded-xl border border-[#EEEEEE] bg-white px-3 py-1.5 text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none max-w-[240px]"
+                className="rounded-xl border border-[#e7e5e4] bg-white px-3 py-1.5 text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none max-w-[240px]"
               >
                 <option value="default-system">System Print Driver (80mm Default)</option>
                 {pairedPrinters.map((p) => (
@@ -685,17 +685,17 @@ export default function PrinterKioskPage() {
 
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 print:mt-0 print:block">
             <div className="lg:col-span-7 space-y-6 print:hidden">
-              <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EEEEEE]">
+              <div className="rounded-3xl bg-white border border-[#e7e5e4] p-6 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#e7e5e4]">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-bold text-[#252525]">
+                    <h2 className="text-sm font-bold text-[#1c1917]">
                       Manual Printer
                     </h2>
                     <span
                       className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                         serialScannerStatus === 'connected'
                           ? 'bg-green-50 border-green-200 text-[#269B62]'
-                          : 'bg-stone-100 border-[#EEEEEE] text-[#666666]'
+                          : 'bg-stone-100 border-[#e7e5e4] text-[#57534e]'
                       }`}
                     >
                       {serialScannerStatus === 'connected'
@@ -719,7 +719,7 @@ export default function PrinterKioskPage() {
                       <button
                         type="button"
                         onClick={handlePairComScanner}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-3 py-1 text-[11px] font-bold text-white shadow-xs transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-3 py-1 text-[11px] font-bold text-white shadow-xs transition"
                       >
                         <QrCode className="h-3 w-3" />
                         <span>Connect QR Scanner</span>
@@ -736,7 +736,7 @@ export default function PrinterKioskPage() {
 
                 <form onSubmit={handleScanSubmit} className="mt-6 space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#666666] mb-2 uppercase tracking-wider text-[10px]">
+                    <label className="block text-xs font-bold text-[#57534e] mb-2 uppercase tracking-wider text-[10px]">
                       Order ID
                     </label>
                     <input
@@ -746,14 +746,14 @@ export default function PrinterKioskPage() {
                       onChange={(e) => setScanToken(e.target.value)}
                       placeholder="Type the order id"
                       disabled={processing}
-                      className="w-full text-base sm:text-lg font-mono px-4 py-3.5 rounded-full bg-[#FAFAFA] border-2 border-[#EEEEEE] focus:border-[#F47721] focus:bg-white focus:outline-none transition-all shadow-inner"
+                      className="w-full text-base sm:text-lg font-mono px-4 py-3.5 rounded-full bg-[#fafaf9] border-2 border-[#e7e5e4] focus:border-[#FF5200] focus:bg-white focus:outline-none transition-all shadow-inner"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={processing || !scanToken.trim()}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-full bg-[#F47721] hover:bg-[#E06310] text-white font-bold text-sm shadow-md shadow-[#F47721]/20 transition-all active:scale-[0.99] disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] text-white font-bold text-sm shadow-md shadow-[#FF5200]/20 transition-all active:scale-[0.99] disabled:opacity-50"
                   >
                     {processing ? (
                       <>
@@ -784,30 +784,30 @@ export default function PrinterKioskPage() {
                 )}
               </div>
 
-              <div className="rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-xs">
-                <h2 className="text-sm font-bold text-[#252525] pb-4 border-b border-[#EEEEEE] flex items-center justify-between">
+              <div className="rounded-3xl bg-white border border-[#e7e5e4] p-6 shadow-xs">
+                <h2 className="text-sm font-bold text-[#1c1917] pb-4 border-b border-[#e7e5e4] flex items-center justify-between">
                   <span>Recent Prints</span>
-                  <span className="text-xs font-normal text-[#888888]">{recentBills.length} printed today</span>
+                  <span className="text-xs font-normal text-[#78716c]">{recentBills.length} printed today</span>
                 </h2>
 
-                <div className="mt-4 divide-y divide-[#EEEEEE] max-h-64 overflow-y-auto no-scrollbar">
+                <div className="mt-4 divide-y divide-[#e7e5e4] max-h-64 overflow-y-auto no-scrollbar">
                   {recentBills.length === 0 ? (
-                    <div className="py-8 text-center text-xs text-[#888888]">
+                    <div className="py-8 text-center text-xs text-[#78716c]">
                       No orders scanned or bills printed in this session yet.
                     </div>
                   ) : (
                     recentBills.map((bill) => (
                       <div key={bill.id + bill.timestamp} className="py-3 flex items-center justify-between text-xs">
                         <div>
-                          <span className="font-bold text-[#252525]">#{bill.order_number}</span>
-                          <span className="ml-2 text-[#888888]">{bill.customer_name}</span>
-                          <div className="text-[10px] text-[#888888] mt-0.5">
+                          <span className="font-bold text-[#1c1917]">#{bill.order_number}</span>
+                          <span className="ml-2 text-[#78716c]">{bill.customer_name}</span>
+                          <div className="text-[10px] text-[#78716c] mt-0.5">
                             {bill.items_count} items • {bill.timestamp}
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="font-mono font-bold text-[#252525]">₹{(bill.total / 100).toFixed(2)}</span>
-                          <span className={`block text-[10px] font-semibold ${bill.payment_status === 'paid' ? 'text-[#269B62]' : 'text-[#F47721]'}`}>
+                          <span className="font-mono font-bold text-[#1c1917]">₹{(bill.total / 100).toFixed(2)}</span>
+                          <span className={`block text-[10px] font-semibold ${bill.payment_status === 'paid' ? 'text-[#269B62]' : 'text-[#FF5200]'}`}>
                             {bill.payment_status === 'paid' ? 'COLLECTED' : 'COLLECTED • PAY LATER'}
                           </span>
                         </div>
@@ -819,9 +819,9 @@ export default function PrinterKioskPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="sticky top-20 rounded-3xl bg-white border border-[#EEEEEE] p-6 shadow-sm">
-                <div className="flex items-center justify-between pb-4 border-b border-[#EEEEEE]">
-                  <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2">
+              <div className="sticky top-20 rounded-3xl bg-white border border-[#e7e5e4] p-6 shadow-sm">
+                <div className="flex items-center justify-between pb-4 border-b border-[#e7e5e4]">
+                  <h2 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
                     <span>Bill Preview ({settings.paperWidthMm}mm)</span>
                   </h2>
                   {activeReceipt && (
@@ -903,7 +903,7 @@ export default function PrinterKioskPage() {
                 ) : (
                   <div className="mt-8 py-16 text-center space-y-3">
                     <Receipt className="h-10 w-10 text-[#CCCCCC] mx-auto" />
-                    <p className="text-xs text-[#888888]">
+                    <p className="text-xs text-[#78716c]">
                       Scan a customer QR code to view and print the 80mm thermal receipt.
                     </p>
                   </div>

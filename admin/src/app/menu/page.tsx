@@ -703,18 +703,18 @@ export default function AdminMenuPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-8 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e7e5e4] pb-6">
               <div className="flex items-center gap-3">
                 <div>
-                  <h1 className="mt-1 text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
+                  <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c1917] sm:text-3xl">
                     Menu Management
                   </h1>
-                  <p className="mt-1 text-xs text-[#666666]">
+                  <p className="mt-1 text-xs text-[#57534e]">
                     Daily cafeteria food catalog uploads
                   </p>
                 </div>
@@ -724,15 +724,15 @@ export default function AdminMenuPage() {
                 <button
                   onClick={loadData}
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition shadow-xs"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${loading ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${loading ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
                 </button>
 
                 <button
                   onClick={() => setShowAddForm(!showAddForm)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition"
                 >
                   {showAddForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                   <span>{showAddForm ? 'Close Form' : activeTab === 'dishes' ? 'New Item' : 'New Category'}</span>
@@ -740,7 +740,7 @@ export default function AdminMenuPage() {
               </div>
             </div>
 
-            <div className="flex border-b border-[#EEEEEE] gap-8">
+            <div className="flex border-b border-[#e7e5e4] gap-8">
               <button
                 type="button"
                 onClick={() => {
@@ -748,8 +748,8 @@ export default function AdminMenuPage() {
                   setShowAddForm(false);
                 }}
                 className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${activeTab === 'dishes'
-                    ? 'border-[#F47721] text-[#F47721]'
-                    : 'border-transparent text-[#666666] hover:text-[#252525]'
+                    ? 'border-[#FF5200] text-[#FF5200]'
+                    : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
                   }`}
               >
                 <Utensils className="h-4 w-4" />
@@ -762,8 +762,8 @@ export default function AdminMenuPage() {
                   setShowAddForm(false);
                 }}
                 className={`pb-3 text-xs font-bold transition flex items-center gap-2 border-b-2 -mb-px ${activeTab === 'categories'
-                    ? 'border-[#F47721] text-[#F47721]'
-                    : 'border-transparent text-[#666666] hover:text-[#252525]'
+                    ? 'border-[#FF5200] text-[#FF5200]'
+                    : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
                   }`}
               >
                 <Layers className="h-4 w-4" />
@@ -773,7 +773,7 @@ export default function AdminMenuPage() {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-md">
-                <Search className="h-4 w-4 text-[#888888] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="h-4 w-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -783,23 +783,23 @@ export default function AdminMenuPage() {
                       ? 'Search menu dishes by name, category, or description...'
                       : 'Search categories by name or description...'
                   }
-                  className="w-full rounded-xl border border-[#EEEEEE] bg-white pl-10 pr-9 py-2.5 text-xs font-medium text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/15 transition"
+                  className="w-full rounded-xl border border-[#e7e5e4] bg-white pl-10 pr-9 py-2.5 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/15 transition"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#888888] hover:text-[#252525] hover:bg-gray-100 transition"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#78716c] hover:text-[#1c1917] hover:bg-gray-100 transition"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
               {normalizedSearch && (
-                <span className="text-[11px] font-semibold text-[#666666]">
+                <span className="text-[11px] font-semibold text-[#57534e]">
                   Showing{' '}
-                  <span className="font-bold text-[#F47721]">
+                  <span className="font-bold text-[#FF5200]">
                     {activeTab === 'dishes' ? filteredMenuItems.length : filteredCategories.length}
                   </span>{' '}
                   matching {activeTab === 'dishes' ? 'dishes' : 'categories'}
@@ -822,18 +822,18 @@ export default function AdminMenuPage() {
             )}
 
             {showAddForm && (
-              <div className="rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-sm">
+              <div className="rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-sm">
                 {activeTab === 'dishes' ? (
                   <>
-                    <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2 mb-4">
-                      <Utensils className="h-4 w-4 text-[#F47721]" />
+                    <h2 className="text-sm font-bold text-[#1c1917] flex items-center gap-2 mb-4">
+                      <Utensils className="h-4 w-4 text-[#FF5200]" />
                       <span>Add Menu Item</span>
                     </h2>
 
                     <form onSubmit={handleCreateItem} className="grid gap-6 md:grid-cols-2">
                       <div className="space-y-4">
                         <div>
-                          <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="itemCategory">
+                          <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="itemCategory">
                             Category
                           </label>
                           <select
@@ -841,7 +841,7 @@ export default function AdminMenuPage() {
                             required
                             value={categoryId}
                             onChange={(e) => setCategoryId(e.target.value)}
-                            className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                            className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                           >
                             {categories.map((c) => (
                               <option key={c.id} value={c.id}>
@@ -852,7 +852,7 @@ export default function AdminMenuPage() {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="itemName">
+                          <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="itemName">
                             Item Name
                           </label>
                           <input
@@ -862,12 +862,12 @@ export default function AdminMenuPage() {
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="e.g. Masala Dosa, Paneer Roll, Cold Coffee"
-                            className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                            className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="itemPrice">
+                          <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="itemPrice">
                             Price (₹)
                           </label>
                           <input
@@ -879,12 +879,12 @@ export default function AdminMenuPage() {
                             value={priceRupees}
                             onChange={(e) => setPriceRupees(e.target.value)}
                             placeholder="45.00"
-                            className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                            className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="itemDesc">
+                          <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="itemDesc">
                             Description (Optional)
                           </label>
                           <textarea
@@ -893,24 +893,24 @@ export default function AdminMenuPage() {
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Served with fresh coconut chutney and hot sambar."
-                            className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                            className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-4">
                         <div>
-                          <span className="block text-xs font-semibold text-[#252525] mb-1.5">Food Catalog Image</span>
+                          <span className="block text-xs font-semibold text-[#1c1917] mb-1.5">Food Catalog Image</span>
                           <div className="flex items-center gap-4">
-                            <div className="h-28 w-28 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center relative">
+                            <div className="h-28 w-28 rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] overflow-hidden flex items-center justify-center relative">
                               {previewImageUrl ? (
                                 <img src={previewImageUrl} alt="Preview" className="h-full w-full object-cover" />
                               ) : (
-                                <Utensils className="h-8 w-8 text-[#888888]" />
+                                <Utensils className="h-8 w-8 text-[#78716c]" />
                               )}
                               {uploadingImage && (
                                 <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
-                                  <Loader2 className="h-5 w-5 animate-spin text-[#F47721]" />
+                                  <Loader2 className="h-5 w-5 animate-spin text-[#FF5200]" />
                                 </div>
                               )}
                             </div>
@@ -920,12 +920,12 @@ export default function AdminMenuPage() {
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
                                 disabled={uploadingImage}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition"
                               >
-                                <Camera className="h-3.5 w-3.5 text-[#F47721]" />
+                                <Camera className="h-3.5 w-3.5 text-[#FF5200]" />
                                 <span>{previewImageUrl ? 'Replace Image' : 'Select Food Image'}</span>
                               </button>
-                              <p className="text-[11px] text-[#666666] leading-tight">
+                              <p className="text-[11px] text-[#57534e] leading-tight">
                                 Any image format (auto-converted to optimized WebP).
                               </p>
                               {imageUploadStats && (
@@ -954,11 +954,11 @@ export default function AdminMenuPage() {
 
 
 
-                        <div className="pt-2 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 space-y-2">
+                        <div className="pt-2 rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3 space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <div>
-                              <span className="block text-xs font-semibold text-[#252525]">Stock Mode</span>
-                              <p className="text-[10px] text-[#666666]">
+                              <span className="block text-xs font-semibold text-[#1c1917]">Stock Mode</span>
+                              <p className="text-[10px] text-[#57534e]">
                                 {trackInventory
                                   ? 'Tracks fixed stock count in Inventory'
                                   : 'Unlimited orders without stock deduction'}
@@ -967,29 +967,29 @@ export default function AdminMenuPage() {
                             <button
                               type="button"
                               onClick={() => setTrackInventory((prev) => !prev)}
-                              className="relative grid grid-cols-2 items-center w-40 h-9 rounded-full bg-white p-1 border border-[#EEEEEE] cursor-pointer transition-colors flex-shrink-0"
+                              className="relative grid grid-cols-2 items-center w-40 h-9 rounded-full bg-white p-1 border border-[#e7e5e4] cursor-pointer transition-colors flex-shrink-0"
                             >
                               <span
-                                className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${trackInventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                                className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${trackInventory ? 'translate-x-full bg-[#FF5200]' : 'translate-x-0 bg-emerald-600'
                                   }`}
                               />
-                              <span className={`relative z-10 text-center text-[11px] font-bold ${!trackInventory ? 'text-white' : 'text-[#666666]'}`}>
+                              <span className={`relative z-10 text-center text-[11px] font-bold ${!trackInventory ? 'text-white' : 'text-[#57534e]'}`}>
                                 Unlimited
                               </span>
-                              <span className={`relative z-10 text-center text-[11px] font-bold ${trackInventory ? 'text-white' : 'text-[#666666]'}`}>
+                              <span className={`relative z-10 text-center text-[11px] font-bold ${trackInventory ? 'text-white' : 'text-[#57534e]'}`}>
                                 Stock
                               </span>
                             </button>
                           </div>
                         </div>
 
-                        <div className="pt-2 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3">
+                        <div className="pt-2 rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3">
                           <div className="flex items-center justify-between gap-3">
                             <div>
-                              <label htmlFor="newLowStockThreshold" className="block text-xs font-semibold text-[#252525]">
+                              <label htmlFor="newLowStockThreshold" className="block text-xs font-semibold text-[#1c1917]">
                                 Alert Threshold
                               </label>
-                              <p className="text-[10px] text-[#666666]">
+                              <p className="text-[10px] text-[#57534e]">
                                 Works when Stock Mode is set to Stock
                               </p>
                             </div>
@@ -999,7 +999,7 @@ export default function AdminMenuPage() {
                               min="0"
                               value={lowStockThreshold}
                               onChange={(e) => setLowStockThreshold(Math.max(0, parseInt(e.target.value || '0', 10)))}
-                              className="w-20 rounded-xl border border-[#EEEEEE] bg-white px-2.5 py-1.5 font-mono text-center text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                              className="w-20 rounded-xl border border-[#e7e5e4] bg-white px-2.5 py-1.5 font-mono text-center text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                             />
                           </div>
                         </div>
@@ -1008,14 +1008,14 @@ export default function AdminMenuPage() {
                           <button
                             type="button"
                             onClick={() => setShowAddForm(false)}
-                            className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                            className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                           >
                             Cancel
                           </button>
                           <button
                             type="submit"
                             disabled={submitting}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
                           >
                             {submitting ? (
                               <>
@@ -1035,15 +1035,15 @@ export default function AdminMenuPage() {
                   </>
                 ) : (
                   <>
-                    <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2 mb-4">
-                      <Layers className="h-4 w-4 text-[#F47721]" />
+                    <h2 className="text-sm font-bold text-[#1c1917] flex items-center gap-2 mb-4">
+                      <Layers className="h-4 w-4 text-[#FF5200]" />
                       <span>Add Menu Category</span>
                     </h2>
 
                     <form onSubmit={handleCreateCategory} className="grid gap-6 md:grid-cols-2">
                       <div className="space-y-4">
                         <div>
-                          <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="catName">
+                          <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="catName">
                             Category Name
                           </label>
                           <input
@@ -1053,12 +1053,12 @@ export default function AdminMenuPage() {
                             value={catName}
                             onChange={(e) => setCatName(e.target.value)}
                             placeholder="e.g. Breakfast, Snacks, Beverages"
-                            className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                            className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="catSortOrder">
+                          <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="catSortOrder">
                             Display Sort Order
                           </label>
                           <input
@@ -1067,21 +1067,21 @@ export default function AdminMenuPage() {
                             value={catSortOrder}
                             onChange={(e) => setCatSortOrder(parseInt(e.target.value) || 0)}
                             placeholder="0"
-                            className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                            className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                           />
                         </div>
 
-                        <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 flex items-center justify-between">
+                        <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3 flex items-center justify-between">
                           <div>
-                            <span className="block text-xs font-semibold text-[#252525]">Daily Stock Reset</span>
-                            <span className="block text-[10px] text-[#888888]">Wipe dish stock to 0 at 12:00 AM daily for morning replenishment</span>
+                            <span className="block text-xs font-semibold text-[#1c1917]">Daily Stock Reset</span>
+                            <span className="block text-[10px] text-[#78716c]">Wipe dish stock to 0 at 12:00 AM daily for morning replenishment</span>
                           </div>
                           <button
                             type="button"
                             role="switch"
                             aria-checked={catDailyReset}
                             onClick={() => setCatDailyReset(!catDailyReset)}
-                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47721] focus:ring-offset-2 ${catDailyReset ? 'bg-[#F47721]' : 'bg-gray-200'
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#FF5200] focus:ring-offset-2 ${catDailyReset ? 'bg-[#FF5200]' : 'bg-gray-200'
                               }`}
                           >
                             <span
@@ -1094,7 +1094,7 @@ export default function AdminMenuPage() {
 
                       <div className="space-y-4">
                         <div>
-                          <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="catDesc">
+                          <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="catDesc">
                             Description (Optional)
                           </label>
                           <textarea
@@ -1103,7 +1103,7 @@ export default function AdminMenuPage() {
                             value={catDescription}
                             onChange={(e) => setCatDescription(e.target.value)}
                             placeholder="Category summary..."
-                            className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                            className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                           />
                         </div>
 
@@ -1111,14 +1111,14 @@ export default function AdminMenuPage() {
                           <button
                             type="button"
                             onClick={() => setShowAddForm(false)}
-                            className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                            className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                           >
                             Cancel
                           </button>
                           <button
                             type="submit"
                             disabled={catCreating}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
                           >
                             {catCreating ? (
                               <>
@@ -1142,17 +1142,17 @@ export default function AdminMenuPage() {
 
             {activeTab === 'dishes' ? (
               loading ? (
-                <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#57534e]">
+                  <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                   <p className="text-xs font-semibold">Fetching active menu catalog...</p>
                 </div>
               ) : filteredMenuItems.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
-                  <Utensils className="mx-auto h-8 w-8 text-[#888888]" />
-                  <h3 className="mt-3 text-sm font-bold text-[#252525]">
+                <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center">
+                  <Utensils className="mx-auto h-8 w-8 text-[#78716c]" />
+                  <h3 className="mt-3 text-sm font-bold text-[#1c1917]">
                     {normalizedSearch ? 'No Matching Dishes Found' : 'No Dishes in Menu'}
                   </h3>
-                  <p className="mt-1 text-xs text-[#666666]">
+                  <p className="mt-1 text-xs text-[#57534e]">
                     {normalizedSearch
                       ? `No menu items matched "${searchQuery}". Try clearing the search filter.`
                       : 'Click "New Item" to add your first dish.'}
@@ -1164,14 +1164,16 @@ export default function AdminMenuPage() {
                     {filteredMenuItems.map((item) => (
                       <div
                         key={item.id}
-                        className="rounded-2xl border border-[#EEEEEE] bg-white p-3 shadow-xs flex flex-col justify-between hover:border-[#F47721]/30 transition"
+                        className="rounded-3xl border border-[#e7e5e4] bg-white p-3 shadow-xs flex flex-col justify-between hover:border-[#FF5200]/30 transition"
                       >
                         <div>
-                          <div className="relative h-24 w-full rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center mb-2.5">
+                          <div className={`relative h-24 w-full rounded-2xl border border-[#e7e5e4] overflow-hidden flex items-center justify-center mb-2.5 ${
+                            item.image_url ? 'bg-[#fafaf9]' : 'bg-[#f4ece6]'
+                          }`}>
                             {item.image_url ? (
                               <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
                             ) : (
-                              <Utensils className="h-6 w-6 text-[#888888]" />
+                              <img src="/logo/logo_clr.svg" alt="" className="h-9 w-9 object-contain opacity-90" />
                             )}
                             {item.is_archived && (
                               <span className="absolute top-1.5 left-1.5 rounded-full bg-red-600/90 text-white text-[9px] font-bold px-2 py-0.5 shadow-xs">
@@ -1181,20 +1183,20 @@ export default function AdminMenuPage() {
                           </div>
 
                           <div className="flex items-center justify-between gap-1 mb-1">
-                            <span className="rounded-md bg-[#FAFAFA] border border-[#EEEEEE] px-1.5 py-0.5 text-[9px] font-semibold text-[#666666] truncate max-w-[80px]">
+                            <span className="rounded-md bg-[#fafaf9] border border-[#e7e5e4] px-1.5 py-0.5 text-[9px] font-semibold text-[#57534e] truncate max-w-[80px]">
                               {item.category_name || 'General'}
                             </span>
-                            <span className="font-mono text-xs font-black text-[#252525] tabular-nums">
+                            <span className="font-mono text-xs font-black text-[#1c1917] tabular-nums">
                               ₹{(item.price / 100).toFixed(0)}
                             </span>
                           </div>
 
-                          <h3 className="font-bold text-[#252525] text-xs line-clamp-1">
+                          <h3 className="font-bold text-[#1c1917] text-xs line-clamp-1">
                             {item.name}
                           </h3>
                         </div>
 
-                        <div className="mt-2.5 space-y-1.5 pt-2 border-t border-[#EEEEEE]/80">
+                        <div className="mt-2.5 space-y-1.5 pt-2 border-t border-[#e7e5e4]/80">
                           <button
                             type="button"
                             onClick={() => handleToggleAvailability(item)}
@@ -1221,17 +1223,17 @@ export default function AdminMenuPage() {
                             type="button"
                             onClick={() => handleToggleTrackInventory(item)}
                             disabled={actionInProgress === item.id}
-                            className="relative grid grid-cols-2 items-center w-full h-7 rounded-full bg-[#F4F4F5] p-0.5 border border-[#EEEEEE] cursor-pointer transition-colors disabled:opacity-40"
+                            className="relative grid grid-cols-2 items-center w-full h-7 rounded-full bg-[#F4F4F5] p-0.5 border border-[#e7e5e4] cursor-pointer transition-colors disabled:opacity-40"
                             title="Switch between Unlimited and Stock mode"
                           >
                             <span
-                              className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${item.track_inventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                              className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${item.track_inventory ? 'translate-x-full bg-[#FF5200]' : 'translate-x-0 bg-emerald-600'
                                 }`}
                             />
-                            <span className={`relative z-10 text-center text-[10px] font-bold ${!item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                            <span className={`relative z-10 text-center text-[10px] font-bold ${!item.track_inventory ? 'text-white' : 'text-[#57534e]'}`}>
                               Unlimited
                             </span>
-                            <span className={`relative z-10 text-center text-[10px] font-bold ${item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                            <span className={`relative z-10 text-center text-[10px] font-bold ${item.track_inventory ? 'text-white' : 'text-[#57534e]'}`}>
                               Stock
                             </span>
                           </button>
@@ -1241,7 +1243,7 @@ export default function AdminMenuPage() {
                               type="button"
                               onClick={() => openEditModal(item)}
                               disabled={actionInProgress === item.id}
-                              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] hover:bg-[#FFF7F0] py-1 text-[10px] font-bold text-[#252525] hover:text-[#F47721] transition shadow-2xs disabled:opacity-30"
+                              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] py-1 text-[10px] font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-2xs disabled:opacity-30"
                               title="Edit dish"
                             >
                               <Edit3 className="h-2.5 w-2.5" />
@@ -1274,10 +1276,10 @@ export default function AdminMenuPage() {
                     ))}
                   </div>
 
-                  <div className="hidden md:block overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                  <div className="hidden md:block overflow-hidden rounded-3xl border border-[#e7e5e4] bg-white shadow-xs">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs text-[#252525]">
-                        <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                      <table className="w-full text-left text-xs text-[#1c1917]">
+                        <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                           <tr>
                             <th className="px-6 py-3.5 font-bold">Dish Details</th>
                             <th className="px-6 py-3.5 font-bold">Category</th>
@@ -1287,22 +1289,24 @@ export default function AdminMenuPage() {
                             <th className="px-6 py-3.5 font-bold text-right">Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                        <tbody className="divide-y divide-[#e7e5e4] font-medium">
                           {filteredMenuItems.map((item) => (
-                            <tr key={item.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                            <tr key={item.id} className="hover:bg-[#fff1ea]/30 transition-colors">
                               <td className="px-6 py-4">
                                 <div className="flex items-center gap-3">
-                                  <div className="h-12 w-12 rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center flex-shrink-0">
+                                  <div className={`h-12 w-12 rounded-2xl border border-[#e7e5e4] overflow-hidden flex items-center justify-center flex-shrink-0 ${
+                                    item.image_url ? 'bg-[#fafaf9]' : 'bg-[#f4ece6]'
+                                  }`}>
                                     {item.image_url ? (
                                       <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
                                     ) : (
-                                      <Utensils className="h-5 w-5 text-[#888888]" />
+                                      <img src="/logo/logo_clr.svg" alt="" className="h-7 w-7 object-contain opacity-90" />
                                     )}
                                   </div>
                                   <div>
-                                    <div className="font-bold text-[#252525] text-sm">{item.name}</div>
+                                    <div className="font-bold text-[#1c1917] text-sm">{item.name}</div>
                                     {item.description && (
-                                      <p className="text-[11px] text-[#666666] line-clamp-1 max-w-xs mt-0.5">
+                                      <p className="text-[11px] text-[#57534e] line-clamp-1 max-w-xs mt-0.5">
                                         {item.description}
                                       </p>
                                     )}
@@ -1322,11 +1326,11 @@ export default function AdminMenuPage() {
                                 </div>
                               </td>
                               <td className="px-6 py-4">
-                                <span className="rounded-full bg-[#FAFAFA] px-2.5 py-0.5 text-[11px] font-semibold text-[#252525] border border-[#EEEEEE]">
+                                <span className="rounded-full bg-[#fafaf9] px-2.5 py-0.5 text-[11px] font-semibold text-[#1c1917] border border-[#e7e5e4]">
                                   {item.category_name || 'Uncategorized'}
                                 </span>
                               </td>
-                              <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#252525] tabular-nums">
+                              <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#1c1917] tabular-nums">
                                 ₹{(item.price / 100).toFixed(2)}
                               </td>
                               <td className="px-6 py-4">
@@ -1334,17 +1338,17 @@ export default function AdminMenuPage() {
                                   type="button"
                                   onClick={() => handleToggleTrackInventory(item)}
                                   disabled={actionInProgress === item.id}
-                                  className="relative grid grid-cols-2 items-center w-36 h-8 rounded-full bg-[#F4F4F5] p-0.5 border border-[#EEEEEE] cursor-pointer transition-colors disabled:opacity-40"
+                                  className="relative grid grid-cols-2 items-center w-36 h-8 rounded-full bg-[#F4F4F5] p-0.5 border border-[#e7e5e4] cursor-pointer transition-colors disabled:opacity-40"
                                   title="Switch between Unlimited and Stock mode"
                                 >
                                   <span
-                                    className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${item.track_inventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                                    className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 shadow-2xs ${item.track_inventory ? 'translate-x-full bg-[#FF5200]' : 'translate-x-0 bg-emerald-600'
                                       }`}
                                   />
-                                  <span className={`relative z-10 text-center text-[11px] font-bold ${!item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                                  <span className={`relative z-10 text-center text-[11px] font-bold ${!item.track_inventory ? 'text-white' : 'text-[#57534e]'}`}>
                                     Unlimited
                                   </span>
-                                  <span className={`relative z-10 text-center text-[11px] font-bold ${item.track_inventory ? 'text-white' : 'text-[#666666]'}`}>
+                                  <span className={`relative z-10 text-center text-[11px] font-bold ${item.track_inventory ? 'text-white' : 'text-[#57534e]'}`}>
                                     Stock
                                   </span>
                                 </button>
@@ -1377,7 +1381,7 @@ export default function AdminMenuPage() {
                                     onClick={() => openEditModal(item)}
                                     disabled={actionInProgress === item.id}
                                     title="Edit dish"
-                                    className="inline-flex items-center justify-center rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-2 text-[#666666] hover:text-[#F47721] hover:bg-[#FFF7F0] disabled:opacity-30 transition"
+                                    className="inline-flex items-center justify-center rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-2 text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] disabled:opacity-30 transition"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
                                   </button>
@@ -1412,17 +1416,17 @@ export default function AdminMenuPage() {
               )
             ) : (
               loading ? (
-                <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#57534e]">
+                  <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                   <p className="text-xs font-semibold">Fetching categories...</p>
                 </div>
               ) : filteredCategories.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center">
-                  <Layers className="mx-auto h-8 w-8 text-[#888888]" />
-                  <h3 className="mt-3 text-sm font-bold text-[#252525]">
+                <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center">
+                  <Layers className="mx-auto h-8 w-8 text-[#78716c]" />
+                  <h3 className="mt-3 text-sm font-bold text-[#1c1917]">
                     {normalizedSearch ? 'No Matching Categories Found' : 'No Categories Configured'}
                   </h3>
-                  <p className="mt-1 text-xs text-[#666666]">
+                  <p className="mt-1 text-xs text-[#57534e]">
                     {normalizedSearch
                       ? `No categories matched "${searchQuery}".`
                       : 'Click "New Category" to define your first menu category.'}
@@ -1434,11 +1438,11 @@ export default function AdminMenuPage() {
                     {filteredCategories.map((cat) => (
                       <div
                         key={cat.id}
-                        className="flex flex-col justify-between rounded-2xl border border-[#EEEEEE] bg-white p-3.5 shadow-xs hover:border-[#F47721]/30 transition"
+                        className="flex flex-col justify-between rounded-2xl border border-[#e7e5e4] bg-white p-3.5 shadow-xs hover:border-[#FF5200]/30 transition"
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="font-mono text-[10px] font-bold text-[#888888] bg-[#FAFAFA] border border-[#EEEEEE] px-2 py-0.5 rounded-md">
+                            <span className="font-mono text-[10px] font-bold text-[#78716c] bg-[#fafaf9] border border-[#e7e5e4] px-2 py-0.5 rounded-md">
                               #{cat.sort_order ?? 0}
                             </span>
                             <button
@@ -1466,24 +1470,24 @@ export default function AdminMenuPage() {
 
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <h4 className="font-bold text-xs text-[#252525] line-clamp-1">{cat.name}</h4>
+                              <h4 className="font-bold text-xs text-[#1c1917] line-clamp-1">{cat.name}</h4>
                               {cat.daily_reset && (
-                                <span className="rounded-full bg-orange-50 border border-orange-200 text-[#F47721] px-1.5 py-0.2 text-[9px] font-bold shrink-0">
+                                <span className="rounded-full bg-orange-50 border border-orange-200 text-[#FF5200] px-1.5 py-0.2 text-[9px] font-bold shrink-0">
                                   12 AM
                                 </span>
                               )}
                             </div>
-                            <p className="text-[10px] text-[#666666] line-clamp-2 mt-0.5 min-h-[1.75rem]">
+                            <p className="text-[10px] text-[#57534e] line-clamp-2 mt-0.5 min-h-[1.75rem]">
                               {cat.description || 'No description'}
                             </p>
                           </div>
                         </div>
 
-                        <div className="pt-3 mt-2 border-t border-[#EEEEEE] flex items-center justify-end gap-1.5">
+                        <div className="pt-3 mt-2 border-t border-[#e7e5e4] flex items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => openEditCategoryModal(cat)}
-                            className="flex-1 py-1 px-2 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] text-[#666666] hover:text-[#F47721] hover:bg-[#FFF7F0] text-[11px] font-bold transition flex items-center justify-center gap-1"
+                            className="flex-1 py-1 px-2 rounded-lg border border-[#e7e5e4] bg-[#fafaf9] text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] text-[11px] font-bold transition flex items-center justify-center gap-1"
                             title="Edit category"
                           >
                             <Edit3 className="h-3 w-3" />
@@ -1503,10 +1507,10 @@ export default function AdminMenuPage() {
                     ))}
                   </div>
 
-                  <div className="hidden md:block overflow-hidden rounded-2xl border border-[#EEEEEE] bg-white shadow-xs">
+                  <div className="hidden md:block overflow-hidden rounded-3xl border border-[#e7e5e4] bg-white shadow-xs">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs text-[#252525]">
-                        <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                      <table className="w-full text-left text-xs text-[#1c1917]">
+                        <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                           <tr>
                             <th className="px-6 py-3.5 font-bold">Sort Order</th>
                             <th className="px-6 py-3.5 font-bold">Category Name</th>
@@ -1515,23 +1519,23 @@ export default function AdminMenuPage() {
                             <th className="px-6 py-3.5 font-bold text-right">Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                        <tbody className="divide-y divide-[#e7e5e4] font-medium">
                           {filteredCategories.map((cat) => (
-                            <tr key={cat.id} className="hover:bg-[#FFF7F0]/30 transition-colors">
-                              <td className="px-6 py-4 font-mono font-bold text-[#252525]">
+                            <tr key={cat.id} className="hover:bg-[#fff1ea]/30 transition-colors">
+                              <td className="px-6 py-4 font-mono font-bold text-[#1c1917]">
                                 {cat.sort_order ?? 0}
                               </td>
-                              <td className="px-6 py-4 font-bold text-[#252525] text-sm">
+                              <td className="px-6 py-4 font-bold text-[#1c1917] text-sm">
                                 <div className="flex items-center gap-2">
                                   <span>{cat.name}</span>
                                   {cat.daily_reset && (
-                                    <span className="rounded-full bg-orange-50 border border-orange-200 text-[#F47721] px-2 py-0.5 text-[10px] font-bold">
+                                    <span className="rounded-full bg-orange-50 border border-orange-200 text-[#FF5200] px-2 py-0.5 text-[10px] font-bold">
                                       Reset 12 AM
                                     </span>
                                   )}
                                 </div>
                               </td>
-                              <td className="px-6 py-4 text-[#666666] max-w-xs truncate">
+                              <td className="px-6 py-4 text-[#57534e] max-w-xs truncate">
                                 {cat.description || '-'}
                               </td>
                               <td className="px-6 py-4">
@@ -1561,7 +1565,7 @@ export default function AdminMenuPage() {
                                   <button
                                     onClick={() => openEditCategoryModal(cat)}
                                     title="Edit category"
-                                    className="inline-flex items-center justify-center rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-2 text-[#666666] hover:text-[#F47721] hover:bg-[#FFF7F0] transition"
+                                    className="inline-flex items-center justify-center rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-2 text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] transition"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
                                   </button>
@@ -1596,16 +1600,16 @@ export default function AdminMenuPage() {
             if (e.target === e.currentTarget && !savingEdit) setEditingItem(null);
           }}
         >
-          <div className="w-full max-w-2xl rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EEEEEE] space-y-4 max-h-[90dvh] overflow-y-auto admin-modal-enter">
-            <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-              <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                <Edit3 className="h-4 w-4 text-[#F47721]" />
+          <div className="w-full max-w-2xl rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#e7e5e4] space-y-4 max-h-[90dvh] overflow-y-auto admin-modal-enter">
+            <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+              <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                <Edit3 className="h-4 w-4 text-[#FF5200]" />
                 <span>Edit Menu Item: {editingItem.name}</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1621,7 +1625,7 @@ export default function AdminMenuPage() {
                   <form onSubmit={handleSaveEdit} className="grid gap-6 md:grid-cols-2">
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editCategory">
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editCategory">
                           Category
                         </label>
                         <select
@@ -1629,7 +1633,7 @@ export default function AdminMenuPage() {
                           required
                           value={editCategoryId}
                           onChange={(e) => setEditCategoryId(e.target.value)}
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                         >
                           {categories.map((c) => (
                             <option key={c.id} value={c.id}>
@@ -1640,7 +1644,7 @@ export default function AdminMenuPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editName">
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editName">
                           Item Name
                         </label>
                         <input
@@ -1650,12 +1654,12 @@ export default function AdminMenuPage() {
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
                           placeholder="e.g. Masala Dosa, Paneer Roll"
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editPrice">
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editPrice">
                           Price (₹)
                         </label>
                         <input
@@ -1667,12 +1671,12 @@ export default function AdminMenuPage() {
                           value={editPriceRupees}
                           onChange={(e) => setEditPriceRupees(e.target.value)}
                           placeholder="45.00"
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editDesc">
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editDesc">
                           Description (Optional)
                         </label>
                         <textarea
@@ -1681,24 +1685,24 @@ export default function AdminMenuPage() {
                           value={editDescription}
                           onChange={(e) => setEditDescription(e.target.value)}
                           placeholder="Dish details..."
-                          className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-4">
                       <div>
-                        <span className="block text-xs font-semibold text-[#252525] mb-1.5">Food Catalog Image</span>
+                        <span className="block text-xs font-semibold text-[#1c1917] mb-1.5">Food Catalog Image</span>
                         <div className="flex items-center gap-4">
-                          <div className="h-28 w-28 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center relative">
+                          <div className="h-28 w-28 rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] overflow-hidden flex items-center justify-center relative">
                             {editPreviewImageUrl ? (
                               <img src={editPreviewImageUrl} alt="Preview" className="h-full w-full object-cover" />
                             ) : (
-                              <Utensils className="h-8 w-8 text-[#888888]" />
+                              <Utensils className="h-8 w-8 text-[#78716c]" />
                             )}
                             {editUploadingImage && (
                               <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
-                                <Loader2 className="h-5 w-5 animate-spin text-[#F47721]" />
+                                <Loader2 className="h-5 w-5 animate-spin text-[#FF5200]" />
                               </div>
                             )}
                           </div>
@@ -1708,9 +1712,9 @@ export default function AdminMenuPage() {
                               type="button"
                               onClick={() => editFileInputRef.current?.click()}
                               disabled={editUploadingImage}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition"
                             >
-                              <Camera className="h-3.5 w-3.5 text-[#F47721]" />
+                              <Camera className="h-3.5 w-3.5 text-[#FF5200]" />
                               <span>{editPreviewImageUrl ? 'Replace Image' : 'Select Food Image'}</span>
                             </button>
                             {editPreviewImageUrl && (
@@ -1732,7 +1736,7 @@ export default function AdminMenuPage() {
                                 {editImageUploadStats}
                               </p>
                             )}
-                            <p className="text-[11px] text-[#666666] leading-tight">
+                            <p className="text-[11px] text-[#57534e] leading-tight">
                               Any image format (auto-converted to optimized WebP).
                             </p>
                             <input
@@ -1750,15 +1754,15 @@ export default function AdminMenuPage() {
                       </div>
 
                       <div className="pt-2">
-                        <div className="flex items-center justify-between gap-3 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-3 rounded-lg border border-[#e7e5e4] bg-[#fafaf9] px-3 py-2.5">
                           <div>
-                            <p className="text-xs font-medium text-[#252525]">Menu Visibility</p>
-                            <p className="text-[11px] text-[#666666]">
+                            <p className="text-xs font-medium text-[#1c1917]">Menu Visibility</p>
+                            <p className="text-[11px] text-[#57534e]">
                               {editIsArchived ? 'Hidden from customer menu' : 'Shown on customer menu'}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className={`text-[11px] font-medium ${!editIsArchived ? 'text-[#252525]' : 'text-[#999999]'}`}>
+                            <span className={`text-[11px] font-medium ${!editIsArchived ? 'text-[#1c1917]' : 'text-[#999999]'}`}>
                               Show
                             </span>
                             <button
@@ -1782,11 +1786,11 @@ export default function AdminMenuPage() {
                         </div>
                       </div>
 
-                      <div className="pt-2 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] px-3 py-2.5">
+                      <div className="pt-2 rounded-lg border border-[#e7e5e4] bg-[#fafaf9] px-3 py-2.5">
                         <div className="flex items-center justify-between gap-3">
                           <div>
-                            <span className="block text-xs font-medium text-[#252525]">Stock Mode</span>
-                            <p className="text-[10px] text-[#666666]">
+                            <span className="block text-xs font-medium text-[#1c1917]">Stock Mode</span>
+                            <p className="text-[10px] text-[#57534e]">
                               {editTrackInventory
                                 ? 'Fixed count tracked in Inventory'
                                 : 'Unlimited ordering without count limit'}
@@ -1795,29 +1799,29 @@ export default function AdminMenuPage() {
                           <button
                             type="button"
                             onClick={() => setEditTrackInventory((prev) => !prev)}
-                            className="relative grid grid-cols-2 items-center w-40 h-9 rounded-full bg-white p-1 border border-[#EEEEEE] cursor-pointer transition-colors flex-shrink-0"
+                            className="relative grid grid-cols-2 items-center w-40 h-9 rounded-full bg-white p-1 border border-[#e7e5e4] cursor-pointer transition-colors flex-shrink-0"
                           >
                             <span
-                              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${editTrackInventory ? 'translate-x-full bg-[#F47721]' : 'translate-x-0 bg-emerald-600'
+                              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 shadow-2xs ${editTrackInventory ? 'translate-x-full bg-[#FF5200]' : 'translate-x-0 bg-emerald-600'
                                 }`}
                             />
-                            <span className={`relative z-10 text-center text-[11px] font-bold ${!editTrackInventory ? 'text-white' : 'text-[#666666]'}`}>
+                            <span className={`relative z-10 text-center text-[11px] font-bold ${!editTrackInventory ? 'text-white' : 'text-[#57534e]'}`}>
                               Unlimited
                             </span>
-                            <span className={`relative z-10 text-center text-[11px] font-bold ${editTrackInventory ? 'text-white' : 'text-[#666666]'}`}>
+                            <span className={`relative z-10 text-center text-[11px] font-bold ${editTrackInventory ? 'text-white' : 'text-[#57534e]'}`}>
                               Stock
                             </span>
                           </button>
                         </div>
                       </div>
 
-                      <div className="pt-2 rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] px-3 py-2.5">
+                      <div className="pt-2 rounded-lg border border-[#e7e5e4] bg-[#fafaf9] px-3 py-2.5">
                         <div className="flex items-center justify-between gap-3">
                           <div>
-                            <label htmlFor="editLowStockThreshold" className="block text-xs font-medium text-[#252525]">
+                            <label htmlFor="editLowStockThreshold" className="block text-xs font-medium text-[#1c1917]">
                               Alert Threshold
                             </label>
-                            <p className="text-[10px] text-[#666666]">
+                            <p className="text-[10px] text-[#57534e]">
                               Low-stock alert triggers when Stock Mode is set to Stock
                             </p>
                           </div>
@@ -1827,23 +1831,23 @@ export default function AdminMenuPage() {
                             min="0"
                             value={editLowStockThreshold}
                             onChange={(e) => setEditLowStockThreshold(Math.max(0, parseInt(e.target.value || '0', 10)))}
-                            className="w-20 rounded-lg border border-[#EEEEEE] bg-white px-2.5 py-1.5 font-mono text-center text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                            className="w-20 rounded-lg border border-[#e7e5e4] bg-white px-2.5 py-1.5 font-mono text-center text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                           />
                         </div>
                       </div>
 
-                      <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                      <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                         <button
                           type="button"
                           onClick={() => setEditingItem(null)}
-                          className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                          className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={savingEdit || editUploadingImage}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
                         >
                           {savingEdit ? (
                             <>
@@ -1871,16 +1875,16 @@ export default function AdminMenuPage() {
                   if (e.target === e.currentTarget && !savingCatEdit) setEditingCategory(null);
                 }}
               >
-                <div className="w-full max-w-lg rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EEEEEE] space-y-4 max-h-[90dvh] overflow-y-auto admin-modal-enter">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Edit3 className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-lg rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#e7e5e4] space-y-4 max-h-[90dvh] overflow-y-auto admin-modal-enter">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <Edit3 className="h-4 w-4 text-[#FF5200]" />
                       <span>Edit Category: {editingCategory.name}</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setEditingCategory(null)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -1895,7 +1899,7 @@ export default function AdminMenuPage() {
 
                   <form onSubmit={handleSaveCategoryEdit} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editCatName">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editCatName">
                         Category Name
                       </label>
                       <input
@@ -1904,12 +1908,12 @@ export default function AdminMenuPage() {
                         required
                         value={editCatName}
                         onChange={(e) => setEditCatName(e.target.value)}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editCatSort">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editCatSort">
                         Sort Order
                       </label>
                       <input
@@ -1917,12 +1921,12 @@ export default function AdminMenuPage() {
                         type="number"
                         value={editCatSortOrder}
                         onChange={(e) => setEditCatSortOrder(parseInt(e.target.value) || 0)}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editCatDesc">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editCatDesc">
                         Description
                       </label>
                       <textarea
@@ -1930,33 +1934,33 @@ export default function AdminMenuPage() {
                         rows={3}
                         value={editCatDescription}
                         onChange={(e) => setEditCatDescription(e.target.value)}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div className="pt-2">
-                      <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#252525]">
+                      <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#1c1917]">
                         <input
                           type="checkbox"
                           checked={editCatIsActive}
                           onChange={(e) => setEditCatIsActive(e.target.checked)}
-                          className="rounded border-[#EEEEEE] text-[#F47721] focus:ring-0"
+                          className="rounded border-[#e7e5e4] text-[#FF5200] focus:ring-0"
                         />
                         <span>Category Active (visible to customers)</span>
                       </label>
                     </div>
 
-                    <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 flex items-center justify-between">
+                    <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3 flex items-center justify-between">
                       <div>
-                        <span className="block text-xs font-semibold text-[#252525]">Daily Stock Reset</span>
-                        <span className="block text-[10px] text-[#888888]">Wipe dish stock to 0 at 12:00 AM daily for morning replenishment</span>
+                        <span className="block text-xs font-semibold text-[#1c1917]">Daily Stock Reset</span>
+                        <span className="block text-[10px] text-[#78716c]">Wipe dish stock to 0 at 12:00 AM daily for morning replenishment</span>
                       </div>
                       <button
                         type="button"
                         role="switch"
                         aria-checked={editCatDailyReset}
                         onClick={() => setEditCatDailyReset(!editCatDailyReset)}
-                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47721] focus:ring-offset-2 ${editCatDailyReset ? 'bg-[#F47721]' : 'bg-gray-200'
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#FF5200] focus:ring-offset-2 ${editCatDailyReset ? 'bg-[#FF5200]' : 'bg-gray-200'
                           }`}
                       >
                         <span
@@ -1966,18 +1970,18 @@ export default function AdminMenuPage() {
                       </button>
                     </div>
 
-                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-4 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setEditingCategory(null)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={savingCatEdit}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
                       >
                         {savingCatEdit ? (
                           <>

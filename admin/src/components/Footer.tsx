@@ -10,10 +10,10 @@ export function Footer() {
       >
         <path
           d="M0,60 C280,10 500,120 780,55 C1060,-10 1260,95 1440,50 L1440,160 L0,160 Z"
-          fill="#F47721"
+          fill="#FF5200"
         />
       </svg>
-      <footer className="w-full bg-[#F47721] text-white px-4 sm:px-6 lg:px-8 py-6">
+      <footer className="w-full bg-[#FF5200] text-white px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex items-center justify-center text-center text-xs text-white">
           <p>
             © {new Date().getFullYear()} Cafeteria CEV. All rights reserved.

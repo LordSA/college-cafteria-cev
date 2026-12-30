@@ -218,8 +218,8 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
 
   if (loading) {
     return (
-      <div className="py-16 flex flex-col items-center justify-center gap-2 text-[#666666]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#F47721]" />
+      <div className="py-16 flex flex-col items-center justify-center gap-2 text-[#57534e]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#FF5200]" />
         <span className="text-xs font-semibold">Loading notification settings...</span>
       </div>
     );
@@ -242,13 +242,13 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
       )}
 
       <div className="grid gap-6 lg:grid-cols-2 items-start">
-        <form onSubmit={handleSaveConfig} className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+        <form onSubmit={handleSaveConfig} className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5">
+          <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-4">
             <div className="flex items-center gap-2.5">
-              <Bell className="h-4 w-4 text-[#F47721]" />
+              <Bell className="h-4 w-4 text-[#FF5200]" />
               <div>
-                <h2 className="text-sm font-bold text-[#252525]">Customer Notification Types</h2>
-                <p className="text-[11px] text-[#666666]">
+                <h2 className="text-sm font-bold text-[#1c1917]">Customer Notification Types</h2>
+                <p className="text-[11px] text-[#57534e]">
                   Choose which notification types appear in the customer app &amp; Android tray
                 </p>
               </div>
@@ -256,10 +256,10 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
           </div>
 
           <div className="space-y-3">
-            <label className="flex items-center justify-between rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 cursor-pointer">
+            <label className="flex items-center justify-between rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 cursor-pointer">
               <div>
-                <span className="block text-xs font-bold text-[#252525]">Enable Customer Notifications</span>
-                <span className="block text-[11px] text-[#666666]">
+                <span className="block text-xs font-bold text-[#1c1917]">Enable Customer Notifications</span>
+                <span className="block text-[11px] text-[#57534e]">
                   Master toggle for bell inbox, in-app banners, and mobile push alerts
                 </span>
               </div>
@@ -267,16 +267,16 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
                 type="checkbox"
                 checked={config.enabled}
                 onChange={(e) => setConfig((prev) => ({ ...prev, enabled: e.target.checked }))}
-                className="h-4 w-4 rounded border-gray-300 text-[#F47721] focus:ring-[#F47721]"
+                className="h-4 w-4 rounded border-gray-300 text-[#FF5200] focus:ring-[#FF5200]"
               />
             </label>
 
-            <label className="flex items-center justify-between rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5 cursor-pointer">
+            <label className="flex items-center justify-between rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 cursor-pointer">
               <div className="flex items-center gap-2.5">
-                <Smartphone className="h-4 w-4 text-[#F47721] shrink-0" />
+                <Smartphone className="h-4 w-4 text-[#FF5200] shrink-0" />
                 <div>
-                  <span className="block text-xs font-bold text-[#252525]">Android Tray Notifications (APK)</span>
-                  <span className="block text-[11px] text-[#666666]">
+                  <span className="block text-xs font-bold text-[#1c1917]">Android Tray Notifications (APK)</span>
+                  <span className="block text-[11px] text-[#57534e]">
                     Dispatch native Android status-bar alerts inside the mobile app
                   </span>
                 </div>
@@ -286,13 +286,13 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
                 checked={config.android_push_enabled}
                 disabled={!config.enabled}
                 onChange={(e) => setConfig((prev) => ({ ...prev, android_push_enabled: e.target.checked }))}
-                className="h-4 w-4 rounded border-gray-300 text-[#F47721] focus:ring-[#F47721] disabled:opacity-40"
+                className="h-4 w-4 rounded border-gray-300 text-[#FF5200] focus:ring-[#FF5200] disabled:opacity-40"
               />
             </label>
           </div>
 
-          <div className="space-y-2.5 pt-2 border-t border-[#EEEEEE]">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#666666]">
+          <div className="space-y-2.5 pt-2 border-t border-[#e7e5e4]">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
               Allowed Categories
             </span>
             {TYPE_META.map((item) => {
@@ -300,11 +300,11 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
               return (
                 <label
                   key={item.key}
-                  className="flex items-start justify-between gap-3 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0]/40 p-3 cursor-pointer transition"
+                  className="flex items-start justify-between gap-3 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea]/40 p-3 cursor-pointer transition"
                 >
                   <div>
-                    <span className="block text-xs font-bold text-[#252525]">{item.title}</span>
-                    <span className="block text-[11px] text-[#666666] mt-0.5">{item.description}</span>
+                    <span className="block text-xs font-bold text-[#1c1917]">{item.title}</span>
+                    <span className="block text-[11px] text-[#57534e] mt-0.5">{item.description}</span>
                   </div>
                   <input
                     type="checkbox"
@@ -319,7 +319,7 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
                         },
                       }))
                     }
-                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#F47721] focus:ring-[#F47721] disabled:opacity-40"
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#FF5200] focus:ring-[#FF5200] disabled:opacity-40"
                   />
                 </label>
               );
@@ -327,7 +327,7 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#252525] mb-1">
+            <label className="block text-xs font-semibold text-[#1c1917] mb-1">
               Sync Poll Interval (Seconds)
             </label>
             <select
@@ -338,7 +338,7 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
                   poll_interval_seconds: parseInt(e.target.value, 10) || 20,
                 }))
               }
-              className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+              className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
             >
               <option value={15}>Every 15 seconds (Fast)</option>
               <option value={20}>Every 20 seconds (Default)</option>
@@ -350,7 +350,7 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
           <button
             type="submit"
             disabled={savingConfig}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] py-2.5 px-5 text-xs font-black text-white shadow-xs disabled:opacity-50 transition"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 px-5 text-xs font-black text-white shadow-xs disabled:opacity-50 transition"
           >
             {savingConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
             <span>Save Notification Rules</span>
@@ -358,19 +358,19 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
         </form>
 
         <div className="space-y-5">
-          <form onSubmit={handlePublishAnnouncement} className="rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 border-b border-[#EEEEEE] pb-3">
-              <Sparkles className="h-4 w-4 text-[#F47721]" />
+          <form onSubmit={handlePublishAnnouncement} className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-2 border-b border-[#e7e5e4] pb-3">
+              <Sparkles className="h-4 w-4 text-[#FF5200]" />
               <div>
-                <h3 className="text-sm font-bold text-[#252525]">Send Custom Announcement</h3>
-                <p className="text-[11px] text-[#666666]">
+                <h3 className="text-sm font-bold text-[#1c1917]">Send Custom Announcement</h3>
+                <p className="text-[11px] text-[#57534e]">
                   Publish a live notice or offer shown when Custom Announcements are enabled
                 </p>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1">Title</label>
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1">Title</label>
               <input
                 type="text"
                 required
@@ -379,12 +379,12 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
                 value={annTitle}
                 onChange={(e) => setAnnTitle(e.target.value)}
                 placeholder="e.g. Saturday Special Biryani Ready!"
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1">Message</label>
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1">Message</label>
               <textarea
                 required
                 minLength={2}
@@ -393,16 +393,16 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
                 value={annMessage}
                 onChange={(e) => setAnnMessage(e.target.value)}
                 placeholder="Order directly on the menu before 2:00 PM."
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1">Notification Style</label>
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1">Notification Style</label>
               <select
                 value={annSeverity}
                 onChange={(e) => setAnnSeverity(e.target.value as 'info' | 'offer' | 'urgent')}
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
               >
                 <option value="info">Standard Notice</option>
                 <option value="offer">Special / Menu Highlight</option>
@@ -413,19 +413,19 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
             <button
               type="submit"
               disabled={publishing}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#252525] hover:bg-black py-2.5 px-5 text-xs font-bold text-white disabled:opacity-50 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1c1917] hover:bg-black py-2.5 px-5 text-xs font-bold text-white disabled:opacity-50 transition"
             >
               {publishing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               <span>Publish Announcement</span>
             </button>
           </form>
 
-          <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">
+          <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
               Published Announcements ({announcements.length})
             </h3>
             {announcements.length === 0 ? (
-              <p className="text-xs text-[#888888] py-4 text-center">
+              <p className="text-xs text-[#78716c] py-4 text-center">
                 No active announcements published yet.
               </p>
             ) : (
@@ -433,16 +433,16 @@ export function DeveloperNotificationsTab({ accessToken }: { accessToken?: strin
                 {announcements.map((ann) => (
                   <div
                     key={ann.id}
-                    className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 flex items-start justify-between gap-2.5 text-xs"
+                    className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3 flex items-start justify-between gap-2.5 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-[#252525] truncate">{ann.title}</span>
-                        <span className="rounded-full bg-white border border-[#EEEEEE] px-2 py-0.5 text-[9px] font-bold uppercase text-[#F47721]">
+                        <span className="font-bold text-[#1c1917] truncate">{ann.title}</span>
+                        <span className="rounded-full bg-white border border-[#e7e5e4] px-2 py-0.5 text-[9px] font-bold uppercase text-[#FF5200]">
                           {ann.severity}
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#666666] leading-relaxed">{ann.message}</p>
+                      <p className="mt-1 text-[11px] text-[#57534e] leading-relaxed">{ann.message}</p>
                     </div>
                     <button
                       type="button"

@@ -229,17 +229,17 @@ export default function AdminSupportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-6 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-6 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e7e5e4] pb-5">
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
+                <h1 className="text-2xl font-black tracking-tight text-[#1c1917] sm:text-3xl">
                   Support Desk
                 </h1>
-                <p className="mt-1 text-xs text-[#666666]">
+                <p className="mt-1 text-xs text-[#57534e]">
                   Review user reports, manage statuses, and dispatch email replies
                 </p>
               </div>
@@ -247,9 +247,9 @@ export default function AdminSupportPage() {
               <button
                 onClick={loadTickets}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition active:scale-95 shadow-xs self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition active:scale-95 shadow-xs self-start sm:self-auto"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
               </button>
             </div>
@@ -269,9 +269,9 @@ export default function AdminSupportPage() {
             )}
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-              <div className="rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] p-4">
-                <span className="text-[11px] font-bold text-[#666666]">Total Tickets</span>
-                <div className="mt-1.5 text-2xl font-black text-[#252525] tabular-nums">{totalCount}</div>
+              <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4">
+                <span className="text-[11px] font-bold text-[#57534e]">Total Tickets</span>
+                <div className="mt-1.5 text-2xl font-black text-[#1c1917] tabular-nums">{totalCount}</div>
               </div>
 
               <div className="rounded-2xl bg-rose-50/40 border border-rose-200/70 p-4">
@@ -299,8 +299,8 @@ export default function AdminSupportPage() {
                     onClick={() => setStatusFilter(st.key)}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
                       statusFilter === st.key
-                        ? 'bg-[#F47721] text-white shadow-xs'
-                        : 'bg-white border border-[#EEEEEE] text-[#666666] hover:bg-[#FFF7F0] hover:text-[#252525]'
+                        ? 'bg-[#FF5200] text-white shadow-xs'
+                        : 'bg-white border border-[#e7e5e4] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#1c1917]'
                     }`}
                   >
                     {st.label}
@@ -312,7 +312,7 @@ export default function AdminSupportPage() {
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="rounded-full border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                  className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                 >
                   <option value="all">All Topics</option>
                   <option value="bug">Bugs</option>
@@ -323,13 +323,13 @@ export default function AdminSupportPage() {
                 </select>
 
                 <div className="relative w-full sm:w-64">
-                  <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#888888]" />
+                  <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#78716c]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search tickets..."
-                    className="w-full rounded-full bg-white border border-[#EEEEEE] pl-9 pr-4 py-2 text-xs text-[#252525] placeholder:text-[#888888] focus:outline-none focus:border-[#F47721] focus:ring-2 focus:ring-[#F47721]/15 transition"
+                    className="w-full rounded-full bg-white border border-[#e7e5e4] pl-9 pr-4 py-2 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:outline-none focus:border-[#FF5200] focus:ring-2 focus:ring-[#FF5200]/15 transition"
                   />
                 </div>
               </div>
@@ -338,14 +338,14 @@ export default function AdminSupportPage() {
             {loading ? (
               <div className="space-y-3">
                 {Array.from({ length: 5 }).map((_, idx) => (
-                  <div key={idx} className="h-20 rounded-2xl border border-[#EEEEEE] admin-skeleton" />
+                  <div key={idx} className="h-20 rounded-2xl border border-[#e7e5e4] admin-skeleton" />
                 ))}
               </div>
             ) : filteredTickets.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center space-y-2">
-                <MessageSquare className="h-8 w-8 text-[#888888] mx-auto" />
-                <h2 className="text-sm font-bold text-[#252525]">No support tickets found</h2>
-                <p className="text-xs text-[#666666]">
+              <div className="rounded-3xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-12 text-center space-y-2">
+                <MessageSquare className="h-8 w-8 text-[#78716c] mx-auto" />
+                <h2 className="text-sm font-bold text-[#1c1917]">No support tickets found</h2>
+                <p className="text-xs text-[#57534e]">
                   Try switching status or topic filters.
                 </p>
               </div>
@@ -356,14 +356,14 @@ export default function AdminSupportPage() {
                     <div
                       key={t.id}
                       onClick={() => handleOpenTicket(t)}
-                      className="rounded-2xl border border-[#EEEEEE] bg-white p-4 shadow-xs space-y-2.5 active:scale-[0.99] transition cursor-pointer"
+                      className="rounded-2xl border border-[#e7e5e4] bg-white p-4 shadow-xs space-y-2.5 active:scale-[0.99] transition cursor-pointer"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#F47721]">
+                          <span className="font-mono text-xs font-bold text-[#FF5200]">
                             #{t.ticket_number}
                           </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#FAFAFA] border border-[#EEEEEE] px-2 py-0.5 text-[10px] font-bold capitalize text-[#666666]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#fafaf9] border border-[#e7e5e4] px-2 py-0.5 text-[10px] font-bold capitalize text-[#57534e]">
                             {renderCategoryIcon(t.type)}
                             <span>{t.type}</span>
                           </span>
@@ -372,15 +372,15 @@ export default function AdminSupportPage() {
                       </div>
 
                       <div>
-                        <p className="text-xs font-bold text-[#252525] line-clamp-1">{t.subject}</p>
-                        <p className="text-[11px] text-[#666666] line-clamp-2 mt-0.5">{t.message}</p>
+                        <p className="text-xs font-bold text-[#1c1917] line-clamp-1">{t.subject}</p>
+                        <p className="text-[11px] text-[#57534e] line-clamp-2 mt-0.5">{t.message}</p>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-[#EEEEEE] text-[11px]">
-                        <span className="font-semibold text-[#666666] truncate max-w-[180px]">
+                      <div className="flex items-center justify-between pt-2 border-t border-[#e7e5e4] text-[11px]">
+                        <span className="font-semibold text-[#57534e] truncate max-w-[180px]">
                           {t.name}
                         </span>
-                        <span className="inline-flex items-center gap-1 font-bold text-[#F47721]">
+                        <span className="inline-flex items-center gap-1 font-bold text-[#FF5200]">
                           <Eye className="h-3 w-3" />
                           <span>Inspect</span>
                         </span>
@@ -389,10 +389,10 @@ export default function AdminSupportPage() {
                   ))}
                 </div>
 
-                <div className="hidden md:block rounded-2xl bg-white border border-[#EEEEEE] shadow-xs overflow-hidden">
+                <div className="hidden md:block rounded-2xl bg-white border border-[#e7e5e4] shadow-xs overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-[#252525]">
-                      <thead className="bg-[#FAFAFA] uppercase text-[10px] tracking-wider text-[#666666] border-b border-[#EEEEEE]">
+                    <table className="w-full text-left text-xs text-[#1c1917]">
+                      <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                         <tr>
                           <th className="px-6 py-3.5 font-bold">Ticket</th>
                           <th className="px-6 py-3.5 font-bold">Topic</th>
@@ -402,31 +402,31 @@ export default function AdminSupportPage() {
                           <th className="px-6 py-3.5 font-bold text-right">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEEEEE] font-medium">
+                      <tbody className="divide-y divide-[#e7e5e4] font-medium">
                         {filteredTickets.map((t) => (
-                          <tr key={t.id} className="hover:bg-[#FFF7F0]/35 transition-colors">
-                            <td className="px-6 py-4 font-mono font-bold text-[#F47721] whitespace-nowrap">
+                          <tr key={t.id} className="hover:bg-[#fff1ea]/35 transition-colors">
+                            <td className="px-6 py-4 font-mono font-bold text-[#FF5200] whitespace-nowrap">
                               #{t.ticket_number}
                             </td>
                             <td className="px-6 py-4">
-                              <span className="inline-flex items-center gap-1.5 capitalize text-[11px] font-bold text-[#666666]">
+                              <span className="inline-flex items-center gap-1.5 capitalize text-[11px] font-bold text-[#57534e]">
                                 {renderCategoryIcon(t.type)}
                                 <span>{t.type}</span>
                               </span>
                             </td>
                             <td className="px-6 py-4">
-                              <div className="font-bold text-[#252525]">{t.name}</div>
-                              <div className="text-[10px] text-[#888888]">{t.email}</div>
+                              <div className="font-bold text-[#1c1917]">{t.name}</div>
+                              <div className="text-[10px] text-[#78716c]">{t.email}</div>
                             </td>
                             <td className="px-6 py-4 max-w-xs">
-                              <p className="font-bold text-[#252525] line-clamp-1">{t.subject}</p>
-                              <p className="text-[11px] text-[#888888] line-clamp-1">{t.message}</p>
+                              <p className="font-bold text-[#1c1917] line-clamp-1">{t.subject}</p>
+                              <p className="text-[11px] text-[#78716c] line-clamp-1">{t.message}</p>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">{renderStatusPill(t.status)}</td>
                             <td className="px-6 py-4 text-right whitespace-nowrap">
                               <button
                                 onClick={() => handleOpenTicket(t)}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-3.5 py-1.5 text-xs font-bold text-[#252525] hover:text-[#F47721] transition active:scale-95 shadow-2xs"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition active:scale-95 shadow-2xs"
                               >
                                 <Eye className="h-3.5 w-3.5" />
                                 <span>Inspect</span>
@@ -452,20 +452,20 @@ export default function AdminSupportPage() {
             if (e.target === e.currentTarget && !savingTicket) setSelectedTicket(null);
           }}
         >
-          <div className="w-full max-w-2xl rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EEEEEE] space-y-4 max-h-[90dvh] overflow-y-auto admin-modal-enter">
-            <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
+          <div className="w-full max-w-2xl rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#e7e5e4] space-y-4 max-h-[90dvh] overflow-y-auto admin-modal-enter">
+            <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-[#F47721]">
+                <span className="font-mono text-xs font-bold text-[#FF5200]">
                   #{selectedTicket.ticket_number}
                 </span>
-                <span className="rounded-full bg-[#FAFAFA] border border-[#EEEEEE] px-2.5 py-0.5 text-[10px] font-bold capitalize text-[#666666]">
+                <span className="rounded-full bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-0.5 text-[10px] font-bold capitalize text-[#57534e]">
                   {selectedTicket.type}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedTicket(null)}
-                className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -480,26 +480,26 @@ export default function AdminSupportPage() {
 
             <div className="space-y-3">
               <div>
-                <h3 className="text-base font-bold text-[#252525]">{selectedTicket.subject}</h3>
-                <p className="text-xs text-[#666666] mt-0.5">
+                <h3 className="text-base font-bold text-[#1c1917]">{selectedTicket.subject}</h3>
+                <p className="text-xs text-[#57534e] mt-0.5">
                   Reported by <strong>{selectedTicket.name}</strong> ({selectedTicket.email}) &bull;{' '}
                   {new Date(selectedTicket.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-[#EEEEEE] text-xs text-[#252525] leading-relaxed whitespace-pre-wrap">
+              <div className="p-4 rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] text-xs text-[#1c1917] leading-relaxed whitespace-pre-wrap">
                 {selectedTicket.message}
               </div>
             </div>
 
-            <form onSubmit={handleUpdateTicket} className="space-y-4 pt-2 border-t border-[#EEEEEE]">
+            <form onSubmit={handleUpdateTicket} className="space-y-4 pt-2 border-t border-[#e7e5e4]">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#252525] mb-1">Status</label>
+                  <label className="block text-xs font-semibold text-[#1c1917] mb-1">Status</label>
                   <select
                     value={ticketStatus}
                     onChange={(e) => setTicketStatus(e.target.value as any)}
-                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                    className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                   >
                     <option value="open">Open (Needs Attention)</option>
                     <option value="in_progress">In Progress (Investigating)</option>
@@ -509,11 +509,11 @@ export default function AdminSupportPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#252525] mb-1">Priority</label>
+                  <label className="block text-xs font-semibold text-[#1c1917] mb-1">Priority</label>
                   <select
                     value={ticketPriority}
                     onChange={(e) => setTicketPriority(e.target.value as any)}
-                    className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                    className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                   >
                     <option value="low">Low</option>
                     <option value="normal">Normal</option>
@@ -524,18 +524,18 @@ export default function AdminSupportPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#252525] mb-1">Developer Notes</label>
+                <label className="block text-xs font-semibold text-[#1c1917] mb-1">Developer Notes</label>
                 <input
                   type="text"
                   value={developerNotes}
                   onChange={(e) => setDeveloperNotes(e.target.value)}
                   placeholder="Visible notes or resolution summary..."
-                  className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                  className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                 />
               </div>
 
-              <div className="rounded-2xl border border-orange-200 bg-[#FFF7F0]/40 p-4 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#F47721]">
+              <div className="rounded-2xl border border-orange-200 bg-[#fff1ea]/40 p-4 space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#FF5200]">
                   <Mail className="h-3.5 w-3.5" />
                   <span>Send Email Reply to {selectedTicket.email}</span>
                 </div>
@@ -544,7 +544,7 @@ export default function AdminSupportPage() {
                   value={replyMessage}
                   onChange={(e) => setReplyMessage(e.target.value)}
                   placeholder="Optional message sent via SMTP directly to the reporter..."
-                  className="w-full rounded-xl border border-[#EEEEEE] bg-white p-3 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                  className="w-full rounded-xl border border-[#e7e5e4] bg-white p-3 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                 />
               </div>
 
@@ -552,14 +552,14 @@ export default function AdminSupportPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedTicket(null)}
-                  className="rounded-full border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                  className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingTicket}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition active:scale-95"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition active:scale-95"
                 >
                   {savingTicket ? (
                     <>

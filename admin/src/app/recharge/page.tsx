@@ -438,24 +438,24 @@ function RechargeContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-6 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-6 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl space-y-6 admin-page-enter">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#EEEEEE] pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#e7e5e4] pb-5">
               <div>
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#252525]">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#1c1917]">
                   Wallet Recharge
                 </h1>
-                <p className="mt-1 text-xs text-[#666666]">
+                <p className="mt-1 text-xs text-[#57534e]">
                   Scan Wallet QR code
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleClosePopupAndResume}
-                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition self-start sm:self-auto"
+                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition self-start sm:self-auto"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -485,7 +485,7 @@ function RechargeContent() {
               </div>
             )}
 
-            <div className="relative aspect-square max-w-md mx-auto w-full overflow-hidden rounded-3xl bg-[#0e0f13] border border-[#EEEEEE] shadow-xl flex items-center justify-center">
+            <div className="relative aspect-square max-w-md mx-auto w-full overflow-hidden rounded-3xl bg-[#0e0f13] border border-[#e7e5e4] shadow-xl flex items-center justify-center">
               <video
                 ref={videoRef}
                 className={`h-full w-full object-cover ${cameraActive ? 'block' : 'hidden'}`}
@@ -530,17 +530,17 @@ function RechargeContent() {
               {cameraActive && (
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                   <div className="relative h-56 w-56 sm:h-64 sm:w-64 rounded-3xl">
-                    <div className="absolute top-0 left-0 h-8 w-8 border-t-4 border-l-4 border-[#F47721] rounded-tl-2xl" />
-                    <div className="absolute top-0 right-0 h-8 w-8 border-t-4 border-r-4 border-[#F47721] rounded-tr-2xl" />
-                    <div className="absolute bottom-0 left-0 h-8 w-8 border-b-4 border-l-4 border-[#F47721] rounded-bl-2xl" />
-                    <div className="absolute bottom-0 right-0 h-8 w-8 border-b-4 border-r-4 border-[#F47721] rounded-br-2xl" />
+                    <div className="absolute top-0 left-0 h-8 w-8 border-t-4 border-l-4 border-[#FF5200] rounded-tl-2xl" />
+                    <div className="absolute top-0 right-0 h-8 w-8 border-t-4 border-r-4 border-[#FF5200] rounded-tr-2xl" />
+                    <div className="absolute bottom-0 left-0 h-8 w-8 border-b-4 border-l-4 border-[#FF5200] rounded-bl-2xl" />
+                    <div className="absolute bottom-0 right-0 h-8 w-8 border-b-4 border-r-4 border-[#FF5200] rounded-br-2xl" />
                   </div>
                 </div>
               )}
 
               {!cameraActive && !cameraError && (
                 <div className="flex flex-col items-center gap-3 p-6 text-center text-white/80">
-                  <Camera className="h-10 w-10 text-[#F47721]" />
+                  <Camera className="h-10 w-10 text-[#FF5200]" />
                   <p className="text-xs font-semibold">Starting QR scanner...</p>
                 </div>
               )}
@@ -552,7 +552,7 @@ function RechargeContent() {
                   <button
                     type="button"
                     onClick={() => startCamera()}
-                    className="rounded-full bg-[#F47721] px-4 py-2 text-xs font-bold text-white"
+                    className="rounded-full bg-[#FF5200] px-4 py-2 text-xs font-bold text-white"
                   >
                     Retry
                   </button>
@@ -561,7 +561,7 @@ function RechargeContent() {
 
               {verifyingQr && (
                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/75 text-white">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                  <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                   <p className="text-xs font-bold">Verifying...</p>
                 </div>
               )}
@@ -572,18 +572,18 @@ function RechargeContent() {
 
       {verifyError && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl text-center space-y-4">
+          <div className="w-full max-w-sm rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-2xl text-center space-y-4">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-[#D94A43]">
               <AlertCircle className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="text-base font-black text-[#252525]">Invalid QR</h3>
-              <p className="mt-1 text-xs text-[#666666]">{verifyError}</p>
+              <h3 className="text-base font-black text-[#1c1917]">Invalid QR</h3>
+              <p className="mt-1 text-xs text-[#57534e]">{verifyError}</p>
             </div>
             <button
               type="button"
               onClick={handleClosePopupAndResume}
-              className="w-full rounded-full bg-[#F47721] hover:bg-[#E06310] py-3 text-xs font-black uppercase tracking-wider text-white"
+              className="w-full rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3 text-xs font-black uppercase tracking-wider text-white"
             >
               Scan Again
             </button>
@@ -593,40 +593,40 @@ function RechargeContent() {
 
       {verifiedStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl space-y-5">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EEEEEE] pb-3.5">
+          <div className="w-full max-w-md rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-3 border-b border-[#e7e5e4] pb-3.5">
               <div className="flex items-center gap-2">
                 <div>
-                  <h2 className="text-sm font-black text-[#252525]">Cash Recharge</h2>
-                  <p className="text-[11px] text-[#666666]">Collect cash and confirm wallet credit</p>
+                  <h2 className="text-sm font-black text-[#1c1917]">Cash Recharge</h2>
+                  <p className="text-[11px] text-[#57534e]">Collect cash and confirm wallet credit</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleClosePopupAndResume}
-                className="rounded-full p-1.5 text-[#888888] hover:text-[#252525] hover:bg-[#FAFAFA]"
+                className="rounded-full p-1.5 text-[#78716c] hover:text-[#1c1917] hover:bg-[#fafaf9]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="rounded-2xl border border-[#F47721]/25 bg-[#FFF7F0] p-4 flex items-center justify-between gap-3">
+            <div className="rounded-2xl border border-[#FF5200]/25 bg-[#fff1ea] p-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-black text-[#252525] truncate">
+                  <span className="text-sm font-black text-[#1c1917] truncate">
                     {verifiedStudent.display_name}
                   </span>
-                  <span className="rounded-full bg-white border border-[#EEEEEE] px-2 py-0.5 text-[10px] font-bold uppercase text-[#666666]">
+                  <span className="rounded-full bg-white border border-[#e7e5e4] px-2 py-0.5 text-[10px] font-bold uppercase text-[#57534e]">
                     {verifiedStudent.account_type}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#666666] truncate mt-0.5">
+                <p className="text-[11px] text-[#57534e] truncate mt-0.5">
                   {verifiedStudent.email || verifiedStudent.phone || verifiedStudent.id}
                 </p>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-[10px] font-bold uppercase text-[#666666] block">Balance</span>
-                <span className="font-mono text-lg font-black text-[#252525] tabular-nums">
+                <span className="text-[10px] font-bold uppercase text-[#57534e] block">Balance</span>
+                <span className="font-mono text-lg font-black text-[#1c1917] tabular-nums">
                   ₹{(verifiedStudent.balance_paise / 100).toFixed(2)}
                 </span>
               </div>
@@ -640,7 +640,7 @@ function RechargeContent() {
             )}
 
             <div className="space-y-2.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666]">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
                 Cash Collected (INR)
               </label>
               <div className="flex flex-wrap gap-2">
@@ -650,8 +650,8 @@ function RechargeContent() {
                     type="button"
                     onClick={() => setAmountRupees(String(preset))}
                     className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${Number(amountRupees) === preset
-                      ? 'border-[#F47721] bg-[#FFF7F0] text-[#F47721]'
-                      : 'border-[#EEEEEE] bg-[#FAFAFA] text-[#252525] hover:bg-gray-100'
+                      ? 'border-[#FF5200] bg-[#fff1ea] text-[#FF5200]'
+                      : 'border-[#e7e5e4] bg-[#fafaf9] text-[#1c1917] hover:bg-gray-100'
                       }`}
                   >
                     +₹{preset}
@@ -665,12 +665,12 @@ function RechargeContent() {
                 step="1"
                 value={amountRupees}
                 onChange={(e) => setAmountRupees(e.target.value)}
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-4 py-3 font-mono text-lg font-extrabold text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-4 py-3 font-mono text-lg font-extrabold text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#57534e] mb-1.5">
                 Note (Optional)
               </label>
               <input
@@ -678,7 +678,7 @@ function RechargeContent() {
                 value={cashNote}
                 onChange={(e) => setCashNote(e.target.value)}
                 placeholder="e.g., Cash counter"
-                className="w-full rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-[#fafaf9] px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -687,7 +687,7 @@ function RechargeContent() {
                 type="button"
                 onClick={handleClosePopupAndResume}
                 disabled={submittingRecharge}
-                className="rounded-full border border-[#EEEEEE] bg-white px-4 py-3 text-xs font-bold text-[#666666] hover:bg-[#FAFAFA]"
+                className="rounded-full border border-[#e7e5e4] bg-white px-4 py-3 text-xs font-bold text-[#57534e] hover:bg-[#fafaf9]"
               >
                 Cancel
               </button>
@@ -695,7 +695,7 @@ function RechargeContent() {
                 type="button"
                 onClick={handleConfirmStoreRecharge}
                 disabled={submittingRecharge || parsedAmountPaise < 100 || parsedAmountPaise > 500000}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] py-3 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50"
               >
                 <span>
                   {submittingRecharge

@@ -252,8 +252,8 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
 
   if (loading) {
     return (
-      <div className="py-16 flex flex-col items-center justify-center gap-2 text-xs text-[#666666]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#F47721]" />
+      <div className="py-16 flex flex-col items-center justify-center gap-2 text-xs text-[#57534e]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#FF5200]" />
         <span>Loading OTA web update configuration...</span>
       </div>
     );
@@ -278,41 +278,41 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
       <div className="grid gap-6 lg:grid-cols-3">
         <form
           onSubmit={handleSavePublish}
-          className="lg:col-span-2 rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-xs space-y-5"
+          className="lg:col-span-2 rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EEEEEE] pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
             <div>
-              <h2 className="text-base font-black text-[#252525] flex items-center gap-2">
-                <Layers className="h-4 w-4 text-[#F47721]" />
+              <h2 className="text-base font-black text-[#1c1917] flex items-center gap-2">
+                <Layers className="h-4 w-4 text-[#FF5200]" />
                 <span>OTA Web Bundle Delivery</span>
               </h2>
-              <p className="mt-0.5 text-xs text-[#666666]">
+              <p className="mt-0.5 text-xs text-[#57534e]">
                 Push static UI & JS updates from customer/out directly to Android APKs via SHA-256 verified bundles.
               </p>
             </div>
-            <label className="inline-flex items-center gap-2 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-1.5 cursor-pointer select-none">
+            <label className="inline-flex items-center gap-2 rounded-full border border-[#e7e5e4] bg-[#fafaf9] px-3.5 py-1.5 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={enabled}
                 onChange={(e) => setEnabled(e.target.checked)}
-                className="h-4 w-4 accent-[#F47721]"
+                className="h-4 w-4 accent-[#FF5200]"
               />
-              <span className="text-xs font-bold text-[#252525]">
+              <span className="text-xs font-bold text-[#1c1917]">
                 {enabled ? 'OTA Active' : 'OTA Paused'}
               </span>
             </label>
           </div>
 
-          <div className="rounded-2xl border border-dashed border-[#F47721]/40 bg-[#FFF7F0]/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-2xl border border-dashed border-[#FF5200]/40 bg-[#fff1ea]/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <span className="text-xs font-bold text-[#252525] block">
+              <span className="text-xs font-bold text-[#1c1917] block">
                 Upload Zipped customer/out Archive (.zip)
               </span>
-              <span className="text-[11px] text-[#666666]">
-                Or run <code className="font-mono text-[#F47721]">node customer/scripts/publish-ota.mjs</code> to build, hash, and publish automatically.
+              <span className="text-[11px] text-[#57534e]">
+                Or run <code className="font-mono text-[#FF5200]">node customer/scripts/publish-ota.mjs</code> to build, hash, and publish automatically.
               </span>
             </div>
-            <label className="inline-flex items-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white cursor-pointer shadow-xs transition shrink-0">
+            <label className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white cursor-pointer shadow-xs transition shrink-0">
               {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
               <span>{uploading ? 'Uploading...' : 'Upload Bundle .zip'}</span>
               <input
@@ -327,7 +327,7 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1">
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1">
                 OTA Version Tag
               </label>
               <input
@@ -336,12 +336,12 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                 onChange={(e) => setOtaVersion(e.target.value)}
                 placeholder="e.g. 1.4.3+2"
                 required
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1">
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1">
                 Min Compatible APK Version
               </label>
               <input
@@ -350,20 +350,20 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                 onChange={(e) => setMinNativeVersion(e.target.value)}
                 placeholder="e.g. 1.4.3"
                 required
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1">
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1">
                 Apply Behavior on Android
               </label>
               <select
                 value={applyMode}
                 onChange={(e) => setApplyMode(e.target.value === 'prompt_reload' ? 'prompt_reload' : 'next_launch')}
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs font-semibold text-[#252525] focus:border-[#F47721] focus:outline-none"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
               >
                 <option value="next_launch">Apply Silently on Next Launch (Recommended)</option>
                 <option value="prompt_reload">Show &quot;Tap to Refresh&quot; Pill Immediately</option>
@@ -371,7 +371,7 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1">
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1">
                 Release Notes
               </label>
               <input
@@ -379,13 +379,13 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Short summary of UI / bug fixes"
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#252525] mb-1">
+            <label className="block text-xs font-semibold text-[#1c1917] mb-1">
               Bundle Archive URL
             </label>
             <input
@@ -393,13 +393,13 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
               value={bundleUrl}
               onChange={(e) => setBundleUrl(e.target.value)}
               placeholder="/api/v1/store-status/ota-bundle/ota/customer/..."
-              className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+              className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-[#252525] mb-1">
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1">
                 SHA-256 Digest (64 hex chars)
               </label>
               <input
@@ -407,27 +407,27 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                 value={sha256}
                 onChange={(e) => setSha256(e.target.value)}
                 placeholder="Auto-filled on upload"
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#252525] mb-1">
+              <label className="block text-xs font-semibold text-[#1c1917] mb-1">
                 Size (Bytes)
               </label>
               <input
                 type="number"
                 value={sizeBytes}
                 onChange={(e) => setSizeBytes(Number(e.target.value || 0))}
-                className="w-full rounded-xl border border-[#EEEEEE] bg-white px-3.5 py-2 font-mono text-xs text-[#252525] focus:border-[#F47721] focus:outline-none"
+                className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#EEEEEE]">
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#e7e5e4]">
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
               <span>{saving ? 'Saving...' : 'Save & Publish OTA'}</span>
@@ -448,12 +448,12 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
         </form>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#666666]">
+          <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#57534e]">
               <ShieldCheck className="h-4 w-4 text-[#269B62]" />
               <span>Crash-Safe Watchdog</span>
             </div>
-            <p className="text-xs text-[#666666] leading-relaxed">
+            <p className="text-xs text-[#57534e] leading-relaxed">
               Every OTA bundle is verified against its SHA-256 checksum before extraction. If a bundle fails to boot twice without a React hydration ack, Android automatically deletes it and falls back to the APK-embedded frontend.
             </p>
             <button
@@ -481,36 +481,36 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                   setTestingManifest(false);
                 }
               }}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] hover:bg-[#FFF7F0] hover:border-[#F47721]/40 px-3 py-2 text-xs font-bold text-[#252525] transition"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] hover:border-[#FF5200]/40 px-3 py-2 text-xs font-bold text-[#1c1917] transition"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${testingManifest ? 'animate-spin text-[#F47721]' : 'text-[#F47721]'}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${testingManifest ? 'animate-spin text-[#FF5200]' : 'text-[#FF5200]'}`} />
               <span>{testingManifest ? 'Testing Manifest...' : 'Test Live Manifest'}</span>
             </button>
             {manifestTestResult && (
-              <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-2.5 font-mono text-[10px] text-[#252525] break-all">
+              <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-2.5 font-mono text-[10px] text-[#1c1917] break-all">
                 {manifestTestResult}
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#666666]">
+          <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
               Previous OTA Bundles (Rollback)
             </h3>
             {previousBundles.length === 0 ? (
-              <p className="text-xs text-[#888888]">No previous OTA snapshots archived yet.</p>
+              <p className="text-xs text-[#78716c]">No previous OTA snapshots archived yet.</p>
             ) : (
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {previousBundles.map((entry) => (
                   <div
                     key={entry.id}
-                    className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-3 flex items-center justify-between gap-2"
+                    className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="font-mono text-xs font-bold text-[#252525]">
+                      <div className="font-mono text-xs font-bold text-[#1c1917]">
                         v{entry.ota_version}
                       </div>
-                      <div className="text-[10px] text-[#666666] truncate">
+                      <div className="text-[10px] text-[#57534e] truncate">
                         Min APK v{entry.min_native_version} · {(entry.size_bytes / 1024).toFixed(0)} KB
                       </div>
                     </div>
@@ -518,7 +518,7 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                       type="button"
                       onClick={() => handleRollback(entry)}
                       disabled={saving}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#F47721]/40 bg-[#FFF7F0] hover:bg-[#F47721] text-[#F47721] hover:text-white px-3 py-1 text-[11px] font-bold transition shrink-0"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#FF5200]/40 bg-[#fff1ea] hover:bg-[#FF5200] text-[#FF5200] hover:text-white px-3 py-1 text-[11px] font-bold transition shrink-0"
                     >
                       <RotateCcw className="h-3 w-3" />
                       <span>Rollback</span>

@@ -267,18 +267,18 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
+    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-8 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e7e5e4] pb-6">
               <div className="flex items-center gap-3">
                 <div>
-                  <h1 className="mt-1 text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
+                  <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c1917] sm:text-3xl">
                     Categories
                   </h1>
-                  <p className="mt-1 text-xs text-[#666666]">
+                  <p className="mt-1 text-xs text-[#57534e]">
                     Organize daily canteen menus, breakfast sections, and snack stations
                   </p>
                 </div>
@@ -287,9 +287,9 @@ export default function AdminCategoriesPage() {
               <button
                 onClick={loadCategories}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] disabled:opacity-50 transition shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition shadow-xs"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
               </button>
             </div>
@@ -310,15 +310,15 @@ export default function AdminCategoriesPage() {
 
             <div className="grid gap-6 lg:grid-cols-3">
               <div className="lg:col-span-1">
-                <div className="rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-sm">
-                  <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2 mb-4">
-                    <Plus className="h-4 w-4 text-[#F47721]" />
+                <div className="rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-sm">
+                  <h2 className="text-sm font-bold text-[#1c1917] flex items-center gap-2 mb-4">
+                    <Plus className="h-4 w-4 text-[#FF5200]" />
                     <span>Create New Category</span>
                   </h2>
 
                   <form onSubmit={handleCreate} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="catName">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="catName">
                         Category Name
                       </label>
                       <input
@@ -328,12 +328,12 @@ export default function AdminCategoriesPage() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Hot Breakfast, Beverages, Rice Meals..."
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="catDesc">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="catDesc">
                         Description (Optional)
                       </label>
                       <textarea
@@ -342,12 +342,12 @@ export default function AdminCategoriesPage() {
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Served daily 8:00 AM - 11:00 AM"
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="catOrder">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="catOrder">
                         Display Sort Order
                       </label>
                       <input
@@ -355,14 +355,14 @@ export default function AdminCategoriesPage() {
                         type="number"
                         value={sortOrder}
                         onChange={(e) => setSortOrder(Number(e.target.value))}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={creating}
-                      className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 focus:outline-none disabled:opacity-50 transition active:scale-95"
+                      className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 focus:outline-none disabled:opacity-50 transition active:scale-95"
                     >
                       {creating ? (
                         <>
@@ -381,39 +381,39 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div className="lg:col-span-2">
-                <div className="rounded-3xl border border-[#EEEEEE] bg-white shadow-sm overflow-hidden">
-                  <div className="px-6 py-4 border-b border-[#EEEEEE] bg-[#FAFAFA] flex items-center justify-between">
-                    <h2 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-[#F47721]" />
+                <div className="rounded-3xl border border-[#e7e5e4] bg-white shadow-sm overflow-hidden">
+                  <div className="px-6 py-4 border-b border-[#e7e5e4] bg-[#fafaf9] flex items-center justify-between">
+                    <h2 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <Layers className="h-4 w-4 text-[#FF5200]" />
                       <span>Existing Categories ({categories.length})</span>
                     </h2>
                   </div>
 
                   {loading ? (
-                    <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#666666]">
-                      <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
+                    <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#57534e]">
+                      <Loader2 className="h-8 w-8 animate-spin text-[#FF5200]" />
                       <p className="text-xs font-semibold">Loading catalog categories...</p>
                     </div>
                   ) : categories.length === 0 ? (
-                    <div className="p-12 text-center text-[#666666] text-xs">
+                    <div className="p-12 text-center text-[#57534e] text-xs">
                       No categories registered yet. Create your first category above.
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#EEEEEE]">
+                    <div className="divide-y divide-[#e7e5e4]">
                       {categories.map((cat) => (
                         <div
                           key={cat.id}
-                          className="px-6 py-4 flex items-center justify-between hover:bg-[#FFF7F0]/30 transition text-xs"
+                          className="px-6 py-4 flex items-center justify-between hover:bg-[#fff1ea]/30 transition text-xs"
                         >
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-[#252525] text-sm">{cat.name}</span>
-                              <span className="font-mono text-[10px] text-[#666666] bg-[#FAFAFA] border border-[#EEEEEE] px-2 py-0.5 rounded-full">
+                              <span className="font-bold text-[#1c1917] text-sm">{cat.name}</span>
+                              <span className="font-mono text-[10px] text-[#57534e] bg-[#fafaf9] border border-[#e7e5e4] px-2 py-0.5 rounded-full">
                                 Order #{cat.sort_order}
                               </span>
                             </div>
                             {cat.description && (
-                              <p className="mt-1 text-[#666666] text-[11px]">{cat.description}</p>
+                              <p className="mt-1 text-[#57534e] text-[11px]">{cat.description}</p>
                             )}
                           </div>
 
@@ -422,7 +422,7 @@ export default function AdminCategoriesPage() {
                               onClick={() => openEditModal(cat)}
                               disabled={togglingId === cat.id || deletingId === cat.id}
                               title="Edit category"
-                              className="inline-flex items-center justify-center rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-2 text-[#666666] hover:text-[#F47721] hover:bg-[#FFF7F0] disabled:opacity-30 transition"
+                              className="inline-flex items-center justify-center rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-2 text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] disabled:opacity-30 transition"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </button>
@@ -432,7 +432,7 @@ export default function AdminCategoriesPage() {
                               disabled={togglingId === cat.id || deletingId === cat.id}
                               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${cat.is_active
                                 ? 'bg-green-50 border border-green-200 text-[#269B62] hover:bg-green-100'
-                                : 'bg-[#FAFAFA] border border-[#EEEEEE] text-[#666666] hover:bg-gray-100 hover:text-[#252525]'
+                                : 'bg-[#fafaf9] border border-[#e7e5e4] text-[#57534e] hover:bg-gray-100 hover:text-[#1c1917]'
                                 }`}
                             >
                               {cat.is_active ? (
@@ -442,7 +442,7 @@ export default function AdminCategoriesPage() {
                                 </>
                               ) : (
                                 <>
-                                  <ToggleLeft className="h-4 w-4 text-[#888888]" />
+                                  <ToggleLeft className="h-4 w-4 text-[#78716c]" />
                                   <span>Inactive</span>
                                 </>
                               )}
@@ -471,16 +471,16 @@ export default function AdminCategoriesPage() {
 
             {editingCategory && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Edit3 className="h-4 w-4 text-[#F47721]" />
+                <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#e7e5e4] space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+                    <h3 className="text-sm font-bold text-[#1c1917] flex items-center gap-2">
+                      <Edit3 className="h-4 w-4 text-[#FF5200]" />
                       <span>Edit Category</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setEditingCategory(null)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+                      className="rounded-full p-1 text-[#57534e] hover:bg-gray-100 transition"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -488,7 +488,7 @@ export default function AdminCategoriesPage() {
 
                   <form onSubmit={handleSaveEdit} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editCatName">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editCatName">
                         Category Name
                       </label>
                       <input
@@ -497,12 +497,12 @@ export default function AdminCategoriesPage() {
                         required
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editCatDesc">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editCatDesc">
                         Description (Optional)
                       </label>
                       <textarea
@@ -510,12 +510,12 @@ export default function AdminCategoriesPage() {
                         rows={2}
                         value={editDescription}
                         onChange={(e) => setEditDescription(e.target.value)}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] placeholder:text-[#888888] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#252525] mb-1" htmlFor="editCatOrder">
+                      <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editCatOrder">
                         Display Sort Order
                       </label>
                       <input
@@ -523,34 +523,34 @@ export default function AdminCategoriesPage() {
                         type="number"
                         value={editSortOrder}
                         onChange={(e) => setEditSortOrder(Number(e.target.value))}
-                        className="w-full rounded-xl border border-[#EEEEEE] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#252525] focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition-all"
+                        className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
                     </div>
 
                     <div>
-                      <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#252525]">
+                      <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#1c1917]">
                         <input
                           type="checkbox"
                           checked={editIsActive}
                           onChange={(e) => setEditIsActive(e.target.checked)}
-                          className="rounded border-[#EEEEEE] text-[#F47721] focus:ring-0"
+                          className="rounded border-[#e7e5e4] text-[#FF5200] focus:ring-0"
                         />
                         <span>Active category (visible on ordering menu)</span>
                       </label>
                     </div>
 
-                    <div className="pt-3 flex items-center justify-end gap-2 border-t border-[#EEEEEE]">
+                    <div className="pt-3 flex items-center justify-end gap-2 border-t border-[#e7e5e4]">
                       <button
                         type="button"
                         onClick={() => setEditingCategory(null)}
-                        className="rounded-xl border border-[#EEEEEE] bg-white px-4 py-2 text-xs font-bold text-[#666666] hover:bg-gray-50 transition"
+                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={savingEdit}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#F47721]/20 disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
                       >
                         {savingEdit ? (
                           <>
