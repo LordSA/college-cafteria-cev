@@ -8,9 +8,7 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  Layers,
   Power,
-  ShieldCheck,
   RefreshCw,
 } from 'lucide-react';
 
@@ -278,18 +276,12 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
       <div className="grid gap-6 lg:grid-cols-3">
         <form
           onSubmit={handleSavePublish}
-          className="lg:col-span-2 rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5"
+          className="lg:col-span-2 rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
-            <div>
-              <h2 className="text-base font-black text-[#1c1917] flex items-center gap-2">
-                <Layers className="h-4 w-4 text-[#FF5200]" />
-                <span>OTA Web Bundle Delivery</span>
-              </h2>
-              <p className="mt-0.5 text-xs text-[#57534e]">
-                Push static UI & JS updates from customer/out directly to Android APKs via SHA-256 verified bundles.
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
+            <h2 className="text-base font-black text-[#1c1917]">
+              OTA Web Bundle
+            </h2>
             <label className="inline-flex items-center gap-2 rounded-full border border-[#e7e5e4] bg-[#fafaf9] px-3.5 py-1.5 cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -298,23 +290,18 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                 className="h-4 w-4 accent-[#FF5200]"
               />
               <span className="text-xs font-bold text-[#1c1917]">
-                {enabled ? 'OTA Active' : 'OTA Paused'}
+                {enabled ? 'Active' : 'Paused'}
               </span>
             </label>
           </div>
 
-          <div className="rounded-2xl border border-dashed border-[#FF5200]/40 bg-[#fff1ea]/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <span className="text-xs font-bold text-[#1c1917] block">
-                Upload Zipped customer/out Archive (.zip)
-              </span>
-              <span className="text-[11px] text-[#57534e]">
-                Or run <code className="font-mono text-[#FF5200]">node customer/scripts/publish-ota.mjs</code> to build, hash, and publish automatically.
-              </span>
-            </div>
+          <div className="rounded-2xl border border-dashed border-[#FF5200]/40 bg-[#fff1ea]/60 p-4 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-bold text-[#1c1917]">
+              Upload Bundle Archive (.zip)
+            </span>
             <label className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white cursor-pointer shadow-xs transition shrink-0">
               {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-              <span>{uploading ? 'Uploading...' : 'Upload Bundle .zip'}</span>
+              <span>{uploading ? 'Uploading...' : 'Upload .zip'}</span>
               <input
                 type="file"
                 accept=".zip,application/zip"
@@ -448,14 +435,10 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
         </form>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#57534e]">
-              <ShieldCheck className="h-4 w-4 text-[#269B62]" />
-              <span>Crash-Safe Watchdog</span>
-            </div>
-            <p className="text-xs text-[#57534e] leading-relaxed">
-              Every OTA bundle is verified against its SHA-256 checksum before extraction. If a bundle fails to boot twice without a React hydration ack, Android automatically deletes it and falls back to the APK-embedded frontend.
-            </p>
+          <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
+              Live Manifest Check
+            </h3>
             <button
               type="button"
               disabled={testingManifest || !API_BASE_URL}
@@ -472,7 +455,7 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                   const d = json?.data;
                   setManifestTestResult(
                     d?.update_available
-                      ? `Live OK: v${d.ota_version} (${d.apply_mode}) ready at ${d.bundle_url}`
+                      ? `Live OK: v${d.ota_version} (${d.apply_mode})`
                       : `Manifest OK: update_available=false (enabled=${Boolean(d?.enabled)}, compatible=${Boolean(d?.compatible)})`
                   );
                 } catch (err: any) {
@@ -484,7 +467,7 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
               className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] hover:border-[#FF5200]/40 px-3 py-2 text-xs font-bold text-[#1c1917] transition"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${testingManifest ? 'animate-spin text-[#FF5200]' : 'text-[#FF5200]'}`} />
-              <span>{testingManifest ? 'Testing Manifest...' : 'Test Live Manifest'}</span>
+              <span>{testingManifest ? 'Checking...' : 'Test Live Manifest'}</span>
             </button>
             {manifestTestResult && (
               <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-2.5 font-mono text-[10px] text-[#1c1917] break-all">
@@ -493,12 +476,12 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
             )}
           </div>
 
-          <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
+          <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
-              Previous OTA Bundles (Rollback)
+              Previous OTA Bundles
             </h3>
             {previousBundles.length === 0 ? (
-              <p className="text-xs text-[#78716c]">No previous OTA snapshots archived yet.</p>
+              <p className="text-xs text-[#78716c]">No previous bundles archived.</p>
             ) : (
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {previousBundles.map((entry) => (

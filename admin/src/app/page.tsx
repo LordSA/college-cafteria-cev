@@ -580,56 +580,56 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="rounded-3xl bg-white border border-[#e7e5e4] p-6 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e7e5e4] pb-4">
-              <div>
-                <h2 className="text-sm font-bold text-[#1c1917] tracking-wide">Real-time Financial Velocity</h2>
-                <div className="flex items-center gap-2.5 mt-2 text-[11px] flex-wrap">
-                  <span className="rounded-lg bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-1 text-[#57534e]">
-                    Gross: <strong className="text-[#1c1917] font-black">₹{((financialStats?.totalRevenuePaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+            <div className="space-y-3 border-b border-[#e7e5e4] pb-4">
+              <h2 className="text-sm font-bold text-[#1c1917] tracking-wide">Real-time Financial Velocity</h2>
+              <div className="flex items-center justify-between gap-2 flex-nowrap overflow-x-auto no-scrollbar pb-0.5">
+                <div className="flex items-center gap-1.5 text-[10.5px] flex-nowrap shrink-0">
+                  <span className="rounded-full bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-1 text-[#57534e] whitespace-nowrap shrink-0">
+                    Gross: <strong className="text-[#1c1917] font-black tabular-nums">₹{((financialStats?.totalRevenuePaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
                   </span>
-                  <span className="rounded-lg bg-[#fff1ea] border border-[#FF5200]/30 px-2.5 py-1 text-[#FF5200]">
-                    UPI: <strong className="text-[#FF5200] font-black">₹{((financialStats?.paymentBreakdown?.razorpayPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                  <span className="rounded-full bg-[#fff1ea] border border-[#FF5200]/30 px-2.5 py-1 text-[#FF5200] whitespace-nowrap shrink-0">
+                    UPI: <strong className="text-[#FF5200] font-black tabular-nums">₹{((financialStats?.paymentBreakdown?.razorpayPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
                   </span>
-                  <span className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1 text-amber-800">
-                    Faculty Post-Pay: <strong className="text-amber-900 font-black">₹{((financialStats?.paymentBreakdown?.payLaterPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                  <span className="rounded-full bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-1 text-[#57534e] whitespace-nowrap shrink-0">
+                    Post-Pay: <strong className="text-[#1c1917] font-black tabular-nums">₹{((financialStats?.paymentBreakdown?.payLaterPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
                   </span>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                <SlidingTabs
-                  size="sm"
-                  value={timeframe}
-                  onChange={setTimeframe}
-                  items={[
-                    { key: 'daily', label: 'Daily' },
-                    { key: 'weekly', label: 'Weekly' },
-                    { key: 'monthly', label: 'Monthly' },
-                  ]}
-                />
+                <div className="flex items-center gap-1.5 flex-nowrap shrink-0">
+                  <SlidingTabs
+                    size="xs"
+                    value={timeframe}
+                    onChange={setTimeframe}
+                    items={[
+                      { key: 'daily', label: 'Daily' },
+                      { key: 'weekly', label: 'Weekly' },
+                      { key: 'monthly', label: 'Monthly' },
+                    ]}
+                  />
 
-                <button
-                  type="button"
-                  onClick={handleOpenPrintSheetModal}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition active:scale-95 shadow-xs"
-                >
-                  <Printer className="h-3.5 w-3.5 text-[#FF5200]" />
-                  <span>Print Sheet</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleOpenPrintSheetModal}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3 py-1.5 text-[11px] font-bold text-[#1c1917] hover:text-[#FF5200] transition active:scale-95 shadow-2xs whitespace-nowrap shrink-0"
+                  >
+                    <Printer className="h-3 w-3 text-[#FF5200]" />
+                    <span>Print Sheet</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={handleExportExcel}
-                  disabled={exporting}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
-                >
-                  {exporting ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Download className="h-3.5 w-3.5" />
-                  )}
-                  <span>Export (.xlsx)</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleExportExcel}
+                    disabled={exporting}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95 whitespace-nowrap shrink-0"
+                  >
+                    {exporting ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <Download className="h-3 w-3" />
+                    )}
+                    <span>Export (.xlsx)</span>
+                  </button>
+                </div>
               </div>
             </div>
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
@@ -28,7 +28,6 @@ import {
   Globe,
   Database,
   HardDrive,
-  QrCode,
   Download,
   ExternalLink,
   ChevronDown,
@@ -223,6 +222,20 @@ export default function DeveloperPage() {
   const [testEmailTo, setTestEmailTo] = useState('');
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
   const [testEmailResult, setTestEmailResult] = useState<string | null>(null);
+
+  const [usersVisibleCount, setUsersVisibleCount] = useState(20);
+  const usersLoadMoreRef = useRef<HTMLDivElement | null>(null);
+
+  const CUSTOM_EMAIL_DRAFT_KEY = 'cev_dev_custom_email_draft_v1';
+  const [showCustomEmailModal, setShowCustomEmailModal] = useState(false);
+  const [customMailTo, setCustomMailTo] = useState('');
+  const [customMailSubject, setCustomMailSubject] = useState('');
+  const [customMailBody, setCustomMailBody] = useState('');
+  const [customMailIsHtml, setCustomMailIsHtml] = useState(false);
+  const [customMailDraftStatus, setCustomMailDraftStatus] = useState<string | null>(null);
+  const [sendingCustomEmail, setSendingCustomEmail] = useState(false);
+  const [customMailFeedback, setCustomMailFeedback] = useState<string | null>(null);
+  const [draftHydrated, setDraftHydrated] = useState(false);
 
   const [qrEnabled, setQrEnabled] = useState(true);
   const [qrMode, setQrMode] = useState<'daily_cutoff' | 'duration_hours'>('daily_cutoff');
@@ -950,6 +963,140 @@ export default function DeveloperPage() {
     );
   });
 
+  const visibleUsers = filteredUsers.slice(0, usersVisibleCount);
+  const hasMoreUsers = usersVisibleCount < filteredUsers.length;
+
+  useEffect(() => {
+    setUsersVisibleCount(20);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (activeTab !== 'users' || !hasMoreUsers) return;
+    const target = usersLoadMoreRef.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setUsersVisibleCount((prev) => prev + 20);
+        }
+      },
+      { rootMargin: '160px' }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [activeTab, hasMoreUsers, filteredUsers.length]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(CUSTOM_EMAIL_DRAFT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.to === 'string') setCustomMailTo(parsed.to);
+        if (typeof parsed.subject === 'string') setCustomMailSubject(parsed.subject);
+        if (typeof parsed.body === 'string') setCustomMailBody(parsed.body);
+        if (typeof parsed.isHtml === 'boolean') setCustomMailIsHtml(parsed.isHtml);
+        if (parsed.to || parsed.subject || parsed.body) {
+          setCustomMailDraftStatus('Draft restored');
+        }
+      }
+    } catch {}
+    setDraftHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftHydrated) return;
+    const timer = window.setTimeout(() => {
+      try {
+        if (!customMailTo && !customMailSubject && !customMailBody && !customMailIsHtml) {
+          localStorage.removeItem(CUSTOM_EMAIL_DRAFT_KEY);
+          setCustomMailDraftStatus(null);
+          return;
+        }
+        localStorage.setItem(
+          CUSTOM_EMAIL_DRAFT_KEY,
+          JSON.stringify({
+            to: customMailTo,
+            subject: customMailSubject,
+            body: customMailBody,
+            isHtml: customMailIsHtml,
+            savedAt: new Date().toISOString(),
+          })
+        );
+        const nowTime = new Date().toLocaleTimeString('en-IN', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        setCustomMailDraftStatus(`Auto-saved at ${nowTime}`);
+      } catch {}
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [draftHydrated, customMailTo, customMailSubject, customMailBody, customMailIsHtml]);
+
+  const handleSaveCustomDraftNow = () => {
+    try {
+      localStorage.setItem(
+        CUSTOM_EMAIL_DRAFT_KEY,
+        JSON.stringify({
+          to: customMailTo,
+          subject: customMailSubject,
+          body: customMailBody,
+          isHtml: customMailIsHtml,
+          savedAt: new Date().toISOString(),
+        })
+      );
+      const nowTime = new Date().toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      setCustomMailDraftStatus(`Saved at ${nowTime}`);
+    } catch {}
+  };
+
+  const handleClearCustomDraft = () => {
+    setCustomMailTo('');
+    setCustomMailSubject('');
+    setCustomMailBody('');
+    setCustomMailIsHtml(false);
+    setCustomMailFeedback(null);
+    setCustomMailDraftStatus(null);
+    try {
+      localStorage.removeItem(CUSTOM_EMAIL_DRAFT_KEY);
+    } catch {}
+  };
+
+  const handleSendCustomEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!session?.access_token) return;
+    setSendingCustomEmail(true);
+    setCustomMailFeedback(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/system/send-custom-email`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          to: customMailTo.trim(),
+          subject: customMailSubject.trim(),
+          message: customMailBody,
+          is_html: customMailIsHtml,
+        }),
+      });
+      const body = await res.json();
+      if (!res.ok || !body.success) {
+        throw new Error(body?.error?.message || body?.message || 'Failed to send email');
+      }
+      setSuccessMessage(`Custom email sent to ${customMailTo.trim()}.`);
+      handleClearCustomDraft();
+      setShowCustomEmailModal(false);
+    } catch (err: any) {
+      setCustomMailFeedback(err?.message || 'Failed to send custom email');
+    } finally {
+      setSendingCustomEmail(false);
+    }
+  };
+
   const adminUsersList = users.filter((u) => u.app_role !== 'customer');
   const studentUsersList = users.filter((u) => u.account_type === 'student');
   const teacherUsersList = users.filter((u) => u.account_type === 'staff_t');
@@ -966,7 +1113,7 @@ export default function DeveloperPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e7e5e4] pb-6">
               <div>
                 <h1 className="text-2xl font-black tracking-tight text-[#1c1917] sm:text-3xl">
-                  Developer Kottaaa
+                  Developer Kottaa
                 </h1>
               </div>
 
@@ -1034,7 +1181,9 @@ export default function DeveloperPage() {
                   <div className="p-5 border-b border-[#e7e5e4] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#fafaf9]">
                     <div className="flex items-center gap-2">
                       <h2 className="text-sm font-bold text-[#1c1917]">Users</h2>
-                      <span className="text-xs text-[#78716c]">({filteredUsers.length} shown)</span>
+                      <span className="text-xs text-[#78716c]">
+                        ({visibleUsers.length} of {filteredUsers.length})
+                      </span>
                     </div>
 
                     <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
@@ -1044,7 +1193,7 @@ export default function DeveloperPage() {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search users..."
-                          className="w-full rounded-xl bg-white border border-[#e7e5e4] hover:border-gray-300 pl-9 pr-4 py-1.5 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:outline-none focus:border-[#FF5200] focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
+                          className="w-full rounded-full bg-white border border-[#e7e5e4] hover:border-gray-300 pl-9 pr-4 py-1.5 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:outline-none focus:border-[#FF5200] focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                         />
                         <Search className="absolute left-3 top-2 h-3.5 w-3.5 text-[#78716c]" />
                       </div>
@@ -1085,7 +1234,7 @@ export default function DeveloperPage() {
                             </td>
                           </tr>
                         ) : (
-                          filteredUsers.map((u) => (
+                          visibleUsers.map((u) => (
                             <tr key={u.id} className="hover:bg-[#fff1ea]/30 transition-colors">
                               <td className="px-6 py-4">
                                 <div className="font-bold text-[#1c1917]">
@@ -1105,7 +1254,7 @@ export default function DeveloperPage() {
                                   disabled={updatingUserId === u.id}
                                   title="Click to toggle between Student and Teacher"
                                   className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition ${u.account_type === 'staff_t'
-                                    ? 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100'
+                                    ? 'bg-[#fff1ea] border-[#FF5200]/30 text-[#FF5200] hover:bg-[#ffe4d6]'
                                     : 'bg-stone-50 border-stone-200 text-stone-700 hover:bg-stone-100'
                                     }`}
                                 >
@@ -1119,13 +1268,11 @@ export default function DeveloperPage() {
                               </td>
                               <td className="px-6 py-4">
                                 <span
-                                  className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${u.app_role === 'developer'
-                                    ? 'bg-purple-50 border-purple-200 text-purple-700'
-                                    : u.app_role === 'admin'
-                                      ? 'bg-[#fff1ea] border-[#FF5200]/30 text-[#FF5200]'
-                                      : u.app_role === 'staff'
-                                        ? 'bg-green-50 border-green-200 text-[#269B62]'
-                                        : 'bg-[#fafaf9] border-[#e7e5e4] text-[#57534e]'
+                                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${u.app_role === 'developer' || u.app_role === 'admin'
+                                    ? 'bg-[#fff1ea] border-[#FF5200]/30 text-[#FF5200]'
+                                    : u.app_role === 'staff'
+                                      ? 'bg-green-50 border-green-200 text-[#269B62]'
+                                      : 'bg-[#fafaf9] border-[#e7e5e4] text-[#57534e]'
                                     }`}
                                 >
                                   {u.app_role.toUpperCase()}
@@ -1136,7 +1283,7 @@ export default function DeveloperPage() {
                                   <button
                                     onClick={() => handleOpenEditUser(u)}
                                     title="Edit user details and password"
-                                    className="p-1.5 rounded-lg border border-[#e7e5e4] hover:bg-[#fff1ea] text-[#1c1917] hover:text-[#FF5200] transition shadow-2xs"
+                                    className="p-1.5 rounded-full border border-[#e7e5e4] hover:bg-[#fff1ea] text-[#1c1917] hover:text-[#FF5200] transition shadow-2xs"
                                   >
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
@@ -1144,7 +1291,7 @@ export default function DeveloperPage() {
                                     onClick={() => handleDeleteUser(u)}
                                     disabled={updatingUserId === u.id}
                                     title="Delete user account"
-                                    className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-[#D94A43] transition shadow-2xs disabled:opacity-40"
+                                    className="p-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 text-[#D94A43] transition shadow-2xs disabled:opacity-40"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -1156,6 +1303,29 @@ export default function DeveloperPage() {
                       </tbody>
                     </table>
                   </div>
+
+                  {!loading && filteredUsers.length > 0 && (
+                    <div
+                      ref={usersLoadMoreRef}
+                      className="border-t border-[#e7e5e4] bg-[#fafaf9] px-6 py-3.5 flex items-center justify-between text-xs text-[#57534e]"
+                    >
+                      <span className="font-semibold">
+                        Showing <span className="font-bold text-[#1c1917]">{visibleUsers.length}</span> of{' '}
+                        <span className="font-bold text-[#1c1917]">{filteredUsers.length}</span> users
+                      </span>
+                      {hasMoreUsers ? (
+                        <button
+                          type="button"
+                          onClick={() => setUsersVisibleCount((prev) => prev + 20)}
+                          className="rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-1.5 text-xs font-bold text-[#FF5200] transition"
+                        >
+                          Load More
+                        </button>
+                      ) : (
+                        <span className="text-[11px] font-bold text-[#269B62]">All loaded</span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -1488,24 +1658,19 @@ export default function DeveloperPage() {
                   </div>
                 )}
 
-                <div className="rounded-2xl bg-white border border-[#e7e5e4] p-5 shadow-xs space-y-4">
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#e7e5e4] pb-4">
-                    <div>
-                      <h3 className="text-sm font-black text-[#1c1917]">
-                        Multi-Sheet Operational Export (.xlsx)
-                      </h3>
-                      <p className="text-[11px] text-[#57534e] mt-0.5">
-                        Downloads one Google Sheets / Excel workbook containing separate sheets (Summary, Order Logs, Item Sales, Payment Logs, Wallet Ledger, Pay Later — excluding user PII and system logs).
-                      </p>
-                    </div>
+                <div className="rounded-3xl bg-white border border-[#e7e5e4] p-5 shadow-xs space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
+                    <h3 className="text-sm font-black text-[#1c1917]">
+                      Export Sheet (.xlsx)
+                    </h3>
                     <button
                       type="button"
                       onClick={handleDownloadWorkbook}
                       disabled={downloadingWorkbook}
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-black text-white shadow-sm disabled:opacity-50 transition whitespace-nowrap self-start lg:self-auto"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-sm disabled:opacity-50 transition whitespace-nowrap"
                     >
                       {downloadingWorkbook ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-                      <span>{downloadingWorkbook ? 'Preparing Workbook...' : 'Download Sheet (.xlsx)'}</span>
+                      <span>{downloadingWorkbook ? 'Preparing...' : 'Download (.xlsx)'}</span>
                     </button>
                   </div>
 
@@ -1577,19 +1742,18 @@ export default function DeveloperPage() {
                   </div>
 
                   {monthlyArchiveInfo && (
-                    <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px]">
+                    <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px]">
                       <div className="space-y-0.5 text-[#57534e]">
                         <p className="font-bold text-[#1c1917]">
-                          Month-End Auto-Email &amp; Cleanup ({monthlyArchiveInfo.recipients.length} Developer/Admin recipients)
+                          Month-End Archive ({monthlyArchiveInfo.recipients.length} recipients)
                         </p>
                         <p>
-                          Last Emailed: <strong>{monthlyArchiveInfo.status.last_emailed_month || 'Not yet run'}</strong>
-                          {' · '}Last Purged Prev Month: <strong>{monthlyArchiveInfo.status.last_purged_month || 'None'}</strong>
-                          {' · '}Deleted: <strong>{monthlyArchiveInfo.status.last_deleted_orders_count}</strong>
+                          Mailed: <strong>{monthlyArchiveInfo.status.last_emailed_month || 'None'}</strong>
+                          {' · '}Purged: <strong>{monthlyArchiveInfo.status.last_purged_month || 'None'}</strong>
                         </p>
                         {monthlyArchiveInfo.status.last_error && (
                           <p className="text-[#D94A43] font-semibold">
-                            Last Mail Error: {monthlyArchiveInfo.status.last_error}
+                            {monthlyArchiveInfo.status.last_error}
                           </p>
                         )}
                       </div>
@@ -1597,10 +1761,10 @@ export default function DeveloperPage() {
                         type="button"
                         onClick={handleTriggerMonthlyArchive}
                         disabled={runningMonthlyArchive}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-1.5 text-[11px] font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition self-start sm:self-auto"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-1.5 text-[11px] font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition self-start sm:self-auto"
                       >
                         {runningMonthlyArchive ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3 text-[#FF5200]" />}
-                        <span>Send {monthlyArchiveInfo.next_ended_month_key} Now</span>
+                        <span>Send {monthlyArchiveInfo.next_ended_month_key}</span>
                       </button>
                     </div>
                   )}
@@ -2023,16 +2187,31 @@ export default function DeveloperPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-4">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">Send Diagnostic Verification Email</h3>
-                    <p className="text-xs text-[#57534e]">
-                      Test your backend SMTP connection by dispatching an end-to-end verification message to any inbox.
-                    </p>
+                  <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
+                        Send Email &amp; Diagnostics
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomMailFeedback(null);
+                          setShowCustomEmailModal(true);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#FF5200]/30 bg-[#fff1ea] hover:bg-[#FF5200] px-3.5 py-1.5 text-xs font-bold text-[#FF5200] hover:text-white transition"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        <span>
+                          Write Custom Email
+                          {(customMailTo || customMailSubject || customMailBody) ? ' (Draft)' : ''}
+                        </span>
+                      </button>
+                    </div>
 
                     <form onSubmit={handleSendTestEmail} className="space-y-3">
                       <div>
                         <label className="block text-xs font-semibold text-[#1c1917] mb-1">
-                          Recipient Email Address
+                          Test Recipient Email
                         </label>
                         <input
                           type="email"
@@ -2057,7 +2236,7 @@ export default function DeveloperPage() {
                         ) : (
                           <>
                             <Send className="h-3.5 w-3.5" />
-                            <span>Send Verification Email</span>
+                            <span>Send Test Email</span>
                           </>
                         )}
                       </button>
@@ -2076,17 +2255,9 @@ export default function DeveloperPage() {
             {activeTab === 'qr_expiry' && (
               <div className="space-y-6">
                 <form onSubmit={handleSaveQrConfig} className="grid gap-6 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5">
-                    <div className="flex items-center gap-2.5 border-b border-[#e7e5e4] pb-4">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/20">
-                        <QrCode className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-bold text-[#1c1917]">QR Pass Expiration Rules</h3>
-                        <p className="text-[11px] text-[#57534e]">
-                          Control when customer pickup QR codes automatically expire
-                        </p>
-                      </div>
+                  <div className="rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5">
+                    <div className="border-b border-[#e7e5e4] pb-4">
+                      <h3 className="text-sm font-bold text-[#1c1917]">QR Expiration Rules</h3>
                     </div>
 
                     <div className="space-y-2">
@@ -2221,39 +2392,32 @@ export default function DeveloperPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">Active Policy Preview</h3>
+                  <div className="rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">Active Policy</h3>
                     <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4 space-y-3 text-xs">
                       <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
-                        <span className="text-[#57534e]">Enforcement:</span>
+                        <span className="text-[#57534e]">Status:</span>
                         <span className={`font-bold ${qrEnabled ? 'text-[#269B62]' : 'text-stone-500'}`}>
-                          {qrEnabled ? 'Active' : 'Disabled (QR Never Expires)'}
+                          {qrEnabled ? 'Enforced' : 'Disabled'}
                         </span>
                       </div>
                       <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
-                        <span className="text-[#57534e]">Expiration Type:</span>
+                        <span className="text-[#57534e]">Mode:</span>
                         <span className="font-bold text-[#1c1917]">
-                          {qrEnabled ? (qrMode === 'daily_cutoff' ? 'Daily Service Cutoff' : 'Rolling Hour Window') : 'None'}
+                          {qrEnabled ? (qrMode === 'daily_cutoff' ? 'Daily Cutoff' : 'Fixed Hours') : 'None'}
                         </span>
-                      </div>
-                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
-                        <span className="text-[#57534e]">Timezone:</span>
-                        <span className="font-mono font-bold text-[#1c1917]">Asia/Kolkata (IST)</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[#57534e]">Rule:</span>
+                        <span className="text-[#57534e]">Rule (IST):</span>
                         <span className="font-mono font-bold text-[#FF5200]">
                           {!qrEnabled
                             ? 'No expiration'
                             : qrMode === 'daily_cutoff'
-                              ? `Expires daily at ${qrCutoffTime} IST`
-                              : `Expires ${qrDurationHours}h after order`}
+                              ? `Daily at ${qrCutoffTime}`
+                              : `${qrDurationHours}h after order`}
                         </span>
                       </div>
                     </div>
-                    <p className="text-[11px] text-[#57534e] leading-relaxed">
-                      Changes take effect immediately across backend QR verification, customer tracking/receipt pages, and all staff QR scanners.
-                    </p>
                   </div>
                 </form>
               </div>
@@ -2263,13 +2427,9 @@ export default function DeveloperPage() {
               <div className="space-y-6">
                 <form onSubmit={handleSaveDownloadConfig} className="grid gap-6 lg:grid-cols-2 items-start">
                   <div className="space-y-5">
-                    <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5">
+                    <div className="rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e7e5e4] pb-4">
-                        <div className="flex items-center gap-3">
-                          <div>
-                            <h2 className="text-sm font-bold text-[#1c1917]">Latest Release</h2>
-                          </div>
-                        </div>
+                        <h2 className="text-sm font-bold text-[#1c1917]">Latest Release</h2>
 
                         <div className="flex items-center gap-2">
                           {(latestApkUrl.trim() ||
@@ -2331,7 +2491,7 @@ export default function DeveloperPage() {
 
                       <div>
                         <span className="block text-xs font-semibold text-[#1c1917] mb-1.5">
-                          Release Stability
+                          Channel
                         </span>
                         <ReleaseChannelToggle value={latestChannel} onChange={setLatestChannel} />
                       </div>
@@ -2345,66 +2505,101 @@ export default function DeveloperPage() {
                           type="url"
                           value={latestApkUrl}
                           onChange={(e) => setLatestApkUrl(e.target.value)}
-                          placeholder="https://github.com/.../releases/download/v1.0.0/cafeteria-cev.apk"
+                          placeholder="https://.../cafeteria-cev.apk"
                           className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                         />
-                        <p className="text-[11px] text-[#78716c] mt-1">
-                          Leave blank to mark direct Android APK download as unavailable.
-                        </p>
                       </div>
 
                       <div>
                         <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="latestNotesInput">
-                          Release Summary
+                          Release Notes
                         </label>
                         <input
                           id="latestNotesInput"
                           type="text"
                           value={latestNotes}
                           onChange={(e) => setLatestNotes(e.target.value)}
-                          placeholder="Native Razorpay UPI & QR pickup build"
+                          placeholder="Short summary of this build"
                           className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
                         />
                       </div>
 
-                      <label className="flex items-start gap-3 rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 cursor-pointer hover:border-[#FF5200]/40 transition">
+                      <label className="flex items-center gap-3 rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5 cursor-pointer hover:border-[#FF5200]/40 transition">
                         <input
                           type="checkbox"
                           checked={notifyUpdate}
                           onChange={(e) => setNotifyUpdate(e.target.checked)}
-                          className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#FF5200] focus:ring-[#FF5200]"
+                          className="h-4 w-4 rounded border-gray-300 accent-[#FF5200]"
                         />
-                        <div className="min-w-0">
-                          <span className="block text-xs font-bold text-[#1c1917]">
-                            Notify Mobile App Users About This Update
-                          </span>
-                          <span className="block text-[11px] text-[#57534e] mt-0.5 leading-relaxed">
-                            {notifyUpdate
-                              ? `Active: Android app versions older than v${latestVersion || '1.0.0'} will be prompted to download and install this release until updated.`
-                              : 'Off: New release stays available on the Download page without in-app update prompts.'}
-                          </span>
-                        </div>
+                        <span className="text-xs font-bold text-[#1c1917]">
+                          Prompt older mobile app users to update
+                        </span>
                       </label>
                     </div>
 
-                    <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
+                    <div className="rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
+                      <div className="border-b border-[#e7e5e4] pb-3">
+                        <h3 className="text-sm font-bold text-[#1c1917]">Store Links</h3>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="googlePlayUrlInput">
+                          Google Play Store URL
+                        </label>
+                        <input
+                          id="googlePlayUrlInput"
+                          type="url"
+                          value={googlePlayUrl}
+                          onChange={(e) => setGooglePlayUrl(e.target.value)}
+                          placeholder="Leave blank if unavailable"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="appStoreUrlInput">
+                          Apple App Store URL
+                        </label>
+                        <input
+                          id="appStoreUrlInput"
+                          type="url"
+                          value={appStoreUrl}
+                          onChange={(e) => setAppStoreUrl(e.target.value)}
+                          placeholder="Leave blank if unavailable"
+                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
+                        />
+                      </div>
+
+                      <div className="pt-2 border-t border-[#e7e5e4]">
+                        <button
+                          type="submit"
+                          disabled={savingDownloadConfig}
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
+                        >
+                          {savingDownloadConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                          <span>{savingDownloadConfig ? 'Saving...' : 'Save Download Configuration'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-5">
+                    <div className="rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
                       <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
-                        <div>
-                          <h3 className="text-sm font-bold text-[#1c1917]">Older Versions</h3>
-                        </div>
+                        <h3 className="text-sm font-bold text-[#1c1917]">Older Versions</h3>
                         <button
                           type="button"
                           onClick={handleAddPreviousRelease}
                           className="inline-flex items-center gap-1 rounded-full border border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] px-3 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition"
                         >
                           <Plus className="h-3.5 w-3.5 text-[#FF5200]" />
-                          <span>Add Old Version</span>
+                          <span>Add Version</span>
                         </button>
                       </div>
 
                       {previousReleases.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-4 text-center text-xs text-[#78716c]">
-                          No older releases added. Click &quot;Add Old Version&quot; to publish a fallback APK build.
+                        <div className="rounded-2xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] p-5 text-center text-xs text-[#78716c]">
+                          No older releases added.
                         </div>
                       ) : (
                         <div className="space-y-2.5">
@@ -2414,7 +2609,7 @@ export default function DeveloperPage() {
                             return (
                               <div
                                 key={rel.id}
-                                className={`rounded-xl border transition-colors ${isExpanded
+                                className={`rounded-2xl border transition-colors ${isExpanded
                                   ? 'border-[#FF5200]/50 bg-[#fafaf9]'
                                   : 'border-[#e7e5e4] bg-[#fafaf9] hover:border-gray-300'
                                   }`}
@@ -2441,7 +2636,7 @@ export default function DeveloperPage() {
                                       )}
                                       {idx >= 3 && (
                                         <span className="rounded-full bg-gray-100 border border-[#e7e5e4] px-2 py-0.5 text-[9px] font-semibold text-[#78716c]">
-                                          Too old
+                                          Archived
                                         </span>
                                       )}
                                     </div>
@@ -2458,7 +2653,7 @@ export default function DeveloperPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleRemovePreviousRelease(rel.id)}
-                                    className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-[#D94A43] transition flex-shrink-0"
+                                    className="p-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 text-[#D94A43] transition flex-shrink-0"
                                     title="Remove version"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
@@ -2475,14 +2670,14 @@ export default function DeveloperPage() {
                                         type="text"
                                         value={rel.version}
                                         onChange={(e) => handleUpdatePreviousRelease(rel.id, 'version', e.target.value)}
-                                        placeholder="Version (e.g. 0.9.5)"
+                                        placeholder="e.g. 0.9.5"
                                         className="w-full rounded-lg border border-[#e7e5e4] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                                       />
                                     </div>
 
                                     <div>
                                       <span className="block text-[11px] font-semibold text-[#57534e] mb-1">
-                                        Release Stability
+                                        Channel
                                       </span>
                                       <ReleaseChannelToggle
                                         compact
@@ -2513,7 +2708,7 @@ export default function DeveloperPage() {
                                           type="text"
                                           value={rel.file_size}
                                           onChange={(e) => handleUpdatePreviousRelease(rel.id, 'file_size', e.target.value)}
-                                          placeholder="Size (e.g. 22 MB)"
+                                          placeholder="e.g. 22 MB"
                                           className="w-full rounded-lg border border-[#e7e5e4] bg-white px-3 py-1.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none"
                                         />
                                       </div>
@@ -2535,10 +2730,10 @@ export default function DeveloperPage() {
                                       <button
                                         type="button"
                                         onClick={() => setExpandedOldReleaseId(null)}
-                                        className="inline-flex items-center gap-1 rounded-lg border border-[#e7e5e4] bg-white px-3 py-1 text-[11px] font-bold text-[#57534e] hover:text-[#1c1917] transition"
+                                        className="inline-flex items-center gap-1 rounded-full border border-[#e7e5e4] bg-white px-3 py-1 text-[11px] font-bold text-[#57534e] hover:text-[#1c1917] transition"
                                       >
                                         <Check className="h-3 w-3 text-[#269B62]" />
-                                        <span>Done Editing</span>
+                                        <span>Done</span>
                                       </button>
                                     </div>
                                   </div>
@@ -2560,8 +2755,8 @@ export default function DeveloperPage() {
                               />
                               <span>
                                 {loadingTooOldAdminBuilds
-                                  ? 'Loading too old versions...'
-                                  : `Load too old versions (${previousReleases.length - 3} more)`}
+                                  ? 'Loading...'
+                                  : `Show all older versions (${previousReleases.length - 3} more)`}
                               </span>
                             </button>
                           )}
@@ -2569,114 +2764,62 @@ export default function DeveloperPage() {
                       )}
                     </div>
 
-                    <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
-                      <div className="border-b border-[#e7e5e4] pb-3">
-                        <h3 className="text-sm font-bold text-[#1c1917]">Store Links</h3>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="googlePlayUrlInput">
-                          Google Play Store
-                        </label>
-                        <input
-                          id="googlePlayUrlInput"
-                          type="url"
-                          value={googlePlayUrl}
-                          onChange={(e) => setGooglePlayUrl(e.target.value)}
-                          placeholder="Leave blank to show Coming Soon / Unavailable"
-                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
-                        />
-                        <p className="mt-1 text-[11px] text-[#57534e]">
-                          When set, installed Tauri Android apps will prompt users to update via Google Play whenever Latest Version exceeds their installed version.
-                        </p>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="appStoreUrlInput">
-                          Apple App Store
-                        </label>
-                        <input
-                          id="appStoreUrlInput"
-                          type="url"
-                          value={appStoreUrl}
-                          onChange={(e) => setAppStoreUrl(e.target.value)}
-                          placeholder="Leave blank to show Unavailable"
-                          className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-3.5 py-2 font-mono text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
-                        />
-                      </div>
-
-                      <div className="pt-2 border-t border-[#e7e5e4]">
-                        <button
-                          type="submit"
-                          disabled={savingDownloadConfig}
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
+                    <div className="rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">Live Summary</h3>
+                        <a
+                          href="https://cafeteria.cev.ac.in/download/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF5200] hover:underline"
                         >
-                          {savingDownloadConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                          <span>{savingDownloadConfig ? 'Saving Configuration...' : 'Save Download Configuration'}</span>
-                        </button>
+                          <span>Open Download Page</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
                       </div>
-                    </div>
-                  </div>
 
-                  <div className="rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-xs space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">Download Demo</h3>
-                      <a
-                        href="https://cafeteria.cev.ac.in/download/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF5200] hover:underline"
-                      >
-                        <span>Open Page</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
+                      <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4 space-y-3 text-xs">
+                        <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                          <span className="text-[#57534e]">Latest APK:</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono font-bold text-[#1c1917]">v{latestVersion || '1.0.0'}</span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${getChannelMeta(latestChannel).badgeClass}`}
+                            >
+                              {getChannelMeta(latestChannel).label}
+                            </span>
+                          </div>
+                        </div>
 
-                    <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4 space-y-3 text-xs">
-                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
-                        <span className="text-[#57534e]">Latest APK:</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-[#1c1917]">v{latestVersion || '1.0.0'}</span>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${getChannelMeta(latestChannel).badgeClass}`}
-                          >
-                            {getChannelMeta(latestChannel).label}
+                        <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                          <span className="text-[#57534e]">Direct APK Link:</span>
+                          <span className={`font-bold ${latestApkUrl.trim() ? 'text-[#269B62]' : 'text-[#D94A43]'}`}>
+                            {latestApkUrl.trim() ? 'Active' : 'Not Set'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                          <span className="text-[#57534e]">Older Builds:</span>
+                          <span className="font-mono font-bold text-[#1c1917]">
+                            {previousReleases.filter((r) => r.apk_url.trim()).length}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
+                          <span className="text-[#57534e]">Google Play:</span>
+                          <span className={`font-bold ${googlePlayUrl.trim() ? 'text-[#269B62]' : 'text-[#78716c]'}`}>
+                            {googlePlayUrl.trim() ? 'Active' : 'Unavailable'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#57534e]">App Store:</span>
+                          <span className={`font-bold ${appStoreUrl.trim() ? 'text-[#269B62]' : 'text-[#78716c]'}`}>
+                            {appStoreUrl.trim() ? 'Active' : 'Unavailable'}
                           </span>
                         </div>
                       </div>
-
-                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
-                        <span className="text-[#57534e]">Direct APK URL:</span>
-                        <span className={`font-bold ${latestApkUrl.trim() ? 'text-[#269B62]' : 'text-[#D94A43]'}`}>
-                          {latestApkUrl.trim() ? 'Active Link Set' : 'Not Configured'}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
-                        <span className="text-[#57534e]">Older Builds:</span>
-                        <span className="font-mono font-bold text-[#1c1917]">
-                          {previousReleases.filter((r) => r.apk_url.trim()).length} published
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-2.5">
-                        <span className="text-[#57534e]">Google Play Store:</span>
-                        <span className={`font-bold ${googlePlayUrl.trim() ? 'text-[#269B62]' : 'text-[#78716c]'}`}>
-                          {googlePlayUrl.trim() ? 'Redirect Active' : 'Coming Soon / Unavailable'}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#57534e]">Apple App Store:</span>
-                        <span className={`font-bold ${appStoreUrl.trim() ? 'text-[#269B62]' : 'text-[#78716c]'}`}>
-                          {appStoreUrl.trim() ? 'Redirect Active' : 'Unavailable'}
-                        </span>
-                      </div>
                     </div>
-
-                    <p className="text-[11px] text-[#57534e] leading-relaxed">
-                      Changes publish immediately to the customer app download page without needing a frontend rebuild.
-                    </p>
                   </div>
                 </form>
               </div>
@@ -3252,6 +3395,131 @@ export default function DeveloperPage() {
                       Close Inspector
                     </button>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {showCustomEmailModal && (
+              <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+                <div className="w-full max-w-lg max-h-[90dvh] flex flex-col rounded-3xl bg-white shadow-2xl border border-[#e7e5e4] overflow-hidden admin-modal-enter">
+                  <div className="flex items-center justify-between border-b border-[#e7e5e4] px-6 py-4 bg-[#fafaf9]">
+                    <div>
+                      <h3 className="text-sm font-black text-[#1c1917]">Compose Custom Email</h3>
+                      {customMailDraftStatus && (
+                        <p className="text-[11px] font-medium text-[#269B62] mt-0.5">
+                          {customMailDraftStatus}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomEmailModal(false)}
+                      className="rounded-full p-1.5 text-[#57534e] hover:bg-stone-200/70 transition"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleSendCustomEmail} className="flex-1 overflow-y-auto p-6 space-y-4">
+                    {customMailFeedback && (
+                      <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-[#D94A43]">
+                        {customMailFeedback}
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#1c1917] mb-1">
+                        To (comma-separated for multiple)
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={customMailTo}
+                        onChange={(e) => setCustomMailTo(e.target.value)}
+                        placeholder="user@cev.ac.in, admin@cev.ac.in"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#1c1917] mb-1">
+                        Subject
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={customMailSubject}
+                        onChange={(e) => setCustomMailSubject(e.target.value)}
+                        placeholder="Cafeteria CEV Update"
+                        className="w-full rounded-xl border border-[#e7e5e4] bg-white px-3.5 py-2.5 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-bold text-[#1c1917]">
+                        Message
+                      </label>
+                      <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#57534e] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={customMailIsHtml}
+                          onChange={(e) => setCustomMailIsHtml(e.target.checked)}
+                          className="h-3.5 w-3.5 accent-[#FF5200]"
+                        />
+                        <span>Send as HTML</span>
+                      </label>
+                    </div>
+
+                    <textarea
+                      required
+                      rows={8}
+                      value={customMailBody}
+                      onChange={(e) => setCustomMailBody(e.target.value)}
+                      placeholder={customMailIsHtml ? '<p>Hello...</p>' : 'Write your message here...'}
+                      className="w-full rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] focus:bg-white px-4 py-3 text-xs text-[#1c1917] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 font-sans leading-relaxed"
+                    />
+
+                    <div className="pt-3 border-t border-[#e7e5e4] flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleSaveCustomDraftNow}
+                          className="rounded-full border border-[#e7e5e4] bg-[#fafaf9] hover:bg-stone-100 px-3.5 py-2 text-xs font-bold text-[#1c1917] transition"
+                        >
+                          Save Draft
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleClearCustomDraft}
+                          className="rounded-full border border-red-200 bg-red-50 hover:bg-red-100 px-3.5 py-2 text-xs font-bold text-[#D94A43] transition"
+                        >
+                          Clear
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowCustomEmailModal(false)}
+                          className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:text-[#1c1917] transition"
+                        >
+                          Close
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={sendingCustomEmail}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-sm disabled:opacity-50 transition"
+                        >
+                          {sendingCustomEmail ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Send className="h-3.5 w-3.5" />
+                          )}
+                          <span>{sendingCustomEmail ? 'Sending...' : 'Send Email'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
                 </div>
               </div>
             )}

@@ -238,7 +238,7 @@ export async function generateMultiSheetWorkbook(params: {
     fetchAllQueryRows(() =>
       adminClient
         .from('payments')
-        .select('id, order_id, razorpay_order_id, razorpay_payment_id, amount, currency, status, payment_method, purpose, fee, tax, error_code, error_description, created_at, captured_at')
+        .select('id, order_id, razorpay_order_id, razorpay_payment_id, amount, currency, status, payment_method, purpose, error_code, error_description, created_at, captured_at')
         .gte('created_at', startIso)
         .lte('created_at', endIso)
         .order('created_at', { ascending: false })
@@ -400,8 +400,6 @@ export async function generateMultiSheetWorkbook(params: {
     'Status': p.status || '—',
     'Amount (INR)': Number((Number(p.amount || 0) / 100).toFixed(2)),
     'Currency': p.currency || 'INR',
-    'Fee (INR)': Number((Number(p.fee || 0) / 100).toFixed(2)),
-    'Tax (INR)': Number((Number(p.tax || 0) / 100).toFixed(2)),
     'Razorpay Payment ID': p.razorpay_payment_id || '—',
     'Razorpay Order ID': p.razorpay_order_id || '—',
     'Created At (IST)': fmtIst(p.created_at),
@@ -483,8 +481,6 @@ export async function generateMultiSheetWorkbook(params: {
         'Status': '—',
         'Amount (INR)': 0,
         'Currency': 'INR',
-        'Fee (INR)': 0,
-        'Tax (INR)': 0,
         'Razorpay Payment ID': '—',
         'Razorpay Order ID': '—',
         'Created At (IST)': '—',
@@ -668,33 +664,35 @@ export async function runMonthEndArchiveAndPurge(params: {
     ]);
   } catch (err: any) {
     const errMsg = err?.message || 'Failed to generate monthly report workbook';
-    await adminClient
-      .from('store_settings')
-      .upsert(
-        {
-          key: MONTHLY_ARCHIVE_STATUS_KEY,
-          value: { ...currentStatus, last_run_at: new Date().toISOString(), last_error: errMsg },
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'key' }
-      )
-      .catch(() => {});
+    try {
+      await adminClient
+        .from('store_settings')
+        .upsert(
+          {
+            key: MONTHLY_ARCHIVE_STATUS_KEY,
+            value: { ...currentStatus, last_run_at: new Date().toISOString(), last_error: errMsg },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'key' }
+        );
+    } catch {}
     return { skipped: false, endedMonthKey: ended.monthKey, error: errMsg };
   }
 
   if (recipients.length === 0) {
     const errMsg = 'No developer or admin email recipients found';
-    await adminClient
-      .from('store_settings')
-      .upsert(
-        {
-          key: MONTHLY_ARCHIVE_STATUS_KEY,
-          value: { ...currentStatus, last_run_at: new Date().toISOString(), last_error: errMsg },
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'key' }
-      )
-      .catch(() => {});
+    try {
+      await adminClient
+        .from('store_settings')
+        .upsert(
+          {
+            key: MONTHLY_ARCHIVE_STATUS_KEY,
+            value: { ...currentStatus, last_run_at: new Date().toISOString(), last_error: errMsg },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'key' }
+        );
+    } catch {}
     return { skipped: false, endedMonthKey: ended.monthKey, error: errMsg };
   }
 
@@ -739,17 +737,18 @@ export async function runMonthEndArchiveAndPurge(params: {
 
   if (!mailRes.success) {
     const errMsg = mailRes.error || 'Failed to deliver monthly archive email';
-    await adminClient
-      .from('store_settings')
-      .upsert(
-        {
-          key: MONTHLY_ARCHIVE_STATUS_KEY,
-          value: { ...currentStatus, last_run_at: new Date().toISOString(), last_error: errMsg },
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'key' }
-      )
-      .catch(() => {});
+    try {
+      await adminClient
+        .from('store_settings')
+        .upsert(
+          {
+            key: MONTHLY_ARCHIVE_STATUS_KEY,
+            value: { ...currentStatus, last_run_at: new Date().toISOString(), last_error: errMsg },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'key' }
+        );
+    } catch {}
     return {
       skipped: false,
       endedMonthKey: ended.monthKey,

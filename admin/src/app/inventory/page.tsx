@@ -10,8 +10,6 @@ import {
   Search,
   RefreshCw,
   AlertTriangle,
-  CheckCircle2,
-  XCircle,
   Loader2,
   AlertCircle,
   Plus,
@@ -293,29 +291,15 @@ export default function AdminInventoryPage() {
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25 pointer-events-none" />
 
-                    <div className="relative z-10 flex items-start justify-between gap-1.5">
-                      <span className="rounded-full bg-black/50 backdrop-blur-md border border-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/95 truncate max-w-[90px]">
-                        {item.category_name || 'General'}
-                      </span>
-
+                    <div className="relative z-10 flex items-center justify-end">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold backdrop-blur-md border shadow-xs flex-shrink-0 ${
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold backdrop-blur-md border shadow-xs ${
                           item.is_available
-                            ? 'bg-emerald-500/90 border-emerald-400/50 text-white'
-                            : 'bg-rose-500/90 border-rose-400/50 text-white'
+                            ? 'bg-emerald-500/85 border-emerald-400/50 text-white'
+                            : 'bg-rose-500/85 border-rose-400/50 text-white'
                         }`}
                       >
-                        {item.is_available ? (
-                          <>
-                            <CheckCircle2 className="h-2.5 w-2.5" />
-                            <span>Available</span>
-                          </>
-                        ) : (
-                          <>
-                            <XCircle className="h-2.5 w-2.5" />
-                            <span>Sold Out</span>
-                          </>
-                        )}
+                        {item.is_available ? 'Available' : 'Sold Out'}
                       </span>
                     </div>
 
@@ -330,28 +314,20 @@ export default function AdminInventoryPage() {
                         </span>
 
                         {item.track_inventory ? (
-                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                            <span className="rounded-md bg-white/15 border border-white/20 px-1.5 py-0.5 text-[9px] font-bold text-white/95 backdrop-blur-md">
-                              Mode: Stock
-                            </span>
-                            {item.is_low_stock && (
-                              <AlertTriangle className="h-3 w-3 text-amber-400 flex-shrink-0" />
-                            )}
-                            <span
-                              className={`rounded-lg px-2 py-0.5 font-mono text-[11px] font-black tabular-nums border backdrop-blur-md ${
-                                item.stock_quantity === 0
-                                  ? 'bg-rose-500/85 text-white border-rose-400/50'
-                                  : item.is_low_stock
-                                    ? 'bg-amber-500/90 text-white border-amber-300/50'
-                                    : 'bg-white/20 text-white border-white/25'
-                              }`}
-                            >
-                              {item.stock_quantity} left
-                            </span>
-                          </div>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-black tabular-nums border backdrop-blur-md ${
+                              item.stock_quantity === 0
+                                ? 'bg-rose-500/85 text-white border-rose-400/50'
+                                : item.is_low_stock
+                                  ? 'bg-amber-500/90 text-white border-amber-300/50'
+                                  : 'bg-white/20 text-white border-white/25'
+                            }`}
+                          >
+                            {item.stock_quantity} left
+                          </span>
                         ) : (
-                          <span className="rounded-lg bg-white/20 backdrop-blur-md border border-white/25 px-2 py-0.5 text-[10px] font-bold text-white">
-                            Mode: Unlimited
+                          <span className="rounded-full bg-white/20 backdrop-blur-md border border-white/25 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                            Unlimited
                           </span>
                         )}
                       </div>

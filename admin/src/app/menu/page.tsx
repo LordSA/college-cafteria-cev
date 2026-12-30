@@ -739,54 +739,52 @@ export default function AdminMenuPage() {
               </div>
             </div>
 
-            <div>
-              <SlidingTabs
-                value={activeTab}
-                onChange={(k) => {
-                  setActiveTab(k);
-                  setShowAddForm(false);
-                }}
-                items={[
-                  { key: 'dishes', label: `Menu Dishes (${menuItems.length})`, icon: <Utensils className="h-3.5 w-3.5" /> },
-                  { key: 'categories', label: `Categories (${categories.length})`, icon: <Layers className="h-3.5 w-3.5" /> },
-                ]}
-              />
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="relative flex-1 max-w-md">
-                <Search className="h-4 w-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={
-                    activeTab === 'dishes'
-                      ? 'Search menu dishes by name, category, or description...'
-                      : 'Search categories by name or description...'
-                  }
-                  className="w-full rounded-xl border border-[#e7e5e4] bg-white pl-10 pr-9 py-2.5 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/15 transition"
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="shrink-0">
+                <SlidingTabs
+                  value={activeTab}
+                  onChange={(k) => {
+                    setActiveTab(k);
+                    setShowAddForm(false);
+                  }}
+                  items={[
+                    { key: 'dishes', label: `Menu Dishes (${menuItems.length})`, icon: <Utensils className="h-3.5 w-3.5" /> },
+                    { key: 'categories', label: `Categories (${categories.length})`, icon: <Layers className="h-3.5 w-3.5" /> },
+                  ]}
                 />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#78716c] hover:text-[#1c1917] hover:bg-gray-100 transition"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
+              </div>
+
+              <div className="flex items-center gap-2.5 w-full md:w-auto md:flex-1 md:max-w-sm">
+                <div className="relative flex-1">
+                  <Search className="h-4 w-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={
+                      activeTab === 'dishes'
+                        ? 'Search dishes...'
+                        : 'Search categories...'
+                    }
+                    className="w-full rounded-full border border-[#e7e5e4] bg-white pl-10 pr-9 py-2 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/15 transition"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#78716c] hover:text-[#1c1917] hover:bg-gray-100 transition"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+                {normalizedSearch && (
+                  <span className="text-[11px] font-bold text-[#FF5200] whitespace-nowrap">
+                    {activeTab === 'dishes' ? filteredMenuItems.length : filteredCategories.length} found
+                  </span>
                 )}
               </div>
-              {normalizedSearch && (
-                <span className="text-[11px] font-semibold text-[#57534e]">
-                  Showing{' '}
-                  <span className="font-bold text-[#FF5200]">
-                    {activeTab === 'dishes' ? filteredMenuItems.length : filteredCategories.length}
-                  </span>{' '}
-                  matching {activeTab === 'dishes' ? 'dishes' : 'categories'}
-                </span>
-              )}
             </div>
 
             {success && (

@@ -109,6 +109,8 @@ function RechargeContent() {
   const isPausedRef = useRef<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const autoVerifiedInitialRef = useRef<boolean>(false);
+  const barcodeDetectBusyRef = useRef<boolean>(false);
+  const startingCameraRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (!authLoading) {
@@ -215,7 +217,8 @@ function RechargeContent() {
         canvas.height = video.videoHeight;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-        if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
+        if (typeof window !== 'undefined' && 'BarcodeDetector' in window && !barcodeDetectBusyRef.current) {
+          barcodeDetectBusyRef.current = true;
           try {
             const detector = new (window as unknown as {
               BarcodeDetector: new (opts: { formats: string[] }) => {
@@ -229,8 +232,13 @@ function RechargeContent() {
                   onCodeDetected(barcodes[0].rawValue);
                 }
               })
-              .catch(() => { });
-          } catch { }
+              .catch(() => { })
+              .finally(() => {
+                barcodeDetectBusyRef.current = false;
+              });
+          } catch {
+            barcodeDetectBusyRef.current = false;
+          }
         }
 
         try {
@@ -249,6 +257,8 @@ function RechargeContent() {
   }, [cameraActive, onCodeDetected]);
 
   const startCamera = useCallback(async () => {
+    if (startingCameraRef.current) return;
+    startingCameraRef.current = true;
     stopCamera();
     setCameraError(null);
     isPausedRef.current = false;
@@ -270,6 +280,10 @@ function RechargeContent() {
       } catch {
         stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       }
+      if (isPausedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
       const track = stream.getVideoTracks()[0];
       if (track) {
@@ -284,8 +298,13 @@ function RechargeContent() {
       }
       setCameraActive(true);
     } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
       setCameraError(err instanceof Error ? err.message : 'Unable to start camera.');
       setCameraActive(false);
+    } finally {
+      startingCameraRef.current = false;
     }
   }, [stopCamera]);
 
@@ -308,10 +327,12 @@ function RechargeContent() {
     if (initialToken && !autoVerifiedInitialRef.current) {
       autoVerifiedInitialRef.current = true;
       void verifyWalletQrToken(initialToken);
-      return;
+      return () => {
+        stopCamera();
+      };
     }
 
-    if (!verifiedStudent && !verifyError) {
+    if (!streamRef.current && !isPausedRef.current) {
       void startCamera();
     }
 
@@ -325,8 +346,6 @@ function RechargeContent() {
     canAccessRecharge,
     session?.access_token,
     initialToken,
-    verifiedStudent,
-    verifyError,
     verifyWalletQrToken,
     startCamera,
     stopCamera,
@@ -353,7 +372,7 @@ function RechargeContent() {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         const c = document.createElement('canvas');
         c.width = img.width;
         c.height = img.height;
@@ -362,11 +381,28 @@ function RechargeContent() {
         ctx.drawImage(img, 0, 0);
         const imgData = ctx.getImageData(0, 0, c.width, c.height);
         const decoded = jsQR(imgData.data, imgData.width, imgData.height);
-        if (!decoded?.data) {
-          setVerifyError('No readable QR code found inside the selected image.');
+        if (decoded?.data) {
+          onCodeDetected(decoded.data);
           return;
         }
-        onCodeDetected(decoded.data);
+        if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
+          try {
+            const detector = new (window as unknown as {
+              BarcodeDetector: new (opts: { formats: string[] }) => {
+                detect: (src: ImageBitmapSource) => Promise<Array<{ rawValue: string }>>;
+              };
+            }).BarcodeDetector({ formats: ['qr_code'] });
+            const found = await detector.detect(c);
+            if (found?.[0]?.rawValue) {
+              onCodeDetected(found[0].rawValue);
+              return;
+            }
+          } catch { }
+        }
+        setVerifyError('No readable QR code found inside the selected image.');
+      };
+      img.onerror = () => {
+        setVerifyError('Could not read the selected image file.');
       };
       img.src = String(ev.target?.result || '');
     };
@@ -453,9 +489,10 @@ function RechargeContent() {
               <button
                 type="button"
                 onClick={handleClosePopupAndResume}
-                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition self-start sm:self-auto"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition self-start sm:self-auto"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
+                <span>Reset Scanner</span>
               </button>
             </div>
 
@@ -590,7 +627,7 @@ function RechargeContent() {
       )}
 
       {verifiedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="w-full max-w-md rounded-3xl border border-[#e7e5e4] bg-white p-6 shadow-2xl space-y-5">
             <div className="flex items-start justify-between gap-3 border-b border-[#e7e5e4] pb-3.5">
               <div className="flex items-center gap-2">

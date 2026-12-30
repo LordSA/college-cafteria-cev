@@ -801,6 +801,61 @@ adminRouter.post('/system/test-email', requireDeveloper, async (c) => {
   });
 });
 
+const CustomEmailSchema = z.object({
+  to: z.string().trim().min(3, 'Recipient email is required').max(1000),
+  subject: z.string().trim().min(1, 'Subject is required').max(300),
+  message: z.string().trim().min(1, 'Message body is required').max(50000),
+  is_html: z.boolean().optional().default(false),
+});
+
+function escapeHtmlText(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+adminRouter.post(
+  '/system/send-custom-email',
+  requireDeveloper,
+  zValidator('json', CustomEmailSchema),
+  async (c) => {
+    const { to, subject, message, is_html } = c.req.valid('json');
+    const htmlBody = is_html
+      ? message
+      : `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e7e5e4; border-radius: 16px; background-color: #ffffff; color: #1c1917; font-size: 14px; line-height: 1.65;">${escapeHtmlText(message).replace(/\r?\n/g, '<br />')}</div>`;
+
+    const plainText = is_html
+      ? message.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || subject
+      : message;
+
+    const result = await sendEmail(c.env, {
+      to,
+      subject,
+      text: plainText,
+      html: htmlBody,
+    });
+
+    if (!result.success) {
+      return c.json(
+        {
+          success: false,
+          error: { code: 'EMAIL_SEND_FAILED', message: result.error || 'Failed to send custom email' },
+        },
+        502
+      );
+    }
+
+    return c.json({
+      success: true,
+      data: result,
+      message: `Email sent to ${to}`,
+    });
+  }
+);
+
 adminRouter.get('/system/qr-expiry', requireDeveloper, async (c) => {
   const adminClient = getSupabaseAdminClient(c.env);
   const config = await getQrExpiryConfig(adminClient);

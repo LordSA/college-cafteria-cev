@@ -636,9 +636,6 @@ export default function AdminFinancialPage() {
                     Financial Overview
                   </h1>
                 </div>
-                <p className="mt-1 text-xs text-[#57534e]">
-                  Transaction logs from payment logs
-                </p>
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
@@ -771,28 +768,23 @@ export default function AdminFinancialPage() {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-3xl bg-emerald-50 border border-emerald-200 p-5 shadow-xs">
-                    <span className="text-[11px] font-bold text-emerald-800 tracking-wide uppercase">
-                      Total Received (Net Captured)
+                  <div className="rounded-3xl bg-white border border-[#e7e5e4] p-5 shadow-xs">
+                    <span className="text-[11px] font-bold text-[#57534e] tracking-wide uppercase">
+                      Net Gateway Captured
                     </span>
-                    <div className="mt-2 text-2xl font-black text-emerald-800 font-mono">
+                    <div className="mt-2 text-2xl font-black text-[#269B62] font-mono tabular-nums">
                       ₹{((searchQuery.trim() ? filteredRazorpayCapturedPaise : razorpayTotalCapturedPaise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-5 shadow-xs">
+                  <div className="rounded-3xl bg-white border border-[#e7e5e4] p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-[#57534e] tracking-wide uppercase">
                       Successful Transactions
                     </span>
-                    <div className="mt-2 text-2xl font-black text-[#1c1917] font-mono">
+                    <div className="mt-2 text-2xl font-black text-[#1c1917] font-mono tabular-nums">
                       {filteredRazorpay.filter((p) => p.status === 'captured').length}
                     </div>
                   </div>
-
-                </div>
-
-                <div className="flex items-center gap-3">
-
                 </div>
 
                 {razorpayLoading ? (
@@ -847,12 +839,12 @@ export default function AdminFinancialPage() {
                                       <span className="text-[10px] font-mono text-[#78716c]">#{p.order_number}</span>
                                     )}
                                     {p.payment_purpose === 'pay_later_settlement' && (
-                                      <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700 border border-indigo-200">
+                                      <span className="rounded-full bg-[#fff1ea] px-2 py-0.5 text-[9px] font-bold text-[#FF5200] border border-[#FF5200]/25">
                                         Pay Later Settlement
                                       </span>
                                     )}
                                     {p.payment_purpose === 'wallet_recharge' && (
-                                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-[#269B62] border border-emerald-200">
+                                      <span className="rounded-full bg-[#fafaf9] px-2 py-0.5 text-[9px] font-bold text-[#57534e] border border-[#e7e5e4]">
                                         Wallet Recharge
                                       </span>
                                     )}
@@ -872,14 +864,14 @@ export default function AdminFinancialPage() {
                                   <div className="text-[10px]">{timeFormatted}</div>
                                 </td>
                                 <td className="px-6 py-4">
-                                  <span className="inline-block uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                                  <span className="inline-block uppercase text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#fafaf9] text-[#57534e] border border-[#e7e5e4]">
                                     {p.vpa ? `UPI: ${p.vpa}` : (p.method || 'Razorpay').toUpperCase()}
                                   </span>
                                 </td>
                                 <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#269B62] tabular-nums">
                                   <div>₹{p.amount_inr}</div>
                                   {Boolean(p.amount_refunded && p.amount_refunded > 0) && (
-                                    <div className="text-[10px] font-semibold text-purple-700">
+                                    <div className="text-[10px] font-semibold text-[#D94A43]">
                                       Refunded ₹{((p.amount_refunded || 0) / 100).toFixed(2)}
                                     </div>
                                   )}
@@ -892,14 +884,14 @@ export default function AdminFinancialPage() {
                                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${p.status === 'captured'
                                       ? 'bg-green-50 text-[#269B62] border border-green-200'
                                       : p.status === 'authorized'
-                                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                        ? 'bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/25'
+                                        : 'bg-red-50 text-[#D94A43] border border-red-200'
                                       }`}
                                   >
                                     {p.status}
                                   </span>
                                   {p.status === 'failed' && p.error_description && (
-                                    <div className="mt-1 text-[10px] text-rose-600 max-w-[180px] ml-auto truncate" title={p.error_description}>
+                                    <div className="mt-1 text-[10px] text-[#D94A43] max-w-[180px] ml-auto truncate" title={p.error_description}>
                                       {p.error_description}
                                     </div>
                                   )}
@@ -949,7 +941,7 @@ export default function AdminFinancialPage() {
                       <select
                         value={dbMethodFilter}
                         onChange={(e) => setDbMethodFilter(e.target.value as 'all' | 'razorpay' | 'wallet' | 'pay_later')}
-                        className="rounded-xl bg-white border border-[#e7e5e4] px-3 py-2 text-xs font-semibold text-[#1c1917] focus:outline-none focus:border-[#FF5200]"
+                        className="rounded-full bg-white border border-[#e7e5e4] px-3.5 py-2 text-xs font-semibold text-[#1c1917] focus:outline-none focus:border-[#FF5200]"
                       >
                         <option value="all">All Methods</option>
                         <option value="razorpay">Razorpay / UPI</option>
@@ -960,7 +952,7 @@ export default function AdminFinancialPage() {
                       <select
                         value={dbStatusFilter}
                         onChange={(e) => setDbStatusFilter(e.target.value as 'all' | 'paid' | 'unpaid')}
-                        className="rounded-xl bg-white border border-[#e7e5e4] px-3 py-2 text-xs font-semibold text-[#1c1917] focus:outline-none focus:border-[#FF5200]"
+                        className="rounded-full bg-white border border-[#e7e5e4] px-3.5 py-2 text-xs font-semibold text-[#1c1917] focus:outline-none focus:border-[#FF5200]"
                       >
                         <option value="all">All Statuses</option>
                         <option value="paid">Paid</option>
@@ -972,7 +964,7 @@ export default function AdminFinancialPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     {dbRange === 'custom' ? (
                       <div className="flex flex-wrap items-center gap-2">
-                        <div className="flex items-center gap-1.5 bg-white border border-[#e7e5e4] rounded-xl px-3 py-1.5">
+                        <div className="flex items-center gap-1.5 bg-white border border-[#e7e5e4] rounded-full px-3.5 py-1.5">
                           <span className="text-[10px] font-bold uppercase text-[#78716c]">From</span>
                           <input
                             type="date"
@@ -986,7 +978,7 @@ export default function AdminFinancialPage() {
                             className="text-xs font-semibold text-[#1c1917] bg-transparent focus:outline-none"
                           />
                         </div>
-                        <div className="flex items-center gap-1.5 bg-white border border-[#e7e5e4] rounded-xl px-3 py-1.5">
+                        <div className="flex items-center gap-1.5 bg-white border border-[#e7e5e4] rounded-full px-3.5 py-1.5">
                           <span className="text-[10px] font-bold uppercase text-[#78716c]">To</span>
                           <input
                             type="date"
@@ -997,72 +989,67 @@ export default function AdminFinancialPage() {
                           />
                         </div>
                       </div>
-                    ) : (
-                      <div className="text-[11px] font-semibold text-[#57534e]">
-                        Showing <span className="font-bold text-[#1c1917]">{payments.length}</span> of{' '}
-                        <span className="font-bold text-[#FF5200]">{dbTotalCount}</span> matching records (20 per batch)
-                      </div>
-                    )}
+                    ) : null}
 
-                    <div className="relative flex-1 max-w-md">
+                    <div className="relative flex-1 max-w-md sm:ml-auto">
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search Order #, Customer, Email, Items, or Razorpay ID..."
-                        className="w-full rounded-xl bg-white border border-[#e7e5e4] hover:border-gray-300 pl-4 pr-9 py-2.5 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:outline-none focus:border-[#FF5200] focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
+                        placeholder="Search order #, customer, or payment ID..."
+                        className="w-full rounded-full bg-white border border-[#e7e5e4] hover:border-gray-300 pl-4 pr-9 py-2 text-xs font-medium text-[#1c1917] placeholder:text-[#78716c] focus:outline-none focus:border-[#FF5200] focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                       />
-                      <Search className="absolute right-3.5 top-3 h-3.5 w-3.5 text-[#78716c]" />
+                      <Search className="absolute right-3.5 top-2.5 h-3.5 w-3.5 text-[#78716c]" />
                     </div>
                   </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-5 shadow-xs">
+                  <div className="rounded-3xl bg-white border border-[#e7e5e4] p-5 shadow-xs">
                     <span className="text-[11px] font-bold text-[#57534e] tracking-wide uppercase">
-                      Realized Food Sales (Paid)
+                      Realized Food Sales
                     </span>
-                    <div className="mt-2 text-2xl font-black text-[#1c1917] font-mono">
+                    <div className="mt-2 text-2xl font-black text-[#1c1917] font-mono tabular-nums">
                       ₹{(totalCollectedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
-                    <p className="mt-1 text-[11px] font-semibold text-[#57534e]">
-                      {(dbSummary?.razorpay_count || 0) + (dbSummary?.wallet_count || 0) + (dbSummary?.pay_later_settled_count || 0)} paid food orders
+                    <p className="mt-1 text-[11px] font-semibold text-[#78716c]">
+                      {(dbSummary?.razorpay_count || 0) + (dbSummary?.wallet_count || 0) + (dbSummary?.pay_later_settled_count || 0)} paid orders
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-orange-50/50 border border-orange-200/80 p-5 shadow-xs">
-                    <span className="text-[11px] font-bold text-[#FF5200] tracking-wide uppercase">
-                      Direct Razorpay Sales
+                  <div className="rounded-3xl bg-white border border-[#e7e5e4] p-5 shadow-xs">
+                    <span className="text-[11px] font-bold text-[#57534e] tracking-wide uppercase">
+                      Direct Razorpay
                     </span>
-                    <div className="mt-2 text-2xl font-black text-[#FF5200] font-mono">
+                    <div className="mt-2 text-2xl font-black text-[#FF5200] font-mono tabular-nums">
                       ₹{(razorpayPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
-                    <p className="mt-1 text-[11px] font-semibold text-[#FF5200]/80">
-                      {dbSummary?.razorpay_count || 0} direct food orders
+                    <p className="mt-1 text-[11px] font-semibold text-[#78716c]">
+                      {dbSummary?.razorpay_count || 0} orders
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-emerald-50/50 border border-emerald-200/80 p-5 shadow-xs">
-                    <span className="text-[11px] font-bold text-[#269B62] tracking-wide uppercase">
-                      Wallet Food Sales
+                  <div className="rounded-3xl bg-white border border-[#e7e5e4] p-5 shadow-xs">
+                    <span className="text-[11px] font-bold text-[#57534e] tracking-wide uppercase">
+                      Wallet Sales
                     </span>
-                    <div className="mt-2 text-2xl font-black text-[#269B62] font-mono">
+                    <div className="mt-2 text-2xl font-black text-[#269B62] font-mono tabular-nums">
                       ₹{(walletPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
-                    <p className="mt-1 text-[11px] font-semibold text-[#269B62]/80">
-                      {dbSummary?.wallet_count || 0} wallet food orders
+                    <p className="mt-1 text-[11px] font-semibold text-[#78716c]">
+                      {dbSummary?.wallet_count || 0} orders
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-amber-50/50 border border-amber-200/80 p-5 shadow-xs">
-                    <span className="text-[11px] font-bold text-amber-800 tracking-wide uppercase">
+                  <div className="rounded-3xl bg-white border border-[#e7e5e4] p-5 shadow-xs">
+                    <span className="text-[11px] font-bold text-[#57534e] tracking-wide uppercase">
                       Faculty Pay Later
                     </span>
-                    <div className="mt-2 text-2xl font-black text-amber-900 font-mono">
+                    <div className="mt-2 text-2xl font-black text-[#1c1917] font-mono tabular-nums">
                       ₹{((payLaterSettledPaise + payLaterUnpaidPaise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
-                    <p className="mt-1 text-[11px] font-semibold text-amber-800/80">
-                      Settled: ₹{(payLaterSettledPaise / 100).toFixed(2)} &bull; Due: ₹{(payLaterUnpaidPaise / 100).toFixed(2)}
+                    <p className="mt-1 text-[11px] font-semibold text-[#78716c]">
+                      Due: ₹{(payLaterUnpaidPaise / 100).toFixed(2)}
                     </p>
                   </div>
                 </div>
@@ -1152,7 +1139,7 @@ export default function AdminFinancialPage() {
                                   <div className="font-bold text-[#1c1917] flex items-center gap-1.5">
                                     <span>{p.customer_name}</span>
                                     {p.account_type === 'staff_t' && (
-                                      <span className="rounded bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700">
+                                      <span className="rounded-full bg-[#fafaf9] border border-[#e7e5e4] px-2 py-0.5 text-[9px] font-bold text-[#57534e]">
                                         Faculty
                                       </span>
                                     )}
@@ -1177,7 +1164,7 @@ export default function AdminFinancialPage() {
                                   )}
                                 </td>
                                 <td className="px-5 py-4">
-                                  <span className="inline-block uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/30">
+                                  <span className="inline-block uppercase text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/25">
                                     {p.payment_method === 'razorpay'
                                       ? 'Razorpay / UPI'
                                       : p.payment_method === 'wallet'
@@ -1186,9 +1173,6 @@ export default function AdminFinancialPage() {
                                           ? 'Pay Later'
                                           : p.payment_method}
                                   </span>
-                                  <div className="text-[10px] text-[#78716c] mt-1 font-semibold">
-                                    {p.order_stage === 'COLLECTED' ? 'Collected' : 'Order Placed'}
-                                  </div>
                                 </td>
                                 <td className="px-5 py-4 font-mono text-[10px] text-[#57534e]">
                                   <div>{p.razorpay_payment_id || '—'}</div>
@@ -1196,7 +1180,7 @@ export default function AdminFinancialPage() {
                                     <div className="text-[#78716c] mt-0.5">{p.razorpay_order_id}</div>
                                   )}
                                   {p.pay_later_settled_via && (
-                                    <div className="text-indigo-700 mt-0.5 truncate max-w-[150px]">
+                                    <div className="text-[#57534e] mt-0.5 truncate max-w-[150px]">
                                       via {p.pay_later_settled_via}
                                     </div>
                                   )}
@@ -1209,7 +1193,7 @@ export default function AdminFinancialPage() {
                                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                                       p.payment_status === 'paid'
                                         ? 'bg-green-50 text-[#269B62] border border-green-200'
-                                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                        : 'bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/25'
                                     }`}
                                   >
                                     {p.payment_status}
@@ -1222,7 +1206,7 @@ export default function AdminFinancialPage() {
                                       e.stopPropagation();
                                       setInspectingRecord(p);
                                     }}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-[#e7e5e4] bg-[#fafaf9] px-2.5 py-1.5 text-[11px] font-bold text-[#FF5200] hover:bg-[#fff1ea] transition"
+                                    className="inline-flex items-center gap-1 rounded-full border border-[#e7e5e4] bg-[#fafaf9] px-3 py-1.5 text-[11px] font-bold text-[#FF5200] hover:bg-[#fff1ea] transition"
                                   >
                                     <Eye className="h-3.5 w-3.5" />
                                     <span>View</span>
@@ -1268,7 +1252,7 @@ export default function AdminFinancialPage() {
 
                 {inspectingRecord && (
                   <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
                     onClick={() => setInspectingRecord(null)}
                   >
                     <div
@@ -1370,7 +1354,7 @@ export default function AdminFinancialPage() {
                             {inspectingRecord.pay_later_settled_via && (
                               <div className="sm:col-span-2">
                                 <span className="text-[#78716c] block">Settlement Reference</span>
-                                <span className="font-mono font-bold text-indigo-700">
+                                <span className="font-mono font-bold text-[#1c1917]">
                                   {inspectingRecord.pay_later_settled_via}
                                 </span>
                               </div>
@@ -1495,54 +1479,48 @@ export default function AdminFinancialPage() {
                 ) : walletAccounting ? (
                   <>
                     <div className="grid gap-4 md:grid-cols-3">
-                      <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 shadow-xs space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
-                          1. Unspent Wallet Liability
+                      <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
+                          Wallet Liability
                         </span>
-                        <div className="text-2xl font-black font-mono text-amber-900">
+                        <div className="text-2xl font-black font-mono text-[#1c1917] tabular-nums">
                           ₹{(walletAccounting.unspent_wallet_liability.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
-                        <p className="text-[11px] text-amber-800/90 font-semibold">
-                          Current sum across {walletAccounting.unspent_wallet_liability.active_wallets_count} funded wallet(s) (non-withdrawable prepaid credit)
+                        <p className="text-[11px] text-[#78716c] font-semibold">
+                          Across {walletAccounting.unspent_wallet_liability.active_wallets_count} funded wallets
                         </p>
                       </div>
 
-                      <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-5 shadow-xs space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800">
-                          2. Cash Intake (Top-ups)
+                      <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
+                          Cash Intake (Top-ups)
                         </span>
-                        <div className="text-2xl font-black font-mono text-blue-900">
+                        <div className="text-2xl font-black font-mono text-[#FF5200] tabular-nums">
                           ₹{(walletAccounting.cash_intake.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
-                        <div className="text-[11px] text-blue-800 font-semibold space-y-0.5">
+                        <div className="text-[11px] text-[#57534e] font-semibold space-y-0.5">
                           <p>
-                            Offline Store Cash: ₹{(walletAccounting.cash_intake.store_cash_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.store_cash_count})
+                            Cash: ₹{(walletAccounting.cash_intake.store_cash_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.store_cash_count})
                           </p>
                           <p>
-                            Online Razorpay Top-ups: ₹{(walletAccounting.cash_intake.online_razorpay_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.online_razorpay_count})
-                          </p>
-                          <p className="text-[10px] text-blue-700/80">
-                            Est. gateway fee (~2%+GST): ₹{(walletAccounting.cash_intake.estimated_gateway_fee_paise / 100).toFixed(2)}
+                            Online: ₹{(walletAccounting.cash_intake.online_razorpay_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.online_razorpay_count})
                           </p>
                         </div>
                       </div>
 
-                      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-xs space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#269B62]">
-                          3. Realized Food Sales
+                      <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
+                          Realized Food Sales
                         </span>
-                        <div className="text-2xl font-black font-mono text-[#269B62]">
+                        <div className="text-2xl font-black font-mono text-[#269B62] tabular-nums">
                           ₹{(walletAccounting.realized_food_sales.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
-                        <div className="text-[11px] text-emerald-900 font-semibold space-y-0.5">
+                        <div className="text-[11px] text-[#57534e] font-semibold space-y-0.5">
                           <p>
-                            Direct Razorpay Orders: ₹{(walletAccounting.realized_food_sales.direct_razorpay_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.direct_razorpay_count})
+                            Razorpay: ₹{(walletAccounting.realized_food_sales.direct_razorpay_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.direct_razorpay_count})
                           </p>
                           <p>
-                            Wallet Orders: ₹{(walletAccounting.realized_food_sales.wallet_orders_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.wallet_orders_count})
-                          </p>
-                          <p className="text-[10px] text-emerald-800/80">
-                            Order Refunds to Wallet: ₹{(walletAccounting.refunded_to_wallet_paise / 100).toFixed(2)} ({walletAccounting.refunded_count})
+                            Wallet: ₹{(walletAccounting.realized_food_sales.wallet_orders_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.wallet_orders_count})
                           </p>
                         </div>
                       </div>
@@ -1551,10 +1529,7 @@ export default function AdminFinancialPage() {
                     <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 sm:p-6 shadow-xs space-y-5">
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#e7e5e4] pb-4">
                         <div>
-                          <h3 className="text-base font-black text-[#1c1917]">Wallet Recharge Ledger</h3>
-                          <p className="text-xs text-[#57534e]">
-                            Filter store cash counter credits and online top-ups by IST date
-                          </p>
+                          <h3 className="text-base font-black text-[#1c1917]">Wallet Recharges</h3>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
@@ -1773,20 +1748,20 @@ export default function AdminFinancialPage() {
                                   </td>
                                   <td className="px-5 py-3.5">
                                     <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
-                                      tx.entry_type === 'topup_store_cash'
-                                        ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                        : tx.entry_type === 'order_refund'
-                                          ? 'bg-purple-50 text-purple-700 border-purple-200'
-                                          : tx.direction === 'debit'
-                                            ? 'bg-orange-50 text-[#FF5200] border-orange-200'
-                                            : 'bg-emerald-50 text-[#269B62] border-emerald-200'
+                                      tx.entry_type === 'order_refund'
+                                        ? 'bg-red-50 text-[#D94A43] border-red-200'
+                                        : tx.direction === 'debit'
+                                          ? 'bg-[#fff1ea] text-[#FF5200] border-[#FF5200]/25'
+                                          : tx.entry_type === 'topup_store_cash'
+                                            ? 'bg-[#fafaf9] text-[#57534e] border-[#e7e5e4]'
+                                            : 'bg-green-50 text-[#269B62] border-green-200'
                                     }`}>
                                       {tx.entry_type === 'topup_store_cash'
                                         ? 'Store Cash Top-up'
                                         : tx.entry_type === 'topup_friend_razorpay'
-                                          ? 'Friend Razorpay Top-up'
+                                          ? 'Friend Top-up'
                                           : tx.entry_type === 'topup_self_razorpay'
-                                            ? 'Online Self Top-up'
+                                            ? 'Online Top-up'
                                             : tx.entry_type === 'order_refund'
                                               ? 'Order Refund'
                                               : 'Order Payment'}
@@ -1883,9 +1858,9 @@ export default function AdminFinancialPage() {
                               </td>
                               <td className="px-6 py-4">
                                 <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${s.status === 'processed'
-                                  ? 'bg-emerald-50 text-[#269B62] border border-emerald-200'
+                                  ? 'bg-green-50 text-[#269B62] border border-green-200'
                                   : s.status === 'created'
-                                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                    ? 'bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/25'
                                     : 'bg-red-50 text-[#D94A43] border border-red-200'
                                   }`}>
                                   {s.status === 'processed' && <CheckCircle2 className="h-3 w-3" />}
@@ -1966,8 +1941,8 @@ export default function AdminFinancialPage() {
                                 <span
                                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
                                     log.is_settled
-                                      ? 'bg-emerald-50 text-[#269B62] border border-emerald-200'
-                                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                      ? 'bg-green-50 text-[#269B62] border border-green-200'
+                                      : 'bg-[#fff1ea] text-[#FF5200] border border-[#FF5200]/25'
                                   }`}
                                 >
                                   {log.is_settled ? 'Settled' : 'Unpaid Due'}

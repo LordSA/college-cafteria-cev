@@ -21,9 +21,10 @@ export function SlidingTabs<T extends string>({
   value: T;
   onChange: (key: T) => void;
   variant?: 'pill' | 'soft';
-  size?: 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md';
   className?: string;
 }) {
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [indicator, setIndicator] = useState<{ left: number; width: number; ready: boolean }>({
@@ -49,9 +50,15 @@ export function SlidingTabs<T extends string>({
 
   useLayoutEffect(() => {
     measure();
+  }, [measure, items]);
+
+  useLayoutEffect(() => {
+    const container = scrollContainerRef.current;
     const activeBtn = btnRefs.current[value];
-    activeBtn?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-  }, [measure, value, items]);
+    if (!container || !activeBtn) return;
+    const targetLeft = activeBtn.offsetLeft - (container.clientWidth - activeBtn.offsetWidth) / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [value]);
 
   useLayoutEffect(() => {
     const track = trackRef.current;
@@ -64,10 +71,16 @@ export function SlidingTabs<T extends string>({
     return () => observer.disconnect();
   }, [measure, items]);
 
-  const padClass = size === 'sm' ? 'px-3.5 py-1.5 text-[11px]' : 'px-4 py-2 text-xs';
+  const padClass =
+    size === 'xs'
+      ? 'px-2.5 py-1 text-[11px]'
+      : size === 'sm'
+        ? 'px-3.5 py-1.5 text-[11px]'
+        : 'px-4 py-2 text-xs';
 
   return (
     <div
+      ref={scrollContainerRef}
       className={`max-w-full overflow-x-auto no-scrollbar rounded-full border border-[#e7e5e4] bg-white p-1 shadow-2xs ${className}`}
     >
       <div ref={trackRef} className="relative inline-flex items-center">
