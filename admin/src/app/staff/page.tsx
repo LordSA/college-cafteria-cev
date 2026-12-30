@@ -165,7 +165,6 @@ export default function StaffHomePage() {
   const [scanResult, setScanResult] = useState<VerificationResult | null>(null);
   const [collecting, setCollecting] = useState(false);
   const [collectError, setCollectError] = useState<string | null>(null);
-  const [collectSuccess, setCollectSuccess] = useState<string | null>(null);
 
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -274,7 +273,6 @@ export default function StaffHomePage() {
     setInvalidPopup(null);
     setScanResult(null);
     setCollectError(null);
-    setCollectSuccess(null);
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/orders/verify-qr`, {
@@ -479,7 +477,6 @@ export default function StaffHomePage() {
     if (!scanResult || !session?.access_token) return;
     setCollecting(true);
     setCollectError(null);
-    setCollectSuccess(null);
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/orders/${scanResult.order_id}/collect`, {
@@ -496,7 +493,6 @@ export default function StaffHomePage() {
         throw new Error(json.error?.message || 'Failed to mark order as collected');
       }
 
-      setCollectSuccess(`Order #${scanResult.order_number} marked as Collected.`);
       setScanResult((prev) =>
         prev
           ? {
@@ -522,7 +518,6 @@ export default function StaffHomePage() {
     setScanResult(null);
     setInvalidPopup(null);
     setCollectError(null);
-    setCollectSuccess(null);
     isPaused.current = false;
     if (cameraActive) {
       animFrameRef.current = requestAnimationFrame(scanFrame);
@@ -778,23 +773,6 @@ export default function StaffHomePage() {
               </div>
             )}
 
-            {collectSuccess && (
-              <div className="rounded-xl border border-green-200 bg-green-50 p-3.5 text-xs text-[#269B62] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
-                  <span className="font-bold">{collectSuccess}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={resumeScanning}
-                  className="inline-flex items-center gap-1 rounded-full bg-white border border-green-200 px-3 py-1 text-[11px] font-bold text-[#269B62]"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Scan Next</span>
-                </button>
-              </div>
-            )}
-
             {scanResult && (
               <div className="rounded-2xl border border-[#EEEEEE] bg-white p-4 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEEEEE] pb-3">
@@ -811,7 +789,7 @@ export default function StaffHomePage() {
                             : 'bg-amber-50 border-amber-200 text-amber-700'
                           }`}
                       >
-                        {isScanCompleted ? 'Order Completed' : isScanExpired ? 'Expired' : 'Order Placed'}
+                        {isScanCompleted ? 'Order Collected' : isScanExpired ? 'Expired' : 'Order Placed'}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#666666] mt-0.5">
@@ -833,7 +811,7 @@ export default function StaffHomePage() {
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-[#269B62] flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
                     <span className="font-bold">
-                      Order Completed {scanResult.collected_at ? `at ${new Date(scanResult.collected_at).toLocaleTimeString()}` : ''}
+                      Order Collected{scanResult.collected_at ? ` at ${new Date(scanResult.collected_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}` : ''}
                     </span>
                   </div>
                 )}

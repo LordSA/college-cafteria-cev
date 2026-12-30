@@ -137,7 +137,6 @@ function AdminScanContent() {
 
   const [collecting, setCollecting] = useState(false);
   const [collectError, setCollectError] = useState<string | null>(null);
-  const [collectSuccess, setCollectSuccess] = useState<string | null>(null);
 
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -176,7 +175,6 @@ function AdminScanContent() {
     setInvalidPopupMessage(null);
     setResult(null);
     setCollectError(null);
-    setCollectSuccess(null);
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/orders/verify-qr`, {
@@ -445,7 +443,6 @@ function AdminScanContent() {
   const resetForNextScan = () => {
     setResult(null);
     setInvalidPopupMessage(null);
-    setCollectSuccess(null);
     setCollectError(null);
     setManualToken('');
     isPaused.current = false;
@@ -461,7 +458,6 @@ function AdminScanContent() {
 
     setCollecting(true);
     setCollectError(null);
-    setCollectSuccess(null);
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/orders/${result.order_id}/collect`, {
@@ -478,7 +474,6 @@ function AdminScanContent() {
         throw new Error(json.error?.message || 'Failed to complete order collection');
       }
 
-      setCollectSuccess(`Order #${result.order_number} marked as COLLECTED. Meal dispatched to customer.`);
       setResult((prev) =>
         prev
           ? {
@@ -715,13 +710,6 @@ function AdminScanContent() {
                   </div>
                 </div>
 
-                {collectSuccess && (
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-[#269B62] flex items-center gap-2.5">
-                    <CheckCircle2 className="h-5 w-5 text-[#269B62] flex-shrink-0" />
-                    <span className="font-bold">{collectSuccess}</span>
-                  </div>
-                )}
-
                 {collectError && (
                   <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-[#D94A43] flex items-center gap-2">
                     <AlertCircle className="h-5 w-5 text-[#D94A43] flex-shrink-0" />
@@ -730,13 +718,15 @@ function AdminScanContent() {
                 )}
 
                 {isCompleted && (
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-[#269B62] flex items-center gap-3">
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-[#269B62] flex items-center gap-2.5">
                     <CheckCircle2 className="h-5 w-5 text-[#269B62] flex-shrink-0" />
                     <div>
-                      <p className="font-black">Order Completed</p>
-                      <p className="text-[11px] text-[#269B62]/85 mt-0.5">
-                        Collected{result.collected_at ? ` at ${new Date(result.collected_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}` : ''}. QR pass is no longer active.
-                      </p>
+                      <p className="font-black">Order Collected</p>
+                      {result.collected_at && (
+                        <p className="text-[11px] text-[#269B62]/85">
+                          Collected at {new Date(result.collected_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -796,11 +786,9 @@ function AdminScanContent() {
                       {collecting ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          <span>Completing...</span>
                         </>
                       ) : (
                         <>
-                          <PackageCheck className="h-4 w-4" />
                           <span>Mark Collected</span>
                         </>
                       )}
@@ -812,7 +800,6 @@ function AdminScanContent() {
                     className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-stone-200 bg-white hover:bg-stone-50 px-5 py-2.5 text-xs font-bold text-[#252525] transition active:scale-95"
                   >
                     <Printer className="h-4 w-4 text-stone-500" />
-                    <span>Receipt</span>
                   </Link>
 
                   <button

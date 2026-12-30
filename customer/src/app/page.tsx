@@ -107,6 +107,7 @@ export default function CustomerHomePage() {
   const [itemClicks, setItemClicks] = useState<Record<string, number>>({});
   const [userPurchases, setUserPurchases] = useState<Record<string, number>>({});
   const [selectedDish, setSelectedDish] = useState<DishSheetItem | null>(null);
+  const [walletBalancePaise, setWalletBalancePaise] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -199,6 +200,44 @@ export default function CustomerHomePage() {
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [loadCatalog]);
+
+  useEffect(() => {
+    if (!session?.access_token) {
+      setWalletBalancePaise(null);
+      return;
+    }
+
+    let cancelled = false;
+    const loadWalletBalance = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/wallet/me?t=${Date.now()}`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const paise = Number(json?.data?.wallet?.balance_paise);
+        if (!cancelled && Number.isFinite(paise)) {
+          setWalletBalancePaise(paise);
+        }
+      } catch { }
+    };
+
+    loadWalletBalance();
+    const handleFocus = () => loadWalletBalance();
+    const handleVisibility = () => {
+      if (typeof document !== 'undefined' && !document.hidden) {
+        loadWalletBalance();
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [session?.access_token]);
 
   useEffect(() => {
     async function loadPurchases() {
@@ -396,10 +435,14 @@ export default function CustomerHomePage() {
               <Link
                 href="/wallet"
                 aria-label="Open Cafeteria Wallet"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/30 transition"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/30 transition active:scale-95 tabular-nums"
               >
                 <Wallet className="h-3.5 w-3.5" />
-                <span>Wallet</span>
+                <span>
+                  {walletBalancePaise !== null
+                    ? `₹${(walletBalancePaise / 100).toFixed(walletBalancePaise % 100 === 0 ? 0 : 2)}`
+                    : '₹0'}
+                </span>
               </Link>
               <NotificationBell variant="mobile" />
             </div>
