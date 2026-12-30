@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
-import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import { loadPrinterSettings, savePrinterSettings, type PrinterSettingsConfig } from '../../lib/printerSettings';
@@ -593,7 +592,7 @@ export default function PrinterKioskPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1c1917] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
+    <div className="flex-1 flex flex-col min-w-0 print:block print:bg-white print:min-h-0">
       <style>{`
         @page {
           size: 80mm auto;
@@ -640,7 +639,6 @@ export default function PrinterKioskPage() {
           </div>
         ))}
       </div>
-      <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0 print:hidden">
         <main className="flex-1 pt-6 pb-20 md:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#e7e5e4] gap-4 print:hidden">

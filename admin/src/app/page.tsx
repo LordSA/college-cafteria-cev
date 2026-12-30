@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth, getAdminRoleHomePath } from '../context/AdminAuthContext';
-import { AdminSidebar } from '../components/AdminSidebar';
 import { AdminPageSkeleton } from '../components/AdminPageSkeleton';
 import { PrintSheetModal } from '../components/PrintSheetModal';
 import {
@@ -458,8 +457,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
-      <AdminSidebar />
+    <div className="flex-1 flex flex-col md:flex-row min-w-0">
 
       <div className="flex-1 p-4 pb-28 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-7 overflow-x-hidden min-w-0 admin-page-enter">
         <main className="xl:col-span-8 space-y-6 min-w-0">

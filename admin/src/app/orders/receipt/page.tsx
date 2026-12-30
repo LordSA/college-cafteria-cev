@@ -4,7 +4,6 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../../../components/Footer';
-import { AdminSidebar } from '../../../components/AdminSidebar';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { QRCodeSvg } from '../../../components/QRCodeSvg';
 import {
@@ -316,10 +315,7 @@ function AdminReceiptContent() {
 
 export default function AdminReceiptPage() {
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
-      <div className="print:hidden">
-        <AdminSidebar />
-      </div>
+    <div className="flex-1 flex flex-col min-w-0 print:block">
       <div className="flex-1 flex flex-col min-w-0">
         <div className="print:hidden">
         </div>

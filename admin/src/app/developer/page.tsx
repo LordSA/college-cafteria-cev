@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
-import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { DeveloperPrintDatasheetTab } from '../../components/DeveloperPrintDatasheetTab';
 import { DeveloperNotificationsTab } from '../../components/DeveloperNotificationsTab';
@@ -959,8 +958,7 @@ export default function DeveloperPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
-      <AdminSidebar />
+    <div className="flex-1 flex flex-col min-w-0">
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-8 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">

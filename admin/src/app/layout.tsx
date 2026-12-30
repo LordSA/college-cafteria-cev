@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { DM_Sans, Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google';
 import { AdminAuthProvider } from '../context/AdminAuthContext';
+import { AdminAppShell } from '../components/AdminAppShell';
 import './globals.css';
 
 const dmSans = DM_Sans({
@@ -59,7 +60,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${dmSans.variable} ${bricolageDisplay.variable} ${jetbrainsMono.variable}`}>
       <body className="flex min-h-screen flex-col antialiased selection:bg-[#FF5200] selection:text-white bg-[#fafaf9] text-[#1c1917] font-sans">
-        <AdminAuthProvider>{children}</AdminAuthProvider>
+        <AdminAuthProvider>
+          <AdminAppShell>{children}</AdminAppShell>
+        </AdminAuthProvider>
       </body>
     </html>
   );

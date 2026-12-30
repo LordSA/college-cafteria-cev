@@ -2,7 +2,6 @@
 
 import { Suspense, useState, useEffect, useCallback, useRef, type ChangeEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import jsQR from 'jsqr';
@@ -438,8 +437,7 @@ function RechargeContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
-      <AdminSidebar />
+    <div className="flex-1 flex flex-col min-w-0">
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-6 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl space-y-6 admin-page-enter">

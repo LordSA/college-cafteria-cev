@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../../components/Footer';
-import { AdminSidebar } from '../../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../../components/AdminPageSkeleton';
 import { useAdminAuth, getAdminRoleHomePath } from '../../../context/AdminAuthContext';
 import {
@@ -463,7 +462,7 @@ export default function PrinterSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1c1917] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">
+    <div className="flex-1 flex flex-col min-w-0 print:block print:bg-white print:min-h-0">
       <style>{`
         @page {
           size: 80mm auto;
@@ -486,7 +485,6 @@ export default function PrinterSettingsPage() {
           }
         }
       `}</style>
-      <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-6 pb-28 md:py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full space-y-6 print:hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e7e5e4] pb-5">

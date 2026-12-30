@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../../../components/Footer';
-import { AdminSidebar } from '../../../components/AdminSidebar';
 import { useAdminAuth, getAdminRoleHomePath } from '../../../context/AdminAuthContext';
 import {
   ArrowLeft,
@@ -450,8 +449,7 @@ function TeacherLedgerContent() {
 
 export default function TeacherLedgerDetailPage() {
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-[#1c1917] flex flex-col md:flex-row select-none">
-      <AdminSidebar />
+    <div className="flex-1 flex flex-col min-w-0">
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-8 pb-28 md:py-8 px-4 sm:px-6 lg:px-8">
           <Suspense
