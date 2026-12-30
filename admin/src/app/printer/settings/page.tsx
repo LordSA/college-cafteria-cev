@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../../components/Footer';
 import { AdminSidebar } from '../../../components/AdminSidebar';
+import { AdminPageSkeleton } from '../../../components/AdminPageSkeleton';
 import { useAdminAuth, getAdminRoleHomePath } from '../../../context/AdminAuthContext';
 import {
   loadPrinterSettings,
@@ -30,7 +31,6 @@ import {
   Usb,
   QrCode,
   CheckCircle2,
-  Loader2,
   Check,
   Camera,
   Keyboard,
@@ -458,12 +458,8 @@ export default function PrinterSettingsPage() {
     }, 150);
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-      </div>
-    );
+  if (authLoading || !adminUser || isUnauthorized || (!canScanQr && role !== 'printer')) {
+    return <AdminPageSkeleton variant="table" />;
   }
 
   return (

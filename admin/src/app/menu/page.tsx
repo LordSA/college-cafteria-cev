@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import { uploadOptimizedFoodImage } from '../../lib/imageUpload';
 import {
   Utensils,
@@ -129,24 +129,33 @@ export default function AdminMenuPage() {
   const [editUploadingImage, setEditUploadingImage] = useState(false);
   const [editImageUploadError, setEditImageUploadError] = useState<string | null>(null);
   const [editImageUploadStats, setEditImageUploadStats] = useState<string | null>(null);
+  const [editModalError, setEditModalError] = useState<string | null>(null);
+  const [editCategoryError, setEditCategoryError] = useState<string | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const editFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
-      } else if (isUnauthorized || !canManageMenu) {
-        if (role === 'recharge') {
-          router.push('/recharge');
-        } else if (role === 'printer') {
-          router.push('/printer');
-        } else {
-          router.push('/unauthorized');
-        }
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
+      } else if (!canManageMenu) {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
   }, [adminUser, isUnauthorized, canManageMenu, role, authLoading, router]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setEditingItem(null);
+        setEditingCategory(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const loadData = async () => {
     if (!session?.access_token) return;
@@ -369,6 +378,7 @@ export default function AdminMenuPage() {
     setEditPreviewImageUrl(item.image_url);
     setEditImageUploadError(null);
     setEditImageUploadStats(null);
+    setEditModalError(null);
   };
 
   const handleEditImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -414,11 +424,12 @@ export default function AdminMenuPage() {
 
     const parsedPrice = parseFloat(editPriceRupees);
     if (isNaN(parsedPrice) || parsedPrice < 0) {
-      setError('Please provide a valid price in ₹');
+      setEditModalError('Please provide a valid price in ₹');
       return;
     }
 
     setSavingEdit(true);
+    setEditModalError(null);
     setError(null);
 
     try {
@@ -447,11 +458,12 @@ export default function AdminMenuPage() {
       }
 
       setEditingItem(null);
+      setEditModalError(null);
       setSuccess('Menu item updated successfully.');
       setTimeout(() => setSuccess(null), 3000);
       await loadData();
     } catch (err: any) {
-      setError(err.message || 'Failed to update menu item');
+      setEditModalError(err.message || 'Failed to update menu item');
     } finally {
       setSavingEdit(false);
     }
@@ -603,6 +615,7 @@ export default function AdminMenuPage() {
     setEditCatSortOrder(cat.sort_order || 0);
     setEditCatIsActive(cat.is_active);
     setEditCatDailyReset(Boolean(cat.daily_reset));
+    setEditCategoryError(null);
     setError(null);
   };
 
@@ -611,11 +624,12 @@ export default function AdminMenuPage() {
     if (!editingCategory || !session?.access_token) return;
 
     if (!editCatName.trim()) {
-      setError('Category name cannot be empty');
+      setEditCategoryError('Category name cannot be empty');
       return;
     }
 
     setSavingCatEdit(true);
+    setEditCategoryError(null);
     setError(null);
 
     try {
@@ -640,11 +654,12 @@ export default function AdminMenuPage() {
       }
 
       setEditingCategory(null);
+      setEditCategoryError(null);
       setSuccess('Category updated successfully.');
       setTimeout(() => setSuccess(null), 3000);
       await loadData();
     } catch (err: any) {
-      setError(err.message || 'Failed to update category');
+      setEditCategoryError(err.message || 'Failed to update category');
     } finally {
       setSavingCatEdit(false);
     }
@@ -683,7 +698,7 @@ export default function AdminMenuPage() {
     }
   };
 
-  if (authLoading || !adminUser || isUnauthorized) {
+  if (authLoading || !adminUser || isUnauthorized || !canManageMenu) {
     return <AdminPageSkeleton variant="cards" />;
   }
 
@@ -1569,23 +1584,39 @@ export default function AdminMenuPage() {
                 </>
               )
             )}
+          </div>
+        </main>
+        <Footer />
+      </div>
 
-            {editingItem && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4 max-h-[90vh] overflow-y-auto">
-                  <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
-                    <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
-                      <Edit3 className="h-4 w-4 text-[#F47721]" />
-                      <span>Edit Menu Item: {editingItem.name}</span>
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setEditingItem(null)}
-                      className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
+      {editingItem && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 admin-backdrop-enter"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !savingEdit) setEditingItem(null);
+          }}
+        >
+          <div className="w-full max-w-2xl rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EEEEEE] space-y-4 max-h-[90dvh] overflow-y-auto admin-modal-enter">
+            <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
+              <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
+                <Edit3 className="h-4 w-4 text-[#F47721]" />
+                <span>Edit Menu Item: {editingItem.name}</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingItem(null)}
+                className="rounded-full p-1 text-[#666666] hover:bg-gray-100 transition"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {editModalError && (
+              <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-[#D94A43]">
+                <AlertCircle className="h-4 w-4 flex-shrink-0 text-[#D94A43] mt-0.5" />
+                <span>{editModalError}</span>
+              </div>
+            )}
 
                   <form onSubmit={handleSaveEdit} className="grid gap-6 md:grid-cols-2">
                     <div className="space-y-4">
@@ -1834,8 +1865,13 @@ export default function AdminMenuPage() {
             )}
 
             {editingCategory && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl border border-[#EEEEEE] space-y-4">
+              <div
+                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 admin-backdrop-enter"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget && !savingCatEdit) setEditingCategory(null);
+                }}
+              >
+                <div className="w-full max-w-lg rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EEEEEE] space-y-4 max-h-[90dvh] overflow-y-auto admin-modal-enter">
                   <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
                     <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
                       <Edit3 className="h-4 w-4 text-[#F47721]" />
@@ -1849,6 +1885,13 @@ export default function AdminMenuPage() {
                       <X className="h-4 w-4" />
                     </button>
                   </div>
+
+                  {editCategoryError && (
+                    <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-[#D94A43]">
+                      <AlertCircle className="h-4 w-4 flex-shrink-0 text-[#D94A43] mt-0.5" />
+                      <span>{editCategoryError}</span>
+                    </div>
+                  )}
 
                   <form onSubmit={handleSaveCategoryEdit} className="space-y-4">
                     <div>
@@ -1953,10 +1996,6 @@ export default function AdminMenuPage() {
                 </div>
               </div>
             )}
-          </div>
-        </main>
-        <Footer />
-      </div>
     </div>
   );
 }

@@ -52,9 +52,9 @@ Cafteria cleanly separates client interfaces, backend edge business logic, and d
 
 | Layer | Technologies | Target |
 |---|---|---|
-| **Customer App** | Next.js 16.4.6 (App Router, Static Export), React 19, TypeScript 5.7, Tailwind CSS 3.4, Lucide React, `qrcode` | Cloudflare Pages |
-| **Admin Portal** | Next.js 16.4.6 (App Router, Static Export), React 19, TypeScript 5.7, Tailwind CSS 3.4, Lucide React, `jsqr`, `qrcode` | Cloudflare Pages |
-| **Backend API** | Hono 4.6, TypeScript 5.7, Zod 3.24, `@hono/zod-validator`, Vitest 2.1, `xlsx` | Cloudflare Workers |
+| **Customer App** | Next.js 16.5.3 (App Router, Static Export), React 19, TypeScript 5.7, Tailwind CSS 3.4, Lucide React, `qrcode` | Cloudflare Pages |
+| **Admin Portal** | Next.js 16.5.3 (App Router, Static Export), React 19, TypeScript 5.7, Tailwind CSS 3.4, Lucide React, `jsqr`, `qrcode` | Cloudflare Pages |
+| **Backend API** | Hono 4.13, TypeScript 5.7, Zod 3.25, `@hono/zod-validator`, Vitest 2.1, `xlsx` | Cloudflare Workers |
 | **Database & Auth** | Supabase PostgreSQL (RLS, Stored Procedures & Triggers), Supabase Auth (Email/OTP + Google OAuth) | Supabase |
 | **Storage & Media** | Cloudflare R2 (`@aws-sdk/client-s3` + automatic low-size WebP conversion) | Cloudflare R2 |
 | **Payments & Mail** | Razorpay Orders & Webhooks (Web Crypto HMAC SHA-256), Raw Socket SMTP (`node:tls`, STARTTLS/TLS) | Razorpay / SMTP |

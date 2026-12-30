@@ -4,10 +4,9 @@ import { useState, useEffect, useRef, useCallback, Suspense, type ChangeEvent } 
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import jsQR from 'jsqr';
-import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   Camera,
   CheckCircle2,
@@ -23,7 +22,7 @@ import {
   User,
   Clock,
   ArrowRight,
-  ShieldCheck,
+  Search,
 } from 'lucide-react';
 
 interface OrderItem {
@@ -157,12 +156,14 @@ function AdminScanContent() {
   useEffect(() => {
     if (!authLoading) {
       if (!adminUser) {
-        router.push('/login');
-      } else if (isUnauthorized || !canScanQr) {
-        router.push('/unauthorized');
+        router.replace('/login');
+      } else if (isUnauthorized) {
+        router.replace('/login?unauthorized=1');
+      } else if (!canScanQr) {
+        router.replace(getAdminRoleHomePath(role));
       }
     }
-  }, [adminUser, isUnauthorized, canScanQr, authLoading, router]);
+  }, [adminUser, isUnauthorized, canScanQr, role, authLoading, router]);
 
   const handleVerify = useCallback(async (tokenToVerify: string) => {
     const cleaned = parseToken(tokenToVerify);
@@ -506,36 +507,41 @@ function AdminScanContent() {
       result.ineligibility_reason?.toLowerCase().includes('expired'))
   );
 
+  if (authLoading || !adminUser || isUnauthorized || !canScanQr) {
+    return <AdminPageSkeleton variant="scanner" />;
+  }
+
   return (
     <div className="min-h-screen bg-[#fafaf9] text-[#252525] flex flex-col md:flex-row select-none">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-6 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-5">
+          <div className="mx-auto max-w-xl space-y-5 admin-page-enter">
+            <div className="flex items-center justify-between gap-3 border-b border-[#EEEEEE] pb-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#252525]">
-                    QR Scanner
-                  </h1>
-                </div>
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#252525]">
+                  Scan Token
+                </h1>
+                <p className="text-xs text-[#666666] mt-0.5">
+                  Scan customer QR
+                </p>
               </div>
 
               {result && (
                 <button
                   type="button"
                   onClick={resetForNextScan}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F47721] hover:bg-[#E06310] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#F47721]/20 transition active:scale-95 shrink-0"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Scan Next Order</span>
+                  <span>Scan Next</span>
                 </button>
               )}
             </div>
 
             {!result && (
               <div className="space-y-4">
-                <div className="relative aspect-square max-w-md mx-auto w-full overflow-hidden rounded-3xl bg-[#0e0f13] border border-[#EEEEEE] shadow-xl flex items-center justify-center">
+                <div className="relative aspect-square max-w-sm mx-auto w-full overflow-hidden rounded-3xl bg-[#0e0f13] border border-[#EEEEEE] shadow-lg flex items-center justify-center">
                   <video
                     ref={videoRef}
                     className={`h-full w-full object-cover ${cameraActive ? 'block' : 'hidden'}`}
@@ -551,72 +557,70 @@ function AdminScanContent() {
                     className="hidden"
                   />
 
-                  <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between">
-
-                    <div className="flex items-center gap-2">
-                      {cameraActive && torchSupported && (
-                        <button
-                          type="button"
-                          onClick={toggleTorch}
-                          className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md border transition ${torchOn
-                            ? 'bg-amber-400 border-amber-300 text-stone-900'
-                            : 'bg-black/55 border-white/20 text-white hover:bg-black/75'
-                            }`}
-                          title="Toggle Flashlight"
-                        >
-                          {torchOn ? <Flashlight className="h-4 w-4" /> : <FlashlightOff className="h-4 w-4" />}
-                        </button>
-                      )}
-
+                  <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-2">
+                    {cameraActive && torchSupported && (
                       <button
                         type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="flex h-10 items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 px-3.5 text-xs font-bold text-white hover:bg-black/75 transition"
-                        title="Upload QR Image"
+                        onClick={toggleTorch}
+                        className={`flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-md border transition active:scale-95 ${torchOn
+                          ? 'bg-amber-400 border-amber-300 text-stone-900'
+                          : 'bg-black/55 border-white/20 text-white hover:bg-black/75'
+                          }`}
+                        title="Toggle Flashlight"
                       >
-                        <ImageIcon className="h-4 w-4" />
+                        {torchOn ? <Flashlight className="h-4 w-4" /> : <FlashlightOff className="h-4 w-4" />}
                       </button>
-                    </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex h-9 items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 px-3 text-xs font-bold text-white hover:bg-black/75 transition active:scale-95"
+                      title="Upload QR Image"
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      <span>Upload</span>
+                    </button>
                   </div>
 
                   {cameraActive && (
                     <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4">
-                      <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl border border-white/30 shadow-[0_0_0_9999px_rgba(0,0,0,0.62)]">
-                        <span className="absolute -top-1 -left-1 w-8 h-8 border-t-4 border-l-4 border-[#F47721] rounded-tl-2xl" />
-                        <span className="absolute -top-1 -right-1 w-8 h-8 border-t-4 border-r-4 border-[#F47721] rounded-tr-2xl" />
-                        <span className="absolute -bottom-1 -left-1 w-8 h-8 border-b-4 border-l-4 border-[#F47721] rounded-bl-2xl" />
-                        <span className="absolute -bottom-1 -right-1 w-8 h-8 border-b-4 border-r-4 border-[#F47721] rounded-br-2xl" />
+                      <div className="relative w-52 h-52 sm:w-56 sm:h-56 rounded-3xl border border-white/30 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)]">
+                        <span className="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 border-[#F47721] rounded-tl-2xl" />
+                        <span className="absolute -top-1 -right-1 w-7 h-7 border-t-4 border-r-4 border-[#F47721] rounded-tr-2xl" />
+                        <span className="absolute -bottom-1 -left-1 w-7 h-7 border-b-4 border-l-4 border-[#F47721] rounded-bl-2xl" />
+                        <span className="absolute -bottom-1 -right-1 w-7 h-7 border-b-4 border-r-4 border-[#F47721] rounded-br-2xl" />
 
                         <div className="absolute inset-x-3 h-0.5 bg-gradient-to-r from-transparent via-[#F47721] to-transparent shadow-[0_0_12px_#F47721] animate-scanner-laser" />
                       </div>
 
-                      <p className="mt-6 text-xs font-semibold text-white/95 bg-black/60 px-4 py-1.5 rounded-full backdrop-blur-md border border-white/10">
-                        Scan QR code
+                      <p className="mt-5 text-[11px] font-semibold text-white/95 bg-black/60 px-3.5 py-1 rounded-full backdrop-blur-md border border-white/10">
+                        {verifying ? 'Verifying QR pass...' : 'Align pickup QR inside frame'}
                       </p>
                     </div>
                   )}
 
                   {!cameraActive && (
                     <div className="text-center p-6 space-y-3 z-10">
-                      <div className="mx-auto flex h-14 w-14 items-center justify-center  text-stone-300">
-                        {cameraError ? <AlertCircle className="h-7 w-7 text-rose-400" /> : <Loader2 className="h-7 w-7 animate-spin text-[#F47721]" />}
+                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-stone-300">
+                        {cameraError ? <AlertCircle className="h-6 w-6 text-rose-400" /> : <Loader2 className="h-6 w-6 animate-spin text-[#F47721]" />}
                       </div>
                       <div>
                         <p className="text-xs font-bold text-white">
-                          {cameraError ? 'Camera Unavailable' : 'Loading...'}
+                          {cameraError ? 'Camera Unavailable' : 'Starting Camera...'}
                         </p>
                         {cameraError && (
-                          <p className="text-[11px] text-stone-400 mt-1 max-w-xs mx-auto">
+                          <p className="text-[11px] text-stone-400 mt-1 max-w-xs mx-auto leading-relaxed">
                             {cameraError}
                           </p>
                         )}
                       </div>
                       {cameraError && (
-                        <div className="flex items-center justify-center gap-2.5 pt-1">
+                        <div className="flex items-center justify-center gap-2 pt-1">
                           <button
                             type="button"
                             onClick={startCamera}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-[#E06310] transition"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F47721] px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-[#E06310] transition active:scale-95"
                           >
                             <Camera className="h-3.5 w-3.5" />
                             <span>Retry Camera</span>
@@ -624,7 +628,7 @@ function AdminScanContent() {
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition active:scale-95"
                           >
                             <ImageIcon className="h-3.5 w-3.5" />
                             <span>Upload QR</span>
@@ -641,106 +645,85 @@ function AdminScanContent() {
                     if (!manualToken.trim()) return;
                     handleVerify(manualToken);
                   }}
-                  className="rounded-2xl border border-[#EEEEEE] bg-white p-3.5 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+                  className="rounded-full border border-[#EEEEEE] bg-white p-1.5 shadow-xs flex items-center gap-2"
                 >
+                  <Search className="h-4 w-4 text-[#888888] ml-3 shrink-0" />
                   <input
                     type="text"
                     value={manualToken}
                     onChange={(e) => setManualToken(e.target.value)}
-                    placeholder="Or enter order ID manually (e.g. CAF-261129-A1B2)"
-                    className="flex-1 rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] px-3.5 py-2.5 font-mono text-xs text-[#252525] placeholder:text-stone-400 focus:bg-white focus:border-[#F47721] focus:outline-none focus:ring-2 focus:ring-[#F47721]/20 transition"
+                    placeholder="Enter order ID (e.g. CAF-261230-A1B2)"
+                    className="flex-1 min-w-0 bg-transparent py-2 font-mono text-xs text-[#252525] placeholder:text-stone-400 focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={verifying || !manualToken.trim()}
-                    className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F47721] hover:bg-[#E06310] px-5 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition active:scale-95"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F47721] hover:bg-[#E06310] px-4 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition active:scale-95 shrink-0"
                   >
-                    {verifying ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                    )}
-                    <span>{verifying ? 'Checking...' : 'Verify Token'}</span>
+                    {verifying && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    <span>{verifying ? 'Checking' : 'Verify'}</span>
                   </button>
                 </form>
               </div>
             )}
 
             {result && (
-              <div className="rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-sm space-y-6 animate-in fade-in zoom-in-95">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-[#EEEEEE] pb-4 gap-3">
-                  <div>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-mono text-2xl font-black text-[#F47721]">
+              <div className="rounded-3xl border border-[#EEEEEE] bg-white p-5 sm:p-6 shadow-sm space-y-5 admin-modal-enter">
+                <div className="flex items-start justify-between border-b border-[#EEEEEE] pb-4 gap-3">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-xl sm:text-2xl font-black text-[#F47721]">
                         #{result.order_number}
                       </span>
                       <span
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${isCompleted
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${isCompleted
                           ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
                           : isExpired
                             ? 'bg-rose-50 text-[#D94A43] border-rose-200'
                             : 'bg-amber-50 text-amber-700 border-amber-200'
                           }`}
                       >
-                        {isCompleted ? 'Order Completed' : isExpired ? 'Expired' : 'Ready for Pickup'}
-                      </span>
-                      <span
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${result.payment_status === 'paid'
-                          ? 'bg-emerald-50 text-[#269B62] border-emerald-200'
-                          : result.payment_method === 'pay_later'
-                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                            : 'bg-rose-50 text-[#D94A43] border-rose-200'
-                          }`}
-                      >
-                        {result.payment_status === 'paid'
-                          ? 'Paid'
-                          : result.payment_method === 'pay_later'
-                            ? 'Faculty Pay Later'
-                            : result.payment_status}
+                        {isCompleted ? 'Order Completed' : isExpired ? 'Expired' : 'Ready'}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3 text-xs text-stone-600 mt-2">
+                    <div className="flex items-center gap-2.5 flex-wrap text-xs text-stone-600">
                       <span className="flex items-center gap-1 font-semibold text-stone-900">
                         <User className="h-3.5 w-3.5 text-[#F47721]" />
                         {result.customer.display_name}
                       </span>
-                      <span className="rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-bold uppercase text-stone-600">
-                        {result.customer.account_type === 'staff_t'
-                          ? 'Teacher'
-                          : result.customer.account_type}
+                      <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold uppercase text-stone-600">
+                        {result.customer.account_type === 'staff_t' ? 'Teacher' : result.customer.account_type}
+                      </span>
+                      <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-700">
+                        {result.payment_status === 'paid' ? 'Paid' : result.payment_method === 'pay_later' ? 'Pay Later' : result.payment_status}
                       </span>
                       <span className="flex items-center gap-1 text-[11px] text-stone-400">
                         <Clock className="h-3 w-3" />
-                        {new Date(result.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(result.created_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
                   </div>
 
-                  <div className="sm:text-right">
+                  <div className="text-right shrink-0">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
-                      Total Bill
+                      Total
                     </span>
-                    <p className="font-mono text-2xl font-black text-stone-900 tabular-nums">
+                    <p className="font-mono text-xl sm:text-2xl font-black text-stone-900 tabular-nums">
                       ₹{(result.total / 100).toFixed(2)}
                     </p>
                   </div>
                 </div>
 
                 {collectSuccess && (
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-[#269B62] flex items-center gap-2.5">
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-[#269B62] flex items-center gap-2.5">
                     <CheckCircle2 className="h-5 w-5 text-[#269B62] flex-shrink-0" />
-                    <div>
-                      <p className="font-bold">{collectSuccess}</p>
-                      <p className="text-[11px] text-[#269B62]/80 mt-0.5">
-                        Meal has been handed over. Customer order record updated in real-time.
-                      </p>
-                    </div>
+                    <span className="font-bold">{collectSuccess}</span>
                   </div>
                 )}
 
                 {collectError && (
-                  <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-[#D94A43] flex items-center gap-2">
+                  <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-[#D94A43] flex items-center gap-2">
                     <AlertCircle className="h-5 w-5 text-[#D94A43] flex-shrink-0" />
                     <span>{collectError}</span>
                   </div>
@@ -748,11 +731,11 @@ function AdminScanContent() {
 
                 {isCompleted && (
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-[#269B62] flex items-center gap-3">
-                    <CheckCircle2 className="h-6 w-6 text-[#269B62] flex-shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-[#269B62] flex-shrink-0" />
                     <div>
-                      <p className="text-sm font-black">Order Completed</p>
-                      <p className="text-[11px] text-[#269B62]/80 mt-0.5">
-                        This order was already collected{result.collected_at ? ` at ${new Date(result.collected_at).toLocaleTimeString()}` : ''}. The QR pickup pass is no longer active.
+                      <p className="font-black">Order Completed</p>
+                      <p className="text-[11px] text-[#269B62]/85 mt-0.5">
+                        Collected{result.collected_at ? ` at ${new Date(result.collected_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}` : ''}. QR pass is no longer active.
                       </p>
                     </div>
                   </div>
@@ -760,11 +743,11 @@ function AdminScanContent() {
 
                 {isExpired && (
                   <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-[#D94A43] flex items-center gap-3">
-                    <XCircle className="h-6 w-6 text-[#D94A43] flex-shrink-0" />
+                    <XCircle className="h-5 w-5 text-[#D94A43] flex-shrink-0" />
                     <div>
-                      <p className="text-sm font-black">Expired</p>
-                      <p className="text-[11px] text-[#D94A43]/80 mt-0.5">
-                        {result.ineligibility_reason || 'This order pickup pass has expired and can no longer be dispatched.'}
+                      <p className="font-black">Expired</p>
+                      <p className="text-[11px] text-[#D94A43]/85 mt-0.5">
+                        {result.ineligibility_reason || 'This pickup pass has expired.'}
                       </p>
                     </div>
                   </div>
@@ -773,38 +756,27 @@ function AdminScanContent() {
                 {!isCompleted && !isExpired && result.payment_status !== 'paid' && result.payment_method !== 'pay_later' && (
                   <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-[#D94A43] flex items-center gap-2.5">
                     <AlertCircle className="h-5 w-5 text-[#D94A43] flex-shrink-0" />
-                    <div>
-                      <p className="font-bold">Payment Unconfirmed</p>
-                      <p className="text-[11px] text-[#D94A43]/80 mt-0.5">
-                        Payment status is {result.payment_status}. Order cannot be dispatched until payment is settled.
-                      </p>
-                    </div>
+                    <span>Payment status is {result.payment_status}. Order cannot be collected.</span>
                   </div>
                 )}
 
                 {!isCompleted && !isExpired && (
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-xs font-bold text-stone-700 uppercase tracking-wider">
-                        Order Items ({result.items.length})
-                      </h3>
-                    </div>
-
+                  <div className="space-y-2">
+                    <h3 className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
+                      Items ({result.items.length})
+                    </h3>
                     <div className="divide-y divide-[#EEEEEE] rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] overflow-hidden">
                       {result.items.map((item) => (
-                        <div
-                          key={item.id}
-                          className="w-full p-3.5 flex items-center justify-between text-left"
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="font-mono font-bold text-[#F47721] min-w-[28px]">
+                        <div key={item.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="font-mono text-xs font-bold text-[#F47721] shrink-0">
                               {item.quantity}×
                             </span>
-                            <span className="text-xs font-semibold text-[#252525]">
+                            <span className="text-xs font-semibold text-[#252525] truncate">
                               {item.item_name}
                             </span>
                           </div>
-                          <span className="font-mono text-xs font-bold text-[#252525] tabular-nums">
+                          <span className="font-mono text-xs font-bold text-[#252525] tabular-nums shrink-0">
                             ₹{(item.line_total / 100).toFixed(2)}
                           </span>
                         </div>
@@ -813,23 +785,23 @@ function AdminScanContent() {
                   </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
                   {!isCompleted && !isExpired && result.is_eligible_for_collection && (
                     <button
                       type="button"
                       onClick={handleCollect}
                       disabled={collecting}
-                      className="w-full sm:flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#269B62] hover:bg-[#1f8050] py-3.5 text-xs font-bold text-white shadow-md shadow-[#269B62]/20 transition disabled:opacity-50 active:scale-95"
+                      className="w-full sm:flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full bg-[#269B62] hover:bg-[#1f8050] px-5 py-3 text-xs font-bold text-white shadow-md shadow-[#269B62]/20 transition disabled:opacity-50 active:scale-95"
                     >
                       {collecting ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          <span>Dispatching Order...</span>
+                          <span>Completing...</span>
                         </>
                       ) : (
                         <>
                           <PackageCheck className="h-4 w-4" />
-                          <span>Dispatch Meal (Mark as Collected)</span>
+                          <span>Mark Collected</span>
                         </>
                       )}
                     </button>
@@ -837,18 +809,18 @@ function AdminScanContent() {
 
                   <Link
                     href={`/orders/receipt/?id=${result.order_id}`}
-                    className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-white hover:bg-stone-50 px-5 py-3.5 text-xs font-bold text-[#252525] transition active:scale-95"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-stone-200 bg-white hover:bg-stone-50 px-5 py-2.5 text-xs font-bold text-[#252525] transition active:scale-95"
                   >
                     <Printer className="h-4 w-4 text-stone-500" />
-                    <span>Print Bill Receipt</span>
+                    <span>Receipt</span>
                   </Link>
 
                   <button
                     type="button"
                     onClick={resetForNextScan}
-                    className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[#F47721]/30 bg-[#FFF7F0] hover:bg-orange-100/60 px-5 py-3.5 text-xs font-bold text-[#F47721] transition active:scale-95"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-[#F47721]/30 bg-[#FFF7F0] hover:bg-orange-100/60 px-5 py-2.5 text-xs font-bold text-[#F47721] transition active:scale-95"
                   >
-                    <span>Next Customer</span>
+                    <span>Next</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -856,12 +828,15 @@ function AdminScanContent() {
             )}
           </div>
         </main>
-
-        <Footer />
       </div>
 
       {invalidPopupMessage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 admin-backdrop-enter">
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 admin-backdrop-enter"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) resetForNextScan();
+          }}
+        >
           <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl text-center space-y-4 admin-modal-enter">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-[#D94A43]">
               <XCircle className="h-8 w-8" />
@@ -875,7 +850,7 @@ function AdminScanContent() {
             <button
               type="button"
               onClick={resetForNextScan}
-              className="w-full min-h-[44px] rounded-xl bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
+              className="w-full min-h-[44px] rounded-full bg-[#F47721] hover:bg-[#E06310] py-2.5 text-xs font-black text-white shadow-md shadow-[#F47721]/20 transition active:scale-95"
             >
               Scan Again
             </button>

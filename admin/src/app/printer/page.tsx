@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
+import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import { loadPrinterSettings, savePrinterSettings, type PrinterSettingsConfig } from '../../lib/printerSettings';
 import {
@@ -586,6 +587,10 @@ export default function PrinterKioskPage() {
 
   const thermalInput = activeReceipt ? toThermalInput(activeReceipt) : null;
   const plainTextReceipt = thermalInput ? buildThermalPlainTextLines(thermalInput) : '';
+
+  if (authLoading || !adminUser || isUnauthorized || !canScanQr) {
+    return <AdminPageSkeleton variant="table" />;
+  }
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#252525] flex flex-col md:flex-row select-none print:block print:bg-white print:min-h-0">

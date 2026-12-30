@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
+import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   Search,
@@ -187,6 +188,10 @@ export default function AdminInventoryPage() {
       setSaving(false);
     }
   };
+
+  if (authLoading || !adminUser || isUnauthorized || !canManageInventory) {
+    return <AdminPageSkeleton variant="cards" />;
+  }
 
   return (
     <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">

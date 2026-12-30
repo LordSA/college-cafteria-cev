@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
+import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { useAdminAuth, getAdminRoleHomePath } from '../../context/AdminAuthContext';
 import {
   ReceiptText,
@@ -183,6 +184,10 @@ export default function AdminOrdersPage() {
     { key: 'ORDER_PLACED', label: 'Order Placed' },
     { key: 'COLLECTED', label: 'Collected' },
   ];
+
+  if (authLoading || !adminUser || isUnauthorized || !canManageOrders) {
+    return <AdminPageSkeleton variant="table" />;
+  }
 
   return (
     <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
