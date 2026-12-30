@@ -5,6 +5,7 @@ import { Home, UtensilsCrossed, ShoppingBag, User } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStoreStatus } from '../context/StoreStatusContext';
+import { navigateApp } from '../lib/tauriNav';
 
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -67,7 +68,7 @@ export function MobileBottomNav() {
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => {
                   if (!isActive) {
-                    router.push(item.href);
+                    navigateApp(router, item.href);
                   }
                 }}
                 className={`group relative z-10 flex flex-col items-center justify-center min-h-[50px] py-2 px-2 rounded-full touch-manipulation cursor-pointer transition-colors duration-200 ${

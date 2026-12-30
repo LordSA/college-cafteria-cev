@@ -16,7 +16,13 @@ export interface TauriPaymentDeepLinkDetail {
 }
 
 export function isTauriApp(): boolean {
-    return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+    return (
+        typeof window !== 'undefined' &&
+        ('__TAURI_INTERNALS__' in window ||
+            'AndroidOtaUpdater' in window ||
+            'AndroidSystemBars' in window ||
+            'AndroidAppUpdater' in window)
+    );
 }
 
 export function useIsTauriApp(): boolean {

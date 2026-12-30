@@ -463,9 +463,9 @@ export default function CustomerHomePage() {
             </div>
             <div className="flex items-center gap-2">
               <Link
-                href="/wallet"
+                href="/wallet/"
                 aria-label="Open Cafeteria Wallet"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white text-stone-900 border border-white px-3.5 py-1.5 text-xs font-bold shadow-sm hover:bg-stone-50 dark:bg-white/20 dark:text-white dark:border-white/25 dark:hover:bg-white/30 transition active:scale-95 tabular-nums"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white text-stone-900 border border-white px-3.5 py-1.5 text-xs font-bold shadow-sm hover:bg-stone-50 dark:bg-white/20 dark:text-white dark:border-white/25 dark:hover:bg-white/30 transition active:scale-95 tabular-nums touch-manipulation"
               >
                 <Wallet className="h-3.5 w-3.5" />
                 <span>
@@ -893,8 +893,8 @@ export default function CustomerHomePage() {
                   Currently refreshing today&apos;s menu. Check back shortly!
                 </p>
                 <Link
-                  href="/menu"
-                  className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20"
+                  href="/menu/"
+                  className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 touch-manipulation"
                 >
                   <UtensilsCrossed className="h-4 w-4" />
                   <span>Browse Menu</span>
@@ -909,8 +909,8 @@ export default function CustomerHomePage() {
                         Popular
                       </h2>
                       <Link
-                        href="/menu"
-                        className="text-xs font-bold text-[#FF5200] hover:text-[#E04800] flex items-center gap-0.5"
+                        href="/menu/"
+                        className="text-xs font-bold text-[#FF5200] hover:text-[#E04800] flex items-center gap-0.5 touch-manipulation"
                       >
                         <span>View All</span>
                         <ChevronRight className="h-3.5 w-3.5" />

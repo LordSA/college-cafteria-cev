@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Power,
   RefreshCw,
+  Trash2,
 } from 'lucide-react';
 
 interface OtaBundleEntry {
@@ -248,6 +249,42 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
     );
   };
 
+  const handleDeletePreviousBundle = async (entry: OtaBundleEntry) => {
+    const remainingPrev = previousBundles.filter((b) => b.id !== entry.id);
+    await persistOta(
+      {
+        enabled,
+        ota_version: otaVersion.trim() || '1.4.3+1',
+        bundle_url: bundleUrl.trim(),
+        sha256: sha256.trim().toLowerCase(),
+        size_bytes: sizeBytes,
+        min_native_version: minNativeVersion.trim() || '1.4.3',
+        apply_mode: applyMode,
+        notes: notes.trim(),
+        previous_bundles: remainingPrev,
+      },
+      `Removed OTA bundle v${entry.ota_version} and cleaned up R2 storage.`
+    );
+  };
+
+  const handleClearPreviousBundles = async () => {
+    if (previousBundles.length === 0) return;
+    await persistOta(
+      {
+        enabled,
+        ota_version: otaVersion.trim() || '1.4.3+1',
+        bundle_url: bundleUrl.trim(),
+        sha256: sha256.trim().toLowerCase(),
+        size_bytes: sizeBytes,
+        min_native_version: minNativeVersion.trim() || '1.4.3',
+        apply_mode: applyMode,
+        notes: notes.trim(),
+        previous_bundles: [],
+      },
+      'Removed all old OTA bundles from config and R2 storage.'
+    );
+  };
+
   if (loading) {
     return (
       <div className="py-16 flex flex-col items-center justify-center gap-2 text-xs text-[#57534e]">
@@ -477,9 +514,22 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
           </div>
 
           <div className="rounded-3xl border border-[#e7e5e4] bg-white p-5 shadow-xs space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
-              Previous OTA Bundles
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
+                Previous OTA Bundles
+              </h3>
+              {previousBundles.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearPreviousBundles}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 px-2.5 py-1 text-[10px] font-bold text-[#D94A43] transition disabled:opacity-50"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  <span>Clear All</span>
+                </button>
+              )}
+            </div>
             {previousBundles.length === 0 ? (
               <p className="text-xs text-[#78716c]">No previous bundles archived.</p>
             ) : (
@@ -497,15 +547,27 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                         Min APK v{entry.min_native_version} · {(entry.size_bytes / 1024).toFixed(0)} KB
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRollback(entry)}
-                      disabled={saving}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#FF5200]/40 bg-[#fff1ea] hover:bg-[#FF5200] text-[#FF5200] hover:text-white px-3 py-1 text-[11px] font-bold transition shrink-0"
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                      <span>Rollback</span>
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleRollback(entry)}
+                        disabled={saving}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#FF5200]/40 bg-[#fff1ea] hover:bg-[#FF5200] text-[#FF5200] hover:text-white px-3 py-1 text-[11px] font-bold transition disabled:opacity-50"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <span>Rollback</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePreviousBundle(entry)}
+                        disabled={saving}
+                        title={`Delete v${entry.ota_version} from R2`}
+                        aria-label={`Delete v${entry.ota_version} from R2`}
+                        className="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 hover:bg-red-100 text-[#D94A43] p-1.5 transition disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

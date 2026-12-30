@@ -88,6 +88,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
   @Volatile private var lastOtaError: String = ""
   private val mainHandler = Handler(Looper.getMainLooper())
   private var otaBootWatchdog: Runnable? = null
+  private var lastBackPressAtMs: Long = 0L
 
   override fun onCreate(savedInstanceState: Bundle?) {
     prepareActiveOtaBundleForBoot()
@@ -105,9 +106,16 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
       override fun handleOnBackPressed() {
         if (popupWebView != null) {
           closePopupWebView()
+        } else if (mainWebView?.canGoBack() == true) {
+          mainWebView?.goBack()
         } else {
-          isEnabled = false
-          onBackPressedDispatcher.onBackPressed()
+          val now = System.currentTimeMillis()
+          if (now - lastBackPressAtMs <= 2000L) {
+            finish()
+          } else {
+            lastBackPressAtMs = now
+            Toast.makeText(this@MainActivity, "Press back once more to close", Toast.LENGTH_SHORT).show()
+          }
         }
       }
     })
@@ -170,6 +178,11 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
       ): Boolean {
         val uri = request?.url ?: return false
         val scheme = uri.scheme?.lowercase() ?: return false
+        val host = uri.host?.lowercase() ?: ""
+
+        if (host == "tauri.localhost" || scheme == "tauri") {
+          return false
+        }
 
         if (scheme != "http" && scheme != "https" && scheme != "about" && scheme != "data") {
           return launchExternalIntent(uri)

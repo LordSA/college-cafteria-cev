@@ -982,6 +982,18 @@ adminRouter.get('/system/ota-config', requireDeveloper, async (c) => {
   });
 });
 
+function extractOtaObjectKey(rawUrl: string): string | null {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return null;
+  const idx = trimmed.indexOf('ota/customer/');
+  if (idx === -1) return null;
+  const clean = trimmed.slice(idx).split('?')[0]?.split('#')[0] || '';
+  if (!clean.startsWith('ota/customer/') || !clean.endsWith('.zip') || clean.includes('..')) {
+    return null;
+  }
+  return clean;
+}
+
 adminRouter.patch(
   '/system/ota-config',
   requireDeveloper,
@@ -1010,6 +1022,8 @@ adminRouter.patch(
       );
     }
 
+    const prevConfig = await getOtaUpdateConfig(adminClient);
+
     const now = new Date().toISOString();
     const nextConfig = normalizeOtaUpdateConfig({
       ...payload,
@@ -1032,10 +1046,44 @@ adminRouter.patch(
       );
     }
 
+    const prevKeys = new Set<string>();
+    const nextKeys = new Set<string>();
+
+    const prevActiveKey = extractOtaObjectKey(prevConfig.bundle_url);
+    if (prevActiveKey) prevKeys.add(prevActiveKey);
+    for (const item of prevConfig.previous_bundles) {
+      const k = extractOtaObjectKey(item.bundle_url);
+      if (k) prevKeys.add(k);
+    }
+
+    const nextActiveKey = extractOtaObjectKey(nextConfig.bundle_url);
+    if (nextActiveKey) nextKeys.add(nextActiveKey);
+    for (const item of nextConfig.previous_bundles) {
+      const k = extractOtaObjectKey(item.bundle_url);
+      if (k) nextKeys.add(k);
+    }
+
+    const keysToDelete = Array.from(prevKeys).filter((k) => !nextKeys.has(k));
+    let removedR2Count = 0;
+    if (keysToDelete.length > 0) {
+      try {
+        const provider = getStorageProvider(c.env);
+        const bucket = c.env.R2_BUCKET_NAME || 'cafeteriacev';
+        const results = await Promise.allSettled(
+          keysToDelete.map((key) => provider.deleteObject(bucket, key))
+        );
+        removedR2Count = results.filter((r) => r.status === 'fulfilled' && r.value).length;
+      } catch {}
+    }
+
     return c.json({
       success: true,
       data: nextConfig,
-      message: 'OTA update configuration saved',
+      removed_r2_keys_count: removedR2Count,
+      message:
+        removedR2Count > 0
+          ? `OTA update configuration saved and ${removedR2Count} old R2 bundle(s) deleted`
+          : 'OTA update configuration saved',
     });
   }
 );

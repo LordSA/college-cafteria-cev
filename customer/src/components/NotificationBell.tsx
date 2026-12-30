@@ -20,6 +20,7 @@ import {
 } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
 import { useIsTauriApp } from '../lib/tauriAuth';
+import { navigateApp } from '../lib/tauriNav';
 
 function getCategoryIcon(category: NotificationCategory) {
   switch (category) {
@@ -84,7 +85,7 @@ export function NotificationBell({ variant = 'header' }: { variant?: 'header' | 
     markAsRead(item.id);
     setOpen(false);
     if (item.route) {
-      router.push(normalizeNotificationRoute(item.route));
+      navigateApp(router, normalizeNotificationRoute(item.route));
     }
   };
 

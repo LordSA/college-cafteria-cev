@@ -45,7 +45,7 @@ export function DishCartControl({
             type="button"
             onClick={onDecrement}
             aria-label="Decrease quantity"
-            className={`flex h-8 w-8 items-center justify-center rounded-full active:scale-90 transition-all duration-200 shadow-xs ${
+            className={`flex h-8 w-8 items-center justify-center rounded-full touch-manipulation active:scale-90 transition-all duration-200 shadow-xs ${
               variant === 'overlay'
                 ? 'bg-white/20 text-white hover:bg-white/30'
                 : 'bg-white dark:bg-[#202230] text-stone-700 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10'
@@ -126,7 +126,7 @@ export function DishCartControl({
           }}
           aria-label={cannotIncrement ? 'Max stock reached' : 'Increase quantity'}
           title={cannotIncrement ? 'Max stock reached' : 'Increase'}
-          className={`flex h-8 w-8 items-center justify-center rounded-full active:scale-90 transition-all duration-200 ${
+          className={`flex h-8 w-8 items-center justify-center rounded-full touch-manipulation active:scale-90 transition-all duration-200 ${
             cannotIncrement
               ? variant === 'overlay'
                 ? 'bg-white/15 border border-white/25 text-white/75 cursor-not-allowed'
@@ -148,7 +148,7 @@ export function DishCartControl({
         onAdd();
       }}
       aria-label="Add to cart"
-      className="flex h-10 w-10 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#FF5200] hover:bg-[#E04800] text-white shadow-md shadow-[#FF5200]/20 transition active:scale-90"
+      className="flex h-10 w-10 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#FF5200] hover:bg-[#E04800] text-white shadow-md shadow-[#FF5200]/20 transition touch-manipulation active:scale-90"
     >
       <Plus className="h-5 w-5 stroke-[2.5]" />
     </button>
