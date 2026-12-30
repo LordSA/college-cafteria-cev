@@ -624,7 +624,7 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={handleOpenPrintSheetModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition active:scale-95 shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition active:scale-95 shadow-xs"
                 >
                   <Printer className="h-3.5 w-3.5 text-[#FF5200]" />
                   <span>Print Sheet</span>
@@ -634,7 +634,7 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={handleExportExcel}
                   disabled={exporting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
                 >
                   {exporting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -929,7 +929,7 @@ export default function AdminDashboardPage() {
                     </div>
                     <Link
                       href="/inventory"
-                      className="rounded-xl bg-amber-500 hover:bg-amber-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-xs transition"
+                      className="rounded-full bg-amber-500 hover:bg-amber-600 px-3 py-1 text-[10px] font-bold text-white shadow-xs transition"
                     >
                       Restock
                     </Link>

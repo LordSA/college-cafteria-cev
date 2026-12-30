@@ -827,7 +827,7 @@ export default function PrinterKioskPage() {
                   {activeReceipt && (
                     <button
                       onClick={() => triggerThermalPrint()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-black text-white text-xs font-bold hover:bg-neutral-800 transition shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black text-white text-xs font-bold hover:bg-neutral-800 transition shadow-xs"
                     >
                       <Printer className="h-3.5 w-3.5" />
                       <span>Print ({settings.copies}x)</span>

@@ -124,7 +124,7 @@ export default function AdminResetPasswordPage() {
             <button
               type="submit"
               disabled={loading || success}
-              className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
+              className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
             >
               {loading ? (
                 <>

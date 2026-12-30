@@ -1038,7 +1038,7 @@ export default function DeveloperPage() {
 
               <button
                 onClick={() => setActiveTab('smtp')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'smtp'
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'smtp'
                   ? 'bg-[#FF5200] text-white shadow-xs'
                   : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
@@ -1048,7 +1048,7 @@ export default function DeveloperPage() {
 
               <button
                 onClick={() => setActiveTab('qr_expiry')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'qr_expiry'
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'qr_expiry'
                   ? 'bg-[#FF5200] text-white shadow-xs'
                   : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
@@ -1058,7 +1058,7 @@ export default function DeveloperPage() {
 
               <button
                 onClick={() => setActiveTab('download_config')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'download_config'
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'download_config'
                   ? 'bg-[#FF5200] text-white shadow-xs'
                   : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
@@ -1068,7 +1068,7 @@ export default function DeveloperPage() {
 
               <button
                 onClick={() => setActiveTab('ota_updates')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'ota_updates'
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'ota_updates'
                   ? 'bg-[#FF5200] text-white shadow-xs'
                   : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
@@ -1078,7 +1078,7 @@ export default function DeveloperPage() {
 
               <button
                 onClick={() => setActiveTab('print_datasheet')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'print_datasheet'
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'print_datasheet'
                   ? 'bg-[#FF5200] text-white shadow-xs'
                   : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
@@ -1088,7 +1088,7 @@ export default function DeveloperPage() {
 
               <button
                 onClick={() => setActiveTab('notifications')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'notifications'
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'notifications'
                   ? 'bg-[#FF5200] text-white shadow-xs'
                   : 'bg-[#fafaf9] text-[#57534e] hover:bg-[#fff1ea] hover:text-[#FF5200]'
                   }`}
@@ -1136,7 +1136,7 @@ export default function DeveloperPage() {
 
                       <button
                         onClick={() => setShowCreateUserModal(true)}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-xs transition"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-xs transition"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>Add User</span>
@@ -1252,14 +1252,14 @@ export default function DeveloperPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setShowAssignAdminModal(true)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-xs"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-xs"
                     >
                       <UserCheck className="h-3.5 w-3.5 text-[#FF5200]" />
                       <span>Promote User</span>
                     </button>
                     <button
                       onClick={() => setShowCreateAdminModal(true)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-xs transition"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-xs transition"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add New Admin</span>
@@ -1725,7 +1725,7 @@ export default function DeveloperPage() {
                       type="button"
                       onClick={() => handleRefreshPayments(paymentSearchQuery)}
                       disabled={refreshingPayments}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-2.5 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2.5 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition whitespace-nowrap"
                     >
                       <RefreshCw className={`h-3.5 w-3.5 ${refreshingPayments ? 'animate-spin' : ''}`} />
                       <span>{refreshingPayments ? 'Syncing...' : 'Search & Sync'}</span>
@@ -2298,7 +2298,7 @@ export default function DeveloperPage() {
                       <button
                         type="submit"
                         disabled={savingQrConfig}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
                       >
                         {savingQrConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                         <span>{savingQrConfig ? 'Saving Configuration...' : 'Save QR Expiry Settings'}</span>
@@ -2637,7 +2637,7 @@ export default function DeveloperPage() {
                               type="button"
                               onClick={handleLoadTooOldAdminBuilds}
                               disabled={loadingTooOldAdminBuilds}
-                              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] hover:border-[#FF5200]/40 px-4 py-2.5 text-xs font-bold text-[#57534e] hover:text-[#FF5200] transition disabled:opacity-70"
+                              className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-dashed border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] hover:border-[#FF5200]/40 px-4 py-2.5 text-xs font-bold text-[#57534e] hover:text-[#FF5200] transition disabled:opacity-70"
                             >
                               <Loader2
                                 className={`h-3.5 w-3.5 text-[#FF5200] ${loadingTooOldAdminBuilds ? 'animate-spin' : ''
@@ -2877,7 +2877,7 @@ export default function DeveloperPage() {
                       <button
                         type="button"
                         onClick={() => setShowNewReleaseModal(false)}
-                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
+                        className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50 transition"
                       >
                         Cancel
                       </button>
@@ -3023,7 +3023,7 @@ export default function DeveloperPage() {
                       <button
                         type="button"
                         onClick={() => setShowCreateUserModal(false)}
-                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
+                        className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50 transition"
                       >
                         Cancel
                       </button>
@@ -3126,7 +3126,7 @@ export default function DeveloperPage() {
                       <button
                         type="button"
                         onClick={() => setEditingUser(null)}
-                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
+                        className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50 transition"
                       >
                         Cancel
                       </button>

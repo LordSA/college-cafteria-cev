@@ -369,7 +369,7 @@ export default function TeacherManagementPage() {
                 <button
                   onClick={loadData}
                   disabled={loading}
-                  className="col-span-2 sm:col-auto inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition shadow-xs"
+                  className="col-span-2 sm:col-auto inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition shadow-xs"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${loading ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
@@ -377,7 +377,7 @@ export default function TeacherManagementPage() {
 
                 <button
                   onClick={() => setShowAssignModal(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-xs"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-xs"
                 >
                   <UserPlus className="h-3.5 w-3.5 text-[#FF5200]" />
                   <span>Assign User</span>
@@ -385,7 +385,7 @@ export default function TeacherManagementPage() {
 
                 <button
                   onClick={() => setShowCreateModal(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Teacher</span>
@@ -671,7 +671,7 @@ export default function TeacherManagementPage() {
                                   type="button"
                                   onClick={() => handleOpenEditModal(teacher)}
                                   title="Edit faculty teacher details"
-                                  className="inline-flex items-center gap-1 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-2xs"
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition shadow-2xs"
                                 >
                                   <Pencil className="h-3.5 w-3.5 text-[#FF5200]" />
                                   <span>Edit</span>
@@ -680,7 +680,7 @@ export default function TeacherManagementPage() {
                                   onClick={() => handleRevokeTeacher(teacher)}
                                   disabled={actionInProgress === teacher.id}
                                   title="Revoke faculty teacher privileges"
-                                  className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-[#D94A43] hover:bg-red-100 disabled:opacity-40 transition"
+                                  className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-bold text-[#D94A43] hover:bg-red-100 disabled:opacity-40 transition"
                                 >
                                   <Trash2 className="h-3 w-3" />
                                   <span>Revoke</span>
@@ -763,7 +763,7 @@ export default function TeacherManagementPage() {
                       <button
                         type="button"
                         onClick={() => setShowCreateModal(false)}
-                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
+                        className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50 transition"
                       >
                         Cancel
                       </button>
@@ -835,7 +835,7 @@ export default function TeacherManagementPage() {
                       <button
                         type="button"
                         onClick={() => setShowAssignModal(false)}
-                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
+                        className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50 transition"
                       >
                         Cancel
                       </button>
@@ -929,7 +929,7 @@ export default function TeacherManagementPage() {
                       <button
                         type="button"
                         onClick={() => setEditingTeacher(null)}
-                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
+                        className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50 transition"
                       >
                         Cancel
                       </button>

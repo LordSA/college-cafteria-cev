@@ -649,7 +649,7 @@ function RechargeContent() {
                     key={preset}
                     type="button"
                     onClick={() => setAmountRupees(String(preset))}
-                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${Number(amountRupees) === preset
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${Number(amountRupees) === preset
                       ? 'border-[#FF5200] bg-[#fff1ea] text-[#FF5200]'
                       : 'border-[#e7e5e4] bg-[#fafaf9] text-[#1c1917] hover:bg-gray-100'
                       }`}

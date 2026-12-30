@@ -320,7 +320,7 @@ export function DeveloperPrintDatasheetTab({
               type="button"
               onClick={fetchDatasheet}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] px-3 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#fff1ea] px-3.5 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition"
             >
               <RefreshCw className={`h-3.5 w-3.5 text-[#FF5200] ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -337,7 +337,7 @@ export function DeveloperPrintDatasheetTab({
                   key={b.key}
                   type="button"
                   onClick={() => setMode(b.key)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                  className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${
                     mode === b.key
                       ? 'bg-[#FF5200] text-white shadow-sm shadow-[#FF5200]/25'
                       : 'bg-[#fafaf9] border border-[#e7e5e4] text-[#555555] hover:bg-[#fff1ea] hover:text-[#FF5200]'
@@ -582,7 +582,7 @@ export function DeveloperPrintDatasheetTab({
                   key={opt.key}
                   type="button"
                   onClick={() => setPrintChoice(opt.key)}
-                  className={`rounded-xl px-3 py-2 text-[11px] font-bold border transition text-center ${
+                  className={`rounded-full px-3 py-2 text-[11px] font-bold border transition text-center ${
                     printChoice === opt.key
                       ? 'border-[#FF5200] bg-[#fff1ea] text-[#FF5200]'
                       : 'border-[#e7e5e4] bg-white text-[#555555] hover:bg-[#fafaf9]'
@@ -631,7 +631,7 @@ export function DeveloperPrintDatasheetTab({
             type="button"
             onClick={handlePrint}
             disabled={printing || loading || !sheetData}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#FF5200]/25 disabled:opacity-50 transition active:scale-[0.99]"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#FF5200]/25 disabled:opacity-50 transition active:scale-[0.99]"
           >
             {printing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}
             <span>{printing ? 'Printing 80mm Datasheet...' : 'Print 80mm Datasheet'}</span>

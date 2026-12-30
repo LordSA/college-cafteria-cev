@@ -422,7 +422,7 @@ export default function AdminCategoriesPage() {
                               onClick={() => openEditModal(cat)}
                               disabled={togglingId === cat.id || deletingId === cat.id}
                               title="Edit category"
-                              className="inline-flex items-center justify-center rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-2 text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] disabled:opacity-30 transition"
+                              className="inline-flex items-center justify-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] p-2 text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] disabled:opacity-30 transition"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </button>
@@ -452,7 +452,7 @@ export default function AdminCategoriesPage() {
                               onClick={() => handleRemoveCategory(cat)}
                               disabled={togglingId === cat.id || deletingId === cat.id}
                               title="Delete category"
-                              className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
+                              className="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
                             >
                               {deletingId === cat.id ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -543,7 +543,7 @@ export default function AdminCategoriesPage() {
                       <button
                         type="button"
                         onClick={() => setEditingCategory(null)}
-                        className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
+                        className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50 transition"
                       >
                         Cancel
                       </button>

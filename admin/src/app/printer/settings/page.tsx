@@ -971,7 +971,7 @@ export default function PrinterSettingsPage() {
                   <button
                     type="button"
                     onClick={handleSave}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Save Settings</span>
@@ -980,7 +980,7 @@ export default function PrinterSettingsPage() {
                   <button
                     type="button"
                     onClick={handlePrintTestSlip}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fafaf9] py-2.5 text-xs font-bold text-[#1c1917] transition"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fafaf9] py-2.5 text-xs font-bold text-[#1c1917] transition"
                   >
                     <Printer className="h-3.5 w-3.5 text-[#FF5200]" />
                     <span>Print 80mm Test Slip</span>
@@ -1087,7 +1087,7 @@ export default function PrinterSettingsPage() {
                       <button
                         type="button"
                         onClick={handleDisconnectSerialScanner}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 py-2.5 text-xs font-bold text-[#D94A43] transition"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 py-2.5 text-xs font-bold text-[#D94A43] transition"
                       >
                         <span>Disconnect COM Scanner</span>
                       </button>
@@ -1095,7 +1095,7 @@ export default function PrinterSettingsPage() {
                       <button
                         type="button"
                         onClick={handleConnectSerialScanner}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
                       >
                         <QrCode className="h-3.5 w-3.5" />
                         <span>Connect QR Scanner</span>

@@ -920,7 +920,7 @@ export default function AdminMenuPage() {
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
                                 disabled={uploadingImage}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-4 py-1.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] disabled:opacity-50 transition"
                               >
                                 <Camera className="h-3.5 w-3.5 text-[#FF5200]" />
                                 <span>{previewImageUrl ? 'Replace Image' : 'Select Food Image'}</span>
@@ -1008,7 +1008,7 @@ export default function AdminMenuPage() {
                           <button
                             type="button"
                             onClick={() => setShowAddForm(false)}
-                            className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
+                            className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50 transition"
                           >
                             Cancel
                           </button>
@@ -1111,7 +1111,7 @@ export default function AdminMenuPage() {
                           <button
                             type="button"
                             onClick={() => setShowAddForm(false)}
-                            className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50 transition"
+                            className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50 transition"
                           >
                             Cancel
                           </button>
@@ -1381,7 +1381,7 @@ export default function AdminMenuPage() {
                                     onClick={() => openEditModal(item)}
                                     disabled={actionInProgress === item.id}
                                     title="Edit dish"
-                                    className="inline-flex items-center justify-center rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-2 text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] disabled:opacity-30 transition"
+                                    className="inline-flex items-center justify-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] p-2 text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] disabled:opacity-30 transition"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
                                   </button>
@@ -1389,7 +1389,7 @@ export default function AdminMenuPage() {
                                     onClick={() => handleToggleArchive(item)}
                                     disabled={actionInProgress === item.id}
                                     title={item.is_archived ? 'Show dish' : 'Hide dish'}
-                                    className={`inline-flex items-center justify-center rounded-xl border p-2 transition disabled:opacity-30 ${item.is_archived
+                                    className={`inline-flex items-center justify-center rounded-full border p-2 transition disabled:opacity-30 ${item.is_archived
                                       ? 'border-green-200 bg-green-50 text-[#269B62] hover:bg-green-100'
                                       : 'border-amber-200 bg-amber-50 text-[#F59E0B] hover:bg-amber-100'
                                       }`}
@@ -1400,7 +1400,7 @@ export default function AdminMenuPage() {
                                     onClick={() => handleRemoveItem(item)}
                                     disabled={actionInProgress === item.id}
                                     title="Permanently remove dish"
-                                    className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
+                                    className="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -1565,7 +1565,7 @@ export default function AdminMenuPage() {
                                   <button
                                     onClick={() => openEditCategoryModal(cat)}
                                     title="Edit category"
-                                    className="inline-flex items-center justify-center rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-2 text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] transition"
+                                    className="inline-flex items-center justify-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] p-2 text-[#57534e] hover:text-[#FF5200] hover:bg-[#fff1ea] transition"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
                                   </button>
@@ -1573,7 +1573,7 @@ export default function AdminMenuPage() {
                                     onClick={() => handleDeleteCategory(cat)}
                                     disabled={deletingCatId === cat.id}
                                     title="Delete category"
-                                    className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
+                                    className="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 p-2 text-[#D94A43] hover:bg-red-100 disabled:opacity-30 transition"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>

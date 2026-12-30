@@ -429,7 +429,7 @@ export default function AdminInventoryPage() {
                           <button
                             type="button"
                             onClick={() => updateEditStockValue(editStock - 1)}
-                            className="flex h-12 w-14 sm:h-14 sm:w-16 flex-shrink-0 items-center justify-center rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] text-[#1c1917] hover:bg-gray-100 active:scale-95 transition"
+                            className="flex h-12 w-12 sm:h-14 sm:w-14 flex-shrink-0 items-center justify-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] text-[#1c1917] hover:bg-stone-100 active:scale-95 transition"
                           >
                             <Minus className="h-5 w-5" />
                           </button>
@@ -438,12 +438,12 @@ export default function AdminInventoryPage() {
                             min="0"
                             value={editStock}
                             onChange={(e) => updateEditStockValue(parseInt(e.target.value || '0', 10))}
-                            className="flex-1 min-w-0 h-12 sm:h-14 rounded-2xl border-2 border-[#e7e5e4] bg-white px-4 py-2 font-mono text-center text-lg sm:text-xl font-black text-[#1c1917] focus:outline-none focus:border-[#FF5200] transition"
+                            className="flex-1 min-w-0 h-12 sm:h-14 rounded-full border-2 border-[#e7e5e4] bg-white px-4 py-2 font-mono text-center text-lg sm:text-xl font-black text-[#1c1917] focus:outline-none focus:border-[#FF5200] transition"
                           />
                           <button
                             type="button"
                             onClick={() => updateEditStockValue(editStock + 1)}
-                            className="flex h-12 w-14 sm:h-14 sm:w-16 flex-shrink-0 items-center justify-center rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] text-[#1c1917] hover:bg-gray-100 active:scale-95 transition"
+                            className="flex h-12 w-12 sm:h-14 sm:w-14 flex-shrink-0 items-center justify-center rounded-full border border-[#e7e5e4] bg-[#fafaf9] text-[#1c1917] hover:bg-stone-100 active:scale-95 transition"
                           >
                             <Plus className="h-5 w-5" />
                           </button>
@@ -486,7 +486,7 @@ export default function AdminInventoryPage() {
                       type="button"
                       onClick={() => setEditingItem(null)}
                       disabled={saving}
-                      className="rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-gray-50"
+                      className="rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:bg-stone-50"
                     >
                       Cancel
                     </button>
@@ -494,7 +494,7 @@ export default function AdminInventoryPage() {
                       type="button"
                       onClick={handleSaveInventory}
                       disabled={saving}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50"
                     >
                       {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       <span>Save</span>

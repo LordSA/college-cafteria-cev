@@ -389,7 +389,7 @@ export default function AdminOrdersPage() {
                         <div className="flex items-center gap-3 self-end sm:self-auto">
                           <Link
                             href={`/orders/receipt/?id=${order.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3 py-1.5 text-[11px] font-bold text-[#1c1917] hover:text-[#FF5200] transition"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] px-3.5 py-1.5 text-[11px] font-bold text-[#1c1917] hover:text-[#FF5200] transition"
                             title="Print bill receipt"
                           >
                             <Printer className="h-3 w-3 text-[#FF5200]" />
@@ -418,7 +418,7 @@ export default function AdminOrdersPage() {
                         {stage === 'ORDER_PLACED' && (
                           <Link
                             href={`/scan?token=${encodeURIComponent(order.order_number || order.qr_verification_token || '')}`}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition"
                           >
                             <QrCode className="h-3.5 w-3.5" />
                             <span>Scan QR</span>

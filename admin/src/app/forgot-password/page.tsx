@@ -75,7 +75,7 @@ export default function AdminForgotPasswordPage() {
               </div>
               <Link
                 href="/login"
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] py-2.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition active:scale-95"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#fff1ea] py-2.5 text-xs font-bold text-[#1c1917] hover:text-[#FF5200] transition active:scale-95"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Return to Administrator Login</span>
@@ -112,7 +112,7 @@ export default function AdminForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
+                  className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
                 >
                   {loading ? (
                     <>

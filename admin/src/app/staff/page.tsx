@@ -850,7 +850,7 @@ export default function StaffHomePage() {
                       type="button"
                       onClick={handleCollectOrder}
                       disabled={collecting}
-                      className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#269B62] hover:bg-emerald-700 px-4 py-2 text-xs font-black text-white shadow-sm disabled:opacity-50 transition active:scale-95"
+                      className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-2 rounded-full bg-[#269B62] hover:bg-emerald-700 px-4 py-2 text-xs font-black text-white shadow-sm disabled:opacity-50 transition active:scale-95"
                     >
                       {collecting ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -862,7 +862,7 @@ export default function StaffHomePage() {
                     <button
                       type="button"
                       onClick={resumeScanning}
-                      className="min-h-[42px] rounded-xl border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:text-[#1c1917] transition"
+                      className="min-h-[42px] rounded-full border border-[#e7e5e4] bg-white px-4 py-2 text-xs font-bold text-[#57534e] hover:text-[#1c1917] transition"
                     >
                       Scan Next
                     </button>
@@ -872,7 +872,7 @@ export default function StaffHomePage() {
                     <button
                       type="button"
                       onClick={resumeScanning}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#FF5200]/30 bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#FF5200] transition active:scale-95"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#FF5200]/30 bg-[#fff1ea] px-4 py-2 text-xs font-bold text-[#FF5200] transition active:scale-95"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>Scan Next Order</span>
@@ -1142,7 +1142,7 @@ export default function StaffHomePage() {
             <button
               type="button"
               onClick={resumeScanning}
-              className="w-full min-h-[44px] rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
+              className="w-full min-h-[44px] rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
             >
               Scan Again
             </button>
