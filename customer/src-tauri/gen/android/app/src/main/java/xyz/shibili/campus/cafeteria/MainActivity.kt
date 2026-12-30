@@ -998,9 +998,17 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
 
   private fun setupNativeSystemBarFraming() {
     val contentRoot = findViewById<FrameLayout>(android.R.id.content) ?: return
+    val defaultTopColor = Color.parseColor("#FF5200")
+    val defaultBottomColor = Color.parseColor("#FAFAF9")
+
+    @Suppress("DEPRECATION")
+    window.statusBarColor = defaultTopColor
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = defaultBottomColor
+    window.decorView.setBackgroundColor(defaultTopColor)
 
     val topStrip = View(this).apply {
-      setBackgroundColor(Color.parseColor("#FF5200"))
+      setBackgroundColor(defaultTopColor)
       layoutParams = FrameLayout.LayoutParams(
         FrameLayout.LayoutParams.MATCH_PARENT,
         0,
@@ -1008,7 +1016,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
       )
     }
     val bottomStrip = View(this).apply {
-      setBackgroundColor(Color.parseColor("#FAFAF9"))
+      setBackgroundColor(defaultBottomColor)
       layoutParams = FrameLayout.LayoutParams(
         FrameLayout.LayoutParams.MATCH_PARENT,
         0,
@@ -1017,10 +1025,10 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     }
     statusBarBackdropView = topStrip
     navBarBackdropView = bottomStrip
-    contentRoot.addView(topStrip, 0)
-    contentRoot.addView(bottomStrip, 1)
+    contentRoot.addView(topStrip)
+    contentRoot.addView(bottomStrip)
 
-    ViewCompat.setOnApplyWindowInsetsListener(contentRoot) { root, insets ->
+    ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
       val sysBars = insets.getInsets(
         WindowInsetsCompat.Type.statusBars() or
           WindowInsetsCompat.Type.displayCutout() or
@@ -1035,28 +1043,28 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
       bottomStrip.layoutParams = (bottomStrip.layoutParams as FrameLayout.LayoutParams).apply {
         height = sysBars.bottom
       }
+      topStrip.bringToFront()
+      bottomStrip.bringToFront()
 
-      if (root is ViewGroup) {
-        for (i in 0 until root.childCount) {
-          val child = root.getChildAt(i)
-          if (child === topStrip || child === bottomStrip) continue
-          val lp = child.layoutParams
-          if (lp is ViewGroup.MarginLayoutParams) {
-            if (
-              lp.leftMargin != sysBars.left ||
-              lp.topMargin != sysBars.top ||
-              lp.rightMargin != sysBars.right ||
-              lp.bottomMargin != bottomInset
-            ) {
-              lp.setMargins(sysBars.left, sysBars.top, sysBars.right, bottomInset)
-              child.layoutParams = lp
-            }
+      for (i in 0 until contentRoot.childCount) {
+        val child = contentRoot.getChildAt(i)
+        if (child === topStrip || child === bottomStrip) continue
+        val lp = child.layoutParams
+        if (lp is ViewGroup.MarginLayoutParams) {
+          if (
+            lp.leftMargin != sysBars.left ||
+            lp.topMargin != sysBars.top ||
+            lp.rightMargin != sysBars.right ||
+            lp.bottomMargin != bottomInset
+          ) {
+            lp.setMargins(sysBars.left, sysBars.top, sysBars.right, bottomInset)
+            child.layoutParams = lp
           }
         }
       }
       insets
     }
-    ViewCompat.requestApplyInsets(contentRoot)
+    ViewCompat.requestApplyInsets(window.decorView)
 
     val controller = WindowInsetsControllerCompat(window, window.decorView)
     controller.isAppearanceLightStatusBars = false
@@ -1076,7 +1084,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     fun setSystemBarAppearance(isDarkTheme: Boolean, hasOrangeHeader: Boolean) {
       runOnUiThread {
         val topColor = when {
-          hasOrangeHeader -> Color.parseColor("#FF683B")
+          hasOrangeHeader -> Color.parseColor("#FF5200")
           isDarkTheme -> Color.parseColor("#0D0E12")
           else -> Color.parseColor("#FAFAF9")
         }
@@ -1085,8 +1093,15 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
         } else {
           Color.parseColor("#FAFAF9")
         }
+        @Suppress("DEPRECATION")
+        window.statusBarColor = topColor
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = bottomColor
+        window.decorView.setBackgroundColor(topColor)
         statusBarBackdropView?.setBackgroundColor(topColor)
         navBarBackdropView?.setBackgroundColor(bottomColor)
+        statusBarBackdropView?.bringToFront()
+        navBarBackdropView?.bringToFront()
 
         val target = mainWebView ?: window.decorView
         val controller = WindowInsetsControllerCompat(window, target)

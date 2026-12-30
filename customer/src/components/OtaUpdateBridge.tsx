@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { RefreshCw, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 interface AndroidOtaBridge {
   confirmBoot?: () => void;
@@ -12,10 +14,19 @@ interface AndroidOtaBridge {
 }
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+const AUTH_PATHS = ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email'];
 
 export function OtaUpdateBridge() {
+  const pathname = usePathname();
+  const { user, loading: authLoading } = useAuth();
   const [stagedVersion, setStagedVersion] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
+
+  const normalizedPath = (pathname || '/').replace(/\/+$/, '') || '/';
+  const isAuthRoute = AUTH_PATHS.some(
+    (p) => normalizedPath === p || normalizedPath.startsWith(`${p}/`)
+  );
+  const canShowRefreshPrompt = !authLoading && Boolean(user) && !isAuthRoute;
 
   useEffect(() => {
     const bridge =
@@ -27,6 +38,19 @@ export function OtaUpdateBridge() {
     try {
       bridge.confirmBoot?.();
     } catch {}
+  }, []);
+
+  useEffect(() => {
+    const bridge =
+      typeof window !== 'undefined'
+        ? (((window as any).AndroidOtaUpdater as AndroidOtaBridge | undefined) ?? undefined)
+        : undefined;
+    if (!bridge) return;
+
+    if (!canShowRefreshPrompt) {
+      setStagedVersion(null);
+      return;
+    }
 
     let active = true;
     (window as any).__onOtaUpdateState = (payload: any) => {
@@ -66,9 +90,9 @@ export function OtaUpdateBridge() {
         delete (window as any).__onOtaUpdateState;
       }
     };
-  }, []);
+  }, [canShowRefreshPrompt]);
 
-  if (!stagedVersion || dismissed) {
+  if (!canShowRefreshPrompt || !stagedVersion || dismissed) {
     return null;
   }
 

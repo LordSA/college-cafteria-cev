@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -13,6 +13,12 @@ export function WelcomeLanding() {
   const inTauri = useIsTauriApp();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!inTauri || typeof window === 'undefined') return;
+    const barsBridge = (window as any).AndroidSystemBars;
+    barsBridge?.setSystemBarAppearance?.(true, false);
+  }, [inTauri, activeTheme]);
 
   const handleGoogleSignIn = async () => {
     setError(null);
