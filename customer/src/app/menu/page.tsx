@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
@@ -13,8 +13,6 @@ import {
   Utensils,
   AlertCircle,
   Filter,
-  CheckCircle2,
-  XCircle,
   X,
   Clock,
   Search,
@@ -159,7 +157,7 @@ export default function MenuPage() {
 
   const isSearching = searchQuery.trim().length > 0;
 
-  const filteredItems = menuItems.filter((item) => {
+  const filteredItems = useMemo(() => menuItems.filter((item) => {
     const matchesCategory = selectedCategory === 'all' || item.category_id === selectedCategory;
     if (!matchesCategory) return false;
     if (!isSearching) return isItemInStock(item);
@@ -169,7 +167,29 @@ export default function MenuPage() {
       (item.description && item.description.toLowerCase().includes(q)) ||
       (item.category_name && item.category_name.toLowerCase().includes(q))
     );
-  });
+  }), [menuItems, selectedCategory, isSearching, searchQuery]);
+
+  const groupedSections = useMemo(() => {
+    if (selectedCategory !== 'all' || isSearching) {
+      return [] as Array<{ category: Category; items: MenuItem[] }>;
+    }
+    const sections: Array<{ category: Category; items: MenuItem[] }> = [];
+    for (const cat of categories) {
+      const catItems = filteredItems.filter((item) => item.category_id === cat.id);
+      if (catItems.length > 0) {
+        sections.push({ category: cat, items: catItems });
+      }
+    }
+    const knownIds = new Set(categories.map((c) => c.id));
+    const uncategorized = filteredItems.filter((item) => !item.category_id || !knownIds.has(item.category_id));
+    if (uncategorized.length > 0) {
+      sections.push({
+        category: { id: 'other', name: 'Other Dishes', description: null, sort_order: 999, is_active: true },
+        items: uncategorized,
+      });
+    }
+    return sections;
+  }, [categories, filteredItems, selectedCategory, isSearching]);
 
   const handleAddToCart = async (item: MenuItem) => {
     if (!user) {
@@ -400,20 +420,15 @@ export default function MenuPage() {
           )}
 
           {loading ? (
-            <div className="flex flex-col gap-3.5">
+            <div className="rounded-[24px] border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] divide-y divide-stone-100 dark:divide-white/[0.06] overflow-hidden">
               {[1, 2, 3, 4, 5].map((n) => (
-                <div
-                  key={n}
-                  className="flex items-center justify-between gap-4 rounded-3xl border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 animate-pulse"
-                >
-                  <div className="flex items-center gap-3.5 flex-1">
-                    <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-stone-200 dark:bg-white/10 flex-shrink-0" />
-                    <div className="flex-1 space-y-2">
-                      <div className="h-3.5 w-2/3 rounded bg-stone-200 dark:bg-white/10" />
-                      <div className="h-3 w-1/3 rounded bg-stone-100 dark:bg-white/5" />
-                    </div>
+                <div key={n} className="p-4 flex items-center gap-3.5 animate-pulse">
+                  <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-2/3 rounded bg-stone-200 dark:bg-white/10" />
+                    <div className="h-3 w-1/3 rounded bg-stone-100 dark:bg-white/5" />
                   </div>
-                  <div className="h-11 w-11 rounded-full bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+                  <div className="h-10 w-10 rounded-full bg-stone-200 dark:bg-white/10 flex-shrink-0" />
                 </div>
               ))}
             </div>
@@ -422,7 +437,7 @@ export default function MenuPage() {
               <Utensils className="mx-auto h-8 w-8 text-stone-300 dark:text-stone-600" />
               <h3 className="mt-3 text-sm font-bold text-stone-800 dark:text-stone-200">No dishes in this category</h3>
               <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                Try selecting "All Dishes" or choose another category from the filter.
+                Try selecting &quot;All Dishes&quot; or choose another category from the filter.
               </p>
               <button
                 type="button"
@@ -432,8 +447,89 @@ export default function MenuPage() {
                 Show All Dishes
               </button>
             </div>
+          ) : selectedCategory === 'all' && !isSearching && groupedSections.length > 0 ? (
+            <div className="space-y-6">
+              {groupedSections.map((section) => (
+                <section key={section.category.id}>
+                  <h2 className="font-display text-base sm:text-lg font-extrabold tracking-tight text-stone-900 dark:text-white mb-3">
+                    {section.category.name}
+                  </h2>
+                  <div className="rounded-[24px] border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-xs divide-y divide-stone-100 dark:divide-white/[0.06] overflow-hidden">
+                    {section.items.map((item) => {
+                      const inCartQuantity = cartQuantityMap.get(item.id) || 0;
+                      const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
+                      const maxStock = isTracked ? Math.max(0, (item.stock_quantity ?? 0) - (item.other_locked_quantity ?? 0)) : 999;
+                      const isOutOfStock = !item.is_available || (isTracked && maxStock <= 0);
+                      const cannotIncrement = !item.is_available || isOutOfStock || (isTracked && inCartQuantity >= maxStock);
+                      const balanceStock = Math.max(0, maxStock - inCartQuantity);
+
+                      return (
+                        <div
+                          key={item.id}
+                          onClick={() => setSelectedDish(item)}
+                          className="flex items-center justify-between gap-3.5 px-4 py-3.5 hover:bg-stone-50/70 dark:hover:bg-white/[0.02] transition-colors cursor-pointer active:bg-stone-100/70 dark:active:bg-white/[0.04]"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                            <div className={`relative h-14 w-14 sm:h-16 sm:w-16 flex-shrink-0 overflow-hidden rounded-2xl border border-stone-100 dark:border-white/5 flex items-center justify-center ${
+                              item.image_url ? 'bg-stone-100 dark:bg-white/5' : 'bg-[#f4ece6] dark:bg-[#231d19]'
+                            }`}>
+                              {item.image_url ? (
+                                <img
+                                  src={item.image_url}
+                                  alt={item.name}
+                                  className="h-full w-full object-cover"
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <img
+                                  src="/logo/logo_clr.svg"
+                                  alt=""
+                                  className="h-8 w-8 object-contain opacity-90"
+                                />
+                              )}
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <h3 className="text-[15px] sm:text-base font-bold text-stone-900 dark:text-stone-100 truncate">
+                                {item.name}
+                              </h3>
+                              {item.description && (
+                                <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400 truncate">
+                                  {item.description}
+                                </p>
+                              )}
+                              <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
+                                ₹{(item.price / 100).toFixed(0)}
+                                {isTracked && item.stock_quantity !== undefined && (
+                                  <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
+                                    {' · '}{balanceStock} left
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex-shrink-0">
+                            <DishCartControl
+                              quantity={inCartQuantity}
+                              isAvailable={item.is_available}
+                              isOutOfStock={isOutOfStock}
+                              cannotIncrement={cannotIncrement}
+                              soldOutLabel={item.is_available ? 'Stock Out' : 'Unavailable'}
+                              onAdd={() => handleAddToCart(item)}
+                              onDecrement={() => handleUpdateQty(item.id, inCartQuantity - 1)}
+                              onIncrement={() => handleUpdateQty(item.id, inCartQuantity + 1)}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
           ) : (
-            <div className="flex flex-col gap-3.5">
+            <div className="rounded-[24px] border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-xs divide-y divide-stone-100 dark:divide-white/[0.06] overflow-hidden">
               {filteredItems.map((item) => {
                 const inCartQuantity = cartQuantityMap.get(item.id) || 0;
                 const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
@@ -441,15 +537,18 @@ export default function MenuPage() {
                 const isOutOfStock = !item.is_available || (isTracked && maxStock <= 0);
                 const isAvailable = !isOutOfStock || inCartQuantity > 0;
                 const cannotIncrement = !item.is_available || isOutOfStock || (isTracked && inCartQuantity >= maxStock);
+                const balanceStock = Math.max(0, maxStock - inCartQuantity);
 
                 return (
                   <div
                     key={item.id}
                     onClick={() => setSelectedDish(item)}
-                    className="flex items-center justify-between gap-3.5 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 sm:p-4 shadow-xs hover:border-orange-200 dark:hover:border-orange-500/40 transition-all duration-200 ease-out active:scale-[0.99] cursor-pointer"
+                    className="flex items-center justify-between gap-3.5 px-4 py-3.5 hover:bg-stone-50/70 dark:hover:bg-white/[0.02] transition-colors cursor-pointer active:bg-stone-100/70 dark:active:bg-white/[0.04]"
                   >
-                    <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-                      <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-stone-100 dark:bg-white/5 overflow-hidden flex-shrink-0 flex items-center justify-center border border-stone-100 dark:border-white/5">
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <div className={`relative h-14 w-14 sm:h-16 sm:w-16 flex-shrink-0 overflow-hidden rounded-2xl border border-stone-100 dark:border-white/5 flex items-center justify-center ${
+                        item.image_url ? 'bg-stone-100 dark:bg-white/5' : 'bg-[#f4ece6] dark:bg-[#231d19]'
+                      }`}>
                         {item.image_url ? (
                           <img
                             src={item.image_url}
@@ -458,66 +557,35 @@ export default function MenuPage() {
                             loading="lazy"
                           />
                         ) : (
-                          <Utensils className="h-6 w-6 text-stone-300 dark:text-stone-600" />
+                          <img
+                            src="/logo/logo_clr.svg"
+                            alt=""
+                            className="h-8 w-8 object-contain opacity-90"
+                          />
                         )}
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-sm sm:text-base font-bold text-stone-900 dark:text-stone-100 truncate">
-                            {item.name}
-                          </h3>
-                          {item.category_name && (
-                            <span className="rounded-full bg-stone-100 dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-stone-600 dark:text-stone-300">
-                              {item.category_name}
-                            </span>
-                          )}
-                        </div>
-
+                        <h3 className="text-[15px] sm:text-base font-bold text-stone-900 dark:text-stone-100 truncate">
+                          {item.name}
+                        </h3>
                         {item.description && (
-                          <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400 line-clamp-1 leading-snug">
+                          <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400 truncate">
                             {item.description}
                           </p>
                         )}
-
-                        <div className="mt-1.5 flex items-center gap-2 flex-wrap">
-                          <span className="text-sm sm:text-base font-extrabold text-stone-900 dark:text-white tabular-nums">
-                            ₹{(item.price / 100).toFixed(0)}
-                          </span>
-
-                          <span
-                            className={`inline-flex items-center gap-1 text-[11px] font-semibold ${isAvailable ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
-                              }`}
-                          >
-                            {isAvailable ? (
-                              <>
-                                <CheckCircle2 className="h-3 w-3" />
-                                <span>Available</span>
-                              </>
-                            ) : (
-                              <>
-                                <XCircle className="h-3 w-3" />
-                                <span>Stock Out</span>
-                              </>
-                            )}
-                          </span>
-
-                          {Boolean(item.track_inventory) && isAvailable && item.stock_quantity !== undefined && (() => {
-                            const availableToCaller = Math.max(0, item.stock_quantity - (item.other_locked_quantity ?? 0));
-                            const balanceStock = Math.max(0, availableToCaller - inCartQuantity);
-                            return (
-                              <span
-                                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums ${
-                                  balanceStock <= 5
-                                    ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
-                                    : 'border-stone-200/80 dark:border-white/15 bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200'
-                                }`}
-                              >
-                                {balanceStock} left
-                              </span>
-                            );
-                          })()}
-                        </div>
+                        <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
+                          ₹{(item.price / 100).toFixed(0)}
+                          {!isAvailable ? (
+                            <span className="text-rose-600 dark:text-rose-400">
+                              {' · '}{item.is_available ? 'Stock Out' : 'Unavailable'}
+                            </span>
+                          ) : isTracked && item.stock_quantity !== undefined ? (
+                            <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
+                              {' · '}{balanceStock} left
+                            </span>
+                          ) : null}
+                        </p>
                       </div>
                     </div>
 

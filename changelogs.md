@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+  - **Menu Grouped Card Alignment, Top Wallet/Orders Contrast & Font Scale Bump (`2026-12-30`, `customer/`)**:
+    - Styled top Wallet pill on [customer/src/app/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/page.tsx) and top Orders pill on [customer/src/app/cart/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/cart/page.tsx) with crisp white surfaces and black text (`bg-white text-stone-900`) in light theme.
+    - Updated [customer/src/app/menu/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/menu/page.tsx) and Home Search cards to match the grouped `rounded-[24px]` divided dish rows (`/logo/logo_clr.svg` warm fallback thumbnails, clean `₹price · N left` line without status icons).
+    - Slightly increased base screen font size (`@media screen { html { font-size: 17px; } }` in [customer/src/app/globals.css](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/globals.css) plus `text-[15px]` dish titles / `text-[13px]` price metadata).
   - **Customer Home 2×2 Popular Grid, Category-Grouped Lists & Single Food-Orange Theme (`2026-12-30`, `customer/`)**:
     - Redesigned `Popular` on [customer/src/app/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/page.tsx) to show strictly the top 4 in-stock popular dishes inside a non-scrolling 2×2 responsive grid (`grid-cols-2 lg:grid-cols-4`, `h-48 sm:h-56`) with readable overlay cards.
     - Replaced the flat `Dishes` grid with grouped per-category sections (`categorizedSections`) displaying each active category's top items (up to 6 on `all`, with `"See all →"` linking to `/menu/?category=...`), inside a unified `rounded-[24px]` divided container with square `h-14 w-14` thumbnails (`/logo/logo_clr.svg` fallback), `₹price · N left`, and right-side circular `+` controls, while removing the heading status dot.

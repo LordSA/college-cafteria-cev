@@ -158,7 +158,7 @@ export default function CartPage() {
               )}
               <Link
                 href="/orders"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md hover:bg-white/30 transition"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white text-stone-900 border border-white px-3.5 py-1.5 text-xs font-bold shadow-sm hover:bg-stone-50 dark:bg-white/20 dark:text-white dark:border-white/25 dark:hover:bg-white/30 transition active:scale-95"
               >
                 <ReceiptText className="h-3.5 w-3.5" />
                 <span>Orders</span>
@@ -185,7 +185,7 @@ export default function CartPage() {
                 <div className="flex items-center gap-2.5">
                   <Link
                     href="/orders"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-4 py-2 text-xs font-bold text-white hover:bg-white/30 transition"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white text-stone-900 border border-white px-4 py-2 text-xs font-bold shadow-sm hover:bg-stone-50 dark:bg-white/20 dark:text-white dark:border-white/25 dark:hover:bg-white/30 transition active:scale-95"
                   >
                     <ReceiptText className="h-4 w-4" />
                     <span>My Orders</span>

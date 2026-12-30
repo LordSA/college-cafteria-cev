@@ -71,28 +71,6 @@ function getCategoryIcon(name: string) {
   return UtensilsCrossed;
 }
 
-function renderStockBalancePill(
-  stockQuantity?: number,
-  inCartQty = 0,
-  compact = false,
-  otherLocked = 0
-) {
-  if (stockQuantity === undefined) return null;
-  const availableToCaller = Math.max(0, stockQuantity - otherLocked);
-  const balanceStock = Math.max(0, availableToCaller - inCartQty);
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border font-bold tabular-nums ${compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
-        } ${balanceStock <= 5
-          ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
-          : 'border-stone-200/80 dark:border-white/15 bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200'
-        }`}
-    >
-      {balanceStock} left
-    </span>
-  );
-}
-
 export default function CustomerHomePage() {
   const router = useRouter();
   const { user, profile, session, loading: authLoading } = useAuth();
@@ -487,7 +465,7 @@ export default function CustomerHomePage() {
               <Link
                 href="/wallet"
                 aria-label="Open Cafeteria Wallet"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/30 transition active:scale-95 tabular-nums"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white text-stone-900 border border-white px-3.5 py-1.5 text-xs font-bold shadow-sm hover:bg-stone-50 dark:bg-white/20 dark:text-white dark:border-white/25 dark:hover:bg-white/30 transition active:scale-95 tabular-nums"
               >
                 <Wallet className="h-3.5 w-3.5" />
                 <span>
@@ -779,7 +757,9 @@ export default function CustomerHomePage() {
                       className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-stone-50/70 dark:hover:bg-white/[0.02] transition cursor-pointer"
                     >
                       <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-                        <div className="relative h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 overflow-hidden rounded-2xl bg-stone-100 dark:bg-white/5 flex items-center justify-center border border-stone-100 dark:border-white/5">
+                        <div className={`relative h-14 w-14 sm:h-16 sm:w-16 flex-shrink-0 overflow-hidden rounded-2xl border border-stone-100 dark:border-white/5 flex items-center justify-center ${
+                          product.image_url ? 'bg-stone-100 dark:bg-white/5' : 'bg-[#f4ece6] dark:bg-[#231d19]'
+                        }`}>
                           {product.image_url ? (
                             <img
                               src={product.image_url}
@@ -788,31 +768,35 @@ export default function CustomerHomePage() {
                               loading="lazy"
                             />
                           ) : (
-                            <UtensilsCrossed className="h-7 w-7 text-stone-300 dark:text-stone-600" />
+                            <img
+                              src="/logo/logo_clr.svg"
+                              alt=""
+                              className="h-8 w-8 object-contain opacity-90"
+                            />
                           )}
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          {product.category_name && (
-                            <span className="text-[10px] font-bold text-[#ff5e3a] uppercase tracking-wider">
-                              {product.category_name}
-                            </span>
-                          )}
-                          <h3 className="text-sm sm:text-base font-bold text-stone-900 dark:text-stone-100 truncate">
+                          <h3 className="text-[15px] sm:text-base font-bold text-stone-900 dark:text-stone-100 truncate">
                             {product.name}
                           </h3>
                           {product.description && (
-                            <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400 line-clamp-1 sm:line-clamp-2">
+                            <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400 truncate">
                               {product.description}
                             </p>
                           )}
-                          <div className="mt-2 flex items-center gap-2 flex-wrap">
-                            <span className="text-sm sm:text-base font-extrabold text-stone-900 dark:text-white tabular-nums">
-                              ₹{(product.price / 100).toFixed(0)}
-                            </span>
-                            {isTracked && (!isOutOfStock || inCartQty > 0) &&
-                              renderStockBalancePill(product.stock_quantity, inCartQty, false, product.other_locked_quantity ?? 0)}
-                          </div>
+                          <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
+                            ₹{(product.price / 100).toFixed(0)}
+                            {isTracked && (!isOutOfStock || inCartQty > 0) && product.stock_quantity !== undefined && (() => {
+                              const availableToCaller = Math.max(0, product.stock_quantity - (product.other_locked_quantity ?? 0));
+                              const balanceStock = Math.max(0, availableToCaller - inCartQty);
+                              return (
+                                <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
+                                  {' · '}{balanceStock} left
+                                </span>
+                              );
+                            })()}
+                          </p>
                         </div>
                       </div>
 
@@ -989,7 +973,7 @@ export default function CustomerHomePage() {
 
                             <div className="relative z-10 space-y-2">
                               <div>
-                                <h3 className="text-sm sm:text-base font-bold text-white line-clamp-1 leading-snug drop-shadow-xs">
+                                <h3 className="text-[15px] sm:text-base font-bold text-white line-clamp-1 leading-snug drop-shadow-xs">
                                   {product.name}
                                 </h3>
                                 {product.description && (
@@ -1088,10 +1072,10 @@ export default function CustomerHomePage() {
                                   </div>
 
                                   <div className="min-w-0 flex-1">
-                                    <h3 className="text-sm sm:text-[15px] font-bold text-stone-900 dark:text-stone-100 truncate">
+                                    <h3 className="text-[15px] sm:text-base font-bold text-stone-900 dark:text-stone-100 truncate">
                                       {product.name}
                                     </h3>
-                                    <p className="mt-0.5 text-xs font-semibold tabular-nums text-stone-600 dark:text-stone-300">
+                                    <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
                                       ₹{(product.price / 100).toFixed(0)}
                                       {isTracked && product.stock_quantity !== undefined && (
                                         <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
