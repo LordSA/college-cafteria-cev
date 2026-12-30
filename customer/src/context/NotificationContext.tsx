@@ -57,6 +57,35 @@ const SEEN_STORAGE_KEY = 'cafteria_seen_notification_ids';
 const NOTIFIED_OS_STORAGE_KEY = 'cafteria_os_notified_ids';
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
+function readInstalledNativeVersion(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const updater = (window as any).AndroidAppUpdater;
+    if (updater && typeof updater.getAppVersionInfo === 'function') {
+      const parsed = JSON.parse(updater.getAppVersionInfo());
+      return String(parsed?.versionName || '').trim();
+    }
+  } catch {}
+  return '';
+}
+
+function compareSemverParts(a: string, b: string): number {
+  const parse = (raw: string): [number, number, number] => {
+    const clean = raw.trim().replace(/^v/i, '').split('-')[0]?.split('+')[0] ?? '';
+    const p = clean.split('.').map((s) => {
+      const d = s.replace(/[^\d]/g, '');
+      return d ? parseInt(d, 10) : 0;
+    });
+    return [p[0] ?? 0, p[1] ?? 0, p[2] ?? 0];
+  };
+  const [a0, a1, a2] = parse(a);
+  const [b0, b1, b2] = parse(b);
+  if (a0 !== b0) return a0 < b0 ? -1 : 1;
+  if (a1 !== b1) return a1 < b1 ? -1 : 1;
+  if (a2 !== b2) return a2 < b2 ? -1 : 1;
+  return 0;
+}
+
 const NotificationContext = createContext<NotificationContextValue | undefined>(undefined);
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
@@ -136,7 +165,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     }
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/notifications/feed?t=${Date.now()}`, {
+      const installedVersion = readInstalledNativeVersion();
+      const params = new URLSearchParams({ t: String(Date.now()) });
+      if (installedVersion) {
+        params.set('app_version', installedVersion);
+      }
+      const res = await fetch(`${API_BASE_URL}/api/v1/notifications/feed?${params.toString()}`, {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
@@ -147,7 +181,15 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       if (!json?.success || !json?.data) return;
 
       const nextConfig: CustomerNotificationConfig = json.data.config || DEFAULT_CONFIG;
-      const nextItems: NotificationFeedItem[] = Array.isArray(json.data.items) ? json.data.items : [];
+      const rawFeed: NotificationFeedItem[] = Array.isArray(json.data.items) ? json.data.items : [];
+      const nextItems = installedVersion
+        ? rawFeed.filter((item) => {
+            if (item.category !== 'app_updates') return true;
+            const verMatch = item.id.startsWith('apk:') ? item.id.split(':')[1] || '' : '';
+            if (!verMatch) return true;
+            return compareSemverParts(installedVersion, verMatch) < 0;
+          })
+        : rawFeed;
       setConfig(nextConfig);
       setRawItems(nextItems);
 

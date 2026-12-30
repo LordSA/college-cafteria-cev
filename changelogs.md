@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+  - **Suppress Update Notifications on Latest App Version (`2026-12-31`, `backend/`, `customer/`)**:
+    - Updated `GET /api/v1/notifications/feed` in [notifications.ts](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/backend/src/routes/notifications.ts) to accept `app_version` and compare against `latest_version` via `compareSemverCore`, omitting `app_updates` alerts whenever the installed APK is already up-to-date.
+    - Updated [NotificationContext.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/context/NotificationContext.tsx) to read the installed `versionName` from `AndroidAppUpdater.getAppVersionInfo()`, pass `app_version` to `/api/v1/notifications/feed`, and filter out `app_updates` items whose target version is not newer than the installed app.
   - **Initial Loading Splash, Auth-Gated OTA Refresh Pill & Adaptive Android Status Bar (`2026-12-31`, `customer/`)**:
     - Restored `<CustomerLoadingScreen />` on initial app/web startup in [StoreStatusGuard.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/components/StoreStatusGuard.tsx) and [page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/page.tsx) (`authLoading`).
     - Updated [OtaUpdateBridge.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/components/OtaUpdateBridge.tsx) to keep `confirmBoot()` active on mount while hiding/disabling the `"Tap to refresh"` pill and OTA sync whenever unauthenticated or on auth routes (`/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email`).

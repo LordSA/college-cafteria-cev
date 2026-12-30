@@ -3,6 +3,7 @@ import type { Env, AuthContextVariables } from '../types/env';
 import { getSupabaseAdminClient } from '../lib/supabase';
 import { requireAuth } from '../middleware/auth';
 import { getAppDownloadConfig } from '../utils/appDownloadConfig';
+import { compareSemverCore } from '../utils/otaConfig';
 import {
   DEFAULT_NOTIFICATION_CONFIG,
   getNotificationAnnouncements,
@@ -107,8 +108,14 @@ notificationsRouter.get('/feed', async (c) => {
 
   if (config.types.app_updates) {
     try {
+      const appVersion = (c.req.query('app_version') || c.req.query('native_version') || '').trim();
       const dlConfig = await getAppDownloadConfig(adminClient);
-      if (dlConfig.notify_update && (dlConfig.latest_apk_url?.trim() || dlConfig.google_play_url?.trim())) {
+      const isOutdated = !appVersion || compareSemverCore(appVersion, dlConfig.latest_version) < 0;
+      if (
+        isOutdated &&
+        dlConfig.notify_update &&
+        (dlConfig.latest_apk_url?.trim() || dlConfig.google_play_url?.trim())
+      ) {
         items.push({
           id: `apk:${dlConfig.latest_version}:${dlConfig.updated_at || ''}`,
           category: 'app_updates',
