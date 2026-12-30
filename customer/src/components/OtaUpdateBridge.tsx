@@ -8,6 +8,7 @@ interface AndroidOtaBridge {
   getOtaStatus?: () => string;
   applyStagedUpdateNow?: () => boolean;
   syncOta?: (apiBaseUrl: string) => void;
+  forceSyncOta?: (apiBaseUrl: string) => void;
 }
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
@@ -30,6 +31,9 @@ export function OtaUpdateBridge() {
     let active = true;
     (window as any).__onOtaUpdateState = (payload: any) => {
       if (!active || !payload || typeof payload !== 'object') return;
+      try {
+        window.dispatchEvent(new CustomEvent('cafteria:ota-status', { detail: payload }));
+      } catch {}
       if (payload.status === 'staged' && payload.applyMode === 'prompt_reload') {
         const ver = String(payload.otaVersion || '').trim();
         if (ver) {

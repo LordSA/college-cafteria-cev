@@ -1,5 +1,6 @@
 package xyz.shibili.campus.cafeteria
 
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.Manifest
 import android.annotation.SuppressLint
@@ -24,6 +25,7 @@ import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -79,6 +81,8 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
   @Volatile private var activeOtaRootDir: File? = null
   @Volatile private var activeOtaVersionTag: String? = null
   @Volatile private var lastOtaSyncAttemptMs: Long = 0L
+  @Volatile private var lastOtaSyncAtMs: Long = 0L
+  @Volatile private var lastOtaError: String = ""
   private val mainHandler = Handler(Looper.getMainLooper())
   private var otaBootWatchdog: Runnable? = null
 
@@ -167,6 +171,34 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
           return launchExternalIntent(uri)
         }
         return baseWebViewClient?.shouldOverrideUrlLoading(view, request) ?: false
+      }
+
+      override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+        baseWebViewClient?.onPageStarted(view, url, favicon)
+      }
+
+      override fun onPageCommitVisible(view: WebView?, url: String?) {
+        baseWebViewClient?.onPageCommitVisible(view, url)
+      }
+
+      override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+        baseWebViewClient?.doUpdateVisitedHistory(view, url, isReload)
+      }
+
+      override fun onReceivedError(
+        view: WebView?,
+        request: WebResourceRequest?,
+        error: WebResourceError?
+      ) {
+        baseWebViewClient?.onReceivedError(view, request, error)
+      }
+
+      override fun onReceivedHttpError(
+        view: WebView?,
+        request: WebResourceRequest?,
+        errorResponse: WebResourceResponse?
+      ) {
+        baseWebViewClient?.onReceivedHttpError(view, request, errorResponse)
       }
 
       override fun onPageFinished(view: WebView?, url: String?) {
@@ -1139,12 +1171,34 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
       }
       if (shouldReloadFallback) {
         mainWebView?.let { wv ->
-          wv.loadUrl("https://tauri.localhost/")
+          reloadWebViewAtOrigin(wv)
         }
       }
     }
     otaBootWatchdog = watchdog
     mainHandler.postDelayed(watchdog, 15000L)
+  }
+
+  private fun reloadWebViewAtOrigin(wv: WebView) {
+    val originUrl = try {
+      val current = wv.url?.trim()
+      if (!current.isNullOrEmpty() && !current.startsWith("about:")) {
+        val parsed = Uri.parse(current)
+        val scheme = parsed.scheme
+        val host = parsed.host
+        if (!scheme.isNullOrEmpty() && !host.isNullOrEmpty()) {
+          "$scheme://$host/"
+        } else {
+          "https://tauri.localhost/"
+        }
+      } else {
+        "https://tauri.localhost/"
+      }
+    } catch (_: Exception) {
+      "https://tauri.localhost/"
+    }
+    wv.clearCache(false)
+    wv.loadUrl(originUrl)
   }
 
   private fun resolveOtaWebResource(bundleRoot: File, rawPath: String?): WebResourceResponse? {
@@ -1177,7 +1231,11 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
         mime == "image/svg+xml"
       ) "UTF-8" else null
 
-      WebResourceResponse(mime, encoding, BufferedInputStream(FileInputStream(target)))
+      val headers = hashMapOf(
+        "Cache-Control" to "no-store",
+        "Access-Control-Allow-Origin" to "*"
+      )
+      WebResourceResponse(mime, encoding, 200, "OK", headers, BufferedInputStream(FileInputStream(target)))
     } catch (_: Throwable) {
       null
     }
@@ -1217,6 +1275,37 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
       }
     }
     return digest.digest().joinToString("") { "%02x".format(it) }
+  }
+
+  private fun openOtaHttpGet(targetUrl: String, readTimeoutMs: Int): HttpURLConnection {
+    var currentUrl = targetUrl
+    for (hop in 0..5) {
+      val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+        instanceFollowRedirects = false
+        connectTimeout = 15000
+        readTimeout = readTimeoutMs
+        requestMethod = "GET"
+        setRequestProperty("User-Agent", "CafeteriaCEV-AndroidUpdater")
+        setRequestProperty("Accept", "*/*")
+      }
+      val code = conn.responseCode
+      if (code == HttpURLConnection.HTTP_MOVED_PERM ||
+        code == HttpURLConnection.HTTP_MOVED_TEMP ||
+        code == HttpURLConnection.HTTP_SEE_OTHER ||
+        code == 307 ||
+        code == 308
+      ) {
+        val nextLoc = conn.getHeaderField("Location")
+        conn.disconnect()
+        if (nextLoc.isNullOrBlank()) {
+          throw IllegalStateException("OTA download redirect missing location ($code)")
+        }
+        currentUrl = URL(URL(currentUrl), nextLoc).toString()
+        continue
+      }
+      return conn
+    }
+    throw IllegalStateException("Too many redirects while downloading OTA bundle")
   }
 
   private fun unzipSafely(zipFile: File, destDir: File) {
@@ -1288,6 +1377,9 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
           .put("nativeVersion", currentNativeVersionName())
           .put("activeOtaVersion", activeOtaVersionTag ?: "")
           .put("stagedOtaVersion", state.optString("stagedVersion", ""))
+          .put("lastError", lastOtaError)
+          .put("lastSyncAt", lastOtaSyncAtMs)
+          .put("isSyncing", otaSyncInFlight.get())
           .toString()
       }
     }
@@ -1314,20 +1406,30 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
       activeOtaVersionTag = promotedVer
       armOtaBootWatchdog(promotedVer!!)
       runOnUiThread {
-        webView.loadUrl("https://tauri.localhost/")
+        reloadWebViewAtOrigin(webView)
       }
       return true
     }
 
     @JavascriptInterface
+    fun forceSyncOta(apiBaseUrl: String) {
+      runOtaSync(apiBaseUrl, force = true)
+    }
+
+    @JavascriptInterface
     fun syncOta(apiBaseUrl: String) {
+      runOtaSync(apiBaseUrl, force = false)
+    }
+
+    private fun runOtaSync(apiBaseUrl: String, force: Boolean) {
       val cleanBase = apiBaseUrl.trim().trimEnd('/')
       if (!cleanBase.startsWith("https://") && !cleanBase.startsWith("http://")) return
 
       val now = System.currentTimeMillis()
-      if (now - lastOtaSyncAttemptMs < 30_000L) return
+      if (!force && now - lastOtaSyncAttemptMs < 30_000L) return
       if (!otaSyncInFlight.compareAndSet(false, true)) return
       lastOtaSyncAttemptMs = now
+      lastOtaError = ""
 
       try {
         getSharedPreferences("cafteria_ota_prefs", Context.MODE_PRIVATE)
@@ -1341,47 +1443,84 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
         try {
           val nativeVer = currentNativeVersionName()
           val manifestUrl = "$cleanBase/api/v1/store-status/ota-manifest?native_version=${Uri.encode(nativeVer)}&t=$now"
-          val conn = (URL(manifestUrl).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10000
-            readTimeout = 15000
-            requestMethod = "GET"
-            setRequestProperty("Accept", "application/json")
-          }
+          val conn = openOtaHttpGet(manifestUrl, 15000)
           val status = conn.responseCode
           val body = try {
-            if (status in 200..299) conn.inputStream.bufferedReader().readText() else ""
+            if (status in 200..299) {
+              conn.inputStream.bufferedReader().readText()
+            } else {
+              throw IllegalStateException("Manifest server returned HTTP $status")
+            }
           } finally {
             conn.disconnect()
           }
-          if (body.isEmpty()) return@launch
+          lastOtaSyncAtMs = System.currentTimeMillis()
+          if (body.isEmpty()) {
+            throw IllegalStateException("Empty OTA manifest response")
+          }
 
           val rootJson = JSONObject(body)
-          if (!rootJson.optBoolean("success", false)) return@launch
-          val manifest = rootJson.optJSONObject("data") ?: return@launch
-          if (!manifest.optBoolean("update_available", false)) return@launch
-          if (!manifest.optBoolean("compatible", false)) return@launch
+          if (!rootJson.optBoolean("success", false)) {
+            throw IllegalStateException("OTA manifest returned success=false")
+          }
+          val manifest = rootJson.optJSONObject("data") ?: throw IllegalStateException("Missing manifest data")
+          if (!manifest.optBoolean("compatible", true)) {
+            val minNative = manifest.optString("min_native_version", "")
+            lastOtaError = "Requires native APK v$minNative (installed v$nativeVer)"
+            emitOtaStateToWeb(
+              webView,
+              JSONObject()
+                .put("status", "incompatible")
+                .put("otaVersion", manifest.optString("ota_version", ""))
+                .put("error", lastOtaError)
+            )
+            return@launch
+          }
+          if (!manifest.optBoolean("update_available", false)) {
+            emitOtaStateToWeb(webView, JSONObject().put("status", "up_to_date"))
+            return@launch
+          }
 
           val otaVer = manifest.optString("ota_version", "").trim()
           val bundleUrl = manifest.optString("bundle_url", "").trim()
           val expectedSha = manifest.optString("sha256", "").trim().lowercase()
           val applyMode = manifest.optString("apply_mode", "next_launch").trim()
-          if (otaVer.isEmpty() || bundleUrl.isEmpty() || expectedSha.length != 64) return@launch
+          if (otaVer.isEmpty() || bundleUrl.isEmpty() || expectedSha.length != 64) {
+            throw IllegalStateException("Incomplete OTA manifest fields")
+          }
 
           synchronized(otaStateLock) {
             val state = readOtaStateLocked()
             val curActive = state.optString("activeVersion", "")
             val curStaged = state.optString("stagedVersion", "")
             val failed = state.optJSONArray("failedVersions")
-            if (otaVer == curActive || otaVer == curStaged || jsonArrayContains(failed, otaVer)) {
-              if (otaVer == curStaged && applyMode == "prompt_reload") {
-                emitOtaStateToWeb(
-                  webView,
-                  JSONObject()
-                    .put("status", "staged")
-                    .put("otaVersion", otaVer)
-                    .put("applyMode", applyMode)
-                )
-              }
+            if (jsonArrayContains(failed, otaVer)) {
+              lastOtaError = "Bundle v$otaVer blocked after prior boot failure"
+              emitOtaStateToWeb(
+                webView,
+                JSONObject()
+                  .put("status", "error")
+                  .put("error", lastOtaError)
+              )
+              return@launch
+            }
+            if (otaVer == curActive) {
+              emitOtaStateToWeb(
+                webView,
+                JSONObject()
+                  .put("status", "up_to_date")
+                  .put("otaVersion", otaVer)
+              )
+              return@launch
+            }
+            if (otaVer == curStaged) {
+              emitOtaStateToWeb(
+                webView,
+                JSONObject()
+                  .put("status", "staged")
+                  .put("otaVersion", otaVer)
+                  .put("applyMode", applyMode)
+              )
               return@launch
             }
           }
@@ -1393,16 +1532,11 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
           if (zipTmp.exists()) zipTmp.delete()
           if (extractTmp.exists()) extractTmp.deleteRecursively()
 
-          val dlConn = (URL(bundleUrl).openConnection() as HttpURLConnection).apply {
-            instanceFollowRedirects = true
-            connectTimeout = 15000
-            readTimeout = 45000
-            requestMethod = "GET"
-          }
+          val dlConn = openOtaHttpGet(bundleUrl, 60000)
           try {
             val dlCode = dlConn.responseCode
             if (dlCode !in 200..299) {
-              throw IllegalStateException("OTA download failed with HTTP $dlCode")
+              throw IllegalStateException("OTA bundle download failed with HTTP $dlCode")
             }
             var totalRead = 0L
             dlConn.inputStream.use { input ->
@@ -1432,16 +1566,24 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
           unzipSafely(zipTmp, extractTmp)
           zipTmp.delete()
 
-          if (!File(extractTmp, "index.html").exists()) {
-            extractTmp.deleteRecursively()
-            throw IllegalStateException("OTA bundle missing index.html")
+          var resolvedSourceDir = extractTmp
+          if (!File(resolvedSourceDir, "index.html").exists()) {
+            val subDirs = resolvedSourceDir.listFiles()?.filter { it.isDirectory }.orEmpty()
+            if (subDirs.size == 1 && File(subDirs[0], "index.html").exists()) {
+              resolvedSourceDir = subDirs[0]
+            } else {
+              extractTmp.deleteRecursively()
+              throw IllegalStateException("OTA bundle missing index.html at root")
+            }
           }
 
           val finalBundleDir = File(otaBundlesDir(), sanitizeOtaVersionFolder(otaVer))
           if (finalBundleDir.exists()) finalBundleDir.deleteRecursively()
           finalBundleDir.parentFile?.mkdirs()
-          if (!extractTmp.renameTo(finalBundleDir)) {
-            extractTmp.copyRecursively(finalBundleDir, overwrite = true)
+          if (!resolvedSourceDir.renameTo(finalBundleDir)) {
+            resolvedSourceDir.copyRecursively(finalBundleDir, overwrite = true)
+          }
+          if (extractTmp.exists()) {
             extractTmp.deleteRecursively()
           }
 
@@ -1452,6 +1594,9 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
             pruneUnusedOtaBundlesLocked(setOf(state.optString("activeVersion", ""), otaVer))
           }
 
+          lastOtaSyncAtMs = System.currentTimeMillis()
+          lastOtaError = ""
+
           emitOtaStateToWeb(
             webView,
             JSONObject()
@@ -1460,7 +1605,14 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
               .put("applyMode", applyMode)
           )
         } catch (e: Exception) {
-          Log.w("OtaManager", "Background OTA sync skipped/failed: ${e.message}")
+          lastOtaError = e.message ?: "Background OTA sync failed"
+          Log.w("OtaManager", "Background OTA sync skipped/failed: $lastOtaError")
+          emitOtaStateToWeb(
+            webView,
+            JSONObject()
+              .put("status", "error")
+              .put("error", lastOtaError)
+          )
         } finally {
           otaSyncInFlight.set(false)
         }

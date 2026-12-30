@@ -46,8 +46,11 @@ export function isOrderQrExpired(
   const year = orderIstTime.getUTCFullYear();
   const month = orderIstTime.getUTCMonth();
   const day = orderIstTime.getUTCDate();
+  const orderMinutes = orderIstTime.getUTCHours() * 60 + orderIstTime.getUTCMinutes();
+  const cutoffMinutes = cutoffHour * 60 + cutoffMin;
+  const expiryDay = orderMinutes >= cutoffMinutes ? day + 1 : day;
 
-  const expiryTimeMs = Date.UTC(year, month, day, cutoffHour, cutoffMin, 0, 0) - istOffsetMs;
+  const expiryTimeMs = Date.UTC(year, month, expiryDay, cutoffHour, cutoffMin, 0, 0) - istOffsetMs;
 
   return now.getTime() > expiryTimeMs;
 }

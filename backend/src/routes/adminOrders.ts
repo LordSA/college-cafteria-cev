@@ -903,11 +903,23 @@ adminOrdersRouter.post('/:id/collect', requireRole(['developer', 'admin', 'staff
       .eq('id', orderId)
       .maybeSingle();
 
-    if (existingOrder && isOrderQrExpired(existingOrder.created_at)) {
-      return c.json(
-        { success: false, error: { code: 'QR_EXPIRED', message: 'Order pickup pass expired at 10:00 PM IST. Uncollected order cannot be collected.' } },
-        400
-      );
+    if (existingOrder) {
+      const qrConfig = await getQrExpiryConfig(adminClient);
+      if (isOrderQrExpired(existingOrder.created_at, new Date(), qrConfig)) {
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: 'QR_EXPIRED',
+              message:
+                qrConfig.mode === 'duration_hours'
+                  ? `Order pickup pass expired after ${qrConfig.duration_hours} hours.`
+                  : `Order pickup pass expired at ${formatCutoffTimeLabel(qrConfig.cutoff_time)}. Uncollected order cannot be collected.`,
+            },
+          },
+          400
+        );
+      }
     }
   }
 

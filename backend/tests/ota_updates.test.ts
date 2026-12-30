@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import app from '../src/index';
 import * as supabaseLib from '../src/lib/supabase';
+import { isOrderQrExpired } from '../src/utils/orderExpiry';
 
 describe('OTA Web Bundle Config & Manifest Endpoints Suite', () => {
   const baseEnv = {
@@ -187,5 +188,206 @@ describe('OTA Web Bundle Config & Manifest Endpoints Suite', () => {
     expect(body.data.ota_version).toBe('1.4.3+9');
     expect(body.data.apply_mode).toBe('prompt_reload');
     expect(upsertMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('isOrderQrExpired rolls same-day post-cutoff daily_cutoff orders forward by one IST day', () => {
+    const config = {
+      enabled: true,
+      mode: 'daily_cutoff' as const,
+      cutoff_time: '22:00',
+      duration_hours: 12,
+    };
+
+    const preCutoffOrder = '2026-12-30T10:30:00.000Z';
+    const postCutoffOrder = '2026-12-30T17:00:00.000Z';
+
+    const beforeNextCutoff = new Date('2026-12-31T16:00:00.000Z');
+    const afterNextCutoff = new Date('2026-12-31T16:35:00.000Z');
+
+    expect(isOrderQrExpired(preCutoffOrder, beforeNextCutoff, config)).toBe(true);
+    expect(isOrderQrExpired(postCutoffOrder, new Date('2026-12-30T17:15:00.000Z'), config)).toBe(false);
+    expect(isOrderQrExpired(postCutoffOrder, beforeNextCutoff, config)).toBe(false);
+    expect(isOrderQrExpired(postCutoffOrder, afterNextCutoff, config)).toBe(true);
+  });
+
+  it('POST /api/v1/admin/orders/:id/collect honors disabled qr_expiry_config instead of hardcoded 22:00 cutoff', async () => {
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: { id: 'staff-1', email: 'staff@campus.edu' } as any,
+      profile: {
+        id: 'staff-1',
+        display_name: 'Staff Operator',
+        avatar_key: null,
+        account_type: 'admin',
+        app_role: 'staff',
+        created_at: '',
+        updated_at: '',
+      },
+    });
+
+    const rpcMock = vi.fn().mockResolvedValue({
+      data: { id: 'ord-1', order_stage: 'COLLECTED', order_status: 'completed' },
+      error: null,
+    });
+
+    const mockDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: {
+                    created_at: '2026-12-20T05:00:00.000Z',
+                    order_stage: 'ORDER_PLACED',
+                    order_status: 'confirmed',
+                    qr_consumed_at: null,
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === 'store_settings') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: {
+                    value: {
+                      enabled: false,
+                      mode: 'daily_cutoff',
+                      cutoff_time: '22:00',
+                      duration_hours: 12,
+                    },
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        return {};
+      }),
+      rpc: rpcMock,
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDb as any);
+
+    const res = await app.request(
+      '/api/v1/admin/orders/ord-1/collect',
+      {
+        method: 'POST',
+        headers: { Authorization: 'Bearer staff-token' },
+      },
+      baseEnv
+    );
+
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.success).toBe(true);
+    expect(body.data.order_stage).toBe('COLLECTED');
+    expect(rpcMock).toHaveBeenCalledWith('confirm_order_collection', {
+      p_order_id: 'ord-1',
+      p_admin_id: 'staff-1',
+    });
+  });
+
+  it('GET /api/v1/orders/:id returns server_now, is_expired, and qr_expiry_config', async () => {
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: { id: 'cust-1', email: 'student@campus.edu' } as any,
+      profile: {
+        id: 'cust-1',
+        display_name: 'Student User',
+        avatar_key: null,
+        account_type: 'student',
+        app_role: 'customer',
+        created_at: '',
+        updated_at: '',
+      },
+    });
+
+    const mockDb = {
+      from: vi.fn((table: string) => {
+        if (table === 'orders') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: {
+                    id: 'ord-99',
+                    customer_id: 'cust-1',
+                    order_number: 'CAF-261230-0099',
+                    created_at: '2026-12-29T05:00:00.000Z',
+                    order_stage: 'ORDER_PLACED',
+                    order_status: 'confirmed',
+                    payment_status: 'paid',
+                    subtotal: 4500,
+                    total: 4500,
+                    order_items: [
+                      {
+                        id: 'oi-1',
+                        menu_item_id: 'm-1',
+                        item_name: 'Mosambi Juice',
+                        unit_price: 2500,
+                        quantity: 1,
+                        line_total: 2500,
+                      },
+                    ],
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === 'store_settings') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: {
+                    value: {
+                      enabled: false,
+                      mode: 'daily_cutoff',
+                      cutoff_time: '22:00',
+                      duration_hours: 12,
+                    },
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        return {};
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue(mockDb as any);
+
+    const res = await app.request(
+      '/api/v1/orders/ord-99',
+      {
+        method: 'GET',
+        headers: { Authorization: 'Bearer cust-token' },
+      },
+      baseEnv
+    );
+
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.success).toBe(true);
+    expect(body.data.is_expired).toBe(false);
+    expect(typeof body.data.server_now).toBe('string');
+    expect(body.data.qr_expiry_config).toEqual({
+      enabled: false,
+      mode: 'daily_cutoff',
+      cutoff_time: '22:00',
+      duration_hours: 12,
+      timezone: 'Asia/Kolkata',
+    });
   });
 });

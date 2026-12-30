@@ -61,19 +61,6 @@ interface VerificationResult {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-function isOrderQrExpired(createdAt?: string | Date | null): boolean {
-  if (!createdAt) return false;
-  const orderDate = new Date(createdAt);
-  if (isNaN(orderDate.getTime())) return false;
-  const istOffsetMs = 5.5 * 60 * 60 * 1000;
-  const orderIstTime = new Date(orderDate.getTime() + istOffsetMs);
-  const year = orderIstTime.getUTCFullYear();
-  const month = orderIstTime.getUTCMonth();
-  const day = orderIstTime.getUTCDate();
-  const expiryTimeMs = Date.UTC(year, month, day, 22, 0, 0, 0) - istOffsetMs;
-  return Date.now() > expiryTimeMs;
-}
-
 function parseToken(raw: string): string {
   const trimmed = raw.trim().replace(/^#/, '');
   if (!trimmed) return '';
@@ -514,7 +501,7 @@ function AdminScanContent() {
   const isExpired = Boolean(
     result &&
     !isCompleted &&
-    ((result.is_expired !== undefined ? Boolean(result.is_expired) : isOrderQrExpired(result.created_at)) ||
+    (Boolean(result.is_expired) ||
       result.ineligibility_reason?.toLowerCase().includes('expired'))
   );
 

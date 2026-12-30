@@ -24,6 +24,7 @@ import {
   debitWalletForOrder,
   getOrCreateWalletBalance,
 } from '../lib/walletLedger';
+import { getQrExpiryConfig, isOrderQrExpired } from '../utils/orderExpiry';
 
 async function generateUniqueOrderNumber(adminClient: any): Promise<string> {
   const istDate = new Date(Date.now() + 19800000).toISOString().slice(2, 10).replace(/-/g, '');
@@ -1550,6 +1551,10 @@ customerOrdersRouter.get('/:id', async (c) => {
     );
   }
 
+  const qrExpiryConfig = await getQrExpiryConfig(adminClient);
+  const serverNow = new Date();
+  const isExpired = isOrderQrExpired(order.created_at, serverNow, qrExpiryConfig);
+
   return c.json({
     success: true,
     data: {
@@ -1561,6 +1566,9 @@ customerOrdersRouter.get('/:id', async (c) => {
             ? 'COLLECTED'
             : 'ORDER_PLACED',
       items: sanitizeReceiptItems(order.order_items || [], order.subtotal ?? order.total),
+      is_expired: isExpired,
+      server_now: serverNow.toISOString(),
+      qr_expiry_config: qrExpiryConfig,
     },
   });
 });
@@ -1598,6 +1606,10 @@ customerOrdersRouter.get('/:id/receipt', async (c) => {
     );
   }
 
+  const qrExpiryConfig = await getQrExpiryConfig(adminClient);
+  const serverNow = new Date();
+  const isExpired = isOrderQrExpired(order.created_at, serverNow, qrExpiryConfig);
+
   return c.json({
     success: true,
     data: {
@@ -1615,6 +1627,9 @@ customerOrdersRouter.get('/:id/receipt', async (c) => {
       collected_at: order.collected_at,
       razorpay_order_id: order.razorpay_order_id,
       razorpay_payment_id: order.razorpay_payment_id,
+      is_expired: isExpired,
+      server_now: serverNow.toISOString(),
+      qr_expiry_config: qrExpiryConfig,
       customer: {
         id: user.id,
         display_name: profile.display_name || 'Customer',

@@ -11,6 +11,7 @@ import {
   Layers,
   Power,
   ShieldCheck,
+  RefreshCw,
 } from 'lucide-react';
 
 interface OtaBundleEntry {
@@ -62,6 +63,8 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
   const [activeRemoteMinNative, setActiveRemoteMinNative] = useState('1.4.3');
   const [activeRemoteNotes, setActiveRemoteNotes] = useState('');
   const [activeRemoteUpdatedAt, setActiveRemoteUpdatedAt] = useState('');
+  const [testingManifest, setTestingManifest] = useState(false);
+  const [manifestTestResult, setManifestTestResult] = useState<string | null>(null);
 
   const loadConfig = useCallback(async () => {
     if (!accessToken || !API_BASE_URL) return;
@@ -453,6 +456,41 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
             <p className="text-xs text-[#666666] leading-relaxed">
               Every OTA bundle is verified against its SHA-256 checksum before extraction. If a bundle fails to boot twice without a React hydration ack, Android automatically deletes it and falls back to the APK-embedded frontend.
             </p>
+            <button
+              type="button"
+              disabled={testingManifest || !API_BASE_URL}
+              onClick={async () => {
+                if (!API_BASE_URL) return;
+                setTestingManifest(true);
+                setManifestTestResult(null);
+                try {
+                  const res = await fetch(
+                    `${API_BASE_URL}/api/v1/store-status/ota-manifest?native_version=${encodeURIComponent(minNativeVersion || '1.4.3')}&t=${Date.now()}`,
+                    { cache: 'no-store' }
+                  );
+                  const json = await res.json();
+                  const d = json?.data;
+                  setManifestTestResult(
+                    d?.update_available
+                      ? `Live OK: v${d.ota_version} (${d.apply_mode}) ready at ${d.bundle_url}`
+                      : `Manifest OK: update_available=false (enabled=${Boolean(d?.enabled)}, compatible=${Boolean(d?.compatible)})`
+                  );
+                } catch (err: any) {
+                  setManifestTestResult(`Manifest Error: ${err?.message || 'Unreachable'}`);
+                } finally {
+                  setTestingManifest(false);
+                }
+              }}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-[#EEEEEE] bg-[#FAFAFA] hover:bg-[#FFF7F0] hover:border-[#F47721]/40 px-3 py-2 text-xs font-bold text-[#252525] transition"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${testingManifest ? 'animate-spin text-[#F47721]' : 'text-[#F47721]'}`} />
+              <span>{testingManifest ? 'Testing Manifest...' : 'Test Live Manifest'}</span>
+            </button>
+            {manifestTestResult && (
+              <div className="rounded-xl border border-[#EEEEEE] bg-[#FAFAFA] p-2.5 font-mono text-[10px] text-[#252525] break-all">
+                {manifestTestResult}
+              </div>
+            )}
           </div>
 
           <div className="rounded-2xl border border-[#EEEEEE] bg-white p-5 shadow-xs space-y-3">

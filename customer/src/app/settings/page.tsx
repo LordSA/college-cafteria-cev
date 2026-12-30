@@ -22,7 +22,19 @@ import {
   Moon,
   Sun,
   Palette,
+  RefreshCw,
 } from 'lucide-react';
+
+interface NativeOtaStatus {
+  nativeVersion: string;
+  activeOtaVersion: string;
+  stagedOtaVersion: string;
+  lastError: string;
+  lastSyncAt: number;
+  isSyncing: boolean;
+}
+
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -40,6 +52,45 @@ export default function SettingsPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [googleSuccess, setGoogleSuccess] = useState<string | null>(null);
+  const [otaStatus, setOtaStatus] = useState<NativeOtaStatus | null>(null);
+  const [otaChecking, setOtaChecking] = useState(false);
+  const [otaNotice, setOtaNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const readOta = () => {
+      const bridge = (window as any)?.AndroidOtaUpdater;
+      if (!bridge || typeof bridge.getOtaStatus !== 'function') return;
+      try {
+        const parsed = JSON.parse(bridge.getOtaStatus());
+        setOtaStatus({
+          nativeVersion: String(parsed?.nativeVersion || '1.0.0'),
+          activeOtaVersion: String(parsed?.activeOtaVersion || ''),
+          stagedOtaVersion: String(parsed?.stagedOtaVersion || ''),
+          lastError: String(parsed?.lastError || ''),
+          lastSyncAt: Number(parsed?.lastSyncAt || 0),
+          isSyncing: Boolean(parsed?.isSyncing),
+        });
+      } catch {}
+    };
+
+    readOta();
+    const onOtaEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail;
+      setOtaChecking(false);
+      if (detail?.status === 'up_to_date') {
+        setOtaNotice('Your app UI is already up to date.');
+      } else if (detail?.status === 'staged') {
+        setOtaNotice(`Update v${detail.otaVersion || ''} downloaded and ready.`);
+      } else if (detail?.status === 'incompatible' || detail?.status === 'error') {
+        setOtaNotice(String(detail?.error || 'Could not apply OTA update.'));
+      }
+      readOta();
+    };
+    window.addEventListener('cafteria:ota-status', onOtaEvent);
+    return () => {
+      window.removeEventListener('cafteria:ota-status', onOtaEvent);
+    };
+  }, []);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -332,6 +383,79 @@ export default function SettingsPage() {
               )}
             </div>
           </div>
+
+          {otaStatus && (
+            <div className="rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-400">
+                  <Smartphone className="h-3.5 w-3.5" />
+                  <span>App &amp; OTA Updates</span>
+                </div>
+                <span className="font-mono text-[11px] font-bold text-stone-600 dark:text-stone-300">
+                  APK v{otaStatus.nativeVersion}
+                </span>
+              </div>
+
+              <div className="space-y-1.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-stone-500 dark:text-stone-400">Active UI Bundle</span>
+                  <span className="font-mono font-bold text-stone-900 dark:text-white">
+                    {otaStatus.activeOtaVersion ? `v${otaStatus.activeOtaVersion}` : 'Built-in'}
+                  </span>
+                </div>
+                {otaStatus.stagedOtaVersion && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-stone-500 dark:text-stone-400">Staged Update</span>
+                    <span className="font-mono font-bold text-[#ff5e3a]">
+                      v{otaStatus.stagedOtaVersion}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {(otaStatus.lastError || otaNotice) && (
+                <div className="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-stone-50 dark:bg-white/[0.04] p-2.5 text-[11px] text-stone-700 dark:text-stone-300 break-words">
+                  {otaStatus.lastError || otaNotice}
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={otaChecking || !API_BASE_URL}
+                  onClick={() => {
+                    const bridge = (window as any)?.AndroidOtaUpdater;
+                    if (bridge && API_BASE_URL) {
+                      setOtaChecking(true);
+                      setOtaNotice(null);
+                      if (typeof bridge.forceSyncOta === 'function') {
+                        bridge.forceSyncOta(API_BASE_URL);
+                      } else {
+                        bridge.syncOta?.(API_BASE_URL);
+                      }
+                      setTimeout(() => setOtaChecking(false), 12000);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-white/[0.04] px-4 py-2 text-xs font-bold text-stone-800 dark:text-stone-200 hover:border-[#ff5e3a] transition disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${otaChecking ? 'animate-spin text-[#ff5e3a]' : ''}`} />
+                  <span>{otaChecking ? 'Checking...' : 'Check UI Updates'}</span>
+                </button>
+
+                {otaStatus.stagedOtaVersion && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      (window as any)?.AndroidOtaUpdater?.applyStagedUpdateNow?.();
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#ff5e3a] px-4 py-2 text-xs font-bold text-white shadow-xs active:scale-95 transition"
+                  >
+                    <span>Apply Now</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           <button
             type="button"

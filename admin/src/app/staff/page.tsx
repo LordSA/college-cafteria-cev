@@ -86,19 +86,6 @@ function getIstDateString(dateInput: string | Date): string {
   return new Date(dateInput).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 }
 
-function isOrderQrExpired(createdAt?: string | Date | null): boolean {
-  if (!createdAt) return false;
-  const orderDate = new Date(createdAt);
-  if (isNaN(orderDate.getTime())) return false;
-  const istOffsetMs = 5.5 * 60 * 60 * 1000;
-  const orderIstTime = new Date(orderDate.getTime() + istOffsetMs);
-  const year = orderIstTime.getUTCFullYear();
-  const month = orderIstTime.getUTCMonth();
-  const day = orderIstTime.getUTCDate();
-  const expiryTimeMs = Date.UTC(year, month, day, 22, 0, 0, 0) - istOffsetMs;
-  return Date.now() > expiryTimeMs;
-}
-
 function parseToken(raw: string): string {
   const trimmed = raw.trim().replace(/^#/, '');
   if (!trimmed) return '';
@@ -613,7 +600,7 @@ export default function StaffHomePage() {
   const isScanExpired = Boolean(
     scanResult &&
     !isScanCompleted &&
-    ((scanResult.is_expired !== undefined ? Boolean(scanResult.is_expired) : isOrderQrExpired(scanResult.created_at)) ||
+    (Boolean(scanResult.is_expired) ||
       scanResult.ineligibility_reason?.toLowerCase().includes('expired'))
   );
 

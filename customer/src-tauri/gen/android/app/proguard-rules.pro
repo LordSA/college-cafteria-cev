@@ -17,6 +17,38 @@
   @android.webkit.JavascriptInterface <methods>;
 }
 
+-keep class xyz.shibili.campus.cafeteria.MainActivity$OtaUpdaterBridge {
+  *;
+}
+
+-keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$OtaUpdaterBridge {
+  @android.webkit.JavascriptInterface <methods>;
+}
+
+-keep class xyz.shibili.campus.cafeteria.MainActivity$AppUpdaterBridge {
+  *;
+}
+
+-keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$AppUpdaterBridge {
+  @android.webkit.JavascriptInterface <methods>;
+}
+
+-keep class xyz.shibili.campus.cafeteria.MainActivity$NotificationBridge {
+  *;
+}
+
+-keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$NotificationBridge {
+  @android.webkit.JavascriptInterface <methods>;
+}
+
+-keep class xyz.shibili.campus.cafeteria.MainActivity$SystemBarsBridge {
+  *;
+}
+
+-keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$SystemBarsBridge {
+  @android.webkit.JavascriptInterface <methods>;
+}
+
 -keepclassmembers class * {
   @android.webkit.JavascriptInterface <methods>;
 }

@@ -8,7 +8,7 @@ import { Footer } from '../../../components/Footer';
 import { useAuth } from '../../../context/AuthContext';
 import { useStoreStatus } from '../../../context/StoreStatusContext';
 import { QRCodeSvg } from '../../../components/QRCodeSvg';
-import { isOrderQrExpired, formatCutoffTimeLabel } from '../../../lib/orderExpiry';
+import { isOrderQrExpired, formatCutoffTimeLabel, type QrExpiryConfig } from '../../../lib/orderExpiry';
 import {
   Printer,
   ArrowLeft,
@@ -36,6 +36,9 @@ interface ReceiptData {
   total: number;
   qr_verification_token: string | null;
   collected_at: string | null;
+  is_expired?: boolean;
+  server_now?: string;
+  qr_expiry_config?: QrExpiryConfig;
   customer: {
     id: string;
     display_name: string;
@@ -299,15 +302,23 @@ function ReceiptContent() {
                 </p>
               )}
             </div>
-          ) : isOrderQrExpired(receipt.created_at, new Date(), qrExpiryConfig) ? (
+          ) : (() => {
+            const activeExpiryConfig = receipt.qr_expiry_config || qrExpiryConfig;
+            const referenceNow = receipt.server_now ? new Date(receipt.server_now) : new Date();
+            const receiptExpired =
+              receipt.is_expired !== undefined
+                ? Boolean(receipt.is_expired)
+                : isOrderQrExpired(receipt.created_at, referenceNow, activeExpiryConfig);
+            return receiptExpired;
+          })() ? (
             <div className="border-t border-dashed border-stone-300 dark:border-white/15 pt-6 print:pt-3 text-center space-y-2">
               <div className="inline-block rounded-xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/20 px-4 py-1.5 text-xs font-black uppercase tracking-widest text-rose-600 dark:text-rose-400">
                 QR Expired
               </div>
               <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                {qrExpiryConfig.mode === 'duration_hours'
-                  ? `This meal collection pass expired after ${qrExpiryConfig.duration_hours} hours.`
-                  : `This meal collection pass expired at ${formatCutoffTimeLabel(qrExpiryConfig.cutoff_time)} on the order date.`}
+                {(receipt.qr_expiry_config || qrExpiryConfig).mode === 'duration_hours'
+                  ? `This meal collection pass expired after ${(receipt.qr_expiry_config || qrExpiryConfig).duration_hours} hours.`
+                  : `This meal collection pass expired at ${formatCutoffTimeLabel((receipt.qr_expiry_config || qrExpiryConfig).cutoff_time)} on the order date.`}
               </p>
             </div>
           ) : (

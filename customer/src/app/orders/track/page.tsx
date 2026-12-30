@@ -8,7 +8,7 @@ import { Footer } from '../../../components/Footer';
 import { useAuth } from '../../../context/AuthContext';
 import { useStoreStatus } from '../../../context/StoreStatusContext';
 import { QRCodeSvg } from '../../../components/QRCodeSvg';
-import { isOrderQrExpired, formatCutoffTimeLabel } from '../../../lib/orderExpiry';
+import { isOrderQrExpired, formatCutoffTimeLabel, type QrExpiryConfig } from '../../../lib/orderExpiry';
 import {
   CheckCircle2,
   ArrowLeft,
@@ -42,6 +42,9 @@ interface OrderDetail {
   total: number;
   confirmed_at?: string | null;
   created_at: string;
+  is_expired?: boolean;
+  server_now?: string;
+  qr_expiry_config?: QrExpiryConfig;
   items: OrderItem[];
 }
 
@@ -215,7 +218,13 @@ function OrderTrackerContent() {
   const isCancelled = currentStage === 'CANCELLED' || order.order_status === 'cancelled';
   const isCollected = !isCancelled && (currentStage === 'COLLECTED' || Boolean(order.qr_consumed_at));
   const isPlaced = !isCancelled && !isCollected;
-  const isExpired = isPlaced && isOrderQrExpired(order.created_at, new Date(), qrExpiryConfig);
+  const activeExpiryConfig = order.qr_expiry_config || qrExpiryConfig;
+  const referenceNow = order.server_now ? new Date(order.server_now) : new Date();
+  const isExpired =
+    isPlaced &&
+    (order.is_expired !== undefined
+      ? Boolean(order.is_expired)
+      : isOrderQrExpired(order.created_at, referenceNow, activeExpiryConfig));
 
   const placedTimestamp = new Date(order.created_at).toLocaleString('en-IN', {
     dateStyle: 'medium',
@@ -380,9 +389,9 @@ function OrderTrackerContent() {
               </div>
               <h2 className="text-base font-black text-stone-900 dark:text-white">Pickup Pass Expired</h2>
               <p className="text-xs text-rose-600 dark:text-rose-400 font-semibold max-w-xs mx-auto">
-                {qrExpiryConfig.mode === 'duration_hours'
-                  ? `Pickup pass expired after ${qrExpiryConfig.duration_hours} hours.`
-                  : `Pickup pass expired at ${formatCutoffTimeLabel(qrExpiryConfig.cutoff_time)}. Uncollected orders cannot be scanned after closing.`}
+                {activeExpiryConfig.mode === 'duration_hours'
+                  ? `Pickup pass expired after ${activeExpiryConfig.duration_hours} hours.`
+                  : `Pickup pass expired at ${formatCutoffTimeLabel(activeExpiryConfig.cutoff_time)}. Uncollected orders cannot be scanned after closing.`}
               </p>
               <p className="font-mono text-xl font-black text-stone-400 line-through">
                 {order.order_number}
