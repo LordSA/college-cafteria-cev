@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+  - **Bottom Nav Double-Back Close, Home-Only Splash & Worker OTA Proxy (`2026-12-31`, `backend/`, `customer/`)**:
+    - Updated [MainActivity.kt](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src-tauri/gen/android/app/src/main/java/xyz/shibili/campus/cafeteria/MainActivity.kt) so pressing/swiping back on any bottom-navbar root route (`/`, `/menu`, `/cart`, `/profile`) shows `"Press back once more to close"` and exits on the second press, and cleared WebView disk cache (`clearCache(true)`) on OTA reload.
+    - Updated [StoreStatusGuard.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/components/StoreStatusGuard.tsx) so `<CustomerLoadingScreen />` only displays on `/` (Home) startup rather than blocking `/menu`, `/cart`, `/profile`, or other sub-routes.
+    - Updated `GET /api/v1/store-status/ota-manifest` in [storeStatus.ts](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/backend/src/routes/storeStatus.ts) to serve `ota/customer/*.zip` bundles via the Cloudflare Worker `/api/v1/store-status/ota-bundle/` endpoint so Android OTA downloads succeed without depending on external R2 custom domain routing.
   - **Suppress Update Notifications on Latest App Version (`2026-12-31`, `backend/`, `customer/`)**:
     - Updated `GET /api/v1/notifications/feed` in [notifications.ts](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/backend/src/routes/notifications.ts) to accept `app_version` and compare against `latest_version` via `compareSemverCore`, omitting `app_updates` alerts whenever the installed APK is already up-to-date.
     - Updated [NotificationContext.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/context/NotificationContext.tsx) to read the installed `versionName` from `AndroidAppUpdater.getAppVersionInfo()`, pass `app_version` to `/api/v1/notifications/feed`, and filter out `app_updates` items whose target version is not newer than the installed app.

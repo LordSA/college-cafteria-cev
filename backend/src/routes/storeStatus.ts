@@ -116,7 +116,16 @@ publicStoreStatusRouter.get('/ota-manifest', async (c) => {
     compareSemverCore(nativeVersion, config.min_native_version) >= 0;
 
   let resolvedBundleUrl = config.bundle_url;
-  if (resolvedBundleUrl.startsWith('/')) {
+  const otaIdx = resolvedBundleUrl.indexOf('ota/customer/');
+  if (otaIdx !== -1) {
+    try {
+      const origin = new URL(c.req.url).origin;
+      const otaKey = resolvedBundleUrl.slice(otaIdx).split('?')[0]?.split('#')[0] || '';
+      if (otaKey.startsWith('ota/customer/') && otaKey.endsWith('.zip') && !otaKey.includes('..')) {
+        resolvedBundleUrl = `${origin}/api/v1/store-status/ota-bundle/${otaKey}`;
+      }
+    } catch {}
+  } else if (resolvedBundleUrl.startsWith('/')) {
     try {
       const origin = new URL(c.req.url).origin;
       resolvedBundleUrl = `${origin}${resolvedBundleUrl}`;

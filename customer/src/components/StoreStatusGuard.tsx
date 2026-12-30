@@ -26,11 +26,13 @@ export function StoreStatusGuard({ children }: { children: ReactNode }) {
     return <>{children}</>;
   }
 
-  if (loading) {
+  const normalizedPath = (pathname || '/').replace(/\/+$/, '') || '/';
+
+  if (loading && normalizedPath === '/') {
     return <CustomerLoadingScreen />;
   }
 
-  if (!isOpen) {
+  if (!loading && !isOpen) {
     const isExempt =
       EXEMPT_PATHS.includes(pathname) ||
       pathname.startsWith('/orders') ||

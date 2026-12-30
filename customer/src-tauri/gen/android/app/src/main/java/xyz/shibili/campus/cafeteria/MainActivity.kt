@@ -106,7 +106,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
       override fun handleOnBackPressed() {
         if (popupWebView != null) {
           closePopupWebView()
-        } else if (mainWebView?.canGoBack() == true) {
+        } else if (!isBottomNavRootRoute(mainWebView?.url) && mainWebView?.canGoBack() == true) {
           mainWebView?.goBack()
         } else {
           val now = System.currentTimeMillis()
@@ -119,6 +119,16 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
         }
       }
     })
+  }
+
+  private fun isBottomNavRootRoute(rawUrl: String?): Boolean {
+    if (rawUrl.isNullOrBlank()) return true
+    val path = try {
+      (Uri.parse(rawUrl).path ?: "/").trimEnd('/').ifEmpty { "/" }
+    } catch (_: Exception) {
+      "/"
+    }
+    return path == "/" || path == "/menu" || path == "/cart" || path == "/profile"
   }
 
   @SuppressLint("SetJavaScriptEnabled")
@@ -1325,7 +1335,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     } catch (_: Exception) {
       "https://tauri.localhost/"
     }
-    wv.clearCache(false)
+    wv.clearCache(true)
     wv.loadUrl(originUrl)
   }
 
@@ -1622,7 +1632,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
             val curActive = state.optString("activeVersion", "")
             val curStaged = state.optString("stagedVersion", "")
             val failed = state.optJSONArray("failedVersions")
-            if (jsonArrayContains(failed, otaVer)) {
+            if (jsonArrayContains(failed, otaVer) && jsonArrayContains(failed, "$otaVer:$expectedSha")) {
               lastOtaError = "Bundle v$otaVer blocked after prior boot failure"
               emitOtaStateToWeb(
                 webView,
