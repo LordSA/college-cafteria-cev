@@ -682,6 +682,80 @@ describe('Phase 4.2: Strict Order Stages, QR Lifecycle and Collection Flow', () 
     expect(body.pagination.date).toBe('2026-12-20');
   });
 
+  it('GET /api/v1/admin/orders?date=today&all=true fetches beyond 50 and across 1000-row pages with accurate stage counts', async () => {
+    vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
+      success: true,
+      user: mockAdminUser,
+      profile: mockAdminProfile,
+    });
+
+    const page1Rows = Array.from({ length: 1000 }, (_, i) => ({
+      id: `ord-p1-${i}`,
+      order_number: `CAF-261230-${String(i).padStart(4, '0')}`,
+      order_stage: i < 40 ? 'ORDER_PLACED' : 'COLLECTED',
+      order_status: i < 40 ? 'ORDER_PLACED' : 'COLLECTED',
+      payment_status: 'paid',
+      total: 2500,
+      subtotal: 2500,
+      created_at: '2026-12-30T06:00:00Z',
+      customer_id: 'usr-customer-1',
+      order_items: [{ item_name: 'Tea', quantity: 1, unit_price: 2500, line_total: 2500 }],
+    }));
+
+    const page2Rows = Array.from({ length: 75 }, (_, i) => ({
+      id: `ord-p2-${i}`,
+      order_number: `CAF-261230-${String(1000 + i).padStart(4, '0')}`,
+      order_stage: 'COLLECTED',
+      order_status: 'COLLECTED',
+      payment_status: 'paid',
+      total: 2500,
+      subtotal: 2500,
+      created_at: '2026-12-30T05:00:00Z',
+      customer_id: 'usr-customer-1',
+      order_items: [{ item_name: 'Tea', quantity: 1, unit_price: 2500, line_total: 2500 }],
+    }));
+
+    const rangeMock = vi
+      .fn()
+      .mockResolvedValueOnce({ data: page1Rows, error: null })
+      .mockResolvedValueOnce({ data: page2Rows, error: null });
+
+    const ordersQueryBuilder = {
+      select: vi.fn().mockReturnThis(),
+      gte: vi.fn().mockReturnThis(),
+      lte: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnValue({ range: rangeMock }),
+    };
+
+    const profilesQueryBuilder = {
+      select: vi.fn().mockReturnValue({
+        in: vi.fn().mockResolvedValue({
+          data: [{ id: 'usr-customer-1', display_name: 'Student One', account_type: 'student' }],
+          error: null,
+        }),
+      }),
+    };
+
+    vi.spyOn(supabaseLib, 'getSupabaseAdminClient').mockReturnValue({
+      from: vi.fn((table: string) => (table === 'profiles' ? profilesQueryBuilder : ordersQueryBuilder)),
+    } as any);
+
+    const res = await app.request('/api/v1/admin/orders?date=today&all=true', {
+      headers: { Authorization: 'Bearer valid-admin-token' },
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data).toHaveLength(1075);
+    expect(body.pagination.count).toBe(1075);
+    expect(body.pagination.placed_count).toBe(40);
+    expect(body.pagination.collected_count).toBe(1035);
+    expect(rangeMock).toHaveBeenCalledTimes(2);
+    expect(rangeMock).toHaveBeenNthCalledWith(1, 0, 999);
+    expect(rangeMock).toHaveBeenNthCalledWith(2, 1000, 1999);
+  });
+
   it('GET /api/v1/orders/me returns order_stage for customer orders', async () => {
     vi.spyOn(supabaseLib, 'verifySupabaseToken').mockResolvedValueOnce({
       success: true,

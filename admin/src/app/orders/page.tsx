@@ -13,7 +13,6 @@ import {
   Clock,
   CheckCircle2,
   QrCode,
-  Loader2,
   AlertCircle,
   ChevronDown,
   ChevronUp,
@@ -108,7 +107,7 @@ export default function AdminOrdersPage() {
 
     try {
       const url = new URL(`${API_BASE_URL}/api/v1/admin/orders`);
-      url.searchParams.set('limit', '1000');
+      url.searchParams.set('all', 'true');
       url.searchParams.set('date', dateMode === 'today' ? 'today' : selectedDate);
       if (statusFilter !== 'all') {
         url.searchParams.set('stage', statusFilter);
@@ -194,7 +193,7 @@ export default function AdminOrdersPage() {
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl space-y-6">
+          <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
               <div>
                 <h1 className="mt-1 text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
@@ -306,9 +305,10 @@ export default function AdminOrdersPage() {
             </div>
 
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-24 text-[#666666] gap-3">
-                <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-                <p className="text-xs font-semibold">Loading...</p>
+              <div className="space-y-4">
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <div key={idx} className="h-28 rounded-2xl border border-[#EEEEEE] admin-skeleton" />
+                ))}
               </div>
             ) : orders.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center space-y-3">

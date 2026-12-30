@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { AdminSidebar } from '../components/AdminSidebar';
-import { AdminLoadingScreen } from '../components/AdminLoadingScreen';
+import { AdminPageSkeleton } from '../components/AdminPageSkeleton';
 import { PrintSheetModal } from '../components/PrintSheetModal';
 import {
   ShieldAlert,
@@ -128,6 +128,7 @@ export default function AdminDashboardPage() {
   const [chartError, setChartError] = useState<string | null>(null);
   const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('monthly');
   const [isCanteenOpen, setIsCanteenOpen] = useState<boolean>(true);
@@ -257,7 +258,7 @@ export default function AdminDashboardPage() {
           fetch(`${API_BASE_URL}/api/v1/admin/menu?t=${Date.now()}`, { headers, cache: 'no-store' }),
           fetch(`${API_BASE_URL}/api/v1/admin/categories?t=${Date.now()}`, { headers, cache: 'no-store' }),
           fetch(`${API_BASE_URL}/api/v1/admin/staff-requests/teachers/list?t=${Date.now()}`, { headers, cache: 'no-store' }),
-          fetch(`${API_BASE_URL}/api/v1/admin/orders?limit=6&t=${Date.now()}`, { headers, cache: 'no-store' }),
+          fetch(`${API_BASE_URL}/api/v1/admin/orders?date=today&all=true&t=${Date.now()}`, { headers, cache: 'no-store' }),
           fetch(`${API_BASE_URL}/api/v1/admin/inventory?t=${Date.now()}`, { headers, cache: 'no-store' }),
           fetch(`${API_BASE_URL}/api/v1/admin/reports/pay-later-logs?limit=20&t=${Date.now()}`, { headers, cache: 'no-store' }),
         ]);
@@ -290,9 +291,10 @@ export default function AdminDashboardPage() {
         if (ordersRes.status === 'fulfilled' && ordersRes.value.ok) {
           const json = await ordersRes.value.json();
           const fetchedOrders = Array.isArray(json.data) ? json.data : (json.data?.orders || []);
-          activeOrdersCount = fetchedOrders.filter(
-            (o: any) => (o.order_stage || o.order_status) === 'ORDER_PLACED'
-          ).length;
+          activeOrdersCount = Number(
+            json.pagination?.placed_count ??
+              fetchedOrders.filter((o: any) => (o.order_stage || o.order_status) === 'ORDER_PLACED').length
+          );
         }
 
         let lowStockCount = 0;
@@ -397,6 +399,7 @@ export default function AdminDashboardPage() {
   const handleExportExcel = async () => {
     if (!session?.access_token) return;
     setExporting(true);
+    setExportError(null);
     try {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/reports/export?range=${timeframe}`, {
         headers: {
@@ -414,7 +417,7 @@ export default function AdminDashboardPage() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(err.message || 'Failed to download Excel report');
+      setExportError(err?.message || 'Failed to download Excel report');
     } finally {
       setExporting(false);
     }
@@ -449,7 +452,7 @@ export default function AdminDashboardPage() {
       : `${pathD} L ${points[points.length - 1]!.x.toFixed(1)} 175 L ${points[0]!.x.toFixed(1)} 175 Z`;
 
   if (loading) {
-    return <AdminLoadingScreen message="Verifying administrative access..." />;
+    return <AdminPageSkeleton variant="dashboard" />;
   }
 
   if (isUnauthorized || !adminUser) {
@@ -482,7 +485,7 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
       <AdminSidebar />
 
-      <div className="flex-1 p-4 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-7 overflow-x-hidden min-w-0">
+      <div className="flex-1 p-4 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-7 overflow-x-hidden min-w-0 admin-page-enter">
         <main className="xl:col-span-8 space-y-6 min-w-0">
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -535,7 +538,7 @@ export default function AdminDashboardPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <Link
               href="/orders"
-              className="rounded-2xl bg-gradient-to-br from-[#FFF7F0] via-white to-white border-2 border-[#F47721]/30 p-5 shadow-xs flex flex-col justify-between hover:border-[#F47721] hover:shadow-md transition-all group"
+              className="rounded-2xl bg-gradient-to-br from-[#FFF7F0] via-white to-white border-2 border-[#F47721]/30 p-5 shadow-xs flex flex-col justify-between hover:border-[#F47721] hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -560,7 +563,7 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/inventory"
-              className="rounded-2xl bg-gradient-to-br from-amber-50/50 via-white to-white border border-amber-200/80 p-5 shadow-xs flex flex-col justify-between hover:border-amber-400 hover:shadow-md transition-all group"
+              className="rounded-2xl bg-gradient-to-br from-amber-50/50 via-white to-white border border-amber-200/80 p-5 shadow-xs flex flex-col justify-between hover:border-amber-400 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -581,7 +584,7 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/staff-requests"
-              className="rounded-2xl bg-gradient-to-br from-[#FFF7F0]/40 via-white to-white border border-[#EEEEEE] p-5 shadow-xs flex flex-col justify-between hover:border-[#F47721]/40 hover:shadow-md transition-all group"
+              className="rounded-2xl bg-gradient-to-br from-[#FFF7F0]/40 via-white to-white border border-[#EEEEEE] p-5 shadow-xs flex flex-col justify-between hover:border-[#F47721]/40 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -666,6 +669,19 @@ export default function AdminDashboardPage() {
                 </button>
               </div>
             </div>
+
+            {exportError && (
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-[#D94A43] flex items-center justify-between gap-2">
+                <span>{exportError}</span>
+                <button
+                  type="button"
+                  onClick={() => setExportError(null)}
+                  className="text-[#D94A43] hover:underline font-bold"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
 
             {chartError && (
               <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-[#D94A43]">

@@ -3,7 +3,7 @@
 import { Suspense, useState, useEffect, useCallback, useRef, type ChangeEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AdminSidebar } from '../../components/AdminSidebar';
-import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
+import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import jsQR from 'jsqr';
 import {
@@ -438,7 +438,7 @@ function RechargeContent() {
   };
 
   if (authLoading || !adminUser || isUnauthorized || !canAccessRecharge) {
-    return <AdminLoadingScreen message="Loading Wallet Recharge Scanner..." />;
+    return <AdminPageSkeleton variant="scanner" />;
   }
 
   return (
@@ -446,7 +446,7 @@ function RechargeContent() {
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-6 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl space-y-6">
+          <div className="mx-auto max-w-2xl space-y-6 admin-page-enter">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#EEEEEE] pb-5">
               <div>
                 <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#252525]">
@@ -717,7 +717,7 @@ function RechargeContent() {
 
 export default function AdminRechargePage() {
   return (
-    <Suspense fallback={<AdminLoadingScreen message="Loading..." />}>
+    <Suspense fallback={<AdminPageSkeleton variant="scanner" />}>
       <RechargeContent />
     </Suspense>
   );

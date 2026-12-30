@@ -6,6 +6,7 @@ import Link from 'next/link';
 import jsQR from 'jsqr';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
+import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import {
   Camera,
@@ -860,8 +861,8 @@ function AdminScanContent() {
       </div>
 
       {invalidPopupMessage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl text-center space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 admin-backdrop-enter">
+          <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl text-center space-y-4 admin-modal-enter">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-[#D94A43]">
               <XCircle className="h-8 w-8" />
             </div>
@@ -887,13 +888,7 @@ function AdminScanContent() {
 
 export default function AdminScanPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-white text-[#666666]">
-          <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-        </div>
-      }
-    >
+    <Suspense fallback={<AdminPageSkeleton variant="scanner" />}>
       <AdminScanContent />
     </Suspense>
   );

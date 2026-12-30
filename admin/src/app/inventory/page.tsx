@@ -191,7 +191,7 @@ export default function AdminInventoryPage() {
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl space-y-6">
+          <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
               <div>
                 <h1 className="mt-1 text-2xl font-black tracking-tight text-[#252525] sm:text-3xl">
@@ -204,9 +204,9 @@ export default function AdminInventoryPage() {
 
               <button
                 onClick={loadInventory}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition shadow-xs self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#EEEEEE] bg-white hover:bg-[#FFF7F0] px-4 py-2 text-xs font-bold text-[#252525] hover:text-[#F47721] transition active:scale-95 shadow-xs self-start sm:self-auto"
               >
-                <RefreshCw className="h-3.5 w-3.5 text-[#F47721]" />
+                <RefreshCw className={`h-3.5 w-3.5 text-[#F47721] ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
               </button>
             </div>
@@ -231,12 +231,12 @@ export default function AdminInventoryPage() {
                 </button>
                 <button
                   onClick={() => setLowStockFilter(true)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition flex items-center gap-1.5 ${lowStockFilter
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 ${lowStockFilter
                     ? 'bg-amber-600 text-white shadow-md shadow-amber-600/20'
                     : 'bg-white text-[#666666] border border-[#EEEEEE] hover:bg-gray-50 hover:text-[#252525]'
                     }`}
                 >
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                  <AlertTriangle className={`h-3.5 w-3.5 ${lowStockFilter ? 'text-white' : 'text-amber-500'}`} />
                   <span>Low Stock</span>
                 </button>
               </div>
@@ -256,9 +256,10 @@ export default function AdminInventoryPage() {
             </div>
 
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-24 text-[#666666] gap-3">
-                <Loader2 className="h-8 w-8 animate-spin text-[#F47721]" />
-                <p className="text-xs font-semibold">Loading...</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div key={idx} className="h-52 sm:h-60 rounded-2xl border border-[#EEEEEE] admin-skeleton" />
+                ))}
               </div>
             ) : items.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-[#EEEEEE] bg-[#FAFAFA] p-12 text-center space-y-3">
@@ -368,8 +369,8 @@ export default function AdminInventoryPage() {
             )}
 
             {editingItem && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-                <div className="w-full max-w-md rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-2xl space-y-5">
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs admin-backdrop-enter">
+                <div className="w-full max-w-md rounded-2xl border border-[#EEEEEE] bg-white p-6 shadow-2xl space-y-5 admin-modal-enter">
                   <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="h-10 w-10 rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] overflow-hidden flex items-center justify-center flex-shrink-0">

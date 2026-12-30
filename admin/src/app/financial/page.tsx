@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
-import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
+import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { fetchAndPrintTodaySalesSheet } from '../../lib/thermalReceipt';
 import {
@@ -612,7 +612,7 @@ export default function AdminFinancialPage() {
   const payLaterUnpaidPaise = dbSummary?.pay_later_unpaid_paise ?? payments.reduce((acc, p) => acc + (p.payment_method === 'pay_later' && p.payment_status !== 'paid' ? p.amount_paise : 0), 0);
 
   if (authLoading || !adminUser || isUnauthorized) {
-    return <AdminLoadingScreen message="Loading financial records..." />;
+    return <AdminPageSkeleton variant="table" />;
   }
 
   return (
@@ -620,7 +620,7 @@ export default function AdminFinancialPage() {
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl space-y-6">
+          <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
               <div>
                 <Link

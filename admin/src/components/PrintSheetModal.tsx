@@ -83,10 +83,10 @@ export function PrintSheetModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 admin-backdrop-enter">
       <form
         onSubmit={handleConfirmPrint}
-        className="w-full max-w-md rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl space-y-5"
+        className="w-full max-w-md rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl space-y-5 admin-modal-enter"
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#EEEEEE] pb-3.5">
           <div className="flex items-center gap-2.5">

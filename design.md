@@ -84,9 +84,10 @@ For full color scales, component anatomy, layout grids, and interactive states:
 
 - **Admin & KDS Design System Specification:** [docs/design_admin.md](docs/design_admin.md)
   - Pure-White Canvas (`#FFFFFF`) & Soft Light Surface (`#F8F9FA`) with Warm Culinary Orange (`#F47721`) accents and Soft Peach (`#FFF7F0`) cards
-  - Dual-Mode Responsive Navigation (`AdminSidebar.tsx`):
-    - Desktop (`md:` and above): Compact left-side vertical rail (`hidden md:flex md:w-20`) with role-gated navigation icons, active `#F47721` orange highlight, and bottom Sign Out (hidden for `staff`, whose Sign Out lives in the `/staff` header; `printer` scoped to `Printer` & `Printer Settings`).
-    - Mobile (`< md`): Fixed docked bottom navigation strip with icon + label, safe area spacing, and smooth horizontal scrolling (`.no-scrollbar`).
+  - Dual-Mode Responsive Navigation (`AdminSidebar.tsx`) & Skeleton Transitions (`AdminPageSkeleton.tsx`):
+    - Desktop (`md:` and above): Compact scrollable left-side vertical rail (`hidden md:flex md:w-20`) with role-gated navigation icons, smooth active `#F47721` orange highlight, and bottom Sign Out (hidden for `staff`, whose Sign Out lives in the `/staff` header; `printer` scoped to `Printer` & `Printer Settings`).
+    - Mobile (`< md`): Frosted-glass docked bottom navigation strip (`bg-white/90 backdrop-blur-xl`) with icon + label, safe area spacing, and smooth horizontal scrolling (`.no-scrollbar`).
+    - Internal routes preserve the sidebar shell with structured `.admin-skeleton` placeholders and GPU-composited `.admin-page-enter` / `.admin-modal-enter` micro-animations instead of full-screen blocking splash transitions.
   - Inventory clickable full-bleed photo cards (`image_url` background with dark scrim) showing read-only **Mode: Stock** / **Mode: Unlimited** tags, enlarged full-width `h-12 sm:h-14` Stock Quantity adjusters, and slidable **Item Availability** (`Available`/`Not Available`) switches (while **Unlimited**/**Stock** mode switching lives on Menu Management cards, rows, and item modals)
   - GPay-style continuous optical camera QR scanner (`/scan`, `/staff`) with modal invalid QR popup and `Order Completed` / `Expired` states
   - Order State Machine badges (`ORDER_PLACED`, `READY_TO_PICK`, `COLLECTED`, Pay Later Due)

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Footer } from '../../components/Footer';
 import { AdminSidebar } from '../../components/AdminSidebar';
-import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
+import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { uploadOptimizedFoodImage } from '../../lib/imageUpload';
 import {
@@ -684,7 +684,7 @@ export default function AdminMenuPage() {
   };
 
   if (authLoading || !adminUser || isUnauthorized) {
-    return <AdminLoadingScreen message="Verifying..." />;
+    return <AdminPageSkeleton variant="cards" />;
   }
 
   return (
@@ -692,7 +692,7 @@ export default function AdminMenuPage() {
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1 pt-8 pb-24 md:py-8 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl space-y-6">
+          <div className="mx-auto max-w-6xl space-y-6 admin-page-enter">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#EEEEEE] pb-6">
               <div className="flex items-center gap-3">
                 <div>

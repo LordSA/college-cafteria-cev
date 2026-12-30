@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import jsQR from 'jsqr';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { AdminSidebar } from '../../components/AdminSidebar';
-import { AdminLoadingScreen } from '../../components/AdminLoadingScreen';
+import { AdminPageSkeleton } from '../../components/AdminPageSkeleton';
 import {
   ShieldAlert,
   Loader2,
@@ -191,7 +191,7 @@ export default function StaffHomePage() {
     try {
       const headers = { Authorization: `Bearer ${session.access_token}` };
       const [ordersRes, invRes, statusRes] = await Promise.allSettled([
-        fetch(`${API_BASE_URL}/api/v1/admin/orders?limit=50&t=${Date.now()}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE_URL}/api/v1/admin/orders?date=today&all=true&t=${Date.now()}`, { headers, cache: 'no-store' }),
         fetch(`${API_BASE_URL}/api/v1/admin/inventory?t=${Date.now()}`, { headers, cache: 'no-store' }),
         fetch(`${API_BASE_URL}/api/v1/admin/store-status?t=${Date.now()}`, { headers, cache: 'no-store' }),
       ]);
@@ -561,7 +561,7 @@ export default function StaffHomePage() {
   };
 
   if (authLoading) {
-    return <AdminLoadingScreen message="Verifying staff access..." />;
+    return <AdminPageSkeleton variant="staff" />;
   }
 
   if (isUnauthorized || !adminUser || role !== 'staff') {
@@ -664,7 +664,7 @@ export default function StaffHomePage() {
     <div className="min-h-screen bg-white text-[#252525] flex flex-col md:flex-row select-none">
       <AdminSidebar />
 
-      <div className="flex-1 p-5 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-7 overflow-x-hidden min-w-0">
+      <div className="flex-1 p-4 pb-24 sm:p-7 md:pb-7 lg:p-9 grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-7 overflow-x-hidden min-w-0 admin-page-enter">
         <header className="xl:col-span-12 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#EEEEEE] pb-5">
           <div className="w-full sm:w-auto">
             <div className="flex items-center justify-between gap-3">
@@ -929,7 +929,7 @@ export default function StaffHomePage() {
                 <h2 className="text-sm font-bold text-[#252525] tracking-wide">
                   Today&apos;s Order List
                 </h2>
-                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                <div className="flex items-center gap-2 mt-1.5 flex-wrap tabular-nums">
                   <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
                     Placed: {placedTodayCount}
                   </span>
@@ -952,9 +952,10 @@ export default function StaffHomePage() {
             </div>
 
             {dataLoading && orders.length === 0 ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-[#666666]">
-                <Loader2 className="h-6 w-6 animate-spin text-[#F47721]" />
-                <p className="text-xs font-semibold">Loading today&apos;s orders...</p>
+              <div className="space-y-2.5 py-1">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div key={idx} className="h-14 rounded-xl admin-skeleton" />
+                ))}
               </div>
             ) : visibleOrders.length === 0 ? (
               <div className="p-8 text-center rounded-xl bg-[#FAFAFA] border border-dashed border-[#EEEEEE] space-y-1.5">
@@ -1099,9 +1100,10 @@ export default function StaffHomePage() {
             </div>
 
             {dataLoading && inventoryItems.length === 0 ? (
-              <div className="py-10 flex flex-col items-center justify-center gap-2 text-[#666666]">
-                <Loader2 className="h-5 w-5 animate-spin text-[#F47721]" />
-                <p className="text-xs font-semibold">Loading stocks...</p>
+              <div className="space-y-2.5">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div key={idx} className="h-14 rounded-xl admin-skeleton" />
+                ))}
               </div>
             ) : visibleInventory.length === 0 ? (
               <div className="p-5 text-center">
@@ -1166,8 +1168,8 @@ export default function StaffHomePage() {
       </div>
 
       {invalidPopup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl text-center space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 admin-backdrop-enter">
+          <div className="w-full max-w-sm rounded-3xl border border-[#EEEEEE] bg-white p-6 shadow-2xl text-center space-y-4 admin-modal-enter">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-[#D94A43]">
               <XCircle className="h-7 w-7" />
             </div>

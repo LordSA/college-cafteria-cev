@@ -86,6 +86,7 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
   const stageFilter = c.req.query('stage') || c.req.query('status') || 'all';
   const search = c.req.query('search')?.trim();
   const dateParam = c.req.query('date')?.trim();
+  const fetchAll = c.req.query('all') === 'true';
   const limit = Math.min(Math.max(parseInt(c.req.query('limit') || '200', 10), 1), 1000);
   const offset = Math.max(parseInt(c.req.query('offset') || '0', 10), 0);
 
@@ -103,37 +104,56 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
     }
   }
 
-  let query = adminClient
-    .from('orders')
-    .select('*, order_items(*)');
+  const buildOrdersQuery = () => {
+    let q = adminClient
+      .from('orders')
+      .select('*, order_items(*)');
 
-  if (dateRange) {
-    query = query.gte('created_at', dateRange.startIso).lte('created_at', dateRange.endIso);
-  }
-
-  if (stageFilter !== 'all') {
-    if (stageFilter === 'ORDER_PLACED') {
-      query = query.in('order_status', ['ORDER_PLACED', 'pending', 'confirmed', 'preparing', 'READY_TO_PICK', 'ready_for_pickup']);
-    } else if (stageFilter === 'COLLECTED') {
-      query = query.in('order_status', ['COLLECTED', 'completed']);
-    } else {
-      query = query.eq('order_status', stageFilter);
+    if (dateRange) {
+      q = q.gte('created_at', dateRange.startIso).lte('created_at', dateRange.endIso);
     }
-  }
 
-  if (search) {
-    query = query.ilike('order_number', `%${search}%`);
-  }
+    if (stageFilter !== 'all') {
+      if (stageFilter === 'ORDER_PLACED') {
+        q = q.in('order_status', ['ORDER_PLACED', 'pending', 'confirmed', 'preparing', 'READY_TO_PICK', 'ready_for_pickup']);
+      } else if (stageFilter === 'COLLECTED') {
+        q = q.in('order_status', ['COLLECTED', 'completed']);
+      } else {
+        q = q.eq('order_status', stageFilter);
+      }
+    }
 
-  const { data: orders, error } = await query
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+    if (search) {
+      q = q.ilike('order_number', `%${search}%`);
+    }
 
-  if (error) {
-    return c.json(
-      { success: false, error: { code: 'QUERY_FAILED', message: error.message } },
-      500
-    );
+    return q.order('created_at', { ascending: false });
+  };
+
+  let orders: any[] = [];
+  if (fetchAll) {
+    const pageSize = 1000;
+    for (let pageOffset = 0; pageOffset < 10000; pageOffset += pageSize) {
+      const { data: chunk, error } = await buildOrdersQuery().range(pageOffset, pageOffset + pageSize - 1);
+      if (error) {
+        return c.json(
+          { success: false, error: { code: 'QUERY_FAILED', message: error.message } },
+          500
+        );
+      }
+      const rows = Array.isArray(chunk) ? chunk : [];
+      orders.push(...rows);
+      if (rows.length < pageSize) break;
+    }
+  } else {
+    const { data: pageRows, error } = await buildOrdersQuery().range(offset, offset + limit - 1);
+    if (error) {
+      return c.json(
+        { success: false, error: { code: 'QUERY_FAILED', message: error.message } },
+        500
+      );
+    }
+    orders = Array.isArray(pageRows) ? pageRows : [];
   }
 
   const customerIds = Array.from(
@@ -182,13 +202,18 @@ adminOrdersRouter.get('/', requireRole(['developer', 'admin', 'staff']), async (
     0
   );
 
+  const placedCount = formatted.filter((o: any) => o.order_stage === 'ORDER_PLACED').length;
+  const collectedCount = formatted.filter((o: any) => o.order_stage === 'COLLECTED').length;
+
   return c.json({
     success: true,
     data: formatted,
     pagination: {
-      limit,
-      offset,
+      limit: fetchAll ? formatted.length : limit,
+      offset: fetchAll ? 0 : offset,
       count: formatted.length,
+      placed_count: placedCount,
+      collected_count: collectedCount,
       total_items_count: totalItemsCount,
       date: dateRange?.date || null,
     },

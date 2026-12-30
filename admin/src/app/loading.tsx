@@ -1,5 +1,5 @@
-import { AdminLoadingScreen } from '../components/AdminLoadingScreen';
+import { AdminPageSkeleton } from '../components/AdminPageSkeleton';
 
 export default function AdminLoading() {
-  return <AdminLoadingScreen />;
+  return <AdminPageSkeleton variant="dashboard" />;
 }
