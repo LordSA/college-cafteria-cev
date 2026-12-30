@@ -474,7 +474,7 @@ export default function CustomerWalletPage() {
     <>
       <Header />
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15 flex items-center justify-between gap-3">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -507,7 +507,7 @@ export default function CustomerWalletPage() {
       <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] pt-3.5 pb-32 md:py-5 md:pb-16 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
         <div className="mx-auto max-w-md flex flex-col gap-4">
           <div className="hidden md:block">
-            <div className="rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between gap-4">
+            <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl shadow-[#FF5200]/15 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -745,7 +745,7 @@ export default function CustomerWalletPage() {
               type="button"
               onClick={handlePayFriendRecharge}
               disabled={payingFriend}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-orange-500/20 hover:opacity-95 disabled:opacity-50 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#FF5200]/20 disabled:opacity-50 transition"
             >
               {payingFriend ? (
                 <>

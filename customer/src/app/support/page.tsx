@@ -186,7 +186,7 @@ export default function CustomerSupportPage() {
       <Header />
 
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-gradient-to-br from-[#FF683B] to-[#FF4C33] px-4 pt-tauri-header pb-4 text-white shadow-md shadow-orange-500/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pt-tauri-header pb-4 text-white shadow-md shadow-[#FF5200]/15">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -211,7 +211,7 @@ export default function CustomerSupportPage() {
       <main className="flex-1 pt-4 pb-28 md:py-8 md:pb-16 px-4 sm:px-6 lg:px-8 bg-[#fafaf9] dark:bg-[#0c0d11] min-h-[82vh]">
         <div className="mx-auto max-w-2xl flex flex-col gap-5">
           <div className="hidden md:block">
-            <div className="rounded-3xl bg-gradient-to-r from-[#FF683B] to-[#FF4C33] p-6 text-white shadow-lg shadow-orange-500/15">
+            <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-lg shadow-[#FF5200]/15">
               <h1 className="font-display text-2xl font-bold tracking-tight">Support &amp; Feedback</h1>
               <p className="mt-1 text-xs text-white/90">
                 Order query, payment issue, or suggestion — reach the Cafeteria CEV team directly.

@@ -261,7 +261,7 @@ export function AppUpdatePrompt() {
       <div className="w-full max-w-sm rounded-3xl border border-stone-200 dark:border-[#2a2d3a] bg-white dark:bg-[#161822] p-6 shadow-2xl space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff5e3a] to-[#ffa040] text-white shadow-md shadow-[#ff5e3a]/25">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/25">
               <Download className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -320,7 +320,7 @@ export function AppUpdatePrompt() {
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#ff5e3a] to-[#ffa040] transition-all duration-200"
+                className="h-full rounded-full bg-[#FF5200] transition-all duration-200"
                 style={{ width: `${progress >= 0 ? Math.max(8, progress) : 65}%` }}
               />
             </div>
@@ -357,7 +357,7 @@ export function AppUpdatePrompt() {
             <button
               type="button"
               onClick={handleInstallCachedOrSettings}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff5e3a] to-[#ff7043] px-4 py-3 text-xs font-black text-white shadow-lg shadow-[#ff5e3a]/25 active:scale-95 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 transition"
             >
               <ShieldCheck className="h-4 w-4" />
               <span>Open Settings / Install APK</span>
@@ -366,7 +366,7 @@ export function AppUpdatePrompt() {
             <button
               type="button"
               onClick={handleInstallCachedOrSettings}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff5e3a] to-[#ff7043] px-4 py-3 text-xs font-black text-white shadow-lg shadow-[#ff5e3a]/25 active:scale-95 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 transition"
             >
               <RefreshCw className="h-4 w-4" />
               <span>Reopen Package Installer</span>
@@ -376,7 +376,7 @@ export function AppUpdatePrompt() {
               type="button"
               onClick={handleStartUpdate}
               disabled={isBusy}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff5e3a] to-[#ff7043] px-4 py-3 text-xs font-black text-white shadow-lg shadow-[#ff5e3a]/25 disabled:opacity-60 active:scale-95 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-lg shadow-[#FF5200]/25 disabled:opacity-60 active:scale-95 transition"
             >
               {isPlayStoreUpdate ? (
                 <>

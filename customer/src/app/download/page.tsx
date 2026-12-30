@@ -239,7 +239,7 @@ export default function DownloadPage() {
           <a
             href={config.latest_apk_url}
             download
-            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-orange-500/25 hover:opacity-95 active:scale-[0.98] transition"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#FF5200]/25 active:scale-[0.98] transition"
           >
             <Download className="h-4 w-4" />
             <span>Download (v{config.latest_version})</span>
@@ -404,7 +404,7 @@ export default function DownloadPage() {
           type="button"
           onClick={() => setShowIosModal(true)}
           className={`w-full inline-flex items-center justify-center gap-2 rounded-2xl py-3.5 px-5 text-xs font-black uppercase tracking-wider transition active:scale-[0.98] ${deviceType === 'ios'
-            ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-lg shadow-orange-500/25 hover:opacity-95'
+            ? 'bg-[#FF5200] hover:bg-[#E04800] text-white shadow-lg shadow-[#FF5200]/25'
             : 'border border-stone-200 dark:border-white/15 bg-stone-900 dark:bg-white text-white dark:text-stone-900 hover:opacity-90'
             }`}
         >
@@ -529,7 +529,7 @@ export default function DownloadPage() {
     <>
       <Header />
       <main className="flex-1 pb-28 md:pb-16 bg-[#fafaf9] dark:bg-[#0d0e12] transition-colors duration-200">
-        <section className="bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] rounded-b-[2rem] md:rounded-none py-10 sm:py-12 text-white shadow-sm">
+        <section className="bg-[#FF5200] rounded-b-[2rem] md:rounded-none py-10 sm:py-12 text-white shadow-sm">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-5">
             <Link
               href="/"

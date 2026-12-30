@@ -48,7 +48,7 @@ export function MobileBottomNav() {
           {hasActive && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/4 rounded-full bg-[#ff5e3a]/15 dark:bg-[#ff5e3a]/20 border border-[#ff5e3a]/25 shadow-sm transition-transform duration-300 ease-out"
+              className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/4 rounded-full bg-[#FF5200]/15 dark:bg-[#FF5200]/20 border border-[#FF5200]/25 shadow-sm transition-transform duration-300 ease-out"
               style={{ transform: `translateX(${activeIndex * 100}%)` }}
             />
           )}
@@ -62,24 +62,24 @@ export function MobileBottomNav() {
                 key={item.href}
                 href={item.href}
                 className={`relative z-10 flex flex-col items-center justify-center py-2 px-2 rounded-full transition-all duration-200 active:scale-90 ${
-                  isActive
-                    ? 'text-[#ff5e3a] font-bold'
-                    : 'text-stone-500 dark:text-stone-400 [@media(hover:hover)]:hover:bg-[#ff5e3a]/[0.06] hover:text-stone-900 dark:hover:text-white font-medium'
-                }`}
-              >
-                <div className="relative">
-                  <Icon
-                    className={`h-5 w-5 transition-transform duration-300 ${
-                      isActive ? 'scale-110 text-[#ff5e3a]' : 'text-stone-500 dark:text-stone-400'
-                    }`}
-                  />
-                  {item.badge !== undefined && item.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#ff4b4b] px-1 text-[9px] font-extrabold text-white tabular-nums shadow-sm">
-                      {item.badge}
-                    </span>
-                  )}
-                </div>
-                <span className={`text-[10px] mt-1 tracking-tight transition-colors duration-200 ${isActive ? 'font-bold text-[#ff5e3a]' : ''}`}>
+                    isActive
+                      ? 'text-[#FF5200] font-bold'
+                      : 'text-stone-500 dark:text-stone-400 [@media(hover:hover)]:hover:bg-[#FF5200]/[0.06] hover:text-stone-900 dark:hover:text-white font-medium'
+                  }`}
+                >
+                  <div className="relative">
+                    <Icon
+                      className={`h-5 w-5 transition-transform duration-300 ${
+                        isActive ? 'scale-110 text-[#FF5200]' : 'text-stone-500 dark:text-stone-400'
+                      }`}
+                    />
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF5200] px-1 text-[9px] font-extrabold text-white tabular-nums shadow-sm">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                  <span className={`text-[10px] mt-1 tracking-tight transition-colors duration-200 ${isActive ? 'font-bold text-[#FF5200]' : ''}`}>
                   {item.label}
                 </span>
               </Link>

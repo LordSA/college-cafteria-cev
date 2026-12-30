@@ -70,7 +70,7 @@ export function Navbar() {
   ];
 
   return (
-    <header className="hidden md:block sticky top-0 z-50 bg-[#ff5e3a] dark:bg-[#121316]/95 text-white shadow-md backdrop-blur-md border-b border-black/5 dark:border-white/10 select-none transition-colors duration-200">
+    <header className="hidden md:block sticky top-0 z-50 bg-[#FF5200] dark:bg-[#121316]/95 text-white shadow-md backdrop-blur-md border-b border-black/5 dark:border-white/10 select-none transition-colors duration-200">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-3 p-1.5">
@@ -116,7 +116,7 @@ export function Navbar() {
             <div className="relative">
               <ShoppingBag className="h-4 w-4 text-[#ff5e3a]" />
               {itemCount > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#ff4b4b] px-1 text-[9px] font-black text-white shadow-xs">
+                <span className="absolute -right-2 -top-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E04800] px-1 text-[9px] font-black text-white shadow-xs">
                   {itemCount}
                 </span>
               )}

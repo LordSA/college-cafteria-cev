@@ -987,7 +987,7 @@ class MainActivity : TauriActivity(), PaymentResultWithDataListener {
     val contentRoot = findViewById<FrameLayout>(android.R.id.content) ?: return
 
     val topStrip = View(this).apply {
-      setBackgroundColor(Color.parseColor("#FF683B"))
+      setBackgroundColor(Color.parseColor("#FF5200"))
       layoutParams = FrameLayout.LayoutParams(
         FrameLayout.LayoutParams.MATCH_PARENT,
         0,

@@ -62,7 +62,7 @@ export function CanteenClosedView() {
                 type="button"
                 onClick={handleManualCheck}
                 disabled={checking}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] hover:opacity-95 px-8 py-3 text-xs font-black text-white shadow-lg shadow-orange-500/25 active:scale-95 disabled:opacity-60 transition-all cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-8 py-3 text-xs font-black text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 disabled:opacity-60 transition-all cursor-pointer"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin' : ''}`} />
                 <span>{checking ? 'Checking Status...' : 'Check If Open'}</span>

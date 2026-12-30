@@ -131,7 +131,7 @@ export function DishCartControl({
               ? variant === 'overlay'
                 ? 'bg-white/15 border border-white/25 text-white/75 cursor-not-allowed'
                 : 'bg-stone-200 dark:bg-stone-800 text-stone-500 dark:text-stone-400 cursor-not-allowed opacity-70'
-              : 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-xs hover:opacity-90'
+              : 'bg-[#FF5200] text-white shadow-xs hover:bg-[#E04800]'
           }`}
         >
           <Plus className="h-3.5 w-3.5" />
@@ -148,7 +148,7 @@ export function DishCartControl({
         onAdd();
       }}
       aria-label="Add to cart"
-      className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-90"
+      className="flex h-10 w-10 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#FF5200] hover:bg-[#E04800] text-white shadow-md shadow-[#FF5200]/20 transition active:scale-90"
     >
       <Plus className="h-5 w-5 stroke-[2.5]" />
     </button>

@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
       <main className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12 bg-[#fafaf9] dark:bg-[#0d0e12] transition-colors duration-200">
         <div className="w-full max-w-md space-y-6 bg-white dark:bg-[#161822] p-8 rounded-3xl border border-stone-200 dark:border-white/10 shadow-sm">
           <div className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/20">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/20">
               <KeyRound className="h-7 w-7" />
             </div>
             <h1 className="mt-4 text-2xl font-black tracking-tight text-stone-900 dark:text-white">
@@ -110,7 +110,7 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-3 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 disabled:opacity-50 transition active:scale-95"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-3 text-xs font-bold text-white shadow-md shadow-[#FF5200]/25 disabled:opacity-50 transition active:scale-95"
                 >
                   {loading ? (
                     <>

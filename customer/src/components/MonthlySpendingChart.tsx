@@ -177,7 +177,7 @@ export function MonthlySpendingChart({ accessToken }: { accessToken?: string | n
                           m.totalPaise === 0
                             ? 'bg-stone-200/70 dark:bg-white/10'
                             : isSelected
-                              ? 'bg-gradient-to-t from-[#ff4b4b] to-[#ffa040] shadow-md shadow-orange-500/25'
+                              ? 'bg-[#FF5200] shadow-md shadow-[#FF5200]/25'
                               : 'bg-orange-200 dark:bg-orange-500/35 group-hover:bg-[#ff7043]'
                         }`}
                       />

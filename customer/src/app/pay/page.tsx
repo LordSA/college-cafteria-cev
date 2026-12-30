@@ -144,7 +144,7 @@ function PayContent() {
 
         <a
           href={appReturnUrl}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-orange-500/25 hover:opacity-95 active:scale-95 transition"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 transition"
         >
           <ExternalLink className="h-4 w-4" />
           <span>Return to Cafeteria CEV</span>
@@ -175,7 +175,7 @@ function PayContent() {
             <button
               type="button"
               onClick={launchRazorpay}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-orange-500/25 hover:opacity-95 active:scale-95 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 transition"
             >
               <RefreshCw className="h-4 w-4" />
               <span>Retry Payment</span>
@@ -211,7 +211,7 @@ function PayContent() {
           type="button"
           onClick={launchRazorpay}
           disabled={launching}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] py-3 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-orange-500/25 hover:opacity-95 active:scale-95 transition disabled:opacity-60"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#FF5200]/25 active:scale-95 transition disabled:opacity-60"
         >
           <ShieldCheck className="h-4 w-4" />
           <span>{launching ? 'Launching Razorpay...' : 'Open Payment Window'}</span>

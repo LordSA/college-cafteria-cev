@@ -16,6 +16,7 @@ import {
   Cookie,
   ChevronRight,
   ChevronDown,
+  ArrowRight,
   Flame,
   AlertCircle,
   Grid,
@@ -321,8 +322,64 @@ export default function CustomerHomePage() {
         }
         return (b.price || 0) - (a.price || 0);
       })
-      .slice(0, 6);
+      .slice(0, 4);
   }, [menuItems, itemClicks, userPurchases, isItemInStock]);
+
+  const currentCategoryLabel =
+    selectedCategory === 'all'
+      ? 'Dishes'
+      : categories.find((c) => c.id === selectedCategory)?.name || 'Dishes';
+
+  const categorizedSections = useMemo(() => {
+    const sortByPopularity = (list: ApiMenuItem[]) =>
+      [...list].sort((a, b) => {
+        const scoreA = (itemClicks[a.id] || 0) * 2 + (userPurchases[a.id] || 0) * 5;
+        const scoreB = (itemClicks[b.id] || 0) * 2 + (userPurchases[b.id] || 0) * 5;
+        if (scoreB !== scoreA) {
+          return scoreB - scoreA;
+        }
+        return (b.price || 0) - (a.price || 0);
+      });
+
+    if (selectedCategory !== 'all') {
+      const cat = categories.find((c) => c.id === selectedCategory);
+      const matching = sortByPopularity(filteredProducts);
+      if (!cat) {
+        return matching.length > 0
+          ? [{ category: { id: selectedCategory, name: currentCategoryLabel, description: null, sort_order: 0, is_active: true }, items: matching, totalCount: matching.length }]
+          : [];
+      }
+      return [{ category: cat, items: matching, totalCount: matching.length }];
+    }
+
+    const sections: Array<{ category: ApiCategory; items: ApiMenuItem[]; totalCount: number }> = [];
+    for (const cat of categories) {
+      const inStockInCat = sortByPopularity(
+        menuItems.filter((item) => item.category_id === cat.id && isItemInStock(item))
+      );
+      if (inStockInCat.length > 0) {
+        sections.push({
+          category: cat,
+          items: inStockInCat.slice(0, 6),
+          totalCount: inStockInCat.length,
+        });
+      }
+    }
+
+    const knownIds = new Set(categories.map((c) => c.id));
+    const uncategorized = sortByPopularity(
+      menuItems.filter((item) => (!item.category_id || !knownIds.has(item.category_id)) && isItemInStock(item))
+    );
+    if (uncategorized.length > 0) {
+      sections.push({
+        category: { id: 'other', name: 'Other Dishes', description: null, sort_order: 999, is_active: true },
+        items: uncategorized.slice(0, 6),
+        totalCount: uncategorized.length,
+      });
+    }
+
+    return sections;
+  }, [categories, menuItems, filteredProducts, selectedCategory, currentCategoryLabel, itemClicks, userPurchases, isItemInStock]);
 
   const handleAddToCart = async (item: {
     id: string;
@@ -364,15 +421,10 @@ export default function CustomerHomePage() {
     await loadCatalog(true);
   };
 
-  const currentCategoryLabel =
-    selectedCategory === 'all'
-      ? 'Dishes'
-      : categories.find((c) => c.id === selectedCategory)?.name || 'Dishes';
-
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#fafaf9] dark:bg-[#0d0e12] pb-32 transition-colors duration-200">
-        <div className="md:hidden rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact">
+        <div className="md:hidden rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact">
           <div className="h-6 w-36 rounded-full bg-white/25 animate-pulse" />
           <div className="mt-1.5 h-3 w-44 rounded-full bg-white/20 animate-pulse" />
           <div className="mt-4 h-11 w-full rounded-full bg-white/90 animate-pulse" />
@@ -421,7 +473,7 @@ export default function CustomerHomePage() {
       </div>
 
       <div className="md:hidden sticky top-0 z-30 bg-[#fafaf9]/95 dark:bg-[#0d0e12]/95 backdrop-blur-md border-b border-stone-200/70 dark:border-white/[0.06] shadow-[0_6px_20px_-10px_rgba(0,0,0,0.08)] transition-colors duration-200">
-        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl pt-0.5 font-black tracking-tight text-white">
@@ -450,7 +502,7 @@ export default function CustomerHomePage() {
 
           <div className="mt-3.5 flex items-center justify-between gap-3 rounded-full bg-white dark:bg-[#161822]/95 dark:border dark:border-white/10 px-4 py-2.5 text-stone-800 dark:text-white shadow-xl shadow-black/5 dark:shadow-black/40">
             <div className="flex flex-1 items-center gap-2.5">
-              <Search className="h-4 w-4 text-[#ff5e3a] flex-shrink-0" />
+              <Search className="h-4 w-4 text-[#FF5200] flex-shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
@@ -474,7 +526,7 @@ export default function CustomerHomePage() {
               onClick={() => setShowFilterModal(true)}
               title="Filter"
               className={`flex h-8 w-8 items-center justify-center rounded-full transition ${selectedCategory !== 'all'
-                ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
+                ? 'bg-[#FF5200] text-white shadow-sm'
                 : 'text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10'
                 }`}
             >
@@ -491,12 +543,12 @@ export default function CustomerHomePage() {
               className="flex flex-col items-center gap-1 flex-shrink-0 group focus:outline-none"
             >
               <div className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-90 ${selectedCategory === 'all'
-                ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
+                ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/25'
                 : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10'
                 }`}>
                 <Grid className="h-5 w-5" />
               </div>
-              <span className={`text-[11px] font-semibold transition-colors ${selectedCategory === 'all' ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400'
+              <span className={`text-[11px] font-semibold transition-colors ${selectedCategory === 'all' ? 'text-[#FF5200] font-bold' : 'text-stone-600 dark:text-stone-400'
                 }`}>
                 All
               </span>
@@ -514,12 +566,12 @@ export default function CustomerHomePage() {
                   className="flex flex-col items-center gap-1 flex-shrink-0 group focus:outline-none"
                 >
                   <div className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-90 ${isSelected
-                    ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
+                    ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/25'
                     : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10'
                     }`}>
                     <IconComp className="h-5 w-5" />
                   </div>
-                  <span className={`text-[11px] font-semibold transition-colors ${isSelected ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400'
+                  <span className={`text-[11px] font-semibold transition-colors ${isSelected ? 'text-[#FF5200] font-bold' : 'text-stone-600 dark:text-stone-400'
                     }`}>
                     {cat.name}
                   </span>
@@ -530,9 +582,9 @@ export default function CustomerHomePage() {
         )}
       </div>
 
-      <div className="hidden md:block py-6 bg-gradient-to-b from-orange-50/70 via-stone-50/40 to-[#fafaf9] dark:from-[#14161f] dark:via-[#0e1017] dark:to-[#0d0e12]">
+      <div className="hidden md:block py-6 bg-[#fafaf9] dark:bg-[#0d0e12]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-8 text-white shadow-xl shadow-orange-500/15">
+          <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-8 text-white shadow-xl shadow-[#FF5200]/15">
             <div className="max-w-4xl">
               <h2 className="text-3xl font-black tracking-tight sm:text-4xl text-white">
                 Fresh Campus Dining. <br />
@@ -693,7 +745,7 @@ export default function CustomerHomePage() {
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20"
+                    className="rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20"
                   >
                     Browse All Dishes
                   </button>
@@ -791,12 +843,12 @@ export default function CustomerHomePage() {
                   className="flex flex-col items-center gap-2 flex-shrink-0 group focus:outline-none"
                 >
                   <div className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-95 ${selectedCategory === 'all'
-                    ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
-                    : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-orange-400 dark:hover:border-orange-500/50 hover:bg-orange-50/50 dark:hover:bg-orange-950/20 hover:text-[#ff5e3a]'
+                    ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/25'
+                    : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-[#FF5200]/60 dark:hover:border-[#FF5200]/50 hover:bg-[#fff1ea] dark:hover:bg-orange-950/20 hover:text-[#FF5200]'
                     }`}>
                     <Grid className="h-6 w-6 sm:h-7 sm:w-7" />
                   </div>
-                  <span className={`text-xs font-semibold transition-colors ${selectedCategory === 'all' ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400 group-hover:text-[#ff5e3a]'
+                  <span className={`text-xs font-semibold transition-colors ${selectedCategory === 'all' ? 'text-[#FF5200] font-bold' : 'text-stone-600 dark:text-stone-400 group-hover:text-[#FF5200]'
                     }`}>
                     All
                   </span>
@@ -814,12 +866,12 @@ export default function CustomerHomePage() {
                       className="flex flex-col items-center gap-2 flex-shrink-0 group focus:outline-none"
                     >
                       <div className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-95 ${isSelected
-                        ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-md shadow-orange-500/25'
-                        : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-orange-400 dark:hover:border-orange-500/50 hover:bg-orange-50/50 dark:hover:bg-orange-950/20 hover:text-[#ff5e3a]'
+                        ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/25'
+                        : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-[#FF5200]/60 dark:hover:border-[#FF5200]/50 hover:bg-[#fff1ea] dark:hover:bg-orange-950/20 hover:text-[#FF5200]'
                         }`}>
                         <IconComp className="h-6 w-6 sm:h-7 sm:w-7" />
                       </div>
-                      <span className={`text-xs font-semibold transition-colors ${isSelected ? 'text-[#ff5e3a] font-bold' : 'text-stone-600 dark:text-stone-400 group-hover:text-[#ff5e3a]'
+                      <span className={`text-xs font-semibold transition-colors ${isSelected ? 'text-[#FF5200] font-bold' : 'text-stone-600 dark:text-stone-400 group-hover:text-[#FF5200]'
                         }`}>
                         {cat.name}
                       </span>
@@ -831,20 +883,20 @@ export default function CustomerHomePage() {
 
             {loading ? (
               <div className="mt-6 space-y-6">
-                <div className="flex gap-4 overflow-hidden">
-                  {[1, 2].map((n) => (
-                    <div key={n} className="w-72 h-64 flex-shrink-0 rounded-3xl bg-stone-200/70 dark:bg-white/[0.06] animate-pulse" />
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div key={n} className="h-48 sm:h-56 rounded-3xl bg-stone-200/70 dark:bg-white/[0.06] animate-pulse" />
                   ))}
                 </div>
-                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="rounded-[24px] border border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#161822] divide-y divide-stone-100 dark:divide-white/[0.06] overflow-hidden">
                   {[1, 2, 3, 4].map((n) => (
-                    <div key={n} className="h-28 rounded-3xl bg-white dark:bg-[#161822] border border-stone-200/70 dark:border-white/10 p-3 flex items-center gap-3 animate-pulse">
-                      <div className="h-20 w-20 rounded-2xl bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+                    <div key={n} className="p-4 flex items-center gap-3.5 animate-pulse">
+                      <div className="h-14 w-14 rounded-2xl bg-stone-200 dark:bg-white/10 flex-shrink-0" />
                       <div className="flex-1 space-y-2">
                         <div className="h-3.5 w-2/3 rounded bg-stone-200 dark:bg-white/10" />
                         <div className="h-3 w-1/3 rounded bg-stone-100 dark:bg-white/5" />
                       </div>
-                      <div className="h-11 w-11 rounded-full bg-stone-200 dark:bg-white/10 flex-shrink-0" />
+                      <div className="h-10 w-10 rounded-full bg-stone-200 dark:bg-white/10 flex-shrink-0" />
                     </div>
                   ))}
                 </div>
@@ -858,7 +910,7 @@ export default function CustomerHomePage() {
                 </p>
                 <Link
                   href="/menu"
-                  className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20"
+                  className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20"
                 >
                   <UtensilsCrossed className="h-4 w-4" />
                   <span>Browse Menu</span>
@@ -867,23 +919,21 @@ export default function CustomerHomePage() {
             ) : (
               <>
                 {hotProducts.length > 0 && selectedCategory === 'all' && (
-                  <section className="mt-8">
+                  <section className="mt-7">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="text-base sm:text-lg font-black tracking-tight text-stone-900 dark:text-white">
-                          Popular
-                        </h2>
-                      </div>
+                      <h2 className="font-display text-base sm:text-lg font-extrabold tracking-tight text-stone-900 dark:text-white">
+                        Popular
+                      </h2>
                       <Link
                         href="/menu"
-                        className="text-xs font-bold text-[#ff5e3a] hover:text-orange-600 flex items-center gap-0.5"
+                        className="text-xs font-bold text-[#FF5200] hover:text-[#E04800] flex items-center gap-0.5"
                       >
                         <span>View All</span>
                         <ChevronRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
 
-                    <div className="mt-4 flex gap-4 overflow-x-auto pb-4 scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible">
+                    <div className="mt-3.5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                       {hotProducts.map((product) => {
                         const inCartQty = cartQuantityMap.get(product.id) || 0;
                         const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
@@ -899,7 +949,7 @@ export default function CustomerHomePage() {
                               recordItemClick(product.id);
                               setSelectedDish(product);
                             }}
-                            className="group relative w-72 sm:w-auto h-64 sm:h-72 flex-shrink-0 overflow-hidden rounded-3xl border border-stone-200/80 dark:border-white/10 bg-[#1a1817] shadow-sm hover:shadow-lg hover:border-[#ff5e3a] transition-all flex flex-col justify-between p-4 cursor-pointer"
+                            className="group relative h-48 sm:h-56 overflow-hidden rounded-[22px] sm:rounded-3xl border border-stone-200/80 dark:border-white/10 bg-[#1a1817] shadow-sm hover:shadow-lg hover:border-[#FF5200] transition-all flex flex-col justify-between p-3 sm:p-4 cursor-pointer"
                           >
                             {product.image_url ? (
                               <img
@@ -909,16 +959,16 @@ export default function CustomerHomePage() {
                                 loading="lazy"
                               />
                             ) : (
-                              <div className="absolute inset-0 bg-gradient-to-br from-[#35261e] via-[#241d1a] to-[#161413] flex items-center justify-center">
-                                <UtensilsCrossed className="h-10 w-10 text-white/15" />
+                              <div className="absolute inset-0 bg-[#241d1a] flex items-center justify-center">
+                                <UtensilsCrossed className="h-9 w-9 text-white/15" />
                               </div>
                             )}
 
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25 pointer-events-none" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/25 pointer-events-none" />
 
-                            <div className="relative z-10 flex items-start justify-between gap-2">
+                            <div className="relative z-10 flex items-start justify-between gap-1.5">
                               {product.category_name ? (
-                                <span className="rounded-full bg-black/50 backdrop-blur-md border border-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white/95 truncate max-w-[140px]">
+                                <span className="rounded-full bg-black/50 backdrop-blur-md border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white/95 truncate max-w-[96px] sm:max-w-[130px]">
                                   {product.category_name}
                                 </span>
                               ) : (
@@ -927,7 +977,7 @@ export default function CustomerHomePage() {
 
                               {Boolean(product.track_inventory) && product.stock_quantity !== undefined && (
                                 <span
-                                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums border backdrop-blur-md transition-colors duration-200 ${balanceStock <= 5
+                                  className={`rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-bold tabular-nums border backdrop-blur-md transition-colors duration-200 flex-shrink-0 ${balanceStock <= 5
                                     ? 'bg-amber-500/90 text-white border-amber-300/50'
                                     : 'bg-white/20 text-white border-white/25'
                                     }`}
@@ -937,20 +987,20 @@ export default function CustomerHomePage() {
                               )}
                             </div>
 
-                            <div className="relative z-10 space-y-2.5">
+                            <div className="relative z-10 space-y-2">
                               <div>
-                                <h3 className="text-base font-bold text-white line-clamp-1 leading-snug drop-shadow-xs">
+                                <h3 className="text-sm sm:text-base font-bold text-white line-clamp-1 leading-snug drop-shadow-xs">
                                   {product.name}
                                 </h3>
                                 {product.description && (
-                                  <p className="mt-1 text-xs text-white/80 line-clamp-2 leading-relaxed">
+                                  <p className="hidden sm:block mt-0.5 text-[11px] text-white/80 line-clamp-1 leading-relaxed">
                                     {product.description}
                                   </p>
                                 )}
                               </div>
 
-                              <div className="pt-2.5 border-t border-white/15 flex items-center justify-between gap-2">
-                                <span className="text-base font-extrabold text-white tabular-nums drop-shadow-xs">
+                              <div className="pt-2 border-t border-white/15 flex items-center justify-between gap-1.5">
+                                <span className="text-sm sm:text-base font-extrabold text-white tabular-nums drop-shadow-xs">
                                   ₹{(product.price / 100).toFixed(0)}
                                 </span>
 
@@ -974,95 +1024,103 @@ export default function CustomerHomePage() {
                   </section>
                 )}
 
-                <section className="mt-10 mb-8">
-                  <div className="flex items-center justify-between border-b border-stone-200 dark:border-white/10 pb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <h2 className="text-base sm:text-lg font-black tracking-tight text-stone-900 dark:text-white">
-                        {currentCategoryLabel}
-                      </h2>
-                    </div>
-                  </div>
-
-                  {filteredProducts.length === 0 ? (
-                    <div className="mt-8 rounded-2xl border border-dashed border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822]/60 p-8 text-center text-xs text-stone-500 dark:text-stone-400">
+                {categorizedSections.length === 0 ? (
+                  <section className="mt-8 mb-8">
+                    <div className="rounded-3xl border border-dashed border-stone-200 dark:border-white/10 bg-white dark:bg-[#161822]/60 p-8 text-center text-xs text-stone-500 dark:text-stone-400">
                       No dishes available in this category.
                     </div>
-                  ) : (
-                    <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {filteredProducts.map((product) => {
-                        const inCartQty = cartQuantityMap.get(product.id) || 0;
-                        const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
-                        const maxStock = isTracked ? Math.max(0, (product.stock_quantity ?? 0) - (product.other_locked_quantity ?? 0)) : 999;
-                        const isOutOfStock = !product.is_available || (isTracked && maxStock <= 0);
-                        const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
+                  </section>
+                ) : (
+                  <div className="mt-8 mb-8 space-y-7">
+                    {categorizedSections.map((section) => (
+                      <section key={section.category.id}>
+                        <div className="flex items-center justify-between mb-3">
+                          <h2 className="font-display text-base sm:text-lg font-extrabold tracking-tight text-stone-900 dark:text-white">
+                            {section.category.name}
+                          </h2>
+                          {selectedCategory === 'all' && section.category.id !== 'other' && section.totalCount > section.items.length && (
+                            <Link
+                              href={`/menu/?category=${encodeURIComponent(section.category.id)}`}
+                              className="inline-flex items-center gap-1 text-xs font-bold text-[#FF5200] hover:text-[#E04800]"
+                            >
+                              <span>See all</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                          )}
+                        </div>
 
-                        return (
-                          <div
-                            key={product.id}
-                            onClick={() => {
-                              recordItemClick(product.id);
-                              setSelectedDish(product);
-                            }}
-                            className="flex items-center justify-between gap-3.5 rounded-3xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] p-3.5 shadow-xs hover:shadow-md hover:border-orange-200 dark:hover:border-orange-500/30 transition-all duration-200 ease-out active:scale-[0.99] cursor-pointer"
-                          >
-                            <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                              <div className="relative h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 overflow-hidden rounded-2xl bg-stone-100 dark:bg-white/5 flex items-center justify-center border border-stone-100 dark:border-white/5">
-                                {product.image_url ? (
-                                  <img
-                                    src={product.image_url}
-                                    alt={product.name}
-                                    className="h-full w-full object-cover"
-                                    loading="lazy"
-                                  />
-                                ) : (
-                                  <UtensilsCrossed className="h-6 w-6 text-stone-300 dark:text-stone-600" />
-                                )}
-                              </div>
+                        <div className="rounded-[24px] border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-xs divide-y divide-stone-100 dark:divide-white/[0.06] overflow-hidden">
+                          {section.items.map((product) => {
+                            const inCartQty = cartQuantityMap.get(product.id) || 0;
+                            const isTracked = product.track_inventory !== false && Boolean(product.track_inventory);
+                            const maxStock = isTracked ? Math.max(0, (product.stock_quantity ?? 0) - (product.other_locked_quantity ?? 0)) : 999;
+                            const isOutOfStock = !product.is_available || (isTracked && maxStock <= 0);
+                            const cannotIncrement = !product.is_available || isOutOfStock || (isTracked && inCartQty >= maxStock);
+                            const balanceStock = Math.max(0, maxStock - inCartQty);
 
-                              <div className="min-w-0 flex-1">
-                                {(product.category_name || (Boolean(product.track_inventory) && product.stock_quantity !== undefined)) && (
-                                  <div className="flex items-center gap-1.5 flex-wrap">
-                                    {product.category_name && (
-                                      <span className="text-[10px] font-bold text-[#ff5e3a] uppercase tracking-wider truncate">
-                                        {product.category_name}
-                                      </span>
+                            return (
+                              <div
+                                key={product.id}
+                                onClick={() => {
+                                  recordItemClick(product.id);
+                                  setSelectedDish(product);
+                                }}
+                                className="flex items-center justify-between gap-3.5 px-4 py-3.5 hover:bg-stone-50/70 dark:hover:bg-white/[0.02] transition-colors cursor-pointer active:bg-stone-100/70 dark:active:bg-white/[0.04]"
+                              >
+                                <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                                  <div className={`relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-2xl border border-stone-100 dark:border-white/5 flex items-center justify-center ${
+                                    product.image_url ? 'bg-stone-100 dark:bg-white/5' : 'bg-[#f4ece6] dark:bg-[#231d19]'
+                                  }`}>
+                                    {product.image_url ? (
+                                      <img
+                                        src={product.image_url}
+                                        alt={product.name}
+                                        className="h-full w-full object-cover"
+                                        loading="lazy"
+                                      />
+                                    ) : (
+                                      <img
+                                        src="/logo/logo_clr.svg"
+                                        alt=""
+                                        className="h-8 w-8 object-contain opacity-90"
+                                      />
                                     )}
-                                    {Boolean(product.track_inventory) &&
-                                      renderStockBalancePill(product.stock_quantity, inCartQty, true, product.other_locked_quantity ?? 0)}
                                   </div>
-                                )}
-                                <h3 className="mt-0.5 text-sm font-bold text-stone-900 dark:text-stone-100 line-clamp-1">
-                                  {product.name}
-                                </h3>
-                                {product.description && (
-                                  <p className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400 line-clamp-1">
-                                    {product.description}
-                                  </p>
-                                )}
-                                <p className="mt-1.5 text-sm font-extrabold text-stone-900 dark:text-white tabular-nums">
-                                  ₹{(product.price / 100).toFixed(0)}
-                                </p>
-                              </div>
-                            </div>
 
-                            <div className="flex-shrink-0">
-                              <DishCartControl
-                                quantity={inCartQty}
-                                isAvailable={product.is_available}
-                                isOutOfStock={isOutOfStock}
-                                cannotIncrement={cannotIncrement}
-                                onAdd={() => handleAddToCart(product)}
-                                onDecrement={() => handleUpdateQty(product.id, inCartQty - 1)}
-                                onIncrement={() => handleUpdateQty(product.id, inCartQty + 1)}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </section>
+                                  <div className="min-w-0 flex-1">
+                                    <h3 className="text-sm sm:text-[15px] font-bold text-stone-900 dark:text-stone-100 truncate">
+                                      {product.name}
+                                    </h3>
+                                    <p className="mt-0.5 text-xs font-semibold tabular-nums text-stone-600 dark:text-stone-300">
+                                      ₹{(product.price / 100).toFixed(0)}
+                                      {isTracked && product.stock_quantity !== undefined && (
+                                        <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
+                                          {' · '}{balanceStock} left
+                                        </span>
+                                      )}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="flex-shrink-0">
+                                  <DishCartControl
+                                    quantity={inCartQty}
+                                    isAvailable={product.is_available}
+                                    isOutOfStock={isOutOfStock}
+                                    cannotIncrement={cannotIncrement}
+                                    onAdd={() => handleAddToCart(product)}
+                                    onDecrement={() => handleUpdateQty(product.id, inCartQty - 1)}
+                                    onIncrement={() => handleUpdateQty(product.id, inCartQty + 1)}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    ))}
+                  </div>
+                )}
               </>
             )}
           </>
@@ -1094,7 +1152,7 @@ export default function CustomerHomePage() {
                   setShowFilterModal(false);
                 }}
                 className={`w-full text-left px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center justify-between active:scale-[0.98] ${selectedCategory === 'all'
-                  ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
+                  ? 'bg-[#FF5200] text-white shadow-sm'
                   : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
                   }`}
               >
@@ -1119,7 +1177,7 @@ export default function CustomerHomePage() {
                       setShowFilterModal(false);
                     }}
                     className={`w-full text-left px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center justify-between active:scale-[0.98] ${isSelected
-                      ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
+                      ? 'bg-[#FF5200] text-white shadow-sm'
                       : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
                       }`}
                   >

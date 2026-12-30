@@ -68,7 +68,7 @@ function getPaymentLabel(method?: string): string {
 function OrderTrackSkeleton() {
   return (
     <div className="space-y-5">
-      <div className="md:hidden rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact">
+      <div className="md:hidden rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-full bg-white/30 animate-pulse" />
           <div className="space-y-1.5">
@@ -234,7 +234,7 @@ function OrderTrackerContent() {
   return (
     <>
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15 flex items-center justify-between gap-3">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/orders"
@@ -275,7 +275,7 @@ function OrderTrackerContent() {
 
       <div className="mx-auto max-w-2xl pt-3.5 pb-5 md:py-5 px-4 sm:px-6 lg:px-8 flex flex-col gap-5">
         <div className="hidden md:block">
-          <div className="rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between gap-4">
+          <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl shadow-[#FF5200]/15 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
               <Link
                 href="/orders"

@@ -223,7 +223,7 @@ export default function MenuPage() {
       <Header />
 
       <div className="md:hidden sticky top-0 z-30 bg-[#fafaf9]/95 dark:bg-[#0d0e12]/95 backdrop-blur-md border-b border-stone-200/70 dark:border-white/[0.06] shadow-[0_6px_20px_-10px_rgba(0,0,0,0.08)]">
-        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-orange-100">
@@ -282,7 +282,7 @@ export default function MenuPage() {
               onClick={() => setSelectedCategory('all')}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
                 selectedCategory === 'all'
-                  ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm shadow-orange-500/20'
+                  ? 'bg-[#FF5200] text-white shadow-sm shadow-[#FF5200]/20'
                   : 'bg-white dark:bg-[#161822] text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-white/10'
               }`}
             >
@@ -295,7 +295,7 @@ export default function MenuPage() {
                 onClick={() => setSelectedCategory(selectedCategory === cat.id ? 'all' : cat.id)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
                   selectedCategory === cat.id
-                    ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm shadow-orange-500/20'
+                    ? 'bg-[#FF5200] text-white shadow-sm shadow-[#FF5200]/20'
                     : 'bg-white dark:bg-[#161822] text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-white/10'
                 }`}
               >
@@ -309,7 +309,7 @@ export default function MenuPage() {
       <main className="flex-1 pt-3.5 pb-44 md:py-6 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl flex flex-col gap-3.5 md:gap-6">
           <div className="hidden md:block">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-7 text-white shadow-xl shadow-orange-500/15">
+            <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-7 text-white shadow-xl shadow-[#FF5200]/15">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-orange-100">
@@ -566,7 +566,7 @@ export default function MenuPage() {
                   setShowFilterModal(false);
                 }}
                 className={`w-full text-left px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center justify-between active:scale-[0.98] ${selectedCategory === 'all'
-                  ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
+                  ? 'bg-[#FF5200] text-white shadow-sm'
                   : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
                   }`}
               >
@@ -586,7 +586,7 @@ export default function MenuPage() {
                       setShowFilterModal(false);
                     }}
                     className={`w-full text-left px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center justify-between active:scale-[0.98] ${isSelected
-                      ? 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white shadow-sm'
+                      ? 'bg-[#FF5200] text-white shadow-sm'
                       : 'bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200'
                       }`}
                   >

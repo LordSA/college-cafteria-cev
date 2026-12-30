@@ -488,7 +488,7 @@ export default function ProfilePage() {
     <>
       <Header />
       <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] pb-32 md:pb-16 transition-colors duration-200">
-        <section className="rounded-b-[2rem] md:rounded-none bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] pb-7 pt-tauri-header md:py-10 text-white shadow-lg shadow-orange-500/15">
+        <section className="rounded-b-[2rem] md:rounded-none bg-[#FF5200] pb-7 pt-tauri-header md:py-10 text-white shadow-lg shadow-[#FF5200]/15">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-4 sm:gap-5">
@@ -690,7 +690,7 @@ export default function ProfilePage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-3 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 disabled:opacity-50 transition active:scale-95"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
                 >
                   {saving ? (
                     <>
@@ -938,7 +938,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={handleSettleDues}
                   disabled={settling || !isPayAmountValid || Boolean(pendingTauriSettlement)}
-                  className="flex-1 rounded-full bg-gradient-to-r from-[#ff5e3a] to-[#ff7844] py-3.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 active:scale-95 transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/25 active:scale-95 transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {settling ? (
                     <>

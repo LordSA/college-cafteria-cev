@@ -127,7 +127,7 @@ function ReceiptContent() {
         <p className="text-xs text-stone-500 dark:text-stone-400">{error || 'Could not load receipt for this order.'}</p>
         <Link
           href="/orders"
-          className="inline-block rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition-all duration-200 active:scale-95"
+          className="inline-block rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 transition-all duration-200 active:scale-95"
         >
           Back to Orders
         </Link>
@@ -172,7 +172,7 @@ function ReceiptContent() {
 
         <button
           onClick={handlePrint}
-          className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-all duration-200 active:scale-95"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-bold text-white shadow-sm transition-all duration-200 active:scale-95"
         >
           <Printer className="h-3.5 w-3.5" />
           <span>Print</span>

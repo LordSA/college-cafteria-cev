@@ -186,7 +186,7 @@ export default function SettingsPage() {
       <Header />
 
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15">
           <div className="flex items-center gap-3">
             <Link
               href="/profile"
@@ -335,7 +335,7 @@ export default function SettingsPage() {
                   setConfirmPassword('');
                   setShowPasswordModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-4 py-2 text-xs font-bold text-white shadow-xs hover:opacity-95 transition active:scale-95"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95"
               >
                 <KeyRound className="h-3.5 w-3.5" />
                 <span>Change</span>
@@ -533,7 +533,7 @@ export default function SettingsPage() {
                   <button
                     type="submit"
                     disabled={passwordLoading}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-2.5 text-xs font-bold text-white shadow-xs hover:opacity-95 disabled:opacity-50 transition-all duration-200 active:scale-95"
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-bold text-white shadow-xs disabled:opacity-50 transition-all duration-200 active:scale-95"
                   >
                     {passwordLoading ? (
                       <>

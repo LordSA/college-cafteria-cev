@@ -14,7 +14,7 @@ Cafteria provides a harmonious, appetizing, and ultra-crisp campus dining experi
 
 | Dimension | Customer Application | Admin & Kitchen Operations |
 |---|---|---|
-| **Primary Theme** | Warm Orange (`#F47721`) & Clean Canvas | Warm Orange (`#F47721`) & Pure White Canvas (`#FFFFFF`) |
+| **Primary Theme** | Single Swiggy Food Orange (`#FF5200`) & Clean Canvas | Warm Orange (`#F47721`) & Pure White Canvas (`#FFFFFF`) |
 | **Primary Goal** | Minimize time to order & reduce queue stress | Maximize order throughput, inventory tracking & dispatch |
 | **Primary Target** | Mobile smartphones (360px–430px) | Tablets, kitchen dispatch displays (KDS), desktop browsers |
 | **Target Contrast** | WCAG AA / AAA | WCAG AAA (>= 7:1) |
@@ -44,16 +44,16 @@ Exclusively powered by `lucide-react` across both applications:
 ## 3. Subsystem References
 
 - **Unified Warm Canteen Theme & College Shop UI:**
-  - **Color Palette & Accents:** Warm coral, rose, and amber gradients (`from-[#ff5e3a] via-[#ff7043] to-[#ffa040]` and `from-[#ff4b4b] to-[#ff7844]`), crisp white cards with soft warm drop shadows, and neutral stone text tokens (`stone-900`, `stone-600`, `stone-400`).
+  - **Color Palette & Accents:** Single solid Swiggy-inspired food-orange theme (`#FF5200`, hover `#E04800`, tint `#fff1ea`) replacing multi-stop orange gradients across headers, cards, controls, CTAs, loading screen, and native Android system bars, paired with neutral stone text tokens (`stone-900`, `stone-600`, `stone-400`).
   - **Dark Mode & Glassmorphic Engine:** Tailwind `class` dark mode with obsidian glass surfaces (`#0b0c0e` base, `#121316` surface, `#1a1b24` elevated, border `#22242e`, `.glass-surface` with `backdrop-blur-xl`).
   - **Dynamic Theme Icons & Logos:** Desktop Navbar and Footer utilize `logo title.svg`. Theme icon dynamically renders `cafe ico 1.png` on light surfaces and `cafe ico 2.png` on dark surfaces.
   - **Mobile Shell (`md:hidden`) & Loading Splash:**
-    - Warm Amber-to-Coral Gradient Loading Splash (`from-[#FF9C3B] via-[#FF7337] to-[#FF4C33]`): Centered layered porcelain plate (`Ellipse 229` rim circle over recessed `Ellipse 230` inner-shadow well) encircled by a soft-shadowed, smoothly rotating white spoon-and-fork ring (`Path 0` `.animate-plate-orbit`, 2s continuous clockwise revolution), unified across both Customer (`CustomerLoadingScreen`) and Admin (`AdminLoadingScreen`).
-    - Sticky Mobile Header & Category Rail (`md:hidden`): Warm orange `rounded-b-[2rem]` header paired with `.pt-tauri-compact` / `.pt-tauri-header` dynamic `WindowInsets` clearance (Tauri Android only; `0px` on web/PWA) and a pinned horizontal circular Category Rail (`sticky top-0 z-30`) locking top navigation until the dish lists below.
-    - Circular Dish Action Controls (`DishCartControl` + `DishDetailSheet`): Enlarged right-aligned `h-11 w-11 rounded-full` icon-only `+` buttons transitioning smoothly into `rounded-full` `- qty +` steppers (`bg-white/10 backdrop-blur-md` 10% white glassmorphism with readable disabled `+` contrast on dark photo overlays) across Home, Menu, and Search results, plus card-tap dish detail sheet.
-    - Hot Products Carousel: Horizontal card scroll for top campus favorites ("Most Ordered & Clicked") with star ratings (`★ 4.8`), order volume (`12K+ orders`), prep times (`⏱ 4-12 Min`), and instant Add-to-cart buttons.
-    - Exclusive Deals: Vibrant tri-color gradient circular offer badges.
-    - Floating Pill Mobile Bottom Dock (`rounded-full`): Fixed 4-tab floating glass dock (`Home`, `Menu`, `Cart`, `Profile`) with trailing-slash-safe path matching, GPU-accelerated sliding orange pill highlight (`bg-[#ff5e3a]/15 dark:bg-[#ff5e3a]/20 border-[#ff5e3a]/25`), `[@media(hover:hover)]` hover tint, safe-area-bottom padding, and live cart badge counter.
+    - Solid Food-Orange Loading Splash (`bg-[#FF5200] dark:bg-[#E04800]`): Centered layered porcelain plate (`Ellipse 229` rim circle over recessed `Ellipse 230` inner-shadow well) encircled by a soft-shadowed, smoothly rotating white spoon-and-fork ring (`Path 0` `.animate-plate-orbit`, 2s continuous clockwise revolution), unified cleanly across mobile and web loading boundaries.
+    - Sticky Mobile Header & Category Rail (`md:hidden`): Solid `#FF5200` `rounded-b-[2rem]` header paired with `.pt-tauri-compact` / `.pt-tauri-header` dynamic `WindowInsets` clearance (Tauri Android only; `0px` on web/PWA) and a pinned horizontal circular Category Rail (`sticky top-0 z-30`) locking top navigation until the dish lists below.
+    - Circular Dish Action Controls (`DishCartControl` + `DishDetailSheet`): Enlarged right-aligned `rounded-full` icon-only `#FF5200` `+` buttons transitioning smoothly into `rounded-full` `- qty +` steppers (`bg-white/10 backdrop-blur-md` 10% white glassmorphism on dark photo overlays) across Home, Menu, and Search results, plus card-tap dish detail sheet.
+    - Popular 2×2 Showcase & Category-Grouped Dish Lists (`customer/src/app/page.tsx`): Top 4 in-stock popular dishes arranged in a clean 2×2 grid (`grid-cols-2 lg:grid-cols-4`, compact `h-48 sm:h-56` full-bleed dark-scrim cards, no horizontal overflow), followed by clean category sections (heading + `"See all →"` when exceeding 6 items, without status dots) displaying 3–6 popular items inside a `rounded-[24px]` divided card with `h-14 w-14` thumbnails (warm `#f4ece6` + `/logo/logo_clr.svg` fallback), `₹price · N left`, and right-aligned `+` circle.
+    - Exclusive Deals: Vibrant circular offer badges.
+    - Floating Pill Mobile Bottom Dock (`rounded-full`): Fixed 4-tab floating glass dock (`Home`, `Menu`, `Cart`, `Profile`) with trailing-slash-safe path matching, GPU-accelerated sliding orange pill highlight (`bg-[#FF5200]/15 dark:bg-[#FF5200]/20 border-[#FF5200]/25`), `[@media(hover:hover)]` hover tint, safe-area-bottom padding, and live cart badge counter.
     - Floating Cart & Checkout Pill Bar (`FloatingCartBar.tsx` + `.floating-cart-bottom`): Unified `rounded-full` bottom action bar (`Total` / reservation timer + full-pill orange `View Cart` / `Checkout` CTA) pinned cleanly above `MobileBottomNav` on Home, Menu, and Cart (and bottom-aligned on `/checkout`). Scroll padding expanded to `pb-44`.
   - **PC Desktop Layout (`hidden md:block`):**
     - Clean Unified Navbar (`Navbar.tsx`): Header across all desktop pages with `logo title.svg`, dynamic theme icon, `rounded-full` primary navigation links (`Home`, `Menu`, `Cart` with active highlighting), rounded Cart pill button with item count badge, and User Profile with preset avatar / Login button.

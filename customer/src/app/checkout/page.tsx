@@ -755,7 +755,7 @@ export default function CheckoutPage() {
       <Header />
 
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-orange-500/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15">
           <div className="flex items-center gap-3">
             <Link
               href="/cart"
@@ -779,7 +779,7 @@ export default function CheckoutPage() {
       <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] pt-3.5 pb-32 md:py-5 md:pb-12 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
         <div className="mx-auto max-w-2xl flex flex-col gap-4">
           <div className="hidden md:block">
-            <div className="rounded-3xl bg-gradient-to-r from-[#ff5e3a] via-[#ff7043] to-[#ffa040] p-6 text-white shadow-xl shadow-orange-500/15 flex items-center justify-between gap-4">
+            <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl shadow-[#FF5200]/15 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Link
                   href="/cart"
@@ -1101,7 +1101,7 @@ export default function CheckoutPage() {
               Boolean(pendingTauriOrder) ||
               (paymentMethod === 'wallet' && (loadingWallet || (walletBalance ?? 0) < subtotal))
             }
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-7 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-7 py-3.5 text-sm font-bold text-white shadow-md shadow-[#FF5200]/25 transition active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
           >
             {submitting ? (
               <>

@@ -1,7 +1,7 @@
 export default function CustomerRootLoading() {
   return (
     <div className="min-h-screen bg-[#fafaf9] dark:bg-[#0d0e12] pb-32 transition-colors duration-200">
-      <div className="md:hidden rounded-b-[2rem] bg-gradient-to-r from-[#ff5e3a]/90 via-[#ff7043]/90 to-[#ffa040]/90 px-4 pb-6 pt-tauri-compact">
+      <div className="md:hidden rounded-b-[2rem] bg-[#FF5200] px-4 pb-6 pt-tauri-compact">
         <div className="h-6 w-32 rounded-full bg-white/25 animate-pulse" />
         <div className="mt-4 h-11 w-full rounded-full bg-white/25 animate-pulse" />
       </div>

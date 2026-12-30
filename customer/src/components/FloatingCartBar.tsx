@@ -45,7 +45,7 @@ export function FloatingCartBar({
 
         <Link
           href={href}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-95 transition-all duration-200 active:scale-95 flex-shrink-0"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-[#FF5200]/25 transition-all duration-200 active:scale-95 flex-shrink-0"
         >
           <span>{ctaLabel}</span>
           <ArrowRight className="h-4 w-4" />

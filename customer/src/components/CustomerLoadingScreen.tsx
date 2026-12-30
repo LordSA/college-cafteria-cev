@@ -12,7 +12,7 @@ export function CustomerLoadingScreen({
 
   return (
     <div
-      className="min-h-screen w-full bg-gradient-to-b from-[#FF9C3B] via-[#FF7337] to-[#FF4C33] dark:from-[#E47B27] dark:via-[#DD5B28] dark:to-[#CA3722] text-white flex flex-col items-center justify-center px-6 select-none transition-colors duration-200"
+      className="min-h-screen w-full bg-[#FF5200] dark:bg-[#E04800] text-white flex flex-col items-center justify-center px-6 select-none transition-colors duration-200"
       role="status"
       aria-live="polite"
       aria-label={message || 'Loading'}

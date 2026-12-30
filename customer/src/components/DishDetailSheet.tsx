@@ -132,7 +132,7 @@ export function DishDetailSheet({
                     className={`flex h-10 w-10 items-center justify-center rounded-full shadow-xs active:scale-90 transition ${
                       cannotIncrement
                         ? 'bg-stone-200 dark:bg-stone-800 text-stone-400 cursor-not-allowed opacity-60'
-                        : 'bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] text-white'
+                        : 'bg-[#FF5200] hover:bg-[#E04800] text-white'
                     }`}
                   >
                     <Plus className="h-4 w-4" />
@@ -147,7 +147,7 @@ export function DishDetailSheet({
               <button
                 type="button"
                 onClick={() => onAdd(item)}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff4b4b] to-[#ff7844] py-4 text-sm font-black text-white shadow-lg shadow-orange-500/25 hover:opacity-95 active:scale-95 transition"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-4 text-sm font-black text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 transition"
               >
                 <Plus className="h-5 w-5" />
                 <span>Add to Cart &bull; ₹{(item.price / 100).toFixed(0)}</span>
