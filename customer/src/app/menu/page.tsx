@@ -59,6 +59,27 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [itemClicks, setItemClicks] = useState<Record<string, number>>({});
+  const [userPurchases, setUserPurchases] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('cafteria_item_clicks');
+      if (stored) {
+        setItemClicks(JSON.parse(stored));
+      }
+    } catch { }
+  }, []);
+
+  const recordItemClick = useCallback((id: string) => {
+    setItemClicks((prev) => {
+      const updated = { ...prev, [id]: (prev[id] || 0) + 1 };
+      try {
+        localStorage.setItem('cafteria_item_clicks', JSON.stringify(updated));
+      } catch { }
+      return updated;
+    });
+  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -145,6 +166,41 @@ export default function MenuPage() {
     };
   }, [loadMenuData]);
 
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPurchases() {
+      if (!session?.access_token) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/orders/me`, {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!cancelled && json.success && Array.isArray(json.data)) {
+          const counts: Record<string, number> = {};
+          for (const order of json.data) {
+            if (Array.isArray(order.items)) {
+              for (const it of order.items) {
+                const itemId = it.menu_item_id || it.id;
+                if (itemId) {
+                  counts[itemId] = (counts[itemId] || 0) + (it.quantity || 1);
+                }
+              }
+            }
+          }
+          setUserPurchases(counts);
+        }
+      } catch { }
+    }
+
+    loadPurchases();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.access_token]);
+
   const cartQuantityMap = new Map(cartItems.map((i) => [i.id, i.quantity]));
 
   const isItemInStock = (item: MenuItem) => {
@@ -157,41 +213,28 @@ export default function MenuPage() {
 
   const isSearching = searchQuery.trim().length > 0;
 
-  const filteredItems = useMemo(() => menuItems.filter((item) => {
-    const matchesCategory = selectedCategory === 'all' || item.category_id === selectedCategory;
-    if (!matchesCategory) return false;
-    if (!isSearching) return isItemInStock(item);
-    const q = searchQuery.toLowerCase().trim();
-    return (
-      item.name.toLowerCase().includes(q) ||
-      (item.description && item.description.toLowerCase().includes(q)) ||
-      (item.category_name && item.category_name.toLowerCase().includes(q))
-    );
-  }), [menuItems, selectedCategory, isSearching, searchQuery]);
+  const filteredItems = useMemo(() => {
+    const matching = menuItems.filter((item) => {
+      const matchesCategory = selectedCategory === 'all' || item.category_id === selectedCategory;
+      if (!matchesCategory) return false;
+      if (!isSearching) return isItemInStock(item);
+      const q = searchQuery.toLowerCase().trim();
+      return (
+        item.name.toLowerCase().includes(q) ||
+        (item.description && item.description.toLowerCase().includes(q)) ||
+        (item.category_name && item.category_name.toLowerCase().includes(q))
+      );
+    });
 
-  const groupedSections = useMemo(() => {
-    if (selectedCategory !== 'all' || isSearching) {
-      return [] as Array<{ category: Category; items: MenuItem[] }>;
-    }
-    const sections: Array<{ category: Category; items: MenuItem[] }> = [];
-    for (const cat of categories) {
-      const catItems = filteredItems.filter((item) => item.category_id === cat.id);
-      if (catItems.length > 0) {
-        sections.push({ category: cat, items: catItems });
-      }
-    }
-    const knownIds = new Set(categories.map((c) => c.id));
-    const uncategorized = filteredItems.filter((item) => !item.category_id || !knownIds.has(item.category_id));
-    if (uncategorized.length > 0) {
-      sections.push({
-        category: { id: 'other', name: 'Other Dishes', description: null, sort_order: 999, is_active: true },
-        items: uncategorized,
-      });
-    }
-    return sections;
-  }, [categories, filteredItems, selectedCategory, isSearching]);
+    return [...matching].sort((a, b) => {
+      const scoreA = (userPurchases[a.id] || 0) * 5 + (itemClicks[a.id] || 0) * 2;
+      const scoreB = (userPurchases[b.id] || 0) * 5 + (itemClicks[b.id] || 0) * 2;
+      return scoreB - scoreA;
+    });
+  }, [menuItems, selectedCategory, isSearching, searchQuery, userPurchases, itemClicks]);
 
   const handleAddToCart = async (item: MenuItem) => {
+    recordItemClick(item.id);
     if (!user) {
       router.push('/login?redirect=/menu');
       return;
@@ -447,87 +490,6 @@ export default function MenuPage() {
                 Show All Dishes
               </button>
             </div>
-          ) : selectedCategory === 'all' && !isSearching && groupedSections.length > 0 ? (
-            <div className="space-y-6">
-              {groupedSections.map((section) => (
-                <section key={section.category.id}>
-                  <h2 className="font-display text-base sm:text-lg font-extrabold tracking-tight text-stone-900 dark:text-white mb-3">
-                    {section.category.name}
-                  </h2>
-                  <div className="rounded-[24px] border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-xs divide-y divide-stone-100 dark:divide-white/[0.06] overflow-hidden">
-                    {section.items.map((item) => {
-                      const inCartQuantity = cartQuantityMap.get(item.id) || 0;
-                      const isTracked = item.track_inventory !== false && Boolean(item.track_inventory);
-                      const maxStock = isTracked ? Math.max(0, (item.stock_quantity ?? 0) - (item.other_locked_quantity ?? 0)) : 999;
-                      const isOutOfStock = !item.is_available || (isTracked && maxStock <= 0);
-                      const cannotIncrement = !item.is_available || isOutOfStock || (isTracked && inCartQuantity >= maxStock);
-                      const balanceStock = Math.max(0, maxStock - inCartQuantity);
-
-                      return (
-                        <div
-                          key={item.id}
-                          onClick={() => setSelectedDish(item)}
-                          className="flex items-center justify-between gap-3.5 px-4 py-3.5 hover:bg-stone-50/70 dark:hover:bg-white/[0.02] transition-colors cursor-pointer active:bg-stone-100/70 dark:active:bg-white/[0.04]"
-                        >
-                          <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                            <div className={`relative h-14 w-14 sm:h-16 sm:w-16 flex-shrink-0 overflow-hidden rounded-2xl border border-stone-100 dark:border-white/5 flex items-center justify-center ${
-                              item.image_url ? 'bg-stone-100 dark:bg-white/5' : 'bg-[#f4ece6] dark:bg-[#231d19]'
-                            }`}>
-                              {item.image_url ? (
-                                <img
-                                  src={item.image_url}
-                                  alt={item.name}
-                                  className="h-full w-full object-cover"
-                                  loading="lazy"
-                                />
-                              ) : (
-                                <img
-                                  src="/logo/logo_clr.svg"
-                                  alt=""
-                                  className="h-8 w-8 object-contain opacity-90"
-                                />
-                              )}
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <h3 className="text-[15px] sm:text-base font-bold text-stone-900 dark:text-stone-100 truncate">
-                                {item.name}
-                              </h3>
-                              {item.description && (
-                                <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400 truncate">
-                                  {item.description}
-                                </p>
-                              )}
-                              <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
-                                ₹{(item.price / 100).toFixed(0)}
-                                {isTracked && item.stock_quantity !== undefined && (
-                                  <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
-                                    {' · '}{balanceStock} left
-                                  </span>
-                                )}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="flex-shrink-0">
-                            <DishCartControl
-                              quantity={inCartQuantity}
-                              isAvailable={item.is_available}
-                              isOutOfStock={isOutOfStock}
-                              cannotIncrement={cannotIncrement}
-                              soldOutLabel={item.is_available ? 'Stock Out' : 'Unavailable'}
-                              onAdd={() => handleAddToCart(item)}
-                              onDecrement={() => handleUpdateQty(item.id, inCartQuantity - 1)}
-                              onIncrement={() => handleUpdateQty(item.id, inCartQuantity + 1)}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
-            </div>
           ) : (
             <div className="rounded-[24px] border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#161822] shadow-xs divide-y divide-stone-100 dark:divide-white/[0.06] overflow-hidden">
               {filteredItems.map((item) => {
@@ -542,7 +504,10 @@ export default function MenuPage() {
                 return (
                   <div
                     key={item.id}
-                    onClick={() => setSelectedDish(item)}
+                    onClick={() => {
+                      recordItemClick(item.id);
+                      setSelectedDish(item);
+                    }}
                     className="flex items-center justify-between gap-3.5 px-4 py-3.5 hover:bg-stone-50/70 dark:hover:bg-white/[0.02] transition-colors cursor-pointer active:bg-stone-100/70 dark:active:bg-white/[0.04]"
                   >
                     <div className="flex items-center gap-3.5 min-w-0 flex-1">

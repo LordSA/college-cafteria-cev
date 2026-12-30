@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+  - **Menu Unified Preference-Sorted Dish List (`2026-12-30`, `customer/`)**:
+    - Removed category section grouping on [customer/src/app/menu/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/menu/page.tsx) so all dishes appear in one clean `rounded-[24px]` divided card list while retaining category filter pills/modal.
+    - Added user preference sorting on [customer/src/app/menu/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/menu/page.tsx) combining past order quantities (`GET /api/v1/orders/me`) and local tap counts (`cafteria_item_clicks`) so a student's or faculty member's most preferred dishes appear at the top.
   - **Menu Grouped Card Alignment, Top Wallet/Orders Contrast & Font Scale Bump (`2026-12-30`, `customer/`)**:
     - Styled top Wallet pill on [customer/src/app/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/page.tsx) and top Orders pill on [customer/src/app/cart/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/cart/page.tsx) with crisp white surfaces and black text (`bg-white text-stone-900`) in light theme.
     - Updated [customer/src/app/menu/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/app/menu/page.tsx) and Home Search cards to match the grouped `rounded-[24px]` divided dish rows (`/logo/logo_clr.svg` warm fallback thumbnails, clean `₹price · N left` line without status icons).
