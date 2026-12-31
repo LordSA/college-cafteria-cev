@@ -145,3 +145,42 @@ export interface ApiResponse<T> {
     message?: string;
   };
 }
+
+export type NotificationCategory =
+  | 'order_updates'
+  | 'canteen_status'
+  | 'app_updates'
+  | 'pay_later_dues'
+  | 'announcements';
+
+export interface NotificationFeedItem {
+  id: string;
+  category: NotificationCategory;
+  title: string;
+  message: string;
+  severity: 'info' | 'offer' | 'urgent';
+  route: string;
+  created_at: string;
+}
+
+export interface CustomerNotificationConfig {
+  enabled: boolean;
+  android_push_enabled: boolean;
+  poll_interval_seconds: number;
+  types: Record<NotificationCategory, boolean>;
+}
+
+export interface NotificationFeedResponse {
+  config: CustomerNotificationConfig;
+  items: NotificationFeedItem[];
+}
+
+export interface DownloadConfigPayload {
+  latest_version?: string;
+  latest_apk_url?: string;
+  google_play_url?: string;
+  latest_channel?: string;
+  latest_size?: string;
+  latest_notes?: string;
+  notify_update?: boolean;
+}

@@ -2,8 +2,10 @@ import { getAppEnv } from './env';
 import type {
   ApiResponse,
   Category,
+  DownloadConfigPayload,
   FriendQrVerifyResponse,
   MenuItem,
+  NotificationFeedResponse,
   Order,
   PaymentMethod,
   PendingPayLaterSummary,
@@ -302,4 +304,26 @@ export async function verifyPayLaterSettlement(
     token,
     body: payload as unknown as Record<string, unknown>,
   });
+}
+
+export async function fetchNotificationFeed(
+  token: string,
+  appVersion?: string
+): Promise<NotificationFeedResponse | null> {
+  const params = new URLSearchParams({ t: String(Date.now()) });
+  if (appVersion) {
+    params.set('app_version', appVersion);
+  }
+  const res = await apiRequest<NotificationFeedResponse>(
+    `/api/v1/notifications/feed?${params.toString()}`,
+    { token }
+  );
+  return res.success && res.data ? res.data : null;
+}
+
+export async function fetchDownloadConfig(): Promise<DownloadConfigPayload | null> {
+  const res = await apiRequest<DownloadConfigPayload>(
+    `/api/v1/store-status/download-config?t=${Date.now()}`
+  );
+  return res.success && res.data ? res.data : null;
 }

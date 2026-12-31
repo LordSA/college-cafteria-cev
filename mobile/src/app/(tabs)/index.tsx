@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Plus, ShoppingBag, Wallet } from 'lucide-react-native';
+import { Plus, Search, Wallet } from 'lucide-react-native';
 
 import { DishDetailSheet } from '@/components/DishDetailSheet';
+import { NotificationBellButton, NotificationSheetModal } from '@/components/NotificationModal';
 import { useApp } from '@/context/AppContext';
 import type { MenuItem } from '@/types/api';
 
@@ -23,13 +24,25 @@ export default function HomeScreen() {
     wallet,
     refreshMenu,
     refreshStoreStatus,
+    refreshNotifications,
     addToCart,
   } = useApp();
 
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
-  const popularItems = useMemo(() => menuItems.filter((m) => m.is_available).slice(0, 4), [menuItems]);
+  const visibleItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return menuItems;
+    return menuItems.filter((m) => m.name.toLowerCase().includes(q));
+  }, [menuItems, searchQuery]);
+
+  const popularItems = useMemo(
+    () => visibleItems.filter((m) => m.is_available).slice(0, 4),
+    [visibleItems]
+  );
 
   const firstName = useMemo(() => {
     const raw = profile?.display_name || session?.user?.email?.split('@')[0] || 'Student';
@@ -40,17 +53,24 @@ export default function HomeScreen() {
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([refreshStoreStatus(), refreshMenu()]);
+    await Promise.all([refreshStoreStatus(), refreshMenu(), refreshNotifications()]);
     setRefreshing(false);
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
       <ScrollView
+        className="flex-1 bg-slate-50"
         contentContainerClassName="pb-28"
-        refreshControl={<RefreshControl refreshing={refreshing || menuLoading} onRefresh={onRefresh} tintColor="#F97316" />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing || menuLoading}
+            onRefresh={onRefresh}
+            tintColor="#FF5200"
+          />
+        }
       >
-        <View className="rounded-b-3xl bg-orange-500 px-5 pb-6 pt-4">
+        <View className="rounded-b-3xl bg-[#FF5200] px-5 pb-5 pt-3">
           <View className="flex-row items-center justify-between">
             <View>
               <Text className="text-2xl font-bold text-white">Hi {firstName}</Text>
@@ -71,17 +91,23 @@ export default function HomeScreen() {
                 </Text>
               </Pressable>
 
-              <Pressable
-                onPress={() => router.push('/cart')}
-                className="h-9 w-9 items-center justify-center rounded-full bg-white"
-              >
-                <ShoppingBag size={16} color="#0F172A" />
-              </Pressable>
+              <NotificationBellButton onPress={() => setNotifOpen(true)} />
             </View>
           </View>
 
+          <View className="mt-4 flex-row items-center rounded-full bg-white px-4 py-2.5">
+            <Search size={16} color="#FF5200" />
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search meals, snacks, drinks..."
+              placeholderTextColor="#94A3B8"
+              className="ml-2.5 flex-1 text-sm text-slate-900"
+            />
+          </View>
+
           {!storeStatus.is_open ? (
-            <View className="mt-4 rounded-2xl bg-slate-900/90 px-4 py-3">
+            <View className="mt-3 rounded-2xl bg-slate-900/90 px-4 py-3">
               <Text className="text-xs font-bold text-orange-400">Canteen Closed</Text>
               <Text className="mt-0.5 text-xs text-white">
                 {storeStatus.message || 'Ordering is paused right now.'}
@@ -94,7 +120,7 @@ export default function HomeScreen() {
           <View className="mb-3 flex-row items-center justify-between">
             <Text className="text-lg font-bold text-slate-900">Popular</Text>
             <Pressable onPress={() => router.push('/(tabs)/menu')}>
-              <Text className="text-xs font-bold text-orange-600">View All</Text>
+              <Text className="text-xs font-bold text-[#FF5200]">View All &gt;</Text>
             </Pressable>
           </View>
 
@@ -105,13 +131,13 @@ export default function HomeScreen() {
                 <Pressable
                   key={item.id}
                   onPress={() => setSelectedItem(item)}
-                  className="w-[48.5%] overflow-hidden rounded-2xl bg-white shadow-sm"
+                  className="w-[48.5%] overflow-hidden rounded-2xl bg-white"
                 >
-                  <View className="h-32 w-full bg-slate-900">
+                  <View className="h-36 w-full bg-slate-900">
                     {item.image_url ? (
                       <Image
                         source={{ uri: item.image_url }}
-                        className="h-full w-full opacity-85"
+                        className="h-full w-full opacity-80"
                         resizeMode="cover"
                       />
                     ) : null}
@@ -130,19 +156,19 @@ export default function HomeScreen() {
                           <Text numberOfLines={1} className="text-sm font-bold text-white">
                             {item.name}
                           </Text>
-                          <Text className="text-xs font-bold text-orange-300">
+                          <Text className="text-xs font-bold text-white">
                             {'\u20B9'}
                             {Number(item.price || 0).toFixed(0)}
                           </Text>
                         </View>
                         <Pressable
                           onPress={() => void addToCart(item, 1)}
-                          className="h-8 w-8 items-center justify-center rounded-full bg-orange-500"
+                          className="h-9 w-9 items-center justify-center rounded-full bg-[#FF5200]"
                         >
                           {qty > 0 ? (
                             <Text className="text-xs font-bold text-white">{qty}</Text>
                           ) : (
-                            <Plus size={16} color="#FFFFFF" />
+                            <Plus size={18} color="#FFFFFF" />
                           )}
                         </Pressable>
                       </View>
@@ -153,8 +179,10 @@ export default function HomeScreen() {
             })}
           </View>
 
-          {categories.slice(0, 3).map((cat) => {
-            const catItems = menuItems.filter((m) => m.category_id === cat.id && m.is_available).slice(0, 4);
+          {categories.map((cat) => {
+            const catItems = visibleItems
+              .filter((m) => m.category_id === cat.id && m.is_available)
+              .slice(0, 6);
             if (catItems.length === 0) return null;
             return (
               <View key={cat.id} className="mt-6">
@@ -170,7 +198,7 @@ export default function HomeScreen() {
                           idx > 0 ? 'border-t border-slate-100' : ''
                         }`}
                       >
-                        <View className="flex-row items-center gap-3 flex-1 pr-3">
+                        <View className="flex-1 flex-row items-center gap-3 pr-3">
                           {item.image_url ? (
                             <Image
                               source={{ uri: item.image_url }}
@@ -179,22 +207,29 @@ export default function HomeScreen() {
                             />
                           ) : (
                             <View className="h-12 w-12 items-center justify-center rounded-xl bg-orange-50">
-                              <Text className="text-xs font-bold text-orange-600">CEV</Text>
+                              <Text className="text-xs font-bold text-[#FF5200]">CEV</Text>
                             </View>
                           )}
                           <View className="flex-1">
                             <Text numberOfLines={1} className="text-sm font-semibold text-slate-900">
                               {item.name}
                             </Text>
-                            <Text className="mt-0.5 text-xs font-bold text-slate-600">
-                              {'\u20B9'}
-                              {Number(item.price || 0).toFixed(0)}
-                            </Text>
+                            <View className="mt-0.5 flex-row items-center gap-1.5">
+                              <Text className="text-xs font-bold text-slate-700">
+                                {'\u20B9'}
+                                {Number(item.price || 0).toFixed(0)}
+                              </Text>
+                              {item.track_inventory ? (
+                                <Text className="text-[11px] font-medium text-[#FF5200]">
+                                  {'\u2022'} {Number(item.available_stock ?? item.stock_quantity ?? 0)} left
+                                </Text>
+                              ) : null}
+                            </View>
                           </View>
                         </View>
                         <Pressable
                           onPress={() => void addToCart(item, 1)}
-                          className="h-9 w-9 items-center justify-center rounded-full bg-orange-500"
+                          className="h-9 w-9 items-center justify-center rounded-full bg-[#FF5200]"
                         >
                           {qty > 0 ? (
                             <Text className="text-xs font-bold text-white">{qty}</Text>
@@ -221,7 +256,7 @@ export default function HomeScreen() {
             <Text className="text-xs font-semibold text-white">
               {cartCount} {cartCount === 1 ? 'item' : 'items'} in cart
             </Text>
-            <Text className="text-sm font-bold text-orange-400">
+            <Text className="text-sm font-bold text-[#FF5200]">
               View Cart {'\u2022'} {'\u20B9'}
               {cartTotal.toFixed(0)}
             </Text>
@@ -237,6 +272,8 @@ export default function HomeScreen() {
         onIncrement={() => selectedItem && void addToCart(selectedItem, 1)}
         onDecrement={() => selectedItem && void addToCart(selectedItem, -1)}
       />
+
+      <NotificationSheetModal visible={notifOpen} onClose={() => setNotifOpen(false)} />
     </SafeAreaView>
   );
 }

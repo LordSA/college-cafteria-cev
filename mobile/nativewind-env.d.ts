@@ -16,13 +16,18 @@ declare module 'lucide-react-native' {
   export type LucideIcon = ComponentType<LucideProps>;
 
   export const ArrowLeft: LucideIcon;
+  export const Bell: LucideIcon;
+  export const CheckCheck: LucideIcon;
   export const ChevronRight: LucideIcon;
   export const Clock: LucideIcon;
+  export const CreditCard: LucideIcon;
+  export const Download: LucideIcon;
   export const Eye: LucideIcon;
   export const EyeOff: LucideIcon;
   export const Home: LucideIcon;
   export const LogOut: LucideIcon;
   export const Minus: LucideIcon;
+  export const Package: LucideIcon;
   export const Plus: LucideIcon;
   export const QrCode: LucideIcon;
   export const Receipt: LucideIcon;
@@ -30,6 +35,8 @@ declare module 'lucide-react-native' {
   export const ScanLine: LucideIcon;
   export const Search: LucideIcon;
   export const ShoppingBag: LucideIcon;
+  export const Sparkles: LucideIcon;
+  export const Store: LucideIcon;
   export const Trash2: LucideIcon;
   export const User: LucideIcon;
   export const UtensilsCrossed: LucideIcon;

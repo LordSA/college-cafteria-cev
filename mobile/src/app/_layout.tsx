@@ -18,7 +18,9 @@ import {
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
 
+import { AppUpdateModal } from '@/components/AppUpdateModal';
 import { EnvErrorBanner } from '@/components/EnvErrorBanner';
+import { NotificationToastBanner } from '@/components/NotificationModal';
 import { AppProvider, useApp } from '@/context/AppContext';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -31,13 +33,17 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="(auth)/login" />
-      <Stack.Screen name="(auth)/signup" />
-      <Stack.Screen name="cart" />
-      <Stack.Screen name="order/[id]" />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(auth)/login" />
+        <Stack.Screen name="(auth)/signup" />
+        <Stack.Screen name="cart" />
+        <Stack.Screen name="order/[id]" />
+      </Stack>
+      <NotificationToastBanner />
+      <AppUpdateModal />
+    </>
   );
 }
 
@@ -65,7 +71,7 @@ export default function RootLayout() {
 
   return (
     <AppProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <RootNavigator />
     </AppProvider>
   );
