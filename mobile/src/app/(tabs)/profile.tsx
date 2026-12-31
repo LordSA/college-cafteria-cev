@@ -1,27 +1,54 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Updates from 'expo-updates';
-import { LogOut, RefreshCw } from 'lucide-react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { ChevronRight, LogOut, RefreshCw } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
-import { updateMyProfile } from '@/lib/api';
+import {
+  fetchPayLaterPending,
+  initiatePayLaterSettlement,
+  updateMyProfile,
+  verifyPayLaterSettlement,
+} from '@/lib/api';
+import { getRazorpayModule } from '@/lib/nativeBridges';
+import type { PendingPayLaterSummary } from '@/types/api';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { session, profile, refreshProfile, signOut } = useApp();
+  const { env, session, profile, refreshProfile, signOut } = useApp();
 
   const [displayName, setDisplayName] = useState(profile?.display_name || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [saving, setSaving] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [settling, setSettling] = useState(false);
+  const [payLater, setPayLater] = useState<PendingPayLaterSummary | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+
+  const isFacultyOrStaff = ['faculty', 'staff', 'staff_t'].includes(
+    profile?.approved_account_type || profile?.account_type || ''
+  );
+
+  const loadPayLater = useCallback(async () => {
+    if (!session?.access_token || !isFacultyOrStaff) {
+      setPayLater(null);
+      return;
+    }
+    const data = await fetchPayLaterPending(session.access_token);
+    setPayLater(data);
+  }, [isFacultyOrStaff, session?.access_token]);
 
   useEffect(() => {
     setDisplayName(profile?.display_name || '');
     setPhone(profile?.phone || '');
   }, [profile?.display_name, profile?.phone]);
+
+  useEffect(() => {
+    void loadPayLater();
+  }, [loadPayLater]);
 
   const handleSave = async () => {
     if (!session?.access_token) return;
@@ -40,6 +67,53 @@ export default function ProfileScreen() {
       setMessage('Profile updated.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSettlePayLater = async () => {
+    if (!session?.access_token || !payLater || payLater.total_pending <= 0) return;
+    const razorpay = getRazorpayModule();
+    if (!razorpay) {
+      setMessage('Razorpay native SDK is unavailable in Expo Go. Use a dev build to settle dues.');
+      return;
+    }
+    setSettling(true);
+    setMessage(null);
+    try {
+      const initRes = await initiatePayLaterSettlement(session.access_token, payLater.total_pending);
+      if (!initRes.success || !initRes.data) {
+        setMessage(initRes.error?.message || 'Could not initiate settlement.');
+        return;
+      }
+      const keyId = initRes.data.razorpay_key_id || initRes.data.key_id || '';
+      const result = await razorpay.open({
+        description: 'Cafeteria CEV Pay Later Settlement',
+        currency: initRes.data.currency || 'INR',
+        key: keyId,
+        amount: Number(initRes.data.amount || Math.round(payLater.total_pending * 100)),
+        name: 'Cafeteria CEV',
+        order_id: initRes.data.razorpay_order_id,
+        prefill: {
+          email: profile?.email || session.user.email || undefined,
+          name: profile?.display_name || undefined,
+        },
+        theme: { color: '#FF5200' },
+      });
+      const verifyRes = await verifyPayLaterSettlement(session.access_token, {
+        razorpay_order_id: result.razorpay_order_id,
+        razorpay_payment_id: result.razorpay_payment_id,
+        razorpay_signature: result.razorpay_signature,
+      });
+      if (!verifyRes.success) {
+        setMessage(verifyRes.error?.message || 'Settlement verification failed.');
+        return;
+      }
+      setMessage('Pay Later dues settled.');
+      await loadPayLater();
+    } catch {
+      setMessage('Settlement cancelled or failed.');
+    } finally {
+      setSettling(false);
     }
   };
 
@@ -65,6 +139,10 @@ export default function ProfileScreen() {
     }
   };
 
+  const openWebPage = async (path: string) => {
+    await WebBrowser.openBrowserAsync(`${env.webUrl}${path}`).catch(() => {});
+  };
+
   if (!session) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-white px-6">
@@ -74,7 +152,7 @@ export default function ProfileScreen() {
         </Text>
         <Pressable
           onPress={() => router.push('/(auth)/login')}
-          className="mt-6 rounded-full bg-orange-500 px-8 py-3.5"
+          className="mt-6 rounded-full bg-[#FF5200] px-8 py-3.5"
         >
           <Text className="text-sm font-bold text-white">Sign In</Text>
         </Pressable>
@@ -96,12 +174,35 @@ export default function ProfileScreen() {
           <Text className="mt-0.5 text-xs text-slate-500">{profile?.email || session.user.email}</Text>
           {profile?.account_type ? (
             <View className="mt-3 self-start rounded-full bg-orange-50 px-3 py-1">
-              <Text className="text-[11px] font-bold uppercase text-orange-700">
-                {profile.account_type}
+              <Text className="text-[11px] font-bold uppercase text-[#FF5200]">
+                {profile.approved_account_type || profile.account_type}
               </Text>
             </View>
           ) : null}
         </View>
+
+        {isFacultyOrStaff && payLater && payLater.total_pending > 0 ? (
+          <View className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
+            <Text className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              Pay Later Dues ({payLater.order_count} orders)
+            </Text>
+            <Text className="mt-1 text-2xl font-bold text-slate-900">
+              {'\u20B9'}
+              {Number(payLater.total_pending).toFixed(2)}
+            </Text>
+            <Pressable
+              onPress={handleSettlePayLater}
+              disabled={settling}
+              className="mt-4 items-center justify-center rounded-full bg-slate-900 py-3"
+            >
+              {settling ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text className="text-xs font-bold text-white">Settle Dues Now</Text>
+              )}
+            </Pressable>
+          </View>
+        ) : null}
 
         <View className="rounded-3xl border border-slate-100 bg-white p-5 gap-4">
           <Text className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -130,7 +231,7 @@ export default function ProfileScreen() {
           <Pressable
             onPress={handleSave}
             disabled={saving}
-            className="items-center justify-center rounded-full bg-orange-500 py-3.5"
+            className="items-center justify-center rounded-full bg-[#FF5200] py-3.5"
           >
             {saving ? (
               <ActivityIndicator color="#FFFFFF" />
@@ -140,6 +241,26 @@ export default function ProfileScreen() {
           </Pressable>
         </View>
 
+        <View className="overflow-hidden rounded-3xl border border-slate-100 bg-white">
+          {[
+            { label: 'Help & Support', path: '/support' },
+            { label: 'Payment & Wallet FAQ', path: '/payment-faq' },
+            { label: 'Terms & Conditions', path: '/terms' },
+            { label: 'Privacy Policy', path: '/privacy' },
+          ].map((link, idx) => (
+            <Pressable
+              key={link.path}
+              onPress={() => void openWebPage(link.path)}
+              className={`flex-row items-center justify-between px-5 py-3.5 ${
+                idx > 0 ? 'border-t border-slate-100' : ''
+              }`}
+            >
+              <Text className="text-sm font-medium text-slate-800">{link.label}</Text>
+              <ChevronRight size={16} color="#94A3B8" />
+            </Pressable>
+          ))}
+        </View>
+
         <Pressable
           onPress={handleCheckUpdates}
           disabled={checkingUpdate}
@@ -147,7 +268,7 @@ export default function ProfileScreen() {
         >
           <RefreshCw size={16} color="#0F172A" />
           <Text className="text-sm font-semibold text-slate-900">
-            {checkingUpdate ? 'Checking...' : 'Check for App Updates'}
+            {checkingUpdate ? 'Checking...' : 'Check for App Updates (v1.5.2)'}
           </Text>
         </Pressable>
 

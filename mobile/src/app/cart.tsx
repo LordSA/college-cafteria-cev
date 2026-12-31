@@ -32,7 +32,9 @@ export default function CartScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const walletBalanceInr = Number(wallet?.wallet?.balance_inr ?? 0);
-  const isStaffTeaching = profile?.account_type === 'staff_t';
+  const isStaffTeaching = ['faculty', 'staff', 'staff_t'].includes(
+    profile?.approved_account_type || profile?.account_type || ''
+  );
 
   const formattedTimer = useMemo(() => {
     if (cartSecondsLeft === null) return null;

@@ -1,5 +1,6 @@
 export interface AppEnv {
   apiUrl: string;
+  webUrl: string;
   supabaseUrl: string;
   supabaseKey: string;
   googleWebClientId: string;
@@ -13,6 +14,8 @@ function readEnv(value: string | undefined): string {
 
 export function getAppEnv(): AppEnv {
   const apiUrl = readEnv(process.env.EXPO_PUBLIC_API_URL).replace(/\/+$/, '');
+  const webUrl =
+    readEnv(process.env.EXPO_PUBLIC_WEB_URL).replace(/\/+$/, '') || 'https://cafeteriacev.pages.dev';
   const supabaseUrl = readEnv(process.env.EXPO_PUBLIC_SUPABASE_URL).replace(/\/+$/, '');
   const supabaseKey =
     readEnv(process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY) ||
@@ -26,6 +29,7 @@ export function getAppEnv(): AppEnv {
 
   return {
     apiUrl,
+    webUrl,
     supabaseUrl,
     supabaseKey,
     googleWebClientId,

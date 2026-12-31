@@ -6,6 +6,7 @@ import type {
   MenuItem,
   Order,
   PaymentMethod,
+  PendingPayLaterSummary,
   RazorpayOrderPayload,
   StoreStatus,
   UserProfile,
@@ -265,5 +266,40 @@ export async function createFriendTopupOrder(
     method: 'POST',
     token,
     body: { qr_token: qrToken, amount_paise: amountPaise },
+  });
+}
+
+export async function fetchPayLaterPending(
+  token: string
+): Promise<PendingPayLaterSummary | null> {
+  const res = await apiRequest<PendingPayLaterSummary>('/api/v1/orders/pay-later/pending', {
+    token,
+  });
+  return res.success && res.data ? res.data : null;
+}
+
+export async function initiatePayLaterSettlement(
+  token: string,
+  amountInr: number
+): Promise<ApiResponse<RazorpayOrderPayload>> {
+  return apiRequest<RazorpayOrderPayload>('/api/v1/orders/pay-later/initiate-settlement', {
+    method: 'POST',
+    token,
+    body: { amount: amountInr },
+  });
+}
+
+export async function verifyPayLaterSettlement(
+  token: string,
+  payload: {
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }
+): Promise<ApiResponse<unknown>> {
+  return apiRequest('/api/v1/orders/pay-later/verify-settlement', {
+    method: 'POST',
+    token,
+    body: payload as unknown as Record<string, unknown>,
   });
 }

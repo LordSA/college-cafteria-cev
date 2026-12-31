@@ -9,6 +9,21 @@ import { useApp } from '@/context/AppContext';
 import { fetchOrderReceipt } from '@/lib/api';
 import type { Order } from '@/types/api';
 
+function formatPickupCode(orderNumber?: string): string {
+  const clean = String(orderNumber || '').trim();
+  const parts = clean.split('-');
+  if (parts.length >= 3) {
+    return `No. ${parts[parts.length - 1]}`;
+  }
+  return clean;
+}
+
+function getPaymentLabel(method?: string | null): string {
+  if (method === 'wallet') return 'Cafeteria Wallet';
+  if (method === 'pay_later') return 'Pay Later';
+  return 'Online Payment';
+}
+
 export default function OrderDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -43,7 +58,9 @@ export default function OrderDetailScreen() {
 
   const items = order?.items ?? order?.order_items ?? [];
   const qrValue = order?.qr_verification_token || order?.order_number || '';
-  const isCollected = order?.status === 'collected';
+  const stage = order?.order_stage || order?.order_status || order?.status || '';
+  const isCollected = stage === 'COLLECTED' || order?.status === 'collected';
+  const totalValue = Number(order?.total ?? order?.total_amount ?? 0);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
@@ -59,7 +76,7 @@ export default function OrderDetailScreen() {
 
       {loading && !order ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#F97316" />
+          <ActivityIndicator color="#FF5200" />
         </View>
       ) : error && !order ? (
         <View className="flex-1 items-center justify-center px-6">
@@ -69,14 +86,19 @@ export default function OrderDetailScreen() {
         <ScrollView
           contentContainerClassName="px-5 pb-12 pt-4 gap-4"
           refreshControl={
-            <RefreshControl refreshing={loading} onRefresh={() => void loadReceipt()} tintColor="#F97316" />
+            <RefreshControl refreshing={loading} onRefresh={() => void loadReceipt()} tintColor="#FF5200" />
           }
         >
           <View className="items-center rounded-3xl border border-slate-100 bg-white p-6">
-            <Text className="text-xs font-bold uppercase tracking-wider text-orange-600">
-              {order.status}
+            <Text className="text-xs font-bold uppercase tracking-wider text-[#FF5200]">
+              {stage}
             </Text>
-            <Text className="mt-1 text-2xl font-bold text-slate-900">{order.order_number}</Text>
+            <Text className="mt-1 text-3xl font-bold text-slate-900">
+              {formatPickupCode(order.order_number)}
+            </Text>
+            <Text className="mt-1 text-xs text-slate-500">
+              {order.order_number} {'\u2022'} {getPaymentLabel(order.payment_method)}
+            </Text>
 
             {qrValue && !isCollected && !order.is_expired ? (
               <View className="mt-5 rounded-3xl border border-slate-200 bg-white p-4">
@@ -85,7 +107,7 @@ export default function OrderDetailScreen() {
             ) : (
               <View className="mt-4 rounded-2xl bg-slate-100 px-4 py-3">
                 <Text className="text-xs font-semibold text-slate-600">
-                  {isCollected ? 'Order collected at counter.' : 'QR token is inactive.'}
+                  {isCollected ? 'Order collected at counter.' : 'QR token is inactive or expired.'}
                 </Text>
               </View>
             )}
@@ -107,16 +129,16 @@ export default function OrderDetailScreen() {
                 </Text>
                 <Text className="text-sm font-bold text-slate-900">
                   {'\u20B9'}
-                  {Number(item.total_price ?? Number(item.unit_price || 0) * item.quantity).toFixed(0)}
+                  {Number(item.line_total ?? item.total_price ?? Number(item.unit_price || 0) * item.quantity).toFixed(0)}
                 </Text>
               </View>
             ))}
 
             <View className="mt-3 flex-row items-center justify-between border-t border-slate-200 pt-3">
               <Text className="text-sm font-bold text-slate-900">Total</Text>
-              <Text className="text-lg font-bold text-orange-600">
+              <Text className="text-lg font-bold text-[#FF5200]">
                 {'\u20B9'}
-                {Number(order.total_amount || 0).toFixed(0)}
+                {totalValue.toFixed(0)}
               </Text>
             </View>
           </View>

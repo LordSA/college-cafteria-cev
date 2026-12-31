@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { Eye, EyeOff } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 import { getGoogleSigninModule } from '@/lib/nativeBridges';
@@ -12,11 +13,14 @@ export default function LoginScreen() {
   const { env } = useApp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const handleEmailLogin = async () => {
     setError(null);
+    setNotice(null);
     const supabase = getSupabaseClient();
     if (!supabase) {
       setError('Authentication is not configured.');
@@ -42,8 +46,36 @@ export default function LoginScreen() {
     }
   };
 
+  const handleForgotPassword = async () => {
+    setError(null);
+    setNotice(null);
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setError('Authentication is not configured.');
+      return;
+    }
+    if (!email.trim()) {
+      setError('Enter your email above to receive a password reset link.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${env.webUrl}/reset-password`,
+      });
+      if (resetErr) {
+        setError(resetErr.message);
+        return;
+      }
+      setNotice('Password reset link sent to your email.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleGoogleLogin = async () => {
     setError(null);
+    setNotice(null);
     const google = getGoogleSigninModule();
     const supabase = getSupabaseClient();
     if (!google) {
@@ -90,7 +122,7 @@ export default function LoginScreen() {
       >
         <View className="mb-8">
           <View className="mb-3 self-start rounded-full bg-orange-50 px-3 py-1">
-            <Text className="text-xs font-bold uppercase tracking-wider text-orange-600">
+            <Text className="text-xs font-bold uppercase tracking-wider text-[#FF5200]">
               Cafeteria CEV
             </Text>
           </View>
@@ -103,6 +135,12 @@ export default function LoginScreen() {
         {error ? (
           <View className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
             <Text className="text-xs font-medium text-red-700">{error}</Text>
+          </View>
+        ) : null}
+
+        {notice ? (
+          <View className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+            <Text className="text-xs font-medium text-emerald-700">{notice}</Text>
           </View>
         ) : null}
 
@@ -121,21 +159,35 @@ export default function LoginScreen() {
           </View>
 
           <View>
-            <Text className="mb-1.5 text-xs font-semibold text-slate-700">Password</Text>
-            <TextInput
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              placeholder="Enter your password"
-              placeholderTextColor="#94A3B8"
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900"
-            />
+            <View className="mb-1.5 flex-row items-center justify-between">
+              <Text className="text-xs font-semibold text-slate-700">Password</Text>
+              <Pressable onPress={handleForgotPassword}>
+                <Text className="text-xs font-semibold text-[#FF5200]">Forgot password?</Text>
+              </Pressable>
+            </View>
+            <View className="flex-row items-center rounded-2xl border border-slate-200 bg-slate-50 px-4">
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                placeholder="Enter your password"
+                placeholderTextColor="#94A3B8"
+                className="flex-1 py-3.5 text-sm text-slate-900"
+              />
+              <Pressable onPress={() => setShowPassword((prev) => !prev)} className="p-1">
+                {showPassword ? (
+                  <EyeOff size={18} color="#64748B" />
+                ) : (
+                  <Eye size={18} color="#64748B" />
+                )}
+              </Pressable>
+            </View>
           </View>
 
           <Pressable
             onPress={handleEmailLogin}
             disabled={loading}
-            className="mt-2 items-center justify-center rounded-full bg-orange-500 py-4"
+            className="mt-2 items-center justify-center rounded-full bg-[#FF5200] py-4"
           >
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
@@ -156,7 +208,7 @@ export default function LoginScreen() {
         <View className="mt-8 flex-row items-center justify-center gap-1.5">
           <Text className="text-sm text-slate-500">New here?</Text>
           <Pressable onPress={() => router.push('/(auth)/signup')}>
-            <Text className="text-sm font-bold text-orange-600">Create account</Text>
+            <Text className="text-sm font-bold text-[#FF5200]">Create account</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

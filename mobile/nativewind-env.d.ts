@@ -18,6 +18,8 @@ declare module 'lucide-react-native' {
   export const ArrowLeft: LucideIcon;
   export const ChevronRight: LucideIcon;
   export const Clock: LucideIcon;
+  export const Eye: LucideIcon;
+  export const EyeOff: LucideIcon;
   export const Home: LucideIcon;
   export const LogOut: LucideIcon;
   export const Minus: LucideIcon;

@@ -1,4 +1,4 @@
-export type AccountType = 'student' | 'staff_t' | 'staff_nt' | string;
+export type AccountType = 'student' | 'faculty' | 'staff' | 'staff_t' | 'staff_nt' | string;
 
 export interface UserProfile {
   id: string;
@@ -7,6 +7,7 @@ export interface UserProfile {
   phone: string | null;
   avatar_key: string | null;
   account_type: AccountType | null;
+  approved_account_type?: AccountType | null;
   app_role?: string | null;
 }
 
@@ -66,6 +67,7 @@ export interface OrderItem {
   name?: string;
   quantity: number;
   unit_price: number;
+  line_total?: number;
   total_price?: number;
 }
 
@@ -73,9 +75,13 @@ export interface Order {
   id: string;
   order_number: string;
   status: OrderStatus;
+  order_status?: string;
+  order_stage?: 'ORDER_PLACED' | 'COLLECTED' | 'CANCELLED' | string;
   payment_status?: string | null;
   payment_method?: PaymentMethod | string | null;
   total_amount: number;
+  subtotal?: number;
+  total?: number;
   created_at: string;
   paid_at?: string | null;
   collected_at?: string | null;
@@ -95,6 +101,12 @@ export interface RazorpayOrderPayload {
   key_id?: string;
   amount: number;
   currency?: string;
+}
+
+export interface PendingPayLaterSummary {
+  total_pending: number;
+  order_count: number;
+  orders: Order[];
 }
 
 export interface WalletTransaction {

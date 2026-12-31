@@ -5,7 +5,7 @@
     "version": "1.5.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "cafeteriacev",
+    "scheme": "cafeteria",
     "userInterfaceStyle": "light",
     "runtimeVersion": {
       "policy": "appVersion"
@@ -13,14 +13,14 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "xyz.shibili.campus.cafeteria",
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "package": "xyz.shibili.campus.cafeteria",
+      "versionCode": 6,
       "adaptiveIcon": {
-        "backgroundColor": "#F97316",
+        "backgroundColor": "#FF5200",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "permissions": [
@@ -37,15 +37,15 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F97316",
+          "backgroundColor": "#FF5200",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 88
+          "imageWidth": 96
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Cafeteria CEV to access your camera to scan wallet and friend QR codes."
+          "cameraPermission": "Allow Cafeteria CEV to access your camera to scan friend wallet QR codes."
         }
       ],
       "expo-secure-store",
