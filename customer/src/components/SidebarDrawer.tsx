@@ -210,7 +210,7 @@ export function SidebarDrawer({ isOpen, onClose }: SidebarDrawerProps) {
             <Link
               href="/login"
               onClick={onClose}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff5e3a] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 hover:opacity-95 transition active:scale-95"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff5e3a] px-4 py-2.5 text-xs font-bold text-white shadow-md hover:opacity-95 transition active:scale-95"
             >
               <LogIn className="h-4 w-4" />
               <span>Sign In / Register</span>

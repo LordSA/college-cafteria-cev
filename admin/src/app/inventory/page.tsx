@@ -310,7 +310,7 @@ export default function AdminInventoryPage() {
 
                       <div className="pt-2 border-t border-white/15 flex items-center justify-between gap-2">
                         <span className="font-mono text-sm font-black text-white tabular-nums drop-shadow-xs">
-                          ₹{(item.price / 100).toFixed(0)}
+                          â‚¹{(item.price / 100).toFixed(0)}
                         </span>
 
                         {item.track_inventory ? (
@@ -360,7 +360,7 @@ export default function AdminInventoryPage() {
                       onClick={() => setEditingItem(null)}
                       className="text-[#78716c] hover:text-[#1c1917] p-1"
                     >
-                      ✕
+                      âœ•
                     </button>
                   </div>
 
@@ -457,7 +457,7 @@ export default function AdminInventoryPage() {
                       type="button"
                       onClick={handleSaveInventory}
                       disabled={saving}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50"
                     >
                       {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       <span>Save</span>

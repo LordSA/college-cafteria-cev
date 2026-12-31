@@ -116,7 +116,7 @@ export default function AdminLoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                   className="w-full rounded-full border border-[#e7e5e4] hover:border-stone-300 bg-[#fafaf9] px-4 py-3 pr-12 text-sm text-[#1c1917] placeholder:text-[#78716c] focus:bg-white focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                 />
 
@@ -135,7 +135,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[46px] flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
+              className="w-full min-h-[46px] flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-md disabled:opacity-50 transition active:scale-95"
             >
               {submitting ? (
                 <>

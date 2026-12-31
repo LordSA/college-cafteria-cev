@@ -679,7 +679,7 @@ export default function AdminFinancialPage() {
                     <button
                       onClick={handleExportExcel}
                       disabled={exporting}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 transition"
                     >
                       {exporting ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -773,7 +773,7 @@ export default function AdminFinancialPage() {
                       Net Gateway Captured
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#269B62] font-mono tabular-nums">
-                      ₹{((searchQuery.trim() ? filteredRazorpayCapturedPaise : razorpayTotalCapturedPaise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      â‚¹{((searchQuery.trim() ? filteredRazorpayCapturedPaise : razorpayTotalCapturedPaise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                   </div>
 
@@ -809,8 +809,8 @@ export default function AdminFinancialPage() {
                             <th className="px-6 py-3.5 font-bold">Payer / Contact</th>
                             <th className="px-6 py-3.5 font-bold">Date & Time (IST)</th>
                             <th className="px-6 py-3.5 font-bold">Method</th>
-                            <th className="px-6 py-3.5 font-bold">Gross Amount (₹)</th>
-                            <th className="px-6 py-3.5 font-bold">Gateway Fee (₹)</th>
+                            <th className="px-6 py-3.5 font-bold">Gross Amount (â‚¹)</th>
+                            <th className="px-6 py-3.5 font-bold">Gateway Fee (â‚¹)</th>
                             <th className="px-6 py-3.5 font-bold text-right">Status</th>
                           </tr>
                         </thead>
@@ -869,15 +869,15 @@ export default function AdminFinancialPage() {
                                   </span>
                                 </td>
                                 <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#269B62] tabular-nums">
-                                  <div>₹{p.amount_inr}</div>
+                                  <div>â‚¹{p.amount_inr}</div>
                                   {Boolean(p.amount_refunded && p.amount_refunded > 0) && (
                                     <div className="text-[10px] font-semibold text-[#D94A43]">
-                                      Refunded ₹{((p.amount_refunded || 0) / 100).toFixed(2)}
+                                      Refunded â‚¹{((p.amount_refunded || 0) / 100).toFixed(2)}
                                     </div>
                                   )}
                                 </td>
                                 <td className="px-6 py-4 font-mono text-xs text-[#78716c] tabular-nums">
-                                  ₹{p.fee_inr}
+                                  â‚¹{p.fee_inr}
                                 </td>
                                 <td className="px-6 py-4 text-right">
                                   <span
@@ -1010,7 +1010,7 @@ export default function AdminFinancialPage() {
                       Realized Food Sales
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#1c1917] font-mono tabular-nums">
-                      ₹{(totalCollectedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      â‚¹{(totalCollectedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                     <p className="mt-1 text-[11px] font-semibold text-[#78716c]">
                       {(dbSummary?.razorpay_count || 0) + (dbSummary?.wallet_count || 0) + (dbSummary?.pay_later_settled_count || 0)} paid orders
@@ -1022,7 +1022,7 @@ export default function AdminFinancialPage() {
                       Direct Razorpay
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#FF5200] font-mono tabular-nums">
-                      ₹{(razorpayPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      â‚¹{(razorpayPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                     <p className="mt-1 text-[11px] font-semibold text-[#78716c]">
                       {dbSummary?.razorpay_count || 0} orders
@@ -1034,7 +1034,7 @@ export default function AdminFinancialPage() {
                       Wallet Sales
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#269B62] font-mono tabular-nums">
-                      ₹{(walletPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      â‚¹{(walletPaidPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                     <p className="mt-1 text-[11px] font-semibold text-[#78716c]">
                       {dbSummary?.wallet_count || 0} orders
@@ -1046,10 +1046,10 @@ export default function AdminFinancialPage() {
                       Faculty Pay Later
                     </span>
                     <div className="mt-2 text-2xl font-black text-[#1c1917] font-mono tabular-nums">
-                      ₹{((payLaterSettledPaise + payLaterUnpaidPaise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      â‚¹{((payLaterSettledPaise + payLaterUnpaidPaise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                     <p className="mt-1 text-[11px] font-semibold text-[#78716c]">
-                      Due: ₹{(payLaterUnpaidPaise / 100).toFixed(2)}
+                      Due: â‚¹{(payLaterUnpaidPaise / 100).toFixed(2)}
                     </p>
                   </div>
                 </div>
@@ -1086,7 +1086,7 @@ export default function AdminFinancialPage() {
                             <th className="px-5 py-3.5 font-bold">Date &amp; Time (IST)</th>
                             <th className="px-5 py-3.5 font-bold">Method &amp; Stage</th>
                             <th className="px-5 py-3.5 font-bold">Gateway Refs</th>
-                            <th className="px-5 py-3.5 font-bold">Amount (₹)</th>
+                            <th className="px-5 py-3.5 font-bold">Amount (â‚¹)</th>
                             <th className="px-5 py-3.5 font-bold">Status</th>
                             <th className="px-5 py-3.5 font-bold text-right">Details</th>
                           </tr>
@@ -1175,7 +1175,7 @@ export default function AdminFinancialPage() {
                                   </span>
                                 </td>
                                 <td className="px-5 py-4 font-mono text-[10px] text-[#57534e]">
-                                  <div>{p.razorpay_payment_id || '—'}</div>
+                                  <div>{p.razorpay_payment_id || 'â€”'}</div>
                                   {p.razorpay_order_id && (
                                     <div className="text-[#78716c] mt-0.5">{p.razorpay_order_id}</div>
                                   )}
@@ -1186,7 +1186,7 @@ export default function AdminFinancialPage() {
                                   )}
                                 </td>
                                 <td className="px-5 py-4 font-mono text-sm font-extrabold text-[#269B62] tabular-nums whitespace-nowrap">
-                                  ₹{p.amount_inr}
+                                  â‚¹{p.amount_inr}
                                 </td>
                                 <td className="px-5 py-4">
                                   <span
@@ -1290,7 +1290,7 @@ export default function AdminFinancialPage() {
                           <div className="text-right">
                             <span className="text-[10px] font-bold uppercase text-[#78716c]">Total Amount</span>
                             <p className="text-xl font-black font-mono text-[#269B62] mt-0.5">
-                              ₹{inspectingRecord.amount_inr}
+                              â‚¹{inspectingRecord.amount_inr}
                             </p>
                             <p className="text-[11px] font-bold uppercase text-[#FF5200]">
                               {inspectingRecord.payment_method} &bull; {inspectingRecord.payment_status}
@@ -1306,13 +1306,13 @@ export default function AdminFinancialPage() {
                             <div>
                               <span className="text-[#78716c] block">Razorpay Payment ID</span>
                               <span className="font-mono font-bold text-[#1c1917]">
-                                {inspectingRecord.razorpay_payment_id || '—'}
+                                {inspectingRecord.razorpay_payment_id || 'â€”'}
                               </span>
                             </div>
                             <div>
                               <span className="text-[#78716c] block">Razorpay Order ID</span>
                               <span className="font-mono font-bold text-[#1c1917]">
-                                {inspectingRecord.razorpay_order_id || '—'}
+                                {inspectingRecord.razorpay_order_id || 'â€”'}
                               </span>
                             </div>
                             <div>
@@ -1382,11 +1382,11 @@ export default function AdminFinancialPage() {
                                     <span className="font-bold text-[#1c1917]">{item.quantity}x </span>
                                     <span className="text-[#1c1917]">{item.item_name}</span>
                                     <span className="text-[10px] text-[#78716c] ml-1.5">
-                                      (@ ₹{(item.unit_price / 100).toFixed(2)})
+                                      (@ â‚¹{(item.unit_price / 100).toFixed(2)})
                                     </span>
                                   </div>
                                   <span className="font-mono font-bold text-[#1c1917]">
-                                    ₹{(item.line_total / 100).toFixed(2)}
+                                    â‚¹{(item.line_total / 100).toFixed(2)}
                                   </span>
                                 </div>
                               ))}
@@ -1484,7 +1484,7 @@ export default function AdminFinancialPage() {
                           Wallet Liability
                         </span>
                         <div className="text-2xl font-black font-mono text-[#1c1917] tabular-nums">
-                          ₹{(walletAccounting.unspent_wallet_liability.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          â‚¹{(walletAccounting.unspent_wallet_liability.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
                         <p className="text-[11px] text-[#78716c] font-semibold">
                           Across {walletAccounting.unspent_wallet_liability.active_wallets_count} funded wallets
@@ -1496,14 +1496,14 @@ export default function AdminFinancialPage() {
                           Cash Intake (Top-ups)
                         </span>
                         <div className="text-2xl font-black font-mono text-[#FF5200] tabular-nums">
-                          ₹{(walletAccounting.cash_intake.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          â‚¹{(walletAccounting.cash_intake.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
                         <div className="text-[11px] text-[#57534e] font-semibold space-y-0.5">
                           <p>
-                            Cash: ₹{(walletAccounting.cash_intake.store_cash_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.store_cash_count})
+                            Cash: â‚¹{(walletAccounting.cash_intake.store_cash_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.store_cash_count})
                           </p>
                           <p>
-                            Online: ₹{(walletAccounting.cash_intake.online_razorpay_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.online_razorpay_count})
+                            Online: â‚¹{(walletAccounting.cash_intake.online_razorpay_paise / 100).toFixed(2)} ({walletAccounting.cash_intake.online_razorpay_count})
                           </p>
                         </div>
                       </div>
@@ -1513,14 +1513,14 @@ export default function AdminFinancialPage() {
                           Realized Food Sales
                         </span>
                         <div className="text-2xl font-black font-mono text-[#269B62] tabular-nums">
-                          ₹{(walletAccounting.realized_food_sales.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          â‚¹{(walletAccounting.realized_food_sales.total_paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
                         <div className="text-[11px] text-[#57534e] font-semibold space-y-0.5">
                           <p>
-                            Razorpay: ₹{(walletAccounting.realized_food_sales.direct_razorpay_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.direct_razorpay_count})
+                            Razorpay: â‚¹{(walletAccounting.realized_food_sales.direct_razorpay_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.direct_razorpay_count})
                           </p>
                           <p>
-                            Wallet: ₹{(walletAccounting.realized_food_sales.wallet_orders_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.wallet_orders_count})
+                            Wallet: â‚¹{(walletAccounting.realized_food_sales.wallet_orders_paise / 100).toFixed(2)} ({walletAccounting.realized_food_sales.wallet_orders_count})
                           </p>
                         </div>
                       </div>
@@ -1583,19 +1583,19 @@ export default function AdminFinancialPage() {
                           <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5">
                             <span className="text-[10px] font-bold uppercase text-[#57534e]">Store Cash</span>
                             <p className="mt-1 font-mono text-lg font-black text-[#1c1917] tabular-nums">
-                              ₹{(rechargeSummary.store_cash_paise / 100).toFixed(2)}
+                              â‚¹{(rechargeSummary.store_cash_paise / 100).toFixed(2)}
                             </p>
                           </div>
                           <div className="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5">
                             <span className="text-[10px] font-bold uppercase text-[#57534e]">Online Top-ups</span>
                             <p className="mt-1 font-mono text-lg font-black text-[#1c1917] tabular-nums">
-                              ₹{(rechargeSummary.online_topup_paise / 100).toFixed(2)}
+                              â‚¹{(rechargeSummary.online_topup_paise / 100).toFixed(2)}
                             </p>
                           </div>
                           <div className="rounded-2xl border border-[#FF5200]/25 bg-[#fff1ea] p-3.5">
                             <span className="text-[10px] font-bold uppercase text-[#FF5200]">Total Credited</span>
                             <p className="mt-1 font-mono text-lg font-black text-[#1c1917] tabular-nums">
-                              ₹{(rechargeSummary.total_recharged_paise / 100).toFixed(2)}
+                              â‚¹{(rechargeSummary.total_recharged_paise / 100).toFixed(2)}
                             </p>
                           </div>
                         </div>
@@ -1660,15 +1660,15 @@ export default function AdminFinancialPage() {
                                       ) : (
                                         <span>
                                           {row.actor_name || 'Counter'}
-                                          {row.note ? ` · ${row.note}` : ''}
+                                          {row.note ? ` Â· ${row.note}` : ''}
                                         </span>
                                       )}
                                     </td>
                                     <td className="px-4 py-3 text-right font-mono font-bold text-[#269B62] tabular-nums">
-                                      +₹{(row.amount_paise / 100).toFixed(2)}
+                                      +â‚¹{(row.amount_paise / 100).toFixed(2)}
                                     </td>
                                     <td className="px-4 py-3 text-right font-mono font-bold text-[#1c1917] tabular-nums">
-                                      ₹{(row.balance_after_paise / 100).toFixed(2)}
+                                      â‚¹{(row.balance_after_paise / 100).toFixed(2)}
                                     </td>
                                   </tr>
                                 ))}
@@ -1692,10 +1692,10 @@ export default function AdminFinancialPage() {
                                   </div>
                                   <div className="text-right shrink-0">
                                     <p className="font-mono font-black text-[#269B62]">
-                                      +₹{(row.amount_paise / 100).toFixed(2)}
+                                      +â‚¹{(row.amount_paise / 100).toFixed(2)}
                                     </p>
                                     <p className="font-mono text-[10px] text-[#57534e]">
-                                      Bal ₹{(row.balance_after_paise / 100).toFixed(2)}
+                                      Bal â‚¹{(row.balance_after_paise / 100).toFixed(2)}
                                     </p>
                                   </div>
                                 </div>
@@ -1783,10 +1783,10 @@ export default function AdminFinancialPage() {
                                   <td className={`px-5 py-3.5 text-right font-mono font-extrabold tabular-nums ${
                                     tx.direction === 'credit' ? 'text-[#269B62]' : 'text-[#FF5200]'
                                   }`}>
-                                    {tx.direction === 'credit' ? '+' : '-'}₹{(tx.amount_paise / 100).toFixed(2)}
+                                    {tx.direction === 'credit' ? '+' : '-'}â‚¹{(tx.amount_paise / 100).toFixed(2)}
                                   </td>
                                   <td className="px-5 py-3.5 text-right font-mono font-bold text-[#1c1917] tabular-nums">
-                                    ₹{(tx.balance_after_paise / 100).toFixed(2)}
+                                    â‚¹{(tx.balance_after_paise / 100).toFixed(2)}
                                   </td>
                                 </tr>
                               ))}
@@ -1808,7 +1808,7 @@ export default function AdminFinancialPage() {
                       Total Bank Payouts
                     </span>
                     <div className="mt-1 font-mono text-2xl font-black text-[#1c1917] tabular-nums">
-                      ₹{(settlementsTotalPaise / 100).toFixed(2)}
+                      â‚¹{(settlementsTotalPaise / 100).toFixed(2)}
                     </div>
                   </div>
                 </div>
@@ -1833,7 +1833,7 @@ export default function AdminFinancialPage() {
                         <thead className="bg-[#fafaf9] uppercase text-[10px] tracking-wider text-[#57534e] border-b border-[#e7e5e4]">
                           <tr>
                             <th className="px-6 py-3.5 font-bold">Settlement ID</th>
-                            <th className="px-6 py-3.5 font-bold">Transfer Amount (₹)</th>
+                            <th className="px-6 py-3.5 font-bold">Transfer Amount (â‚¹)</th>
                             <th className="px-6 py-3.5 font-bold">Fees & Taxes</th>
                             <th className="px-6 py-3.5 font-bold">Bank UTR Reference</th>
                             <th className="px-6 py-3.5 font-bold">Status</th>
@@ -1847,11 +1847,11 @@ export default function AdminFinancialPage() {
                                 {s.id}
                               </td>
                               <td className="px-6 py-4 font-mono text-sm font-black text-[#269B62] tabular-nums">
-                                ₹{s.amount_inr}
+                                â‚¹{s.amount_inr}
                               </td>
                               <td className="px-6 py-4 text-[11px] text-[#57534e]">
-                                <div>Fee: ₹{s.fees_inr}</div>
-                                <div className="text-[10px] text-[#78716c]">Tax: ₹{s.tax_inr}</div>
+                                <div>Fee: â‚¹{s.fees_inr}</div>
+                                <div className="text-[10px] text-[#78716c]">Tax: â‚¹{s.tax_inr}</div>
                               </td>
                               <td className="px-6 py-4 font-mono text-xs font-semibold text-[#1c1917]">
                                 {s.utr || <span className="text-[#78716c]">Pending</span>}
@@ -1907,7 +1907,7 @@ export default function AdminFinancialPage() {
                             <th className="px-6 py-3.5 font-bold">Teacher</th>
                             <th className="px-4 py-3.5 font-bold">Order #</th>
                             <th className="px-4 py-3.5 font-bold">Date &amp; Time</th>
-                            <th className="px-4 py-3.5 font-bold">Amount (₹)</th>
+                            <th className="px-4 py-3.5 font-bold">Amount (â‚¹)</th>
                             <th className="px-6 py-3.5 font-bold text-right">Status</th>
                           </tr>
                         </thead>
@@ -1935,7 +1935,7 @@ export default function AdminFinancialPage() {
                                 })}
                               </td>
                               <td className="px-4 py-4 font-mono text-sm font-black text-[#1c1917] tabular-nums">
-                                ₹{(log.amount_paise / 100).toFixed(2)}
+                                â‚¹{(log.amount_paise / 100).toFixed(2)}
                               </td>
                               <td className="px-6 py-4 text-right">
                                 <span

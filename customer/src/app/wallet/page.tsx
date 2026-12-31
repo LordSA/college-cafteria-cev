@@ -302,7 +302,7 @@ export default function CustomerWalletPage() {
             const json = await res.json();
             if (json.data?.credited) {
               setFriendFlowNotice(
-                `Verified: ₹${(amountPaise / 100).toFixed(2)} credited to ${targetName}'s wallet.`
+                `Verified: â‚¹${(amountPaise / 100).toFixed(2)} credited to ${targetName}'s wallet.`
               );
               setVerifiedFriend(null);
               await loadWallet();
@@ -343,11 +343,11 @@ export default function CustomerWalletPage() {
     if (!session?.access_token || !verifiedFriend) return;
     const rupees = parseFloat(rechargeRupees);
     if (isNaN(rupees) || rupees < 10) {
-      setFriendFlowError('Minimum online recharge amount is ₹10.00');
+      setFriendFlowError('Minimum online recharge amount is â‚¹10.00');
       return;
     }
     if (rupees > 1000) {
-      setFriendFlowError('Maximum single online recharge is ₹1,000.00');
+      setFriendFlowError('Maximum single online recharge is â‚¹1,000.00');
       return;
     }
 
@@ -474,7 +474,7 @@ export default function CustomerWalletPage() {
     <>
       <Header />
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15 flex items-center justify-between gap-3">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -507,7 +507,7 @@ export default function CustomerWalletPage() {
       <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] pt-3.5 pb-32 md:py-5 md:pb-16 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
         <div className="mx-auto max-w-md flex flex-col gap-4">
           <div className="hidden md:block">
-            <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl shadow-[#FF5200]/15 flex items-center justify-between gap-4">
+            <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -566,7 +566,7 @@ export default function CustomerWalletPage() {
               <div className="h-9 w-32 rounded-xl bg-stone-200 dark:bg-white/10 animate-pulse" />
             ) : (
               <div className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white tabular-nums">
-                ₹{((wallet?.balance_paise || 0) / 100).toFixed(2)}
+                â‚¹{((wallet?.balance_paise || 0) / 100).toFixed(2)}
               </div>
             )}
           </div>
@@ -707,11 +707,11 @@ export default function CustomerWalletPage() {
 
             <div className="space-y-3">
               <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
-                Amount (₹10 min · ₹5,000 max)
+                Amount (â‚¹10 min Â· â‚¹5,000 max)
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-stone-400">
-                  ₹
+                  â‚¹
                 </span>
                 <input
                   type="number"
@@ -735,7 +735,7 @@ export default function CustomerWalletPage() {
                       : 'border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-[#ff5e3a]'
                       }`}
                   >
-                    ₹{amt}
+                    â‚¹{amt}
                   </button>
                 ))}
               </div>
@@ -745,7 +745,7 @@ export default function CustomerWalletPage() {
               type="button"
               onClick={handlePayFriendRecharge}
               disabled={payingFriend}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#FF5200]/20 disabled:opacity-50 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg disabled:opacity-50 transition"
             >
               {payingFriend ? (
                 <>
@@ -753,7 +753,7 @@ export default function CustomerWalletPage() {
                   <span>Processing Razorpay...</span>
                 </>
               ) : (
-                <span>Pay ₹{(Number(rechargeRupees) || 0).toFixed(2)}</span>
+                <span>Pay â‚¹{(Number(rechargeRupees) || 0).toFixed(2)}</span>
               )}
             </button>
           </div>

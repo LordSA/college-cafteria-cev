@@ -66,7 +66,7 @@ export default function AdminResetPasswordPage() {
               <Lock className="h-6 w-6" />
             </div>
             <span className="text-[10px] font-black uppercase tracking-widest text-[#FF5200] block mt-4">
-              Cafeteria.cev • Password Update
+              Cafeteria.cev â€¢ Password Update
             </span>
             <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c1917]">Update Admin Password</h1>
             <p className="mt-1 text-xs text-[#57534e]">
@@ -100,7 +100,7 @@ export default function AdminResetPasswordPage() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-4 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
               />
             </div>
@@ -116,7 +116,7 @@ export default function AdminResetPasswordPage() {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 className="w-full rounded-xl border border-[#e7e5e4] hover:border-gray-300 bg-white px-4 py-2.5 text-xs text-[#1c1917] placeholder:text-[#78716c] focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
               />
             </div>
@@ -124,7 +124,7 @@ export default function AdminResetPasswordPage() {
             <button
               type="submit"
               disabled={loading || success}
-              className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
+              className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-md disabled:opacity-50 transition active:scale-95"
             >
               {loading ? (
                 <>

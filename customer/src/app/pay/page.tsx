@@ -144,7 +144,7 @@ function PayContent() {
 
         <a
           href={appReturnUrl}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 transition"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg active:scale-95 transition"
         >
           <ExternalLink className="h-4 w-4" />
           <span>Return to Cafeteria CEV</span>
@@ -175,7 +175,7 @@ function PayContent() {
             <button
               type="button"
               onClick={launchRazorpay}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg active:scale-95 transition"
             >
               <RefreshCw className="h-4 w-4" />
               <span>Retry Payment</span>
@@ -202,7 +202,7 @@ function PayContent() {
       <div className="space-y-1.5">
         <h1 className="text-lg font-black text-stone-900 dark:text-white">Opening Secure Payment</h1>
         <p className="text-xs text-stone-500 dark:text-stone-400">
-          {orderNumber ? `Order #${orderNumber} · ` : ''}Complete payment in Razorpay and return to Cafeteria CEV.
+          {orderNumber ? `Order #${orderNumber} Â· ` : ''}Complete payment in Razorpay and return to Cafeteria CEV.
         </p>
       </div>
 
@@ -211,7 +211,7 @@ function PayContent() {
           type="button"
           onClick={launchRazorpay}
           disabled={launching}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#FF5200]/25 active:scale-95 transition disabled:opacity-60"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md active:scale-95 transition disabled:opacity-60"
         >
           <ShieldCheck className="h-4 w-4" />
           <span>{launching ? 'Launching Razorpay...' : 'Open Payment Window'}</span>

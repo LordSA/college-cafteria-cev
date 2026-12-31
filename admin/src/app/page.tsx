@@ -479,7 +479,7 @@ export default function AdminDashboardPage() {
                     ? 'bg-[#EBFBF2] border-emerald-300 text-emerald-800'
                     : 'bg-[#FFF2F0] border-rose-300 text-rose-800'
                 }`}
-                title={isCanteenOpen ? "Canteen is OPEN — Click to close" : "Canteen is CLOSED — Click to open"}
+                title={isCanteenOpen ? "Canteen is OPEN â€” Click to close" : "Canteen is CLOSED â€” Click to open"}
               >
                 <span
                   className={`absolute top-1 bottom-1 w-20 sm:w-22 rounded-full transition-transform duration-300 flex items-center justify-center font-black text-[11px] shadow-sm select-none ${
@@ -585,13 +585,13 @@ export default function AdminDashboardPage() {
               <div className="flex items-center justify-between gap-2 flex-nowrap overflow-x-auto no-scrollbar pb-0.5">
                 <div className="flex items-center gap-1.5 text-[10.5px] flex-nowrap shrink-0">
                   <span className="rounded-full bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-1 text-[#57534e] whitespace-nowrap shrink-0">
-                    Gross: <strong className="text-[#1c1917] font-black tabular-nums">₹{((financialStats?.totalRevenuePaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    Gross: <strong className="text-[#1c1917] font-black tabular-nums">â‚¹{((financialStats?.totalRevenuePaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
                   </span>
                   <span className="rounded-full bg-[#fff1ea] border border-[#FF5200]/30 px-2.5 py-1 text-[#FF5200] whitespace-nowrap shrink-0">
-                    UPI: <strong className="text-[#FF5200] font-black tabular-nums">₹{((financialStats?.paymentBreakdown?.razorpayPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    UPI: <strong className="text-[#FF5200] font-black tabular-nums">â‚¹{((financialStats?.paymentBreakdown?.razorpayPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
                   </span>
                   <span className="rounded-full bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-1 text-[#57534e] whitespace-nowrap shrink-0">
-                    Post-Pay: <strong className="text-[#1c1917] font-black tabular-nums">₹{((financialStats?.paymentBreakdown?.payLaterPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    Post-Pay: <strong className="text-[#1c1917] font-black tabular-nums">â‚¹{((financialStats?.paymentBreakdown?.payLaterPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
                   </span>
                 </div>
 
@@ -620,7 +620,7 @@ export default function AdminDashboardPage() {
                     type="button"
                     onClick={handleExportExcel}
                     disabled={exporting}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm disabled:opacity-50 transition active:scale-95 whitespace-nowrap shrink-0"
                   >
                     {exporting ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -654,11 +654,11 @@ export default function AdminDashboardPage() {
 
             <div className="mt-6 relative h-56 w-full">
               <div className="w-14 absolute left-0 top-0 bottom-7 flex flex-col justify-between text-right pr-2 text-[11px] font-mono text-[#78716c]">
-                <span>₹{maxTick >= 1000 ? `${(maxTick / 1000).toFixed(1)}k` : maxTick}</span>
-                <span>₹{Math.round(maxTick * 0.75) >= 1000 ? `${(Math.round(maxTick * 0.75) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.75)}</span>
-                <span>₹{Math.round(maxTick * 0.5) >= 1000 ? `${(Math.round(maxTick * 0.5) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.5)}</span>
-                <span>₹{Math.round(maxTick * 0.25) >= 1000 ? `${(Math.round(maxTick * 0.25) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.25)}</span>
-                <span>₹0</span>
+                <span>â‚¹{maxTick >= 1000 ? `${(maxTick / 1000).toFixed(1)}k` : maxTick}</span>
+                <span>â‚¹{Math.round(maxTick * 0.75) >= 1000 ? `${(Math.round(maxTick * 0.75) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.75)}</span>
+                <span>â‚¹{Math.round(maxTick * 0.5) >= 1000 ? `${(Math.round(maxTick * 0.5) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.5)}</span>
+                <span>â‚¹{Math.round(maxTick * 0.25) >= 1000 ? `${(Math.round(maxTick * 0.25) / 1000).toFixed(1)}k` : Math.round(maxTick * 0.25)}</span>
+                <span>â‚¹0</span>
               </div>
 
               <div className="ml-16 h-full relative">
@@ -703,7 +703,7 @@ export default function AdminDashboardPage() {
                           onMouseEnter={() => setHoveredPointIdx(idx)}
                           onMouseLeave={() => setHoveredPointIdx((cur) => (cur === idx ? null : cur))}
                           onClick={() => setHoveredPointIdx((cur) => (cur === idx ? null : idx))}
-                          aria-label={`${p.label} ₹${p.totalRevenue}`}
+                          aria-label={`${p.label} â‚¹${p.totalRevenue}`}
                           className={`block rounded-full border-2 border-white shadow-xs transition-transform cursor-pointer ${
                             isActive
                               ? 'h-3.5 w-3.5 bg-[#E04800] scale-110 ring-2 ring-[#FF5200]/30'
@@ -712,9 +712,9 @@ export default function AdminDashboardPage() {
                         />
                         {isActive && (
                           <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#1c1917] px-2.5 py-1.5 text-[10px] text-white shadow-lg z-30">
-                            <div className="font-bold">{p.label} · {p.date}</div>
+                            <div className="font-bold">{p.label} Â· {p.date}</div>
                             <div className="font-mono text-[#ffb088]">
-                              ₹{p.totalRevenue.toLocaleString('en-IN')} ({p.orderCount} orders)
+                              â‚¹{p.totalRevenue.toLocaleString('en-IN')} ({p.orderCount} orders)
                             </div>
                           </div>
                         )}
@@ -751,10 +751,10 @@ export default function AdminDashboardPage() {
                 <h2 className="text-sm font-bold text-[#1c1917] tracking-wide">Teachers Pay Later Logs</h2>
                 <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                   <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-                    Unsettled Dues: ₹{(payLaterUnpaidPaise / 100).toFixed(2)}
+                    Unsettled Dues: â‚¹{(payLaterUnpaidPaise / 100).toFixed(2)}
                   </span>
                   <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                    Settled: ₹{(payLaterSettledPaise / 100).toFixed(2)}
+                    Settled: â‚¹{(payLaterSettledPaise / 100).toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -791,7 +791,7 @@ export default function AdminDashboardPage() {
                         <th className="px-4 py-2.5 font-bold">Teacher / Faculty</th>
                         <th className="px-3 py-2.5 font-bold">Order #</th>
                         <th className="px-3 py-2.5 font-bold">Date & Time</th>
-                        <th className="px-3 py-2.5 font-bold">Total (₹)</th>
+                        <th className="px-3 py-2.5 font-bold">Total (â‚¹)</th>
                         <th className="px-4 py-2.5 font-bold text-right">Settlement Status</th>
                       </tr>
                     </thead>
@@ -818,7 +818,7 @@ export default function AdminDashboardPage() {
                             })}
                           </td>
                           <td className="px-3 py-3 font-mono font-black text-sm text-[#1c1917] tabular-nums">
-                            ₹{(log.amount_paise / 100).toFixed(2)}
+                            â‚¹{(log.amount_paise / 100).toFixed(2)}
                           </td>
                           <td className="px-4 py-3 text-right">
                             {log.is_settled ? (
@@ -859,7 +859,7 @@ export default function AdminDashboardPage() {
                         </div>
                         <div className="text-right">
                           <div className="font-mono font-black text-sm text-[#1c1917]">
-                            ₹{(log.amount_paise / 100).toFixed(2)}
+                            â‚¹{(log.amount_paise / 100).toFixed(2)}
                           </div>
                           <div className="text-[9px] text-[#78716c]">
                             {new Date(log.created_at).toLocaleDateString('en-IN')}
@@ -966,7 +966,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="text-right">
                   <span className="font-mono text-base font-black text-emerald-700 tabular-nums">
-                    ₹{(todayRazorpayTotalPaise / 100).toFixed(2)}
+                    â‚¹{(todayRazorpayTotalPaise / 100).toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -1003,13 +1003,13 @@ export default function AdminDashboardPage() {
                         </div>
                         <div className="flex items-center gap-2 text-[10px] text-[#57534e] mt-0.5">
                           <span>{timeStr}</span>
-                          <span>•</span>
+                          <span>â€¢</span>
                           <span className="uppercase text-[9px] font-bold px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200">
                             {pay.method_detail || 'RAZORPAY'}
                           </span>
                           {pay.order_number && (
                             <>
-                              <span>•</span>
+                              <span>â€¢</span>
                               <span className="font-mono text-[9px] text-[#78716c]">#{pay.order_number}</span>
                             </>
                           )}
@@ -1017,7 +1017,7 @@ export default function AdminDashboardPage() {
                       </div>
                       <div className="text-right flex-shrink-0">
                         <span className="font-mono font-extrabold text-[#269B62] text-xs tabular-nums">
-                          ₹{(pay.amount / 100).toFixed(2)}
+                          â‚¹{(pay.amount / 100).toFixed(2)}
                         </span>
                         <div className={`text-[9px] font-bold capitalize ${pay.payment_status === 'captured' ? 'text-green-700' : 'text-amber-700'}`}>
                           {pay.payment_status}

@@ -417,7 +417,7 @@ export default function CustomerHomePage() {
       </div>
 
       <div className="md:hidden sticky top-0 z-30 bg-[#fafaf9]/95 dark:bg-[#0d0e12]/95 backdrop-blur-md border-b border-stone-200/70 dark:border-white/[0.06] shadow-[0_6px_20px_-10px_rgba(0,0,0,0.08)] transition-colors duration-200">
-        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl pt-0.5 font-black tracking-tight text-white">
@@ -436,8 +436,8 @@ export default function CustomerHomePage() {
                 <Wallet className="h-3.5 w-3.5" />
                 <span>
                   {walletBalancePaise !== null
-                    ? `₹${(walletBalancePaise / 100).toFixed(walletBalancePaise % 100 === 0 ? 0 : 2)}`
-                    : '₹0'}
+                    ? `â‚¹${(walletBalancePaise / 100).toFixed(walletBalancePaise % 100 === 0 ? 0 : 2)}`
+                    : 'â‚¹0'}
                 </span>
               </Link>
               <NotificationBell variant="mobile" />
@@ -487,7 +487,7 @@ export default function CustomerHomePage() {
               className="flex flex-col items-center gap-1 flex-shrink-0 group focus:outline-none"
             >
               <div className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-90 ${selectedCategory === 'all'
-                ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/25'
+                ? 'bg-[#FF5200] text-white shadow-md'
                 : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10'
                 }`}>
                 <Grid className="h-5 w-5" />
@@ -510,7 +510,7 @@ export default function CustomerHomePage() {
                   className="flex flex-col items-center gap-1 flex-shrink-0 group focus:outline-none"
                 >
                   <div className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-90 ${isSelected
-                    ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/25'
+                    ? 'bg-[#FF5200] text-white shadow-md'
                     : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10'
                     }`}>
                     <IconComp className="h-5 w-5" />
@@ -528,7 +528,7 @@ export default function CustomerHomePage() {
 
       <div className="hidden md:block py-6 bg-[#fafaf9] dark:bg-[#0d0e12]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-8 text-white shadow-xl shadow-[#FF5200]/15">
+          <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-8 text-white shadow-xl">
             <div className="max-w-4xl">
               <h2 className="text-3xl font-black tracking-tight sm:text-4xl text-white">
                 Fresh Campus Dining. <br />
@@ -689,7 +689,7 @@ export default function CustomerHomePage() {
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20"
+                    className="rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-bold text-white shadow-md"
                   >
                     Browse All Dishes
                   </button>
@@ -752,13 +752,13 @@ export default function CustomerHomePage() {
                             </p>
                           )}
                           <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
-                            ₹{(product.price / 100).toFixed(0)}
+                            â‚¹{(product.price / 100).toFixed(0)}
                             {isTracked && (!isOutOfStock || inCartQty > 0) && product.stock_quantity !== undefined && (() => {
                               const availableToCaller = Math.max(0, product.stock_quantity - (product.other_locked_quantity ?? 0));
                               const balanceStock = Math.max(0, availableToCaller - inCartQty);
                               return (
                                 <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
-                                  {' · '}{balanceStock} left
+                                  {' Â· '}{balanceStock} left
                                 </span>
                               );
                             })()}
@@ -793,7 +793,7 @@ export default function CustomerHomePage() {
                   className="flex flex-col items-center gap-2 flex-shrink-0 group focus:outline-none"
                 >
                   <div className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-95 ${selectedCategory === 'all'
-                    ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/25'
+                    ? 'bg-[#FF5200] text-white shadow-md'
                     : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-[#FF5200]/60 dark:hover:border-[#FF5200]/50 hover:bg-[#fff1ea] dark:hover:bg-orange-950/20 hover:text-[#FF5200]'
                     }`}>
                     <Grid className="h-6 w-6 sm:h-7 sm:w-7" />
@@ -816,7 +816,7 @@ export default function CustomerHomePage() {
                       className="flex flex-col items-center gap-2 flex-shrink-0 group focus:outline-none"
                     >
                       <div className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full shadow-xs transition-all duration-200 active:scale-95 ${isSelected
-                        ? 'bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/25'
+                        ? 'bg-[#FF5200] text-white shadow-md'
                         : 'bg-white dark:bg-[#161822] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-white/10 hover:border-[#FF5200]/60 dark:hover:border-[#FF5200]/50 hover:bg-[#fff1ea] dark:hover:bg-orange-950/20 hover:text-[#FF5200]'
                         }`}>
                         <IconComp className="h-6 w-6 sm:h-7 sm:w-7" />
@@ -860,7 +860,7 @@ export default function CustomerHomePage() {
                 </p>
                 <Link
                   href="/menu/"
-                  className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 touch-manipulation"
+                  className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-bold text-white shadow-md touch-manipulation"
                 >
                   <UtensilsCrossed className="h-4 w-4" />
                   <span>Browse Menu</span>
@@ -951,7 +951,7 @@ export default function CustomerHomePage() {
 
                               <div className="pt-2 border-t border-white/15 flex items-center justify-between gap-1.5">
                                 <span className="text-sm sm:text-base font-extrabold text-white tabular-nums drop-shadow-xs">
-                                  ₹{(product.price / 100).toFixed(0)}
+                                  â‚¹{(product.price / 100).toFixed(0)}
                                 </span>
 
                                 <DishCartControl
@@ -1042,10 +1042,10 @@ export default function CustomerHomePage() {
                                       {product.name}
                                     </h3>
                                     <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
-                                      ₹{(product.price / 100).toFixed(0)}
+                                      â‚¹{(product.price / 100).toFixed(0)}
                                       {isTracked && product.stock_quantity !== undefined && (
                                         <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
-                                          {' · '}{balanceStock} left
+                                          {' Â· '}{balanceStock} left
                                         </span>
                                       )}
                                     </p>

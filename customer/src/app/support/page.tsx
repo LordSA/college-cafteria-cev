@@ -186,7 +186,7 @@ export default function CustomerSupportPage() {
       <Header />
 
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pt-tauri-header pb-4 text-white shadow-md shadow-[#FF5200]/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pt-tauri-header pb-4 text-white shadow-md">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -211,10 +211,10 @@ export default function CustomerSupportPage() {
       <main className="flex-1 pt-4 pb-28 md:py-8 md:pb-16 px-4 sm:px-6 lg:px-8 bg-[#fafaf9] dark:bg-[#0c0d11] min-h-[82vh]">
         <div className="mx-auto max-w-2xl flex flex-col gap-5">
           <div className="hidden md:block">
-            <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-lg shadow-[#FF5200]/15">
+            <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-lg">
               <h1 className="font-display text-2xl font-bold tracking-tight">Support &amp; Feedback</h1>
               <p className="mt-1 text-xs text-white/90">
-                Order query, payment issue, or suggestion — reach the Cafeteria CEV team directly.
+                Order query, payment issue, or suggestion â€” reach the Cafeteria CEV team directly.
               </p>
             </div>
           </div>
@@ -272,7 +272,7 @@ export default function CustomerSupportPage() {
                   <button
                     type="button"
                     onClick={() => setSubmittedTicket(null)}
-                    className="inline-flex items-center justify-center rounded-full bg-[#ff5e3a] hover:bg-[#e04f2c] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition active:scale-95"
+                    className="inline-flex items-center justify-center rounded-full bg-[#ff5e3a] hover:bg-[#e04f2c] px-5 py-2.5 text-xs font-bold text-white shadow-md transition active:scale-95"
                   >
                     Submit Another
                   </button>
@@ -396,7 +396,7 @@ export default function CustomerSupportPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full bg-[#ff5e3a] hover:bg-[#e04f2c] px-6 py-3 text-xs font-bold text-white shadow-md shadow-orange-500/20 disabled:opacity-50 transition active:scale-[0.98]"
+                    className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full bg-[#ff5e3a] hover:bg-[#e04f2c] px-6 py-3 text-xs font-bold text-white shadow-md disabled:opacity-50 transition active:scale-[0.98]"
                   >
                     {submitting ? (
                       <>

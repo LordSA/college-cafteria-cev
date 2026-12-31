@@ -186,7 +186,7 @@ export default function SettingsPage() {
       <Header />
 
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg">
           <div className="flex items-center gap-3">
             <Link
               href="/profile"

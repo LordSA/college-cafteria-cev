@@ -12,11 +12,11 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "xyz.shibili.campus.cafeteria",
+      "bundleIdentifier": "xyz.campus.cafeteria",
       "icon": "./assets/images/icon.png"
     },
     "android": {
-      "package": "xyz.shibili.campus.cafeteria",
+      "package": "xyz.campus.cafeteria",
       "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#FF5200",

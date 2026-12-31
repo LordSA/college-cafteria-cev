@@ -88,7 +88,7 @@ export default function NotFound() {
                     <Link
                       key={dish.id}
                       href="/menu"
-                      className="group rounded-2xl border border-[#ff5e3a]/25 dark:border-white/15 bg-white dark:bg-[#161822] p-2 text-center shadow-xs hover:border-[#ff5e3a] hover:shadow-md hover:shadow-orange-500/10 hover:-translate-y-0.5 transition"
+                      className="group rounded-2xl border border-[#ff5e3a]/25 dark:border-white/15 bg-white dark:bg-[#161822] p-2 text-center shadow-xs hover:border-[#ff5e3a] hover:shadow-md hover:-translate-y-0.5 transition"
                     >
                       <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-orange-50 dark:bg-white/5 flex items-center justify-center">
                         {dish.image_url ? (
@@ -112,7 +112,7 @@ export default function NotFound() {
                       <Link
                         key={card.id}
                         href={card.href}
-                        className="group rounded-2xl border border-[#ff5e3a]/25 dark:border-white/15 bg-white dark:bg-[#161822] p-2 text-center shadow-xs hover:border-[#ff5e3a] hover:shadow-md hover:shadow-orange-500/10 hover:-translate-y-0.5 transition"
+                        className="group rounded-2xl border border-[#ff5e3a]/25 dark:border-white/15 bg-white dark:bg-[#161822] p-2 text-center shadow-xs hover:border-[#ff5e3a] hover:shadow-md hover:-translate-y-0.5 transition"
                       >
                         <div className="aspect-[4/3] w-full rounded-xl bg-[#fff1ea] dark:bg-[#FF5200]/15 flex items-center justify-center">
                           <IconComp className="h-6 w-6 text-[#ff5e3a] group-hover:scale-110 transition" />
@@ -134,7 +134,7 @@ export default function NotFound() {
             <div className="flex justify-center pt-1">
               <Link
                 href="/menu"
-                className="inline-flex items-center justify-center rounded-full bg-[#FF5200] hover:bg-[#E04800] px-8 py-3 text-xs font-bold text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 transition"
+                className="inline-flex items-center justify-center rounded-full bg-[#FF5200] hover:bg-[#E04800] px-8 py-3 text-xs font-bold text-white shadow-lg active:scale-95 transition"
               >
                 Find Fresh Dishes
               </Link>

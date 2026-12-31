@@ -134,7 +134,7 @@ export default function CartPage() {
       <Header />
 
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h1 className="text-xl font-black tracking-tight text-white">
@@ -171,7 +171,7 @@ export default function CartPage() {
       <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] pt-3.5 pb-48 md:py-5 md:pb-16 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
         <div className="mx-auto max-w-2xl flex flex-col gap-4">
           <div className="hidden md:block">
-            <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl shadow-[#FF5200]/15">
+            <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-orange-100">
@@ -227,7 +227,7 @@ export default function CartPage() {
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                 <Link
                   href="/menu"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3 text-xs font-bold text-white shadow-md transition active:scale-95"
                 >
                   <Utensils className="h-4 w-4" />
                   <span>Browse Menu</span>
@@ -301,7 +301,7 @@ export default function CartPage() {
                               {item.name}
                             </h3>
                             <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
-                              <span>₹{(item.price / 100).toFixed(0)}</span>
+                              <span>â‚¹{(item.price / 100).toFixed(0)}</span>
                               {isOutOfStock ? (
                                 <span className="text-rose-600 dark:text-rose-400 font-sans font-bold">
                                   &bull; Out of stock

@@ -165,7 +165,7 @@ export default function DownloadPage() {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedLink(true);
-      showToast('Download link copied — paste it into Safari.');
+      showToast('Download link copied â€” paste it into Safari.');
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
       showToast('Copy the URL from your address bar and open it in Safari.');
@@ -239,7 +239,7 @@ export default function DownloadPage() {
           <a
             href={config.latest_apk_url}
             download
-            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#FF5200]/25 active:scale-[0.98] transition"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg active:scale-[0.98] transition"
           >
             <Download className="h-4 w-4" />
             <span>Download (v{config.latest_version})</span>
@@ -404,7 +404,7 @@ export default function DownloadPage() {
           type="button"
           onClick={() => setShowIosModal(true)}
           className={`w-full inline-flex items-center justify-center gap-2 rounded-2xl py-3.5 px-5 text-xs font-black uppercase tracking-wider transition active:scale-[0.98] ${deviceType === 'ios'
-            ? 'bg-[#FF5200] hover:bg-[#E04800] text-white shadow-lg shadow-[#FF5200]/25'
+            ? 'bg-[#FF5200] hover:bg-[#E04800] text-white shadow-lg'
             : 'border border-stone-200 dark:border-white/15 bg-stone-900 dark:bg-white text-white dark:text-stone-900 hover:opacity-90'
             }`}
         >
@@ -453,7 +453,7 @@ export default function DownloadPage() {
             <button
               type="button"
               onClick={() =>
-                showToast('Play Store release coming soon — use Android APK.')
+                showToast('Play Store release coming soon â€” use Android APK.')
               }
               className="w-full flex items-center justify-between rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100/90 dark:bg-white/[0.04] px-4 py-3 text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/[0.07] transition text-left"
             >
@@ -497,7 +497,7 @@ export default function DownloadPage() {
             <button
               type="button"
               onClick={() =>
-                showToast('App Store version unavailable — use Install for iOS in Safari.')
+                showToast('App Store version unavailable â€” use Install for iOS in Safari.')
               }
               className="w-full flex items-center justify-between rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100/90 dark:bg-white/[0.04] px-4 py-3 text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/[0.07] transition text-left"
             >

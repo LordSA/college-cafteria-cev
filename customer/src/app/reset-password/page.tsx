@@ -63,7 +63,7 @@ export default function ResetPasswordPage() {
       <main className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 pb-28 md:pb-12 bg-[#fafaf9] dark:bg-[#0d0e12] transition-colors duration-200">
         <div className="w-full max-w-md space-y-6 bg-white dark:bg-[#161822] p-8 rounded-3xl border border-stone-200 dark:border-white/10 shadow-sm">
           <div className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/20">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5200] text-white shadow-md">
               <Lock className="h-7 w-7" />
             </div>
             <h1 className="mt-4 text-2xl font-black tracking-tight text-stone-900 dark:text-white">
@@ -100,7 +100,7 @@ export default function ResetPasswordPage() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 className="w-full rounded-xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#12131a] px-3.5 py-2.5 text-xs font-medium text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
               />
             </div>
@@ -116,7 +116,7 @@ export default function ResetPasswordPage() {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 className="w-full rounded-xl border border-stone-300 dark:border-white/10 bg-white dark:bg-[#12131a] px-3.5 py-2.5 text-xs font-medium text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-[#ff5e3a] focus:outline-none focus:ring-1 focus:ring-[#ff5e3a]"
               />
             </div>
@@ -124,7 +124,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={loading || success}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-3 text-xs font-bold text-white shadow-md shadow-[#FF5200]/25 disabled:opacity-50 transition active:scale-95"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-3 text-xs font-bold text-white shadow-md disabled:opacity-50 transition active:scale-95"
             >
               {loading ? (
                 <>

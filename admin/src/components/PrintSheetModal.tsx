@@ -200,7 +200,7 @@ export function PrintSheetModal({
           <button
             type="submit"
             disabled={printing}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-60 transition active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-60 transition active:scale-95"
           >
             {printing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Printer className="h-3.5 w-3.5" />}
             <span>{printing ? 'Printing...' : 'Print Sheet'}</span>

@@ -234,7 +234,7 @@ function OrderTrackerContent() {
   return (
     <>
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15 flex items-center justify-between gap-3">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/orders"
@@ -275,7 +275,7 @@ function OrderTrackerContent() {
 
       <div className="mx-auto max-w-2xl pt-3.5 pb-5 md:py-5 px-4 sm:px-6 lg:px-8 flex flex-col gap-5">
         <div className="hidden md:block">
-          <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl shadow-[#FF5200]/15 flex items-center justify-between gap-4">
+          <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
               <Link
                 href="/orders"
@@ -319,7 +319,7 @@ function OrderTrackerContent() {
             {isCancelled ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-500/30 px-3 py-1 text-[11px] font-bold text-rose-700 dark:text-rose-300">
                 <XCircle className="h-3.5 w-3.5" />
-                <span>{order.payment_status === 'refunded' ? 'Cancelled · Refunded' : 'Cancelled'}</span>
+                <span>{order.payment_status === 'refunded' ? 'Cancelled Â· Refunded' : 'Cancelled'}</span>
               </span>
             ) : isCollected ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-500/30 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
@@ -435,11 +435,11 @@ function OrderTrackerContent() {
                     {item.item_name}
                   </span>
                   <span className="text-stone-400 text-[11px] tabular-nums flex-shrink-0">
-                    (₹{(item.unit_price / 100).toFixed(0)})
+                    (â‚¹{(item.unit_price / 100).toFixed(0)})
                   </span>
                 </div>
                 <span className="font-bold text-stone-900 dark:text-white tabular-nums flex-shrink-0">
-                  ₹{(item.line_total / 100).toFixed(0)}
+                  â‚¹{(item.line_total / 100).toFixed(0)}
                 </span>
               </div>
             ))}
@@ -448,7 +448,7 @@ function OrderTrackerContent() {
           <div className="bg-stone-50/70 dark:bg-white/[0.03] border-t border-stone-100 dark:border-white/10 px-5 py-4 flex items-center justify-between">
             <span className="text-sm font-black text-stone-900 dark:text-white">Total Paid</span>
             <span className="font-display text-xl font-extrabold text-[#ff5e3a] tabular-nums">
-              ₹{(order.total / 100).toFixed(0)}
+              â‚¹{(order.total / 100).toFixed(0)}
             </span>
           </div>
         </div>

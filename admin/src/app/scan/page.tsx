@@ -523,7 +523,7 @@ function AdminScanContent() {
                 <button
                   type="button"
                   onClick={resetForNextScan}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#FF5200]/20 transition active:scale-95 shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-sm transition active:scale-95 shrink-0"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Scan Next</span>
@@ -702,7 +702,7 @@ function AdminScanContent() {
                       Total
                     </span>
                     <p className="font-mono text-xl sm:text-2xl font-black text-stone-900 tabular-nums">
-                      ₹{(result.total / 100).toFixed(2)}
+                      â‚¹{(result.total / 100).toFixed(2)}
                     </p>
                   </div>
                 </div>
@@ -757,14 +757,14 @@ function AdminScanContent() {
                         <div key={item.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span className="font-mono text-xs font-bold text-[#FF5200] shrink-0">
-                              {item.quantity}×
+                              {item.quantity}Ã—
                             </span>
                             <span className="text-xs font-semibold text-[#1c1917] truncate">
                               {item.item_name}
                             </span>
                           </div>
                           <span className="font-mono text-xs font-bold text-[#1c1917] tabular-nums shrink-0">
-                            ₹{(item.line_total / 100).toFixed(2)}
+                            â‚¹{(item.line_total / 100).toFixed(2)}
                           </span>
                         </div>
                       ))}
@@ -834,7 +834,7 @@ function AdminScanContent() {
             <button
               type="button"
               onClick={resetForNextScan}
-              className="w-full min-h-[44px] rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
+              className="w-full min-h-[44px] rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md transition active:scale-95"
             >
               Scan Again
             </button>

@@ -286,7 +286,7 @@ export default function MenuPage() {
       <Header />
 
       <div className="md:hidden sticky top-0 z-30 bg-[#fafaf9]/95 dark:bg-[#0d0e12]/95 backdrop-blur-md border-b border-stone-200/70 dark:border-white/[0.06] shadow-[0_6px_20px_-10px_rgba(0,0,0,0.08)]">
-        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-orange-100">
@@ -345,7 +345,7 @@ export default function MenuPage() {
               onClick={() => setSelectedCategory('all')}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
                 selectedCategory === 'all'
-                  ? 'bg-[#FF5200] text-white shadow-sm shadow-[#FF5200]/20'
+                  ? 'bg-[#FF5200] text-white shadow-sm'
                   : 'bg-white dark:bg-[#161822] text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-white/10'
               }`}
             >
@@ -358,7 +358,7 @@ export default function MenuPage() {
                 onClick={() => setSelectedCategory(selectedCategory === cat.id ? 'all' : cat.id)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
                   selectedCategory === cat.id
-                    ? 'bg-[#FF5200] text-white shadow-sm shadow-[#FF5200]/20'
+                    ? 'bg-[#FF5200] text-white shadow-sm'
                     : 'bg-white dark:bg-[#161822] text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-white/10'
                 }`}
               >
@@ -372,7 +372,7 @@ export default function MenuPage() {
       <main className="flex-1 pt-3.5 pb-44 md:py-6 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl flex flex-col gap-3.5 md:gap-6">
           <div className="hidden md:block">
-            <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-7 text-white shadow-xl shadow-[#FF5200]/15">
+            <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-7 text-white shadow-xl">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-orange-100">
@@ -540,14 +540,14 @@ export default function MenuPage() {
                           </p>
                         )}
                         <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
-                          ₹{(item.price / 100).toFixed(0)}
+                          â‚¹{(item.price / 100).toFixed(0)}
                           {!isAvailable ? (
                             <span className="text-rose-600 dark:text-rose-400">
-                              {' · '}{item.is_available ? 'Stock Out' : 'Unavailable'}
+                              {' Â· '}{item.is_available ? 'Stock Out' : 'Unavailable'}
                             </span>
                           ) : isTracked && item.stock_quantity !== undefined ? (
                             <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
-                              {' · '}{balanceStock} left
+                              {' Â· '}{balanceStock} left
                             </span>
                           ) : null}
                         </p>

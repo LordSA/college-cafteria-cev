@@ -152,7 +152,7 @@ function TeacherLedgerContent() {
         <p className="text-xs text-[#57534e]">{error || 'Teacher identifier missing or record not found.'}</p>
         <Link
           href="/staff-requests?tab=expenses"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-black text-white shadow-md transition"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Teachers</span>
@@ -233,7 +233,7 @@ function TeacherLedgerContent() {
             Unsettled Pay Later
           </span>
           <div className="mt-1 font-mono text-2xl font-black text-amber-900 tabular-nums">
-            ₹{(ledger.summary.pay_later_unpaid_paise / 100).toFixed(2)}
+            â‚¹{(ledger.summary.pay_later_unpaid_paise / 100).toFixed(2)}
           </div>
         </div>
 
@@ -242,7 +242,7 @@ function TeacherLedgerContent() {
             Settled Pay Later
           </span>
           <div className="mt-1 font-mono text-2xl font-black text-[#269B62] tabular-nums">
-            ₹{(ledger.summary.pay_later_settled_paise / 100).toFixed(2)}
+            â‚¹{(ledger.summary.pay_later_settled_paise / 100).toFixed(2)}
           </div>
         </div>
 
@@ -251,7 +251,7 @@ function TeacherLedgerContent() {
             Direct Online Paid
           </span>
           <div className="mt-1 font-mono text-2xl font-black text-[#FF5200] tabular-nums">
-            ₹{(ledger.summary.online_paid_paise / 100).toFixed(2)}
+            â‚¹{(ledger.summary.online_paid_paise / 100).toFixed(2)}
           </div>
         </div>
 
@@ -295,7 +295,7 @@ function TeacherLedgerContent() {
                     <th className="px-4 py-3 font-bold">Gateway Order</th>
                     <th className="px-4 py-3 font-bold">Captured At</th>
                     <th className="px-4 py-3 font-bold">Method</th>
-                    <th className="px-4 py-3 font-bold">Amount (₹)</th>
+                    <th className="px-4 py-3 font-bold">Amount (â‚¹)</th>
                     <th className="px-5 py-3 font-bold text-right">Status</th>
                   </tr>
                 </thead>
@@ -306,7 +306,7 @@ function TeacherLedgerContent() {
                         {p.razorpay_payment_id || p.id.slice(0, 12)}
                       </td>
                       <td className="px-4 py-3.5 font-mono text-[11px] text-[#57534e]">
-                        {p.razorpay_order_id || p.order_id || '—'}
+                        {p.razorpay_order_id || p.order_id || 'â€”'}
                       </td>
                       <td className="px-4 py-3.5 text-[11px] text-[#57534e]">
                         {new Date(p.captured_at || p.created_at).toLocaleString('en-IN', {
@@ -318,7 +318,7 @@ function TeacherLedgerContent() {
                         {p.payment_method}
                       </td>
                       <td className="px-4 py-3.5 font-mono font-black text-sm text-[#269B62] tabular-nums">
-                        ₹{(p.amount / 100).toFixed(2)}
+                        â‚¹{(p.amount / 100).toFixed(2)}
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#269B62]">
@@ -371,21 +371,21 @@ function TeacherLedgerContent() {
                       Placed: {new Date(ord.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                       {ord.pay_later_settled_at && (
                         <span>
-                          {' '}• Settled: {new Date(ord.pay_later_settled_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                          {' '}â€¢ Settled: {new Date(ord.pay_later_settled_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                         </span>
                       )}
                       {ord.pay_later_settled_via && (
                         <span> ({ord.pay_later_settled_via})</span>
                       )}
                       {!ord.pay_later_settled_via && ord.razorpay_payment_id && (
-                        <span> • Gateway Ref: {ord.razorpay_payment_id}</span>
+                        <span> â€¢ Gateway Ref: {ord.razorpay_payment_id}</span>
                       )}
                     </p>
                   </div>
 
                   <div className="text-right">
                     <span className="font-mono text-lg font-black text-[#1c1917] tabular-nums">
-                      ₹{(ord.total / 100).toFixed(2)}
+                      â‚¹{(ord.total / 100).toFixed(2)}
                     </span>
                     <div className="text-[10px] font-bold uppercase text-[#78716c]">
                       Stage: {ord.order_stage}
@@ -401,10 +401,10 @@ function TeacherLedgerContent() {
                         className="flex items-center justify-between rounded-xl bg-[#fafaf9] border border-[#e7e5e4] px-3 py-2 text-xs"
                       >
                         <span className="font-semibold text-[#1c1917] truncate pr-2">
-                          {it.quantity}× {it.item_name}
+                          {it.quantity}Ã— {it.item_name}
                         </span>
                         <span className="font-mono font-bold text-[#57534e] tabular-nums flex-shrink-0">
-                          ₹{(it.line_total / 100).toFixed(2)}
+                          â‚¹{(it.line_total / 100).toFixed(2)}
                         </span>
                       </div>
                     ))}

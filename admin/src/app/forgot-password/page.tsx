@@ -54,7 +54,7 @@ export default function AdminForgotPasswordPage() {
               <KeyRound className="h-6 w-6" />
             </div>
             <span className="text-[10px] font-black uppercase tracking-widest text-[#FF5200] block mt-4">
-              Cafeteria.cev • Account Recovery
+              Cafeteria.cev â€¢ Account Recovery
             </span>
             <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c1917]">Reset Admin Credentials</h1>
             <p className="mt-1 text-xs text-[#57534e]">
@@ -112,7 +112,7 @@ export default function AdminForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition active:scale-95"
+                  className="w-full min-h-[44px] mt-2 flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-3 text-xs font-black text-white shadow-md disabled:opacity-50 transition active:scale-95"
                 >
                   {loading ? (
                     <>

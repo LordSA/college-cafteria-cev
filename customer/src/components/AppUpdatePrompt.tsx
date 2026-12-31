@@ -309,7 +309,7 @@ export function AppUpdatePrompt() {
             <button
               type="button"
               onClick={handleInstallCachedOrSettings}
-              className="w-full rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 active:scale-[0.98] transition"
+              className="w-full rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-3 text-xs font-black text-white shadow-md active:scale-[0.98] transition"
             >
               Open Settings &amp; Install
             </button>
@@ -317,7 +317,7 @@ export function AppUpdatePrompt() {
             <button
               type="button"
               onClick={handleInstallCachedOrSettings}
-              className="w-full rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 active:scale-[0.98] transition"
+              className="w-full rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-3 text-xs font-black text-white shadow-md active:scale-[0.98] transition"
             >
               Reopen Installer
             </button>
@@ -326,7 +326,7 @@ export function AppUpdatePrompt() {
               type="button"
               onClick={handleStartUpdate}
               disabled={isBusy}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-3 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-60 active:scale-[0.98] transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-3 text-xs font-black text-white shadow-md disabled:opacity-60 active:scale-[0.98] transition"
             >
               {isBusy && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>

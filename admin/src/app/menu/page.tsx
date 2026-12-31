@@ -238,7 +238,7 @@ export default function AdminMenuPage() {
       const savedPct = originalBytes > compressedBytes
         ? Math.round(((originalBytes - compressedBytes) / originalBytes) * 100)
         : 0;
-      setImageUploadStats(savedPct > 0 ? `WebP • ${kb} KB (${savedPct}% smaller)` : `WebP • ${kb} KB`);
+      setImageUploadStats(savedPct > 0 ? `WebP â€¢ ${kb} KB (${savedPct}% smaller)` : `WebP â€¢ ${kb} KB`);
     } catch (err: any) {
       setImageUploadError(err.message || 'Image upload failed');
     } finally {
@@ -253,7 +253,7 @@ export default function AdminMenuPage() {
 
     const parsedPrice = parseFloat(priceRupees);
     if (isNaN(parsedPrice) || parsedPrice < 0) {
-      setError('Please provide a valid price in ₹');
+      setError('Please provide a valid price in â‚¹');
       return;
     }
 
@@ -409,7 +409,7 @@ export default function AdminMenuPage() {
       const savedPct = originalBytes > compressedBytes
         ? Math.round(((originalBytes - compressedBytes) / originalBytes) * 100)
         : 0;
-      setEditImageUploadStats(savedPct > 0 ? `WebP • ${kb} KB (${savedPct}% smaller)` : `WebP • ${kb} KB`);
+      setEditImageUploadStats(savedPct > 0 ? `WebP â€¢ ${kb} KB (${savedPct}% smaller)` : `WebP â€¢ ${kb} KB`);
     } catch (err: any) {
       setEditImageUploadError(err.message || 'Image upload failed');
     } finally {
@@ -424,7 +424,7 @@ export default function AdminMenuPage() {
 
     const parsedPrice = parseFloat(editPriceRupees);
     if (isNaN(parsedPrice) || parsedPrice < 0) {
-      setEditModalError('Please provide a valid price in ₹');
+      setEditModalError('Please provide a valid price in â‚¹');
       return;
     }
 
@@ -731,7 +731,7 @@ export default function AdminMenuPage() {
 
                 <button
                   onClick={() => setShowAddForm(!showAddForm)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-black text-white shadow-md transition"
                 >
                   {showAddForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                   <span>{showAddForm ? 'Close Form' : activeTab === 'dishes' ? 'New Item' : 'New Category'}</span>
@@ -848,7 +848,7 @@ export default function AdminMenuPage() {
 
                         <div>
                           <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="itemPrice">
-                            Price (₹)
+                            Price (â‚¹)
                           </label>
                           <input
                             id="itemPrice"
@@ -995,7 +995,7 @@ export default function AdminMenuPage() {
                           <button
                             type="submit"
                             disabled={submitting}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 transition"
                           >
                             {submitting ? (
                               <>
@@ -1098,7 +1098,7 @@ export default function AdminMenuPage() {
                           <button
                             type="submit"
                             disabled={catCreating}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 transition"
                           >
                             {catCreating ? (
                               <>
@@ -1167,7 +1167,7 @@ export default function AdminMenuPage() {
                               {item.category_name || 'General'}
                             </span>
                             <span className="font-mono text-xs font-black text-[#1c1917] tabular-nums">
-                              ₹{(item.price / 100).toFixed(0)}
+                              â‚¹{(item.price / 100).toFixed(0)}
                             </span>
                           </div>
 
@@ -1263,7 +1263,7 @@ export default function AdminMenuPage() {
                           <tr>
                             <th className="px-6 py-3.5 font-bold">Dish Details</th>
                             <th className="px-6 py-3.5 font-bold">Category</th>
-                            <th className="px-6 py-3.5 font-bold">Price (₹)</th>
+                            <th className="px-6 py-3.5 font-bold">Price (â‚¹)</th>
                             <th className="px-6 py-3.5 font-bold">Stock Mode</th>
                             <th className="px-6 py-3.5 font-bold">Kitchen Availability</th>
                             <th className="px-6 py-3.5 font-bold text-right">Actions</th>
@@ -1298,7 +1298,7 @@ export default function AdminMenuPage() {
                                       )}
                                       {item.track_inventory && (
                                         <span className="inline-block rounded-full bg-amber-50 border border-amber-200 text-[#B45309] text-[10px] font-bold px-2 py-0.5">
-                                          Alert ≤ {item.low_stock_threshold ?? 5}
+                                          Alert â‰¤ {item.low_stock_threshold ?? 5}
                                         </span>
                                       )}
                                     </div>
@@ -1311,7 +1311,7 @@ export default function AdminMenuPage() {
                                 </span>
                               </td>
                               <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#1c1917] tabular-nums">
-                                ₹{(item.price / 100).toFixed(2)}
+                                â‚¹{(item.price / 100).toFixed(2)}
                               </td>
                               <td className="px-6 py-4">
                                 <button
@@ -1640,7 +1640,7 @@ export default function AdminMenuPage() {
 
                       <div>
                         <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editPrice">
-                          Price (₹)
+                          Price (â‚¹)
                         </label>
                         <input
                           id="editPrice"
@@ -1827,7 +1827,7 @@ export default function AdminMenuPage() {
                         <button
                           type="submit"
                           disabled={savingEdit || editUploadingImage}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 transition"
                         >
                           {savingEdit ? (
                             <>
@@ -1961,7 +1961,7 @@ export default function AdminMenuPage() {
                       <button
                         type="submit"
                         disabled={savingCatEdit}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 transition"
                       >
                         {savingCatEdit ? (
                           <>

@@ -613,7 +613,7 @@ export function DeveloperPrintDatasheetTab({
             type="button"
             onClick={handlePrint}
             disabled={printing || loading || !sheetData}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#FF5200]/25 disabled:opacity-50 transition active:scale-[0.99]"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-3.5 px-5 text-xs font-black uppercase tracking-wider text-white shadow-md disabled:opacity-50 transition active:scale-[0.99]"
           >
             {printing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}
             <span>{printing ? 'Printing 80mm Datasheet...' : 'Print 80mm Datasheet'}</span>
@@ -630,7 +630,7 @@ export function DeveloperPrintDatasheetTab({
                 <p className="text-[11px] text-[#57534e] mt-0.5">{sheetData.date_label}</p>
               </div>
               <span className="font-mono text-sm font-black text-[#FF5200]">
-                Total: ₹{(sheetData.total_income_paise / 100).toFixed(2)}
+                Total: â‚¹{(sheetData.total_income_paise / 100).toFixed(2)}
               </span>
             </div>
             <div className="overflow-x-auto">
@@ -656,10 +656,10 @@ export function DeveloperPrintDatasheetTab({
                         <td className="px-5 py-3 font-semibold text-[#1c1917]">{row.item_name}</td>
                         <td className="px-4 py-3 font-mono text-right text-[#1c1917]">{row.count}</td>
                         <td className="px-4 py-3 font-mono text-right text-[#57534e]">
-                          ₹{(row.unit_price / 100).toFixed(0)}
+                          â‚¹{(row.unit_price / 100).toFixed(0)}
                         </td>
                         <td className="px-5 py-3 font-mono font-bold text-right text-[#1c1917]">
-                          ₹{(row.total_rate / 100).toFixed(2)}
+                          â‚¹{(row.total_rate / 100).toFixed(2)}
                         </td>
                       </tr>
                     ))

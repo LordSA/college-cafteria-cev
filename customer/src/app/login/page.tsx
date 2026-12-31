@@ -194,7 +194,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full flex items-center justify-center gap-2 rounded-full bg-[#ff5e3a] hover:bg-[#ff4b4b] py-3 px-4 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-orange-500/25 transition active:scale-95 disabled:opacity-50 mt-2"
+              className="w-full flex items-center justify-center gap-2 rounded-full bg-[#ff5e3a] hover:bg-[#ff4b4b] py-3 px-4 text-xs font-black uppercase tracking-wider text-white shadow-lg transition active:scale-95 disabled:opacity-50 mt-2"
             >
               {submitting ? (
                 <>

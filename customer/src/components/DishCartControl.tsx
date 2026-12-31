@@ -148,7 +148,7 @@ export function DishCartControl({
         onAdd();
       }}
       aria-label="Add to cart"
-      className="flex h-10 w-10 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#FF5200] hover:bg-[#E04800] text-white shadow-md shadow-[#FF5200]/20 transition touch-manipulation active:scale-90"
+      className="flex h-10 w-10 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#FF5200] hover:bg-[#E04800] text-white shadow-md transition touch-manipulation active:scale-90"
     >
       <Plus className="h-5 w-5 stroke-[2.5]" />
     </button>

@@ -127,7 +127,7 @@ function ReceiptContent() {
         <p className="text-xs text-stone-500 dark:text-stone-400">{error || 'Could not load receipt for this order.'}</p>
         <Link
           href="/orders"
-          className="inline-block rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 transition-all duration-200 active:scale-95"
+          className="inline-block rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-2.5 text-xs font-bold text-white shadow-md transition-all duration-200 active:scale-95"
         >
           Back to Orders
         </Link>
@@ -224,7 +224,7 @@ function ReceiptContent() {
               Payment & Order Stage
             </span>
             <p className="font-bold text-emerald-700 dark:text-emerald-400 uppercase">
-              {receipt.payment_status} • {receipt.payment_method === 'wallet' ? 'WALLET' : receipt.payment_method === 'pay_later' ? 'PAY LATER' : 'ONLINE'} • {receipt.order_stage || receipt.order_status || 'ORDER_PLACED'}
+              {receipt.payment_status} â€¢ {receipt.payment_method === 'wallet' ? 'WALLET' : receipt.payment_method === 'pay_later' ? 'PAY LATER' : 'ONLINE'} â€¢ {receipt.order_stage || receipt.order_status || 'ORDER_PLACED'}
             </p>
             {receipt.paid_at && (
               <p className="text-[10px] text-stone-400 dark:text-stone-400">
@@ -257,10 +257,10 @@ function ReceiptContent() {
                     {item.quantity}
                   </td>
                   <td className="py-2.5 text-right font-mono text-stone-600 dark:text-stone-400">
-                    ₹{(item.unit_price / 100).toFixed(2)}
+                    â‚¹{(item.unit_price / 100).toFixed(2)}
                   </td>
                   <td className="py-2.5 text-right font-mono font-bold text-stone-900 dark:text-white tabular-nums">
-                    ₹{(item.line_total / 100).toFixed(2)}
+                    â‚¹{(item.line_total / 100).toFixed(2)}
                   </td>
                 </tr>
               ))}
@@ -272,17 +272,17 @@ function ReceiptContent() {
           <div className="flex justify-between text-stone-600 dark:text-stone-400">
             <span>Subtotal</span>
             <span className="font-mono font-semibold tabular-nums text-stone-900 dark:text-white">
-              ₹{(receipt.subtotal / 100).toFixed(2)}
+              â‚¹{(receipt.subtotal / 100).toFixed(2)}
             </span>
           </div>
           <div className="flex justify-between text-stone-600 dark:text-stone-400">
             <span>SGST / CGST</span>
-            <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">₹0.00</span>
+            <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">â‚¹0.00</span>
           </div>
           <div className="flex justify-between items-baseline border-t border-stone-200 dark:border-white/10 pt-2 text-sm font-extrabold text-stone-900 dark:text-white">
             <span>Grand Total</span>
             <span className="font-mono text-xl tabular-nums text-[#ff5e3a] font-black">
-              ₹{(receipt.total / 100).toFixed(2)}
+              â‚¹{(receipt.total / 100).toFixed(2)}
             </span>
           </div>
         </div>

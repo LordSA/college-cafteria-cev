@@ -360,7 +360,7 @@ export default function AdminCategoriesPage() {
                     <button
                       type="submit"
                       disabled={creating}
-                      className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 focus:outline-none disabled:opacity-50 transition active:scale-95"
+                      className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-4 py-2.5 text-xs font-black text-white shadow-md focus:outline-none disabled:opacity-50 transition active:scale-95"
                     >
                       {creating ? (
                         <>
@@ -548,7 +548,7 @@ export default function AdminCategoriesPage() {
                       <button
                         type="submit"
                         disabled={savingEdit}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 transition"
                       >
                         {savingEdit ? (
                           <>

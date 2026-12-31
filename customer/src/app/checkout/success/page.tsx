@@ -114,7 +114,7 @@ function CheckoutSuccessContent() {
         <p className="text-xs text-stone-500 dark:text-stone-400">{error || 'Could not find order reference.'}</p>
         <Link
           href="/orders"
-          className="inline-block rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 transition"
+          className="inline-block rounded-xl bg-[#FF5200] hover:bg-[#E04800] px-4 py-2 text-xs font-bold text-white shadow-md transition"
         >
           View My Orders
         </Link>
@@ -129,7 +129,7 @@ function CheckoutSuccessContent() {
       <div className="flex flex-col sm:flex-row gap-2.5 max-w-sm mx-auto">
         <Link
           href={`/orders/track/?id=${order.id}`}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-3 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-3 text-xs font-bold text-white shadow-md transition active:scale-95"
         >
           <ExternalLink className="h-4 w-4" />
           <span>Track Order</span>

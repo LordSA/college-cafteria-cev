@@ -451,7 +451,7 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-5 py-2.5 text-xs font-black text-white shadow-md disabled:opacity-50 transition"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
               <span>{saving ? 'Saving...' : 'Save & Publish OTA'}</span>
@@ -544,7 +544,7 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                         v{entry.ota_version}
                       </div>
                       <div className="text-[10px] text-[#57534e] truncate">
-                        Min APK v{entry.min_native_version} · {(entry.size_bytes / 1024).toFixed(0)} KB
+                        Min APK v{entry.min_native_version} Â· {(entry.size_bytes / 1024).toFixed(0)} KB
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">

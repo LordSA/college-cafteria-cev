@@ -90,7 +90,7 @@ export function SlidingTabs<T extends string>({
             className={`pointer-events-none absolute top-0 bottom-0 left-0 rounded-full will-change-[transform,width] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               variant === 'soft'
                 ? 'bg-[#FF5200]/15 border border-[#FF5200]/25'
-                : 'bg-[#FF5200] shadow-xs shadow-[#FF5200]/25'
+                : 'bg-[#FF5200] shadow-xs'
             }`}
             style={{
               width: `${indicator.width}px`,

@@ -192,7 +192,7 @@ export default function CustomerOrdersPage() {
       <Header />
 
       <div className="md:hidden sticky top-0 z-30">
-        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg shadow-[#FF5200]/15 flex items-center gap-3">
+        <header className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-tauri-compact text-white shadow-lg flex items-center gap-3">
           <button
             type="button"
             onClick={handleBack}
@@ -215,7 +215,7 @@ export default function CustomerOrdersPage() {
       <main className="flex-1 bg-[#fafaf9] dark:bg-[#0d0e12] pt-3.5 pb-32 md:py-5 md:pb-12 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
         <div className="mx-auto max-w-2xl flex flex-col gap-5 md:gap-6">
           <div className="hidden md:block">
-            <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl shadow-[#FF5200]/15 flex items-center gap-3.5">
+            <div className="relative overflow-hidden rounded-3xl bg-[#FF5200] p-6 text-white shadow-xl flex items-center gap-3.5">
               <button
                 type="button"
                 onClick={handleBack}
@@ -244,7 +244,7 @@ export default function CustomerOrdersPage() {
               </p>
               <Link
                 href="/login?redirect=/orders"
-                className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 transition-all duration-200 active:scale-95"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3 text-xs font-bold text-white shadow-md transition-all duration-200 active:scale-95"
               >
                 Sign In
               </Link>
@@ -286,7 +286,7 @@ export default function CustomerOrdersPage() {
               </p>
               <Link
                 href="/menu"
-                className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3 text-xs font-bold text-white shadow-md shadow-[#FF5200]/20 transition-all duration-200 active:scale-95"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3 text-xs font-bold text-white shadow-md transition-all duration-200 active:scale-95"
               >
                 <Utensils className="h-4 w-4" />
                 <span>Explore Today&apos;s Menu</span>
@@ -333,13 +333,13 @@ export default function CustomerOrdersPage() {
                               {item.quantity} &times; {item.item_name}
                             </span>
                             <span className="font-semibold text-stone-800 dark:text-stone-100 tabular-nums flex-shrink-0">
-                              ₹{(item.line_total / 100).toFixed(0)}
+                              â‚¹{(item.line_total / 100).toFixed(0)}
                             </span>
                           </div>
                         ))}
                         <div className="pt-2 border-t border-stone-100 dark:border-white/10 flex items-center justify-between text-sm font-black text-stone-900 dark:text-white">
                           <span>Total</span>
-                          <span className="font-extrabold tabular-nums">₹{(order.total / 100).toFixed(0)}</span>
+                          <span className="font-extrabold tabular-nums">â‚¹{(order.total / 100).toFixed(0)}</span>
                         </div>
                       </div>
 
@@ -365,7 +365,7 @@ export default function CustomerOrdersPage() {
                       const stage = resolveOrderStage(order);
                       const thumbUrl = resolveThumbUrl(order);
                       const summaryText = order.items
-                        .map((i) => (i.quantity > 1 ? `${i.quantity} × ${i.item_name}` : i.item_name))
+                        .map((i) => (i.quantity > 1 ? `${i.quantity} Ã— ${i.item_name}` : i.item_name))
                         .join(', ');
                       const statusLabel =
                         stage === 'CANCELLED'
@@ -405,7 +405,7 @@ export default function CustomerOrdersPage() {
                           </div>
 
                           <span className="text-sm font-extrabold text-stone-900 dark:text-white tabular-nums flex-shrink-0">
-                            ₹{(order.total / 100).toFixed(0)}
+                            â‚¹{(order.total / 100).toFixed(0)}
                           </span>
                         </Link>
                       );

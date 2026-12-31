@@ -59,7 +59,7 @@ export default function PrinterSettingsPage() {
       id: 'default-system',
       name: 'System Print Driver (Default)',
       transport: 'system',
-      detail: 'OS thermal spooler • 80mm thermal roll',
+      detail: 'OS thermal spooler â€¢ 80mm thermal roll',
     },
   ]);
   const [scanners, setScanners] = useState<DetectedScannerDevice[]>([]);
@@ -95,7 +95,7 @@ export default function PrinterSettingsPage() {
         id: 'default-system',
         name: 'System Print Driver (Default)',
         transport: 'system',
-        detail: 'OS thermal spooler • 80mm thermal roll',
+        detail: 'OS thermal spooler â€¢ 80mm thermal roll',
       },
     ];
     const detectedScanners: DetectedScannerDevice[] = [];
@@ -121,7 +121,7 @@ export default function PrinterSettingsPage() {
               id: `usb:${dev.vendorId}:${dev.productId}`,
               name: label,
               transport: 'usb',
-              detail: `USB Thermal/POS • 0x${Number(dev.vendorId).toString(16)}`,
+              detail: `USB Thermal/POS â€¢ 0x${Number(dev.vendorId).toString(16)}`,
             });
           }
         }
@@ -221,7 +221,7 @@ export default function PrinterSettingsPage() {
       onScan: (token) => {
         if (cancelled) return;
         setScannerTestValue(token);
-        setHidBurstInfo(`COM Serial Scan (${config.scannerBaudRate} baud, 8N1) — "${token}"`);
+        setHidBurstInfo(`COM Serial Scan (${config.scannerBaudRate} baud, 8N1) â€” "${token}"`);
         setSerialScannerError(null);
       },
       onStatus: (status, message) => {
@@ -969,7 +969,7 @@ export default function PrinterSettingsPage() {
                   <button
                     type="button"
                     onClick={handleSave}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md transition active:scale-95"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Save Settings</span>
@@ -1013,7 +1013,7 @@ export default function PrinterSettingsPage() {
                         {config.selectedScannerName || 'Serial QR Scanner'}
                       </span>
                       <span className="text-[11px] text-[#57534e]">
-                        8N1 • Web Serial exclusive lock
+                        8N1 â€¢ Web Serial exclusive lock
                       </span>
                     </div>
                     <span className="font-mono font-black text-xs text-[#FF5200] flex-shrink-0">
@@ -1093,7 +1093,7 @@ export default function PrinterSettingsPage() {
                       <button
                         type="button"
                         onClick={handleConnectSerialScanner}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md shadow-[#FF5200]/20 transition active:scale-95"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-2.5 text-xs font-black text-white shadow-md transition active:scale-95"
                       >
                         <QrCode className="h-3.5 w-3.5" />
                         <span>Connect QR Scanner</span>

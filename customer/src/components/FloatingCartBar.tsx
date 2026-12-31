@@ -35,17 +35,17 @@ export function FloatingCartBar({
           <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400 truncate tabular-nums">
             {itemCount} {itemCount === 1 ? 'item' : 'items'}
             {remainingSeconds > 0
-              ? ` · ${isTimerPaused ? 'Paused' : formatTimer(remainingSeconds)}`
+              ? ` Â· ${isTimerPaused ? 'Paused' : formatTimer(remainingSeconds)}`
               : ''}
           </p>
           <p className="font-display text-lg font-extrabold text-stone-900 dark:text-white tabular-nums leading-tight">
-            ₹{(subtotal / 100).toFixed(0)}
+            â‚¹{(subtotal / 100).toFixed(0)}
           </p>
         </div>
 
         <Link
           href={href}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-[#FF5200]/25 transition-all duration-200 active:scale-95 flex-shrink-0"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] px-6 py-3.5 text-sm font-bold text-white shadow-md transition-all duration-200 active:scale-95 flex-shrink-0"
         >
           <span>{ctaLabel}</span>
           <ArrowRight className="h-4 w-4" />

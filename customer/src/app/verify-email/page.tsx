@@ -102,7 +102,7 @@ function VerifyEmailContent() {
   return (
     <div className="w-full max-w-md space-y-6 bg-white dark:bg-[#161822] p-8 rounded-3xl border border-stone-200 dark:border-white/10 shadow-sm">
       <div className="text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5200] text-white shadow-md shadow-[#FF5200]/20">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5200] text-white shadow-md">
           <Mail className="h-7 w-7" />
         </div>
         <h1 className="mt-4 text-2xl font-black tracking-tight text-stone-900 dark:text-white">
@@ -162,7 +162,7 @@ function VerifyEmailContent() {
         <button
           type="submit"
           disabled={verifying || success}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-3 text-xs font-bold text-white shadow-md shadow-[#FF5200]/25 disabled:opacity-50 transition active:scale-95"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5200] hover:bg-[#E04800] py-3 text-xs font-bold text-white shadow-md disabled:opacity-50 transition active:scale-95"
         >
           {verifying ? (
             <>

@@ -82,7 +82,7 @@ export function DishDetailSheet({
                 {item.name}
               </h3>
               <p className="mt-1 text-lg font-extrabold text-[#ff5e3a] tabular-nums">
-                ₹{(item.price / 100).toFixed(0)}
+                â‚¹{(item.price / 100).toFixed(0)}
               </p>
             </div>
             {isTracked && item.stock_quantity !== undefined && (
@@ -147,10 +147,10 @@ export function DishDetailSheet({
               <button
                 type="button"
                 onClick={() => onAdd(item)}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-4 text-sm font-black text-white shadow-lg shadow-[#FF5200]/25 active:scale-95 transition"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5200] hover:bg-[#E04800] py-4 text-sm font-black text-white shadow-lg active:scale-95 transition"
               >
                 <Plus className="h-5 w-5" />
-                <span>Add to Cart &bull; ₹{(item.price / 100).toFixed(0)}</span>
+                <span>Add to Cart &bull; â‚¹{(item.price / 100).toFixed(0)}</span>
               </button>
             )}
           </div>
