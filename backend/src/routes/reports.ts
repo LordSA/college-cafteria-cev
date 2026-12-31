@@ -1206,7 +1206,7 @@ function getIstDateBoundsFromStrings(startStr: string, endStr: string): { startD
 function formatShortIstDate(dateStr: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
   if (!m) return dateStr;
-  const utc = getIstMidnightUtc(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1);
+  const utc = getIstMidnightUtc(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   return utc.toLocaleDateString('en-IN', {
     timeZone: 'Asia/Kolkata',
     day: '2-digit',

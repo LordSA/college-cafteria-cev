@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added & Changed
+  - **Print Sheet Date Fix, Receipt Date & Lockfile Sync (`2026-12-31`, `backend/`, `admin/`)**:
+    - Fixed off-by-one day offset (`+ 1`) in `formatShortIstDate()` in [reports.ts](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/backend/src/routes/reports.ts) so printed 80mm sales sheets display the exact selected/today IST date instead of tomorrow.
+    - Added `Date:` (current IST date) across `renderThermalReceiptPng`, `formatThermalReceiptPlainText`, and [printer/page.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/admin/src/app/printer/page.tsx) receipt output.
+    - Regenerated `package-lock.json` in `backend/` to match `vitest` and `vite` dependencies for `npm ci`.
   - **Bottom Nav Double-Back Close, Home-Only Splash & Worker OTA Proxy (`2026-12-31`, `backend/`, `customer/`)**:
     - Updated [MainActivity.kt](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src-tauri/gen/android/app/src/main/java/xyz/shibili/campus/cafeteria/MainActivity.kt) so pressing/swiping back on any bottom-navbar root route (`/`, `/menu`, `/cart`, `/profile`) shows `"Press back once more to close"` and exits on the second press, and cleared WebView disk cache (`clearCache(true)`) on OTA reload.
     - Updated [StoreStatusGuard.tsx](file:///c:/Users/shibi/Desktop/Work/canteen/college-canteen-cev/customer/src/components/StoreStatusGuard.tsx) so `<CustomerLoadingScreen />` only displays on `/` (Home) startup rather than blocking `/menu`, `/cart`, `/profile`, or other sub-routes.

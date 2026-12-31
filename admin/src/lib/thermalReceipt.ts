@@ -11,6 +11,7 @@ export interface ThermalReceiptItemInput {
 export interface ThermalReceiptRenderInput {
   orderNumber: string;
   customerName: string;
+  dateLabel?: string;
   timeLabel: string;
   items: ThermalReceiptItemInput[];
   subtotal?: number;
@@ -254,7 +255,7 @@ export async function renderThermalReceiptPng(
   let estimatedHeight = 20 * S;
   estimatedHeight += logoImg ? 78 * S : 10 * S;
   estimatedHeight += 80 * S;
-  estimatedHeight += 118 * S;
+  estimatedHeight += 147 * S;
   estimatedHeight += 42 * S;
   for (const row of prewrappedItems) {
     estimatedHeight += Math.max(1, row.nameLines.length) * 28 * S + 8 * S;
@@ -304,8 +305,18 @@ export async function renderThermalReceiptPng(
     y += 29 * S;
   };
 
+  const receiptDateLabel =
+    input.dateLabel ||
+    new Date().toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+
   drawKv('Order #:', input.orderNumber);
   drawKv('Customer:', input.customerName.slice(0, 24));
+  drawKv('Date:', receiptDateLabel);
   drawKv('Time:', input.timeLabel);
 
   y += 6 * S;
@@ -415,12 +426,22 @@ export function buildThermalPlainTextLines(input: ThermalReceiptRenderInput): st
     return `${clippedL}${' '.repeat(spaces)}${v}`;
   };
 
+  const receiptDateLabel =
+    input.dateLabel ||
+    new Date().toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+
   const lines: string[] = [
     centerLine('CAFETERIA CEV'),
     centerLine('RECEIPT'),
     divider,
     kvLine('Order #:', input.orderNumber),
     kvLine('Customer:', input.customerName.slice(0, 24)),
+    kvLine('Date:', receiptDateLabel),
     kvLine('Time:', input.timeLabel),
     divider,
     `${'ITEM'.padEnd(16, ' ')} ${'QTY x RATE'.padStart(11, ' ')} ${'TOTAL'.padStart(12, ' ')}`,

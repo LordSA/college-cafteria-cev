@@ -152,10 +152,17 @@ export default function PrinterKioskPage() {
     }
     const customerName = receipt.customer?.display_name || receipt.customer?.name || 'Customer';
     const timeSource = receipt.collected_at || receipt.created_at || new Date().toISOString();
+    const currentDateLabel = new Date().toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
 
     return {
       orderNumber: receipt.order_number,
       customerName,
+      dateLabel: currentDateLabel,
       timeLabel: new Date(timeSource).toLocaleTimeString(),
       items: itemsList.map((it) => ({
         name: it.item_name || it.name || 'Item',
@@ -863,6 +870,10 @@ export default function PrinterKioskPage() {
                           <div className="flex justify-between">
                             <span>Customer:</span>
                             <span className="font-bold">{thermalInput.customerName}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Date:</span>
+                            <span className="font-bold">{thermalInput.dateLabel}</span>
                           </div>
                           <div className="flex justify-between">
                             <span>Time:</span>
