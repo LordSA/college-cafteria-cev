@@ -1,63 +1,63 @@
 -keepattributes *Annotation*
 -keepattributes JavascriptInterface
 
--keep class xyz.shibili.campus.cafeteria.MainActivity {
+-keep class xyz.campus.cafeteria.MainActivity {
   *;
 }
 
--keep class xyz.shibili.campus.cafeteria.MainActivity$GoogleAuthBridge {
+-keep class xyz.campus.cafeteria.MainActivity$GoogleAuthBridge {
   *;
 }
 
--keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$GoogleAuthBridge {
+-keepclassmembers class xyz.campus.cafeteria.MainActivity$GoogleAuthBridge {
   @android.webkit.JavascriptInterface <methods>;
 }
 
--keep class xyz.shibili.campus.cafeteria.MainActivity$RazorpayBridge {
+-keep class xyz.campus.cafeteria.MainActivity$RazorpayBridge {
   *;
 }
 
--keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$RazorpayBridge {
+-keepclassmembers class xyz.campus.cafeteria.MainActivity$RazorpayBridge {
   @android.webkit.JavascriptInterface <methods>;
 }
 
--keep class xyz.shibili.campus.cafeteria.MainActivity$OtaUpdaterBridge {
+-keep class xyz.campus.cafeteria.MainActivity$OtaUpdaterBridge {
   *;
 }
 
--keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$OtaUpdaterBridge {
+-keepclassmembers class xyz.campus.cafeteria.MainActivity$OtaUpdaterBridge {
   @android.webkit.JavascriptInterface <methods>;
 }
 
--keep class xyz.shibili.campus.cafeteria.MainActivity$AppUpdaterBridge {
+-keep class xyz.campus.cafeteria.MainActivity$AppUpdaterBridge {
   *;
 }
 
--keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$AppUpdaterBridge {
+-keepclassmembers class xyz.campus.cafeteria.MainActivity$AppUpdaterBridge {
   @android.webkit.JavascriptInterface <methods>;
 }
 
--keep class xyz.shibili.campus.cafeteria.MainActivity$NotificationBridge {
+-keep class xyz.campus.cafeteria.MainActivity$NotificationBridge {
   *;
 }
 
--keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$NotificationBridge {
+-keepclassmembers class xyz.campus.cafeteria.MainActivity$NotificationBridge {
   @android.webkit.JavascriptInterface <methods>;
 }
 
--keep class xyz.shibili.campus.cafeteria.MainActivity$SystemBarsBridge {
+-keep class xyz.campus.cafeteria.MainActivity$SystemBarsBridge {
   *;
 }
 
--keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$SystemBarsBridge {
+-keepclassmembers class xyz.campus.cafeteria.MainActivity$SystemBarsBridge {
   @android.webkit.JavascriptInterface <methods>;
 }
 
--keep class xyz.shibili.campus.cafeteria.MainActivity$PermissionsBridge {
+-keep class xyz.campus.cafeteria.MainActivity$PermissionsBridge {
   *;
 }
 
--keepclassmembers class xyz.shibili.campus.cafeteria.MainActivity$PermissionsBridge {
+-keepclassmembers class xyz.campus.cafeteria.MainActivity$PermissionsBridge {
   @android.webkit.JavascriptInterface <methods>;
 }
 

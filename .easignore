@@ -3,6 +3,10 @@ admin/
 backend/
 customer/
 docs/
+mobile/keystore.properties
+mobile/local.properties
+mobile/release.keystore
+mobile/android
 
 # Ignore heavy build/dependency folders everywhere
 node_modules/
@@ -17,4 +21,5 @@ ios/build/
 *.log
 *.apk
 *.aab
-*.zip
+
+

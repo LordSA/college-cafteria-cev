@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Cafeteria CEV",
   "version": "1.5.1",
-  "identifier": "xyz.shibili.campus.cafeteria",
+  "identifier": "xyz.campus.cafeteria",
   "build": {
     "frontendDist": "../out",
     "devUrl": "http://localhost:3000",

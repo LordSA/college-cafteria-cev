@@ -1,4 +1,4 @@
-package xyz.shibili.campus.cafeteria
+package xyz.campus.cafeteria
 
 import android.graphics.Bitmap
 import android.graphics.Color

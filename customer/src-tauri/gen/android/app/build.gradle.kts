@@ -24,10 +24,10 @@ val keystoreProperties = Properties().apply {
 
 android {
     compileSdk = 37
-    namespace = "xyz.shibili.campus.cafeteria"
+    namespace = "xyz.campus.cafeteria"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "true"
-        applicationId = "xyz.shibili.campus.cafeteria"
+        applicationId = "xyz.campus.cafeteria"
         minSdk = 24
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
