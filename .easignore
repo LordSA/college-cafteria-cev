@@ -1,0 +1,20 @@
+# Ignore everything outside mobile/
+admin/
+backend/
+customer/
+docs/
+
+# Ignore heavy build/dependency folders everywhere
+node_modules/
+.git/
+.next/
+dist/
+build/
+out/
+target/
+android/app/build/
+ios/build/
+*.log
+*.apk
+*.aab
+*.zip
