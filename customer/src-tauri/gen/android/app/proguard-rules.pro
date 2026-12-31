@@ -1,6 +1,10 @@
 -keepattributes *Annotation*
 -keepattributes JavascriptInterface
 
+-keep class xyz.shibili.campus.cafeteria.MainActivity {
+  *;
+}
+
 -keep class xyz.shibili.campus.cafeteria.MainActivity$GoogleAuthBridge {
   *;
 }

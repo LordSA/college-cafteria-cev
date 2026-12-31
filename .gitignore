@@ -44,3 +44,4 @@ next-env.d.ts
 
 /backend/tests/all_endpoints.test.ts
 /customer/*.zip
+customer/src-tauri/gen/android/.kotlin/errors/
