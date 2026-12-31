@@ -58,6 +58,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="cafeteria" />
                 <data android:host="auth" />
+                
+                
+                
+                
             </intent-filter>
             <intent-filter >
                 <action android:name="android.intent.action.VIEW" />
@@ -67,6 +71,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="cafeteria" />
                 <data android:host="payment" />
+                
+                
+                
+                
             </intent-filter>
             <!-- DEEP LINK PLUGIN. AUTO-GENERATED. DO NOT REMOVE. -->
         </activity>
