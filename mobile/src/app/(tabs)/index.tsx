@@ -1,17 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { Image, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Plus, Search, Wallet } from 'lucide-react-native';
+import { Plus, Receipt, Search, Wallet } from 'lucide-react-native';
 
+import { CanteenClosedView } from '@/components/CanteenClosedView';
 import { DishDetailSheet } from '@/components/DishDetailSheet';
 import { NotificationBellButton, NotificationSheetModal } from '@/components/NotificationModal';
+import { WelcomeLanding } from '@/components/WelcomeLanding';
 import { useApp } from '@/context/AppContext';
 import type { MenuItem } from '@/types/api';
 
 export default function HomeScreen() {
   const router = useRouter();
   const {
+    authLoading,
     profile,
     session,
     storeStatus,
@@ -51,6 +54,22 @@ export default function HomeScreen() {
 
   const qtyOf = (id: string) => cart.find((c) => c.item.id === id)?.quantity ?? 0;
 
+  if (authLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-[#FAFAF9]">
+        <ActivityIndicator size="large" color="#FF5200" />
+      </View>
+    );
+  }
+
+  if (!session) {
+    return <WelcomeLanding />;
+  }
+
+  if (!storeStatus.is_open) {
+    return <CanteenClosedView />;
+  }
+
   const onRefresh = async () => {
     setRefreshing(true);
     await Promise.all([refreshStoreStatus(), refreshMenu(), refreshNotifications()]);
@@ -61,7 +80,7 @@ export default function HomeScreen() {
     <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
       <ScrollView
         className="flex-1 bg-slate-50"
-        contentContainerClassName="pb-28"
+        contentContainerClassName="pb-32"
         refreshControl={
           <RefreshControl
             refreshing={refreshing || menuLoading}
@@ -72,8 +91,10 @@ export default function HomeScreen() {
       >
         <View className="rounded-b-3xl bg-[#FF5200] px-5 pb-5 pt-3">
           <View className="flex-row items-center justify-between">
-            <View>
-              <Text className="text-2xl font-bold text-white">Hi {firstName}</Text>
+            <View className="flex-1 pr-2">
+              <Text numberOfLines={1} className="text-2xl font-bold text-white">
+                Hi {firstName}
+              </Text>
               <Text className="mt-0.5 text-xs font-medium text-orange-100">
                 What are you having today?
               </Text>
@@ -81,8 +102,15 @@ export default function HomeScreen() {
 
             <View className="flex-row items-center gap-2">
               <Pressable
-                onPress={() => router.push('/(tabs)/wallet')}
-                className="flex-row items-center gap-1.5 rounded-full bg-white px-3.5 py-2"
+                onPress={() => router.push('/orders')}
+                className="h-9 w-9 items-center justify-center rounded-full bg-white"
+              >
+                <Receipt size={16} color="#0F172A" />
+              </Pressable>
+
+              <Pressable
+                onPress={() => router.push('/wallet')}
+                className="flex-row items-center gap-1.5 rounded-full bg-white px-3 py-2"
               >
                 <Wallet size={14} color="#0F172A" />
                 <Text className="text-xs font-bold text-slate-900">
@@ -105,15 +133,6 @@ export default function HomeScreen() {
               className="ml-2.5 flex-1 text-sm text-slate-900"
             />
           </View>
-
-          {!storeStatus.is_open ? (
-            <View className="mt-3 rounded-2xl bg-slate-900/90 px-4 py-3">
-              <Text className="text-xs font-bold text-orange-400">Canteen Closed</Text>
-              <Text className="mt-0.5 text-xs text-white">
-                {storeStatus.message || 'Ordering is paused right now.'}
-              </Text>
-            </View>
-          ) : null}
         </View>
 
         <View className="px-5 pt-5">
@@ -248,9 +267,9 @@ export default function HomeScreen() {
       </ScrollView>
 
       {cartCount > 0 ? (
-        <View className="absolute bottom-4 left-5 right-5">
+        <View className="absolute bottom-24 left-4 right-4">
           <Pressable
-            onPress={() => router.push('/cart')}
+            onPress={() => router.push('/(tabs)/cart')}
             className="flex-row items-center justify-between rounded-full bg-slate-900 px-5 py-3.5 shadow-lg"
           >
             <Text className="text-xs font-semibold text-white">

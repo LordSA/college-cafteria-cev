@@ -38,7 +38,8 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(auth)/login" />
         <Stack.Screen name="(auth)/signup" />
-        <Stack.Screen name="cart" />
+        <Stack.Screen name="wallet" />
+        <Stack.Screen name="orders" />
         <Stack.Screen name="order/[id]" />
       </Stack>
       <NotificationToastBanner />

@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Updates from 'expo-updates';
 import * as WebBrowser from 'expo-web-browser';
-import { ChevronRight, LogOut, RefreshCw } from 'lucide-react-native';
+import { ChevronRight, LogOut, Receipt, RefreshCw, Wallet } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 import {
@@ -18,7 +18,7 @@ import type { PendingPayLaterSummary } from '@/types/api';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { env, session, profile, refreshProfile, signOut } = useApp();
+  const { env, appVersion, session, profile, wallet, refreshProfile, signOut } = useApp();
 
   const [displayName, setDisplayName] = useState(profile?.display_name || '');
   const [phone, setPhone] = useState(profile?.phone || '');
@@ -143,149 +143,167 @@ export default function ProfileScreen() {
     await WebBrowser.openBrowserAsync(`${env.webUrl}${path}`).catch(() => {});
   };
 
-  if (!session) {
-    return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-white px-6">
-        <Text className="text-xl font-bold text-slate-900">Profile & Settings</Text>
-        <Text className="mt-2 text-center text-sm text-slate-500">
-          Sign in to manage your Cafeteria CEV profile.
-        </Text>
-        <Pressable
-          onPress={() => router.push('/(auth)/login')}
-          className="mt-6 rounded-full bg-[#FF5200] px-8 py-3.5"
-        >
-          <Text className="text-sm font-bold text-white">Sign In</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
-
   return (
-    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
-      <View className="border-b border-slate-100 bg-white px-5 py-3.5">
-        <Text className="text-xl font-bold text-slate-900">Profile</Text>
-      </View>
-
-      <ScrollView contentContainerClassName="px-5 pb-12 pt-4 gap-4">
-        <View className="rounded-3xl border border-slate-100 bg-white p-5">
-          <Text className="text-base font-bold text-slate-900">
-            {profile?.display_name || session.user.email}
-          </Text>
-          <Text className="mt-0.5 text-xs text-slate-500">{profile?.email || session.user.email}</Text>
-          {profile?.account_type ? (
-            <View className="mt-3 self-start rounded-full bg-orange-50 px-3 py-1">
-              <Text className="text-[11px] font-bold uppercase text-[#FF5200]">
-                {profile.approved_account_type || profile.account_type}
-              </Text>
-            </View>
-          ) : null}
+    <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
+      <View className="flex-1 bg-slate-50">
+        <View className="rounded-b-3xl bg-[#FF5200] px-5 pb-4 pt-3">
+          <Text className="text-xl font-bold text-white">Profile</Text>
         </View>
 
-        {isFacultyOrStaff && payLater && payLater.total_pending > 0 ? (
-          <View className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
-            <Text className="text-xs font-bold uppercase tracking-wider text-amber-800">
-              Pay Later Dues ({payLater.order_count} orders)
+        <ScrollView contentContainerClassName="px-5 pb-32 pt-4 gap-4">
+          <View className="rounded-3xl border border-slate-100 bg-white p-5">
+            <Text className="text-base font-bold text-slate-900">
+              {profile?.display_name || session?.user?.email}
             </Text>
-            <Text className="mt-1 text-2xl font-bold text-slate-900">
-              {'\u20B9'}
-              {Number(payLater.total_pending).toFixed(2)}
+            <Text className="mt-0.5 text-xs text-slate-500">
+              {profile?.email || session?.user?.email}
             </Text>
+            {profile?.account_type ? (
+              <View className="mt-3 self-start rounded-full bg-orange-50 px-3 py-1">
+                <Text className="text-[11px] font-bold uppercase text-[#FF5200]">
+                  {profile.approved_account_type || profile.account_type}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View className="flex-row gap-3">
             <Pressable
-              onPress={handleSettlePayLater}
-              disabled={settling}
-              className="mt-4 items-center justify-center rounded-full bg-slate-900 py-3"
+              onPress={() => router.push('/orders')}
+              className="flex-1 flex-row items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4"
             >
-              {settling ? (
+              <View className="h-9 w-9 items-center justify-center rounded-full bg-orange-50">
+                <Receipt size={16} color="#FF5200" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-slate-900">My Orders</Text>
+                <Text className="text-[11px] text-slate-500">Pickup tokens</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push('/wallet')}
+              className="flex-1 flex-row items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4"
+            >
+              <View className="h-9 w-9 items-center justify-center rounded-full bg-orange-50">
+                <Wallet size={16} color="#FF5200" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-slate-900">Wallet</Text>
+                <Text className="text-[11px] text-slate-500">
+                  {'\u20B9'}
+                  {Number(wallet?.wallet?.balance_inr ?? 0).toFixed(0)}
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+
+          {isFacultyOrStaff && payLater && payLater.total_pending > 0 ? (
+            <View className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
+              <Text className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                Pay Later Dues ({payLater.order_count} orders)
+              </Text>
+              <Text className="mt-1 text-2xl font-bold text-slate-900">
+                {'\u20B9'}
+                {Number(payLater.total_pending).toFixed(2)}
+              </Text>
+              <Pressable
+                onPress={handleSettlePayLater}
+                disabled={settling}
+                className="mt-4 items-center justify-center rounded-full bg-slate-900 py-3"
+              >
+                {settling ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text className="text-xs font-bold text-white">Settle Dues Now</Text>
+                )}
+              </Pressable>
+            </View>
+          ) : null}
+
+          <View className="rounded-3xl border border-slate-100 bg-white p-5 gap-4">
+            <Text className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Account Details
+            </Text>
+
+            <View>
+              <Text className="mb-1.5 text-xs font-semibold text-slate-700">Display Name</Text>
+              <TextInput
+                value={displayName}
+                onChangeText={setDisplayName}
+                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900"
+              />
+            </View>
+
+            <View>
+              <Text className="mb-1.5 text-xs font-semibold text-slate-700">Phone</Text>
+              <TextInput
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900"
+              />
+            </View>
+
+            <Pressable
+              onPress={handleSave}
+              disabled={saving}
+              className="items-center justify-center rounded-full bg-[#FF5200] py-3.5"
+            >
+              {saving ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text className="text-xs font-bold text-white">Settle Dues Now</Text>
+                <Text className="text-sm font-bold text-white">Save Changes</Text>
               )}
             </Pressable>
           </View>
-        ) : null}
 
-        <View className="rounded-3xl border border-slate-100 bg-white p-5 gap-4">
-          <Text className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Account Details
-          </Text>
-
-          <View>
-            <Text className="mb-1.5 text-xs font-semibold text-slate-700">Display Name</Text>
-            <TextInput
-              value={displayName}
-              onChangeText={setDisplayName}
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900"
-            />
-          </View>
-
-          <View>
-            <Text className="mb-1.5 text-xs font-semibold text-slate-700">Phone</Text>
-            <TextInput
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900"
-            />
+          <View className="overflow-hidden rounded-3xl border border-slate-100 bg-white">
+            {[
+              { label: 'Help & Support', path: '/support' },
+              { label: 'Payment & Wallet FAQ', path: '/payment-faq' },
+              { label: 'Terms & Conditions', path: '/terms' },
+              { label: 'Privacy Policy', path: '/privacy' },
+            ].map((link, idx) => (
+              <Pressable
+                key={link.path}
+                onPress={() => void openWebPage(link.path)}
+                className={`flex-row items-center justify-between px-5 py-3.5 ${
+                  idx > 0 ? 'border-t border-slate-100' : ''
+                }`}
+              >
+                <Text className="text-sm font-medium text-slate-800">{link.label}</Text>
+                <ChevronRight size={16} color="#94A3B8" />
+              </Pressable>
+            ))}
           </View>
 
           <Pressable
-            onPress={handleSave}
-            disabled={saving}
-            className="items-center justify-center rounded-full bg-[#FF5200] py-3.5"
+            onPress={handleCheckUpdates}
+            disabled={checkingUpdate}
+            className="flex-row items-center justify-center gap-2 rounded-full border border-slate-200 bg-white py-3.5"
           >
-            {saving ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text className="text-sm font-bold text-white">Save Changes</Text>
-            )}
+            <RefreshCw size={16} color="#0F172A" />
+            <Text className="text-sm font-semibold text-slate-900">
+              {checkingUpdate ? 'Checking...' : `Check for App Updates (v${appVersion})`}
+            </Text>
           </Pressable>
-        </View>
 
-        <View className="overflow-hidden rounded-3xl border border-slate-100 bg-white">
-          {[
-            { label: 'Help & Support', path: '/support' },
-            { label: 'Payment & Wallet FAQ', path: '/payment-faq' },
-            { label: 'Terms & Conditions', path: '/terms' },
-            { label: 'Privacy Policy', path: '/privacy' },
-          ].map((link, idx) => (
-            <Pressable
-              key={link.path}
-              onPress={() => void openWebPage(link.path)}
-              className={`flex-row items-center justify-between px-5 py-3.5 ${
-                idx > 0 ? 'border-t border-slate-100' : ''
-              }`}
-            >
-              <Text className="text-sm font-medium text-slate-800">{link.label}</Text>
-              <ChevronRight size={16} color="#94A3B8" />
-            </Pressable>
-          ))}
-        </View>
+          {message ? (
+            <View className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3">
+              <Text className="text-xs font-medium text-orange-800">{message}</Text>
+            </View>
+          ) : null}
 
-        <Pressable
-          onPress={handleCheckUpdates}
-          disabled={checkingUpdate}
-          className="flex-row items-center justify-center gap-2 rounded-full border border-slate-200 bg-white py-3.5"
-        >
-          <RefreshCw size={16} color="#0F172A" />
-          <Text className="text-sm font-semibold text-slate-900">
-            {checkingUpdate ? 'Checking...' : 'Check for App Updates (v1.5.2)'}
-          </Text>
-        </Pressable>
-
-        {message ? (
-          <View className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3">
-            <Text className="text-xs font-medium text-orange-800">{message}</Text>
-          </View>
-        ) : null}
-
-        <Pressable
-          onPress={() => void signOut()}
-          className="flex-row items-center justify-center gap-2 rounded-full bg-slate-900 py-4"
-        >
-          <LogOut size={16} color="#FFFFFF" />
-          <Text className="text-sm font-bold text-white">Sign Out</Text>
-        </Pressable>
-      </ScrollView>
+          <Pressable
+            onPress={() => void signOut()}
+            className="flex-row items-center justify-center gap-2 rounded-full bg-slate-900 py-4"
+          >
+            <LogOut size={16} color="#FFFFFF" />
+            <Text className="text-sm font-bold text-white">Sign Out</Text>
+          </Pressable>
+        </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }

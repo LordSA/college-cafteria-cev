@@ -21,13 +21,13 @@ function CategoryIcon({ category }: { category: NotificationCategory }) {
   }
 }
 
-function mapRoute(route: string): '/(tabs)' | '/(tabs)/menu' | '/(tabs)/wallet' | '/(tabs)/orders' | '/(tabs)/profile' | '/cart' {
+function mapRoute(route: string): '/(tabs)' | '/(tabs)/menu' | '/(tabs)/cart' | '/(tabs)/profile' | '/wallet' | '/orders' {
   const clean = route.toLowerCase();
-  if (clean.includes('wallet')) return '/(tabs)/wallet';
-  if (clean.includes('order')) return '/(tabs)/orders';
+  if (clean.includes('wallet')) return '/wallet';
+  if (clean.includes('order')) return '/orders';
   if (clean.includes('profile')) return '/(tabs)/profile';
   if (clean.includes('menu')) return '/(tabs)/menu';
-  if (clean.includes('cart') || clean.includes('checkout')) return '/cart';
+  if (clean.includes('cart') || clean.includes('checkout')) return '/(tabs)/cart';
   return '/(tabs)';
 }
 

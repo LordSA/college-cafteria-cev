@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import QRCode from 'react-native-qrcode-svg';
-import { QrCode, RefreshCw, ScanLine, X } from 'lucide-react-native';
+import { ArrowLeft, QrCode, RefreshCw, ScanLine, X } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 import { createFriendTopupOrder, refreshWalletQr, verifyFriendQr } from '@/lib/api';
@@ -121,87 +121,92 @@ export default function WalletScreen() {
     }
   };
 
-  if (!session) {
-    return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-white px-6">
-        <Text className="text-xl font-bold text-slate-900">Cafeteria Wallet</Text>
-        <Text className="mt-2 text-center text-sm text-slate-500">
-          Sign in to view your closed-loop meal balance and wallet QR code.
-        </Text>
-        <Pressable
-          onPress={() => router.push('/(auth)/login')}
-          className="mt-6 rounded-full bg-[#FF5200] px-8 py-3.5"
-        >
-          <Text className="text-sm font-bold text-white">Sign In</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
-
   return (
-    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
-      <ScrollView
-        contentContainerClassName="px-5 pb-12 pt-4 gap-4"
-        refreshControl={
-          <RefreshControl refreshing={walletLoading} onRefresh={() => void refreshWallet()} tintColor="#FF5200" />
-        }
-      >
-        <View className="rounded-3xl bg-slate-900 p-6">
-          <Text className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-            Cafeteria Balance
-          </Text>
-          <Text className="mt-2 text-4xl font-bold text-white">
-            {'\u20B9'}
-            {Number(wallet?.wallet?.balance_inr ?? 0).toFixed(2)}
-          </Text>
-          <Text className="mt-2 text-xs text-slate-400">
-            Closed-loop prepaid meal credit redeemable only at Cafeteria CEV. Non-withdrawable.
-          </Text>
+    <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
+      <View className="flex-1 bg-slate-50">
+        <View className="flex-row items-center gap-3 rounded-b-3xl bg-[#FF5200] px-5 pb-4 pt-3">
+          <Pressable
+            onPress={() => router.back()}
+            className="h-9 w-9 items-center justify-center rounded-full bg-white/20"
+          >
+            <ArrowLeft size={18} color="#FFFFFF" />
+          </Pressable>
+          <Text className="text-lg font-bold text-white">Cafeteria Wallet</Text>
         </View>
 
-        <View className="rounded-3xl border border-slate-100 bg-white p-5 items-center">
-          <View className="mb-4 w-full flex-row items-center justify-between">
-            <View>
-              <Text className="text-base font-bold text-slate-900">Your Wallet QR</Text>
-              <Text className="text-xs text-slate-500">
-                Scan at the counter or by a friend to top up
-              </Text>
-            </View>
-            <Pressable
-              onPress={handleRefreshQr}
-              disabled={refreshingQr}
-              className="h-9 w-9 items-center justify-center rounded-full bg-slate-100"
-            >
-              <RefreshCw size={15} color="#0F172A" />
-            </Pressable>
-          </View>
-
-          {qrPayload ? (
-            <View className="rounded-3xl border border-slate-200 bg-white p-4">
-              <QRCode value={qrPayload} size={192} quietZone={16} backgroundColor="#FFFFFF" color="#0F172A" />
-            </View>
-          ) : (
-            <View className="h-52 w-52 items-center justify-center rounded-3xl bg-slate-50">
-              <QrCode size={40} color="#94A3B8" />
-              <Text className="mt-2 text-xs text-slate-500">Pull to refresh QR</Text>
-            </View>
-          )}
-        </View>
-
-        <Pressable
-          onPress={openFriendScanner}
-          className="flex-row items-center justify-center gap-2 rounded-full bg-[#FF5200] py-4"
+        <ScrollView
+          contentContainerClassName="px-5 pb-12 pt-4 gap-4"
+          refreshControl={
+            <RefreshControl
+              refreshing={walletLoading}
+              onRefresh={() => void refreshWallet()}
+              tintColor="#FF5200"
+            />
+          }
         >
-          <ScanLine size={18} color="#FFFFFF" />
-          <Text className="text-sm font-bold text-white">Recharge a Friend</Text>
-        </Pressable>
-
-        {feedback ? (
-          <View className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3">
-            <Text className="text-xs font-medium text-orange-800">{feedback}</Text>
+          <View className="rounded-3xl bg-slate-900 p-6">
+            <Text className="text-xs font-semibold uppercase tracking-wider text-orange-400">
+              Cafeteria Balance
+            </Text>
+            <Text className="mt-2 text-4xl font-bold text-white">
+              {'\u20B9'}
+              {Number(wallet?.wallet?.balance_inr ?? 0).toFixed(2)}
+            </Text>
+            <Text className="mt-2 text-xs text-slate-400">
+              Closed-loop prepaid meal credit redeemable only at Cafeteria CEV. Non-withdrawable.
+            </Text>
           </View>
-        ) : null}
-      </ScrollView>
+
+          <View className="items-center rounded-3xl border border-slate-100 bg-white p-5">
+            <View className="mb-4 w-full flex-row items-center justify-between">
+              <View>
+                <Text className="text-base font-bold text-slate-900">Your Wallet QR</Text>
+                <Text className="text-xs text-slate-500">
+                  Scan at the counter or by a friend to top up
+                </Text>
+              </View>
+              <Pressable
+                onPress={handleRefreshQr}
+                disabled={refreshingQr}
+                className="h-9 w-9 items-center justify-center rounded-full bg-slate-100"
+              >
+                <RefreshCw size={15} color="#0F172A" />
+              </Pressable>
+            </View>
+
+            {qrPayload ? (
+              <View className="rounded-3xl border border-slate-200 bg-white p-4">
+                <QRCode
+                  value={qrPayload}
+                  size={192}
+                  quietZone={16}
+                  backgroundColor="#FFFFFF"
+                  color="#0F172A"
+                />
+              </View>
+            ) : (
+              <View className="h-52 w-52 items-center justify-center rounded-3xl bg-slate-50">
+                <QrCode size={40} color="#94A3B8" />
+                <Text className="mt-2 text-xs text-slate-500">Pull to refresh QR</Text>
+              </View>
+            )}
+          </View>
+
+          <Pressable
+            onPress={openFriendScanner}
+            className="flex-row items-center justify-center gap-2 rounded-full bg-[#FF5200] py-4"
+          >
+            <ScanLine size={18} color="#FFFFFF" />
+            <Text className="text-sm font-bold text-white">Recharge a Friend</Text>
+          </Pressable>
+
+          {feedback ? (
+            <View className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3">
+              <Text className="text-xs font-medium text-orange-800">{feedback}</Text>
+            </View>
+          ) : null}
+        </ScrollView>
+      </View>
 
       <Modal visible={scannerOpen} animationType="slide" onRequestClose={() => setScannerOpen(false)}>
         <SafeAreaView className="flex-1 bg-slate-900">
