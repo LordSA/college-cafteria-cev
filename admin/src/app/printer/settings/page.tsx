@@ -59,7 +59,7 @@ export default function PrinterSettingsPage() {
       id: 'default-system',
       name: 'System Print Driver (Default)',
       transport: 'system',
-      detail: 'OS thermal spooler â€¢ 80mm thermal roll',
+      detail: 'OS thermal spooler • 80mm thermal roll',
     },
   ]);
   const [scanners, setScanners] = useState<DetectedScannerDevice[]>([]);
@@ -95,7 +95,7 @@ export default function PrinterSettingsPage() {
         id: 'default-system',
         name: 'System Print Driver (Default)',
         transport: 'system',
-        detail: 'OS thermal spooler â€¢ 80mm thermal roll',
+        detail: 'OS thermal spooler • 80mm thermal roll',
       },
     ];
     const detectedScanners: DetectedScannerDevice[] = [];
@@ -121,7 +121,7 @@ export default function PrinterSettingsPage() {
               id: `usb:${dev.vendorId}:${dev.productId}`,
               name: label,
               transport: 'usb',
-              detail: `USB Thermal/POS â€¢ 0x${Number(dev.vendorId).toString(16)}`,
+              detail: `USB Thermal/POS • 0x${Number(dev.vendorId).toString(16)}`,
             });
           }
         }
@@ -221,7 +221,7 @@ export default function PrinterSettingsPage() {
       onScan: (token) => {
         if (cancelled) return;
         setScannerTestValue(token);
-        setHidBurstInfo(`COM Serial Scan (${config.scannerBaudRate} baud, 8N1) â€” "${token}"`);
+        setHidBurstInfo(`COM Serial Scan (${config.scannerBaudRate} baud, 8N1) — "${token}"`);
         setSerialScannerError(null);
       },
       onStatus: (status, message) => {
@@ -1013,7 +1013,7 @@ export default function PrinterSettingsPage() {
                         {config.selectedScannerName || 'Serial QR Scanner'}
                       </span>
                       <span className="text-[11px] text-[#57534e]">
-                        8N1 â€¢ Web Serial exclusive lock
+                        8N1 • Web Serial exclusive lock
                       </span>
                     </div>
                     <span className="font-mono font-black text-xs text-[#FF5200] flex-shrink-0">

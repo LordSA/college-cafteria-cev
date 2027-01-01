@@ -233,7 +233,7 @@ function AdminReceiptContent() {
               Payment
             </span>
             <p className={`font-bold uppercase ${receipt.payment_status === 'paid' ? 'text-[#269B62]' : 'text-[#FF5200]'}`}>
-              {receipt.payment_status} â€¢ {receipt.payment_method === 'pay_later' ? 'Pay Later (Staff Credit)' : 'UPI'}
+              {receipt.payment_status} • {receipt.payment_method === 'pay_later' ? 'Pay Later (Staff Credit)' : 'UPI'}
             </p>
             {receipt.paid_at && (
               <p className="text-[10px] text-[#888888]">
@@ -261,10 +261,10 @@ function AdminReceiptContent() {
                     {item.quantity}
                   </td>
                   <td className="py-2.5 text-right font-mono text-[#666666]">
-                    â‚¹{(item.unit_price / 100).toFixed(2)}
+                    ₹{(item.unit_price / 100).toFixed(2)}
                   </td>
                   <td className="py-2.5 text-right font-mono font-bold text-[#252525] tabular-nums">
-                    â‚¹{(item.line_total / 100).toFixed(2)}
+                    ₹{(item.line_total / 100).toFixed(2)}
                   </td>
                 </tr>
               ))}
@@ -276,17 +276,17 @@ function AdminReceiptContent() {
           <div className="flex justify-between text-[#666666]">
             <span>Subtotal</span>
             <span className="font-mono font-semibold tabular-nums text-[#252525]">
-              â‚¹{(receipt.subtotal / 100).toFixed(2)}
+              ₹{(receipt.subtotal / 100).toFixed(2)}
             </span>
           </div>
           <div className="flex justify-between text-[#666666]">
             <span>CGST/SGST</span>
-            <span className="font-mono tabular-nums text-[#000000] font-semibold">â‚¹0.00</span>
+            <span className="font-mono tabular-nums text-[#000000] font-semibold">₹0.00</span>
           </div>
           <div className="flex justify-between items-baseline border-t border-[#EEEEEE] pt-2 text-sm font-extrabold text-[#252525]">
             <span>Grand Total</span>
             <span className="font-mono text-xl tabular-nums text-[#252525] font-black">
-              â‚¹{(receipt.total / 100).toFixed(2)}
+              ₹{(receipt.total / 100).toFixed(2)}
             </span>
           </div>
         </div>

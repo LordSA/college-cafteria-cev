@@ -302,7 +302,7 @@ export default function CustomerWalletPage() {
             const json = await res.json();
             if (json.data?.credited) {
               setFriendFlowNotice(
-                `Verified: â‚¹${(amountPaise / 100).toFixed(2)} credited to ${targetName}'s wallet.`
+                `Verified: ₹${(amountPaise / 100).toFixed(2)} credited to ${targetName}'s wallet.`
               );
               setVerifiedFriend(null);
               await loadWallet();
@@ -343,11 +343,11 @@ export default function CustomerWalletPage() {
     if (!session?.access_token || !verifiedFriend) return;
     const rupees = parseFloat(rechargeRupees);
     if (isNaN(rupees) || rupees < 10) {
-      setFriendFlowError('Minimum online recharge amount is â‚¹10.00');
+      setFriendFlowError('Minimum online recharge amount is ₹10.00');
       return;
     }
     if (rupees > 1000) {
-      setFriendFlowError('Maximum single online recharge is â‚¹1,000.00');
+      setFriendFlowError('Maximum single online recharge is ₹1,000.00');
       return;
     }
 
@@ -566,7 +566,7 @@ export default function CustomerWalletPage() {
               <div className="h-9 w-32 rounded-xl bg-stone-200 dark:bg-white/10 animate-pulse" />
             ) : (
               <div className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white tabular-nums">
-                â‚¹{((wallet?.balance_paise || 0) / 100).toFixed(2)}
+                ₹{((wallet?.balance_paise || 0) / 100).toFixed(2)}
               </div>
             )}
           </div>
@@ -707,11 +707,11 @@ export default function CustomerWalletPage() {
 
             <div className="space-y-3">
               <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
-                Amount (â‚¹10 min Â· â‚¹5,000 max)
+                Amount (₹10 min · ₹5,000 max)
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-stone-400">
-                  â‚¹
+                  ₹
                 </span>
                 <input
                   type="number"
@@ -735,7 +735,7 @@ export default function CustomerWalletPage() {
                       : 'border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-[#ff5e3a]'
                       }`}
                   >
-                    â‚¹{amt}
+                    ₹{amt}
                   </button>
                 ))}
               </div>
@@ -753,7 +753,7 @@ export default function CustomerWalletPage() {
                   <span>Processing Razorpay...</span>
                 </>
               ) : (
-                <span>Pay â‚¹{(Number(rechargeRupees) || 0).toFixed(2)}</span>
+                <span>Pay ₹{(Number(rechargeRupees) || 0).toFixed(2)}</span>
               )}
             </button>
           </div>

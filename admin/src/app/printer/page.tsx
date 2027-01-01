@@ -807,13 +807,13 @@ export default function PrinterKioskPage() {
                           <span className="font-bold text-[#1c1917]">#{bill.order_number}</span>
                           <span className="ml-2 text-[#78716c]">{bill.customer_name}</span>
                           <div className="text-[10px] text-[#78716c] mt-0.5">
-                            {bill.items_count} items â€¢ {bill.timestamp}
+                            {bill.items_count} items • {bill.timestamp}
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="font-mono font-bold text-[#1c1917]">â‚¹{(bill.total / 100).toFixed(2)}</span>
+                          <span className="font-mono font-bold text-[#1c1917]">₹{(bill.total / 100).toFixed(2)}</span>
                           <span className={`block text-[10px] font-semibold ${bill.payment_status === 'paid' ? 'text-[#269B62]' : 'text-[#FF5200]'}`}>
-                            {bill.payment_status === 'paid' ? 'COLLECTED' : 'COLLECTED â€¢ PAY LATER'}
+                            {bill.payment_status === 'paid' ? 'COLLECTED' : 'COLLECTED • PAY LATER'}
                           </span>
                         </div>
                       </div>
@@ -890,8 +890,8 @@ export default function PrinterKioskPage() {
                           {thermalInput.items.map((it, idx) => (
                             <div key={idx} className="flex justify-between text-[10px]">
                               <span className="max-w-[110px] truncate">{it.name}</span>
-                              <span>{it.quantity} x â‚¹{(it.unitPrice / 100).toFixed(0)}</span>
-                              <span className="font-bold">â‚¹{(it.lineTotal / 100).toFixed(2)}</span>
+                              <span>{it.quantity} x ₹{(it.unitPrice / 100).toFixed(0)}</span>
+                              <span className="font-bold">₹{(it.lineTotal / 100).toFixed(2)}</span>
                             </div>
                           ))}
                         </div>
@@ -899,7 +899,7 @@ export default function PrinterKioskPage() {
                         <div className="space-y-1 pt-1 text-xs text-black">
                           <div className="flex justify-between font-black text-sm">
                             <span>{thermalInput.isPaid ? 'TOTAL PAID:' : 'TOTAL (PAY LATER):'}</span>
-                            <span>â‚¹{(thermalInput.total / 100).toFixed(2)}</span>
+                            <span>₹{(thermalInput.total / 100).toFixed(2)}</span>
                           </div>
                         </div>
 

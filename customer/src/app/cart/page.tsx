@@ -301,7 +301,7 @@ export default function CartPage() {
                               {item.name}
                             </h3>
                             <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
-                              <span>â‚¹{(item.price / 100).toFixed(0)}</span>
+                              <span>₹{(item.price / 100).toFixed(0)}</span>
                               {isOutOfStock ? (
                                 <span className="text-rose-600 dark:text-rose-400 font-sans font-bold">
                                   &bull; Out of stock

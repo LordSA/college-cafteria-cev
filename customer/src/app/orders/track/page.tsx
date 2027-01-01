@@ -319,7 +319,7 @@ function OrderTrackerContent() {
             {isCancelled ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-500/30 px-3 py-1 text-[11px] font-bold text-rose-700 dark:text-rose-300">
                 <XCircle className="h-3.5 w-3.5" />
-                <span>{order.payment_status === 'refunded' ? 'Cancelled Â· Refunded' : 'Cancelled'}</span>
+                <span>{order.payment_status === 'refunded' ? 'Cancelled · Refunded' : 'Cancelled'}</span>
               </span>
             ) : isCollected ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-500/30 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
@@ -435,11 +435,11 @@ function OrderTrackerContent() {
                     {item.item_name}
                   </span>
                   <span className="text-stone-400 text-[11px] tabular-nums flex-shrink-0">
-                    (â‚¹{(item.unit_price / 100).toFixed(0)})
+                    (₹{(item.unit_price / 100).toFixed(0)})
                   </span>
                 </div>
                 <span className="font-bold text-stone-900 dark:text-white tabular-nums flex-shrink-0">
-                  â‚¹{(item.line_total / 100).toFixed(0)}
+                  ₹{(item.line_total / 100).toFixed(0)}
                 </span>
               </div>
             ))}
@@ -448,7 +448,7 @@ function OrderTrackerContent() {
           <div className="bg-stone-50/70 dark:bg-white/[0.03] border-t border-stone-100 dark:border-white/10 px-5 py-4 flex items-center justify-between">
             <span className="text-sm font-black text-stone-900 dark:text-white">Total Paid</span>
             <span className="font-display text-xl font-extrabold text-[#ff5e3a] tabular-nums">
-              â‚¹{(order.total / 100).toFixed(0)}
+              ₹{(order.total / 100).toFixed(0)}
             </span>
           </div>
         </div>

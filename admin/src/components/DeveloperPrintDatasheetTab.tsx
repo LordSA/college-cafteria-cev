@@ -630,7 +630,7 @@ export function DeveloperPrintDatasheetTab({
                 <p className="text-[11px] text-[#57534e] mt-0.5">{sheetData.date_label}</p>
               </div>
               <span className="font-mono text-sm font-black text-[#FF5200]">
-                Total: â‚¹{(sheetData.total_income_paise / 100).toFixed(2)}
+                Total: ₹{(sheetData.total_income_paise / 100).toFixed(2)}
               </span>
             </div>
             <div className="overflow-x-auto">
@@ -656,10 +656,10 @@ export function DeveloperPrintDatasheetTab({
                         <td className="px-5 py-3 font-semibold text-[#1c1917]">{row.item_name}</td>
                         <td className="px-4 py-3 font-mono text-right text-[#1c1917]">{row.count}</td>
                         <td className="px-4 py-3 font-mono text-right text-[#57534e]">
-                          â‚¹{(row.unit_price / 100).toFixed(0)}
+                          ₹{(row.unit_price / 100).toFixed(0)}
                         </td>
                         <td className="px-5 py-3 font-mono font-bold text-right text-[#1c1917]">
-                          â‚¹{(row.total_rate / 100).toFixed(2)}
+                          ₹{(row.total_rate / 100).toFixed(2)}
                         </td>
                       </tr>
                     ))

@@ -154,7 +154,7 @@ export default function ProfilePage() {
             setPendingTauriSettlement(null);
             const remaining = Number(statusJson.data.remaining_pending || 0);
             setSettleSuccess(
-              `Payment of â‚¹${(target.amountPaise / 100).toFixed(2)} received! Remaining dues: â‚¹${(remaining / 100).toFixed(2)}`
+              `Payment of ₹${(target.amountPaise / 100).toFixed(2)} received! Remaining dues: ₹${(remaining / 100).toFixed(2)}`
             );
             await loadPayLaterData();
             setTimeout(() => {
@@ -286,7 +286,7 @@ export default function ProfilePage() {
 
       clearPendingTauriPayment('settlement');
       setSettleSuccess(
-        `Payment of â‚¹${(amountPaise / 100).toFixed(2)} received! Remaining dues: â‚¹${(verifyData.data.remaining_pending / 100).toFixed(2)}`
+        `Payment of ₹${(amountPaise / 100).toFixed(2)} received! Remaining dues: ₹${(verifyData.data.remaining_pending / 100).toFixed(2)}`
       );
       await loadPayLaterData();
       setTimeout(() => {
@@ -559,7 +559,7 @@ export default function ProfilePage() {
                     Faculty Pay Later
                   </span>
                   <h2 className="text-xl font-extrabold text-stone-900 dark:text-white tabular-nums">
-                    â‚¹{((pendingPayLater.total_pending || 0) / 100).toFixed(2)}
+                    ₹{((pendingPayLater.total_pending || 0) / 100).toFixed(2)}
                   </h2>
                   <p className="text-xs text-stone-500 dark:text-stone-400">
                     {pendingPayLater.order_count > 0
@@ -810,7 +810,7 @@ export default function ProfilePage() {
                   Total Outstanding Dues
                 </span>
                 <p className="mt-1 font-display text-3xl font-extrabold text-stone-900 dark:text-white tabular-nums">
-                  â‚¹{totalPendingRupees.toFixed(2)}
+                  ₹{totalPendingRupees.toFixed(2)}
                 </p>
                 <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
                   Across {pendingPayLater.order_count} pending meal order(s)
@@ -838,7 +838,7 @@ export default function ProfilePage() {
 
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-stone-500 dark:text-stone-400">
-                    â‚¹
+                    ₹
                   </span>
                   <input
                     type="number"
@@ -861,7 +861,7 @@ export default function ProfilePage() {
                       : 'border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-orange-300'
                       }`}
                   >
-                    Pay Full (â‚¹{totalPendingRupees.toFixed(2)})
+                    Pay Full (₹{totalPendingRupees.toFixed(2)})
                   </button>
                   {[500, 200, 100, 50]
                     .filter((val) => val < totalPendingRupees)
@@ -875,7 +875,7 @@ export default function ProfilePage() {
                           : 'border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-stone-300 hover:border-orange-300'
                           }`}
                       >
-                        â‚¹{val}
+                        ₹{val}
                       </button>
                     ))}
                 </div>
@@ -883,7 +883,7 @@ export default function ProfilePage() {
                 <div className="rounded-xl bg-stone-50 dark:bg-white/5 p-3 flex items-center justify-between text-xs">
                   <span className="text-stone-500 dark:text-stone-400 font-medium">Remaining Debt:</span>
                   <span className="font-mono font-bold text-stone-900 dark:text-white">
-                    â‚¹{remainingDebt.toFixed(2)}
+                    ₹{remainingDebt.toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -894,7 +894,7 @@ export default function ProfilePage() {
                     <Loader2 className="h-4 w-4 animate-spin text-[#ff5e3a] mt-0.5 flex-shrink-0" />
                     <div className="space-y-1">
                       <p className="text-xs font-bold text-stone-900 dark:text-white">
-                        Complete settlement of â‚¹{(pendingTauriSettlement.amountPaise / 100).toFixed(2)} in browser
+                        Complete settlement of ₹{(pendingTauriSettlement.amountPaise / 100).toFixed(2)} in browser
                       </p>
                       <p className="text-[11px] text-stone-600 dark:text-stone-300">
                         This window updates automatically once payment confirms.
@@ -946,7 +946,7 @@ export default function ProfilePage() {
                       <span>Processing Payment...</span>
                     </>
                   ) : (
-                    <span>Pay â‚¹{isPayAmountValid ? parsedPayAmount.toFixed(2) : '0.00'} Online</span>
+                    <span>Pay ₹{isPayAmountValid ? parsedPayAmount.toFixed(2) : '0.00'} Online</span>
                   )}
                 </button>
                 <button

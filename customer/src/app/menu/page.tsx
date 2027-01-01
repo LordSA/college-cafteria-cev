@@ -540,14 +540,14 @@ export default function MenuPage() {
                           </p>
                         )}
                         <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
-                          â‚¹{(item.price / 100).toFixed(0)}
+                          ₹{(item.price / 100).toFixed(0)}
                           {!isAvailable ? (
                             <span className="text-rose-600 dark:text-rose-400">
-                              {' Â· '}{item.is_available ? 'Stock Out' : 'Unavailable'}
+                              {' · '}{item.is_available ? 'Stock Out' : 'Unavailable'}
                             </span>
                           ) : isTracked && item.stock_quantity !== undefined ? (
                             <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
-                              {' Â· '}{balanceStock} left
+                              {' · '}{balanceStock} left
                             </span>
                           ) : null}
                         </p>

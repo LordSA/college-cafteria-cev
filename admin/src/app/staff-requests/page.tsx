@@ -430,7 +430,7 @@ export default function TeacherManagementPage() {
                       Total Unsettled Dues
                     </span>
                     <div className="mt-1 font-mono text-2xl font-black text-amber-900 tabular-nums">
-                      â‚¹{(expenseUnpaidPaise / 100).toFixed(2)}
+                      ₹{(expenseUnpaidPaise / 100).toFixed(2)}
                     </div>
                   </div>
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-xs">
@@ -438,7 +438,7 @@ export default function TeacherManagementPage() {
                       Total Settled Pay Later
                     </span>
                     <div className="mt-1 font-mono text-2xl font-black text-[#269B62] tabular-nums">
-                      â‚¹{(expenseSettledPaise / 100).toFixed(2)}
+                      ₹{(expenseSettledPaise / 100).toFixed(2)}
                     </div>
                   </div>
                 </div>
@@ -468,7 +468,7 @@ export default function TeacherManagementPage() {
                             </div>
                             <div className="text-right">
                               <div className="font-mono text-sm font-black text-[#1c1917]">
-                                â‚¹{(log.amount_paise / 100).toFixed(2)}
+                                ₹{(log.amount_paise / 100).toFixed(2)}
                               </div>
                               <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${log.is_settled ? 'bg-emerald-50 text-[#269B62]' : 'bg-amber-50 text-amber-800'}`}>
                                 {log.is_settled ? 'Settled' : 'Unpaid Due'}
@@ -494,7 +494,7 @@ export default function TeacherManagementPage() {
                               <th className="px-6 py-3.5 font-bold">Teacher</th>
                               <th className="px-4 py-3.5 font-bold">Order #</th>
                               <th className="px-4 py-3.5 font-bold">Date &amp; Time</th>
-                              <th className="px-4 py-3.5 font-bold">Amount (â‚¹)</th>
+                              <th className="px-4 py-3.5 font-bold">Amount (₹)</th>
                               <th className="px-4 py-3.5 font-bold">Status</th>
                               <th className="px-6 py-3.5 font-bold text-right">Details</th>
                             </tr>
@@ -522,7 +522,7 @@ export default function TeacherManagementPage() {
                                   })}
                                 </td>
                                 <td className="px-4 py-4 font-mono text-sm font-black text-[#1c1917] tabular-nums">
-                                  â‚¹{(log.amount_paise / 100).toFixed(2)}
+                                  ₹{(log.amount_paise / 100).toFixed(2)}
                                 </td>
                                 <td className="px-4 py-4">
                                   {log.is_settled ? (

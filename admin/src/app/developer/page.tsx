@@ -1438,7 +1438,7 @@ export default function DeveloperPage() {
                   <div className="text-right">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#78716c]">Latency</span>
                     <p className="text-sm font-black text-[#269B62]">
-                      {healthData?.total_response_time_ms ?? 'â€”'} ms
+                      {healthData?.total_response_time_ms ?? '—'} ms
                     </p>
                   </div>
                 </div>
@@ -1475,7 +1475,7 @@ export default function DeveloperPage() {
                     </div>
                     <div className="text-[11px] text-[#57534e] space-y-1">
                       <p>Supabase REST & RLS Schema</p>
-                      <p>Ping Latency: <strong>{healthData?.services?.database?.latency_ms ?? 'â€”'}ms</strong></p>
+                      <p>Ping Latency: <strong>{healthData?.services?.database?.latency_ms ?? '—'}ms</strong></p>
                     </div>
                   </div>
 
@@ -1494,7 +1494,7 @@ export default function DeveloperPage() {
                     </div>
                     <div className="text-[11px] text-[#57534e] space-y-1">
                       <p>API Status: <strong>{healthData?.services?.razorpay_gateway?.message ?? 'Testing'}</strong></p>
-                      <p>Gateway Latency: <strong>{healthData?.services?.razorpay_gateway?.latency_ms ?? 'â€”'}ms</strong></p>
+                      <p>Gateway Latency: <strong>{healthData?.services?.razorpay_gateway?.latency_ms ?? '—'}ms</strong></p>
                     </div>
                   </div>
 
@@ -1749,7 +1749,7 @@ export default function DeveloperPage() {
                         </p>
                         <p>
                           Mailed: <strong>{monthlyArchiveInfo.status.last_emailed_month || 'None'}</strong>
-                          {' Â· '}Purged: <strong>{monthlyArchiveInfo.status.last_purged_month || 'None'}</strong>
+                          {' · '}Purged: <strong>{monthlyArchiveInfo.status.last_purged_month || 'None'}</strong>
                         </p>
                         {monthlyArchiveInfo.status.last_error && (
                           <p className="text-[#D94A43] font-semibold">
@@ -1817,7 +1817,7 @@ export default function DeveloperPage() {
                         Net Gateway Captured
                       </span>
                       <span className="mt-1 block text-base font-black text-[#269B62] tabular-nums">
-                        â‚¹{(netGatewayCapturedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        ₹{(netGatewayCapturedPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="rounded-xl bg-[#fafaf9] border border-[#e7e5e4] p-3">
@@ -1897,31 +1897,31 @@ export default function DeveloperPage() {
                                   )}
                                 </div>
                                 <div className="text-[11px] text-[#57534e] mt-0.5 truncate max-w-[190px]">
-                                  {p.customer_name || p.email || 'â€”'}
+                                  {p.customer_name || p.email || '—'}
                                 </div>
                                 {(p.email || p.contact) && (
                                   <div className="text-[10px] text-[#78716c] truncate max-w-[190px]">
-                                    {[p.email, p.contact].filter(Boolean).join(' â€¢ ')}
+                                    {[p.email, p.contact].filter(Boolean).join(' • ')}
                                   </div>
                                 )}
                               </td>
                               <td className="px-4 py-3.5">
                                 <div className="font-bold text-[#FF5200] tabular-nums">
-                                  â‚¹{(Number(p.amount || 0) / 100).toFixed(2)}
+                                  ₹{(Number(p.amount || 0) / 100).toFixed(2)}
                                 </div>
                                 {Number(p.amount_refunded || 0) > 0 && (
                                   <div className="text-[10px] font-semibold text-purple-700">
-                                    Refunded â‚¹{(Number(p.amount_refunded) / 100).toFixed(2)}
+                                    Refunded ₹{(Number(p.amount_refunded) / 100).toFixed(2)}
                                   </div>
                                 )}
                                 {Number(p.fee || 0) > 0 && (
                                   <div className="text-[10px] text-[#78716c]">
-                                    Fee â‚¹{(Number(p.fee) / 100).toFixed(2)}{Number(p.tax || 0) > 0 ? ` + Tax â‚¹${(Number(p.tax) / 100).toFixed(2)}` : ''}
+                                    Fee ₹{(Number(p.fee) / 100).toFixed(2)}{Number(p.tax || 0) > 0 ? ` + Tax ₹${(Number(p.tax) / 100).toFixed(2)}` : ''}
                                   </div>
                                 )}
                               </td>
                               <td className="px-4 py-3.5 text-[#57534e] text-[11px]">
-                                <div className="uppercase font-semibold">{p.method || 'â€”'}</div>
+                                <div className="uppercase font-semibold">{p.method || '—'}</div>
                                 {(p.vpa || p.bank || p.wallet) && (
                                   <div className="text-[10px] text-[#78716c] truncate max-w-[140px]">
                                     {p.vpa || p.bank || p.wallet}
@@ -2011,7 +2011,7 @@ export default function DeveloperPage() {
                               </td>
                               <td className="px-4 py-3.5">
                                 <div className="font-bold text-[#1c1917]">
-                                  {p.orders?.order_number ? `#${p.orders.order_number}` : 'â€”'}
+                                  {p.orders?.order_number ? `#${p.orders.order_number}` : '—'}
                                 </div>
                                 {p.orders?.stage && (
                                   <div className="text-[10px] text-[#78716c] uppercase mt-0.5">
@@ -2021,17 +2021,17 @@ export default function DeveloperPage() {
                               </td>
                               <td className="px-4 py-3.5">
                                 <div className="text-[11px] font-semibold text-[#1c1917]">
-                                  {p.customer_name || 'â€”'}
+                                  {p.customer_name || '—'}
                                 </div>
                                 {p.customer_email && (
                                   <div className="text-[10px] text-[#78716c]">{p.customer_email}</div>
                                 )}
                               </td>
                               <td className="px-4 py-3.5 font-bold text-[#1c1917] tabular-nums">
-                                â‚¹{(Number(p.amount || 0) / 100).toFixed(2)}
+                                ₹{(Number(p.amount || 0) / 100).toFixed(2)}
                               </td>
                               <td className="px-4 py-3.5 uppercase text-[10px] text-[#57534e] font-semibold">
-                                {p.payment_method || 'â€”'}
+                                {p.payment_method || '—'}
                               </td>
                               <td className="px-4 py-3.5">
                                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${p.status === 'paid' || p.status === 'completed' || p.status === 'captured'
@@ -2118,7 +2118,7 @@ export default function DeveloperPage() {
                                       dateStyle: 'short',
                                       timeStyle: 'short',
                                     })
-                                  : 'â€”'}
+                                  : '—'}
                               </td>
                               <td className="px-4 py-3.5 text-right">
                                 <button
@@ -2313,7 +2313,7 @@ export default function DeveloperPage() {
                         {qrMode === 'daily_cutoff' ? (
                           <div className="space-y-2.5">
                             <label className="block text-xs font-semibold text-[#1c1917]" htmlFor="qrCutoffTime">
-                              Daily Cutoff Time (IST â€” Asia/Kolkata)
+                              Daily Cutoff Time (IST — Asia/Kolkata)
                             </label>
                             <input
                               id="qrCutoffTime"

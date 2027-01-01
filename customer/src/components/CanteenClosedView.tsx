@@ -43,8 +43,8 @@ export function CanteenClosedView() {
               </div>
               <div className="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 pl-6 space-y-1">
                 <div className="flex justify-between gap-3">
-                  <span>Monday â€“ Friday:</span>
-                  <span className="font-semibold text-stone-800 dark:text-stone-200">9:00 AM â€“ 4:00 PM</span>
+                  <span>Monday – Friday:</span>
+                  <span className="font-semibold text-stone-800 dark:text-stone-200">9:00 AM – 4:00 PM</span>
                 </div>
                 <div className="flex justify-between gap-3">
                   <span>Break Time (Closed):</span>

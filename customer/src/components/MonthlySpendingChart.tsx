@@ -125,7 +125,7 @@ export function MonthlySpendingChart({ accessToken }: { accessToken?: string | n
                 This Month
               </span>
               <span className="mt-1 block font-mono text-lg font-black text-stone-900 dark:text-white tabular-nums">
-                â‚¹{((data?.current_month_paise || 0) / 100).toFixed(2)}
+                ₹{((data?.current_month_paise || 0) / 100).toFixed(2)}
               </span>
             </div>
 
@@ -134,7 +134,7 @@ export function MonthlySpendingChart({ accessToken }: { accessToken?: string | n
                 Last Month
               </span>
               <span className="mt-1 block font-mono text-lg font-black text-stone-900 dark:text-white tabular-nums">
-                â‚¹{((data?.previous_month_paise || 0) / 100).toFixed(2)}
+                ₹{((data?.previous_month_paise || 0) / 100).toFixed(2)}
               </span>
             </div>
 
@@ -143,7 +143,7 @@ export function MonthlySpendingChart({ accessToken }: { accessToken?: string | n
                 {monthsRange}-Month Total
               </span>
               <span className="mt-1 block font-mono text-lg font-black text-stone-900 dark:text-white tabular-nums">
-                â‚¹{((data?.total_range_paise || 0) / 100).toFixed(2)}
+                ₹{((data?.total_range_paise || 0) / 100).toFixed(2)}
               </span>
             </div>
           </div>
@@ -159,7 +159,7 @@ export function MonthlySpendingChart({ accessToken }: { accessToken?: string | n
                     type="button"
                     onClick={() => setSelectedIdx(idx)}
                     className="group flex-1 h-full flex flex-col justify-end items-center gap-1.5 focus:outline-none"
-                    title={`${m.label}: â‚¹${(m.totalPaise / 100).toFixed(2)} (${m.orderCount} orders)`}
+                    title={`${m.label}: ₹${(m.totalPaise / 100).toFixed(2)} (${m.orderCount} orders)`}
                   >
                     <span
                       className={`text-[9px] font-mono font-bold tabular-nums transition-opacity ${
@@ -168,7 +168,7 @@ export function MonthlySpendingChart({ accessToken }: { accessToken?: string | n
                           : 'text-stone-400 opacity-0 group-hover:opacity-100 hidden sm:block'
                       }`}
                     >
-                      {m.totalPaise > 0 ? `â‚¹${Math.round(m.totalPaise / 100)}` : ''}
+                      {m.totalPaise > 0 ? `₹${Math.round(m.totalPaise / 100)}` : ''}
                     </span>
                     <div className="w-full max-w-[34px] flex-1 flex items-end justify-center">
                       <div
@@ -218,20 +218,20 @@ export function MonthlySpendingChart({ accessToken }: { accessToken?: string | n
               </div>
               <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
                 <span className="text-stone-600 dark:text-stone-300">
-                  Online: <strong className="text-stone-900 dark:text-white">â‚¹{(activeBucket.onlinePaise / 100).toFixed(2)}</strong>
+                  Online: <strong className="text-stone-900 dark:text-white">₹{(activeBucket.onlinePaise / 100).toFixed(2)}</strong>
                 </span>
                 {(activeBucket.walletPaise || 0) > 0 && (
                   <span className="text-emerald-600 dark:text-emerald-400">
-                    Wallet: <strong>â‚¹{((activeBucket.walletPaise || 0) / 100).toFixed(2)}</strong>
+                    Wallet: <strong>₹{((activeBucket.walletPaise || 0) / 100).toFixed(2)}</strong>
                   </span>
                 )}
                 {activeBucket.payLaterPaise > 0 && (
                   <span className="text-indigo-600 dark:text-indigo-300">
-                    Pay Later: <strong>â‚¹{(activeBucket.payLaterPaise / 100).toFixed(2)}</strong>
+                    Pay Later: <strong>₹{(activeBucket.payLaterPaise / 100).toFixed(2)}</strong>
                   </span>
                 )}
                 <span className="font-black text-[#ff5e3a]">
-                  Total: â‚¹{(activeBucket.totalPaise / 100).toFixed(2)}
+                  Total: ₹{(activeBucket.totalPaise / 100).toFixed(2)}
                 </span>
               </div>
             </div>

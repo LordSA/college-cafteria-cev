@@ -436,8 +436,8 @@ export default function CustomerHomePage() {
                 <Wallet className="h-3.5 w-3.5" />
                 <span>
                   {walletBalancePaise !== null
-                    ? `â‚¹${(walletBalancePaise / 100).toFixed(walletBalancePaise % 100 === 0 ? 0 : 2)}`
-                    : 'â‚¹0'}
+                    ? `₹${(walletBalancePaise / 100).toFixed(walletBalancePaise % 100 === 0 ? 0 : 2)}`
+                    : '₹0'}
                 </span>
               </Link>
               <NotificationBell variant="mobile" />
@@ -752,13 +752,13 @@ export default function CustomerHomePage() {
                             </p>
                           )}
                           <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
-                            â‚¹{(product.price / 100).toFixed(0)}
+                            ₹{(product.price / 100).toFixed(0)}
                             {isTracked && (!isOutOfStock || inCartQty > 0) && product.stock_quantity !== undefined && (() => {
                               const availableToCaller = Math.max(0, product.stock_quantity - (product.other_locked_quantity ?? 0));
                               const balanceStock = Math.max(0, availableToCaller - inCartQty);
                               return (
                                 <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
-                                  {' Â· '}{balanceStock} left
+                                  {' · '}{balanceStock} left
                                 </span>
                               );
                             })()}
@@ -951,7 +951,7 @@ export default function CustomerHomePage() {
 
                               <div className="pt-2 border-t border-white/15 flex items-center justify-between gap-1.5">
                                 <span className="text-sm sm:text-base font-extrabold text-white tabular-nums drop-shadow-xs">
-                                  â‚¹{(product.price / 100).toFixed(0)}
+                                  ₹{(product.price / 100).toFixed(0)}
                                 </span>
 
                                 <DishCartControl
@@ -1042,10 +1042,10 @@ export default function CustomerHomePage() {
                                       {product.name}
                                     </h3>
                                     <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-stone-600 dark:text-stone-300">
-                                      â‚¹{(product.price / 100).toFixed(0)}
+                                      ₹{(product.price / 100).toFixed(0)}
                                       {isTracked && product.stock_quantity !== undefined && (
                                         <span className={balanceStock <= 5 ? 'text-[#C2410C] dark:text-orange-400' : 'text-stone-400 dark:text-stone-500'}>
-                                          {' Â· '}{balanceStock} left
+                                          {' · '}{balanceStock} left
                                         </span>
                                       )}
                                     </p>

@@ -590,7 +590,7 @@ export default function StaffHomePage() {
           ? 'bg-[#EBFBF2] border-emerald-300 text-emerald-800'
           : 'bg-[#FFF2F0] border-rose-300 text-rose-800'
       }`}
-      title={isCanteenOpen ? 'Canteen is OPEN â€” Click to close' : 'Canteen is CLOSED â€” Click to open'}
+      title={isCanteenOpen ? 'Canteen is OPEN — Click to close' : 'Canteen is CLOSED — Click to open'}
     >
       <span
         className={`absolute top-1 bottom-1 w-[4.75rem] sm:w-[5.25rem] rounded-full transition-transform duration-300 flex items-center justify-center font-black text-[11px] shadow-sm select-none ${
@@ -797,7 +797,7 @@ export default function StaffHomePage() {
 
                   <div className="text-right">
                     <span className="font-mono text-sm font-black text-[#1c1917]">
-                      â‚¹{(scanResult.total / 100).toFixed(2)}
+                      ₹{(scanResult.total / 100).toFixed(2)}
                     </span>
                     <div className="text-[10px] font-bold uppercase text-[#78716c]">
                       {scanResult.payment_method.replace('_', ' ')}
@@ -831,7 +831,7 @@ export default function StaffHomePage() {
                           {item.quantity}x {item.item_name}
                         </span>
                         <span className="font-mono text-[11px] text-[#57534e]">
-                          â‚¹{(item.line_total / 100).toFixed(2)}
+                          ₹{(item.line_total / 100).toFixed(2)}
                         </span>
                       </div>
                     ))}
@@ -930,7 +930,7 @@ export default function StaffHomePage() {
                         <th className="px-3 py-2.5 font-bold">Customer</th>
                         <th className="px-3 py-2.5 font-bold">Items</th>
                         <th className="px-3 py-2.5 font-bold">Time</th>
-                        <th className="px-3 py-2.5 font-bold">Total (â‚¹)</th>
+                        <th className="px-3 py-2.5 font-bold">Total (₹)</th>
                         <th className="px-4 py-2.5 font-bold text-right">Stage</th>
                       </tr>
                     </thead>
@@ -965,7 +965,7 @@ export default function StaffHomePage() {
                               })}
                             </td>
                             <td className="px-3 py-3 font-mono font-black text-sm text-[#1c1917] tabular-nums">
-                              â‚¹{(order.total / 100).toFixed(2)}
+                              ₹{(order.total / 100).toFixed(2)}
                             </td>
                             <td className="px-4 py-3 text-right">
                               {stage === 'COLLECTED' ? (
@@ -1008,7 +1008,7 @@ export default function StaffHomePage() {
                           </div>
                           <div className="text-right">
                             <div className="font-mono font-black text-sm text-[#1c1917]">
-                              â‚¹{(order.total / 100).toFixed(2)}
+                              ₹{(order.total / 100).toFixed(2)}
                             </div>
                             <div className="text-[10px] text-[#78716c]">
                               {new Date(order.created_at).toLocaleTimeString('en-IN', {
@@ -1088,7 +1088,7 @@ export default function StaffHomePage() {
                           {item.category_name && (
                             <span className="truncate max-w-[100px]">{item.category_name}</span>
                           )}
-                          <span>â€¢</span>
+                          <span>•</span>
                           <span
                             className={`font-bold ${item.is_available ? 'text-[#269B62]' : 'text-[#D94A43]'
                               }`}

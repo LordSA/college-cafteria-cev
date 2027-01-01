@@ -863,7 +863,7 @@ export default function CheckoutPage() {
                           {item.name}
                         </h3>
                         <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
-                          <span>â‚¹{(item.price / 100).toFixed(0)}</span>
+                          <span>₹{(item.price / 100).toFixed(0)}</span>
                           {remainingOther !== null && remainingOther <= 5 && (
                             <span className="text-rose-600 dark:text-rose-400 font-sans font-bold">
                               &bull; {remainingOther} left
@@ -930,7 +930,7 @@ export default function CheckoutPage() {
             <div className="flex items-center justify-between pb-1">
               <h2 className="text-sm font-bold text-stone-900 dark:text-white">Payment Method</h2>
               <span className="text-xs font-bold text-stone-500 dark:text-stone-400 tabular-nums">
-                Service Fee: â‚¹0
+                Service Fee: ₹0
               </span>
             </div>
 
@@ -981,12 +981,12 @@ export default function CheckoutPage() {
                       <span className="text-xs font-bold text-stone-900 dark:text-white">Cafeteria Wallet</span>
                     </div>
                     <span className="text-xs font-extrabold text-stone-800 dark:text-stone-200 tabular-nums">
-                      {loadingWallet ? '...' : `â‚¹${(((walletBalance ?? 0) as number) / 100).toFixed(2)}`}
+                      {loadingWallet ? '...' : `₹${(((walletBalance ?? 0) as number) / 100).toFixed(2)}`}
                     </span>
                   </div>
                   {!loadingWallet && walletBalance !== null && walletBalance < subtotal && (
                     <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-rose-600 dark:text-rose-400">
-                      <span>Insufficient balance for â‚¹{(subtotal / 100).toFixed(2)}.</span>
+                      <span>Insufficient balance for ₹{(subtotal / 100).toFixed(2)}.</span>
                       <Link href="/wallet" className="font-bold text-[#ff5e3a] hover:underline whitespace-nowrap">
                         Recharge Wallet
                       </Link>
@@ -1020,7 +1020,7 @@ export default function CheckoutPage() {
                     </div>
                     {pendingPayLater > 0 && (
                       <span className="text-xs font-bold text-amber-700 dark:text-amber-400 tabular-nums">
-                        Due: â‚¹{(pendingPayLater / 100).toFixed(2)}
+                        Due: ₹{(pendingPayLater / 100).toFixed(2)}
                       </span>
                     )}
                   </div>
@@ -1088,7 +1088,7 @@ export default function CheckoutPage() {
               Total
             </p>
             <p className="font-display text-lg font-extrabold text-stone-900 dark:text-white tabular-nums leading-tight">
-              â‚¹{(subtotal / 100).toFixed(0)}
+              ₹{(subtotal / 100).toFixed(0)}
             </p>
           </div>
 
@@ -1109,7 +1109,7 @@ export default function CheckoutPage() {
                 <span>Processing...</span>
               </>
             ) : paymentMethod === 'razorpay' ? (
-              <span>Pay â‚¹{(subtotal / 100).toFixed(0)}</span>
+              <span>Pay ₹{(subtotal / 100).toFixed(0)}</span>
             ) : paymentMethod === 'wallet' ? (
               <span>Pay with Wallet</span>
             ) : (

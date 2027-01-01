@@ -238,7 +238,7 @@ export default function AdminMenuPage() {
       const savedPct = originalBytes > compressedBytes
         ? Math.round(((originalBytes - compressedBytes) / originalBytes) * 100)
         : 0;
-      setImageUploadStats(savedPct > 0 ? `WebP â€¢ ${kb} KB (${savedPct}% smaller)` : `WebP â€¢ ${kb} KB`);
+      setImageUploadStats(savedPct > 0 ? `WebP • ${kb} KB (${savedPct}% smaller)` : `WebP • ${kb} KB`);
     } catch (err: any) {
       setImageUploadError(err.message || 'Image upload failed');
     } finally {
@@ -253,7 +253,7 @@ export default function AdminMenuPage() {
 
     const parsedPrice = parseFloat(priceRupees);
     if (isNaN(parsedPrice) || parsedPrice < 0) {
-      setError('Please provide a valid price in â‚¹');
+      setError('Please provide a valid price in ₹');
       return;
     }
 
@@ -409,7 +409,7 @@ export default function AdminMenuPage() {
       const savedPct = originalBytes > compressedBytes
         ? Math.round(((originalBytes - compressedBytes) / originalBytes) * 100)
         : 0;
-      setEditImageUploadStats(savedPct > 0 ? `WebP â€¢ ${kb} KB (${savedPct}% smaller)` : `WebP â€¢ ${kb} KB`);
+      setEditImageUploadStats(savedPct > 0 ? `WebP • ${kb} KB (${savedPct}% smaller)` : `WebP • ${kb} KB`);
     } catch (err: any) {
       setEditImageUploadError(err.message || 'Image upload failed');
     } finally {
@@ -424,7 +424,7 @@ export default function AdminMenuPage() {
 
     const parsedPrice = parseFloat(editPriceRupees);
     if (isNaN(parsedPrice) || parsedPrice < 0) {
-      setEditModalError('Please provide a valid price in â‚¹');
+      setEditModalError('Please provide a valid price in ₹');
       return;
     }
 
@@ -848,7 +848,7 @@ export default function AdminMenuPage() {
 
                         <div>
                           <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="itemPrice">
-                            Price (â‚¹)
+                            Price (₹)
                           </label>
                           <input
                             id="itemPrice"
@@ -1167,7 +1167,7 @@ export default function AdminMenuPage() {
                               {item.category_name || 'General'}
                             </span>
                             <span className="font-mono text-xs font-black text-[#1c1917] tabular-nums">
-                              â‚¹{(item.price / 100).toFixed(0)}
+                              ₹{(item.price / 100).toFixed(0)}
                             </span>
                           </div>
 
@@ -1263,7 +1263,7 @@ export default function AdminMenuPage() {
                           <tr>
                             <th className="px-6 py-3.5 font-bold">Dish Details</th>
                             <th className="px-6 py-3.5 font-bold">Category</th>
-                            <th className="px-6 py-3.5 font-bold">Price (â‚¹)</th>
+                            <th className="px-6 py-3.5 font-bold">Price (₹)</th>
                             <th className="px-6 py-3.5 font-bold">Stock Mode</th>
                             <th className="px-6 py-3.5 font-bold">Kitchen Availability</th>
                             <th className="px-6 py-3.5 font-bold text-right">Actions</th>
@@ -1298,7 +1298,7 @@ export default function AdminMenuPage() {
                                       )}
                                       {item.track_inventory && (
                                         <span className="inline-block rounded-full bg-amber-50 border border-amber-200 text-[#B45309] text-[10px] font-bold px-2 py-0.5">
-                                          Alert â‰¤ {item.low_stock_threshold ?? 5}
+                                          Alert ≤ {item.low_stock_threshold ?? 5}
                                         </span>
                                       )}
                                     </div>
@@ -1311,7 +1311,7 @@ export default function AdminMenuPage() {
                                 </span>
                               </td>
                               <td className="px-6 py-4 font-mono text-sm font-extrabold text-[#1c1917] tabular-nums">
-                                â‚¹{(item.price / 100).toFixed(2)}
+                                ₹{(item.price / 100).toFixed(2)}
                               </td>
                               <td className="px-6 py-4">
                                 <button
@@ -1640,7 +1640,7 @@ export default function AdminMenuPage() {
 
                       <div>
                         <label className="block text-xs font-semibold text-[#1c1917] mb-1" htmlFor="editPrice">
-                          Price (â‚¹)
+                          Price (₹)
                         </label>
                         <input
                           id="editPrice"

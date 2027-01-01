@@ -116,7 +116,7 @@ export default function AdminLoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="••••••••"
                   className="w-full rounded-full border border-[#e7e5e4] hover:border-stone-300 bg-[#fafaf9] px-4 py-3 pr-12 text-sm text-[#1c1917] placeholder:text-[#78716c] focus:bg-white focus:border-[#FF5200] focus:outline-none focus:ring-2 focus:ring-[#FF5200]/20 transition-all"
                 />
 

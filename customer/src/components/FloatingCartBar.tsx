@@ -35,11 +35,11 @@ export function FloatingCartBar({
           <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400 truncate tabular-nums">
             {itemCount} {itemCount === 1 ? 'item' : 'items'}
             {remainingSeconds > 0
-              ? ` Â· ${isTimerPaused ? 'Paused' : formatTimer(remainingSeconds)}`
+              ? ` · ${isTimerPaused ? 'Paused' : formatTimer(remainingSeconds)}`
               : ''}
           </p>
           <p className="font-display text-lg font-extrabold text-stone-900 dark:text-white tabular-nums leading-tight">
-            â‚¹{(subtotal / 100).toFixed(0)}
+            ₹{(subtotal / 100).toFixed(0)}
           </p>
         </div>
 

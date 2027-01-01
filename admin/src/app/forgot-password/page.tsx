@@ -54,7 +54,7 @@ export default function AdminForgotPasswordPage() {
               <KeyRound className="h-6 w-6" />
             </div>
             <span className="text-[10px] font-black uppercase tracking-widest text-[#FF5200] block mt-4">
-              Cafeteria.cev â€¢ Account Recovery
+              Cafeteria.cev • Account Recovery
             </span>
             <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c1917]">Reset Admin Credentials</h1>
             <p className="mt-1 text-xs text-[#57534e]">

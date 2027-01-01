@@ -10,7 +10,7 @@ export default function NotFound() {
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fff1ea] border border-[#FF5200]/30 text-[#FF5200] shadow-xs">
           <ShieldAlert className="h-7 w-7" />
         </div>
-        <h1 className="mt-4 text-2xl font-black text-[#1c1917]">404 â€” Not Found</h1>
+        <h1 className="mt-4 text-2xl font-black text-[#1c1917]">404 — Not Found</h1>
         <p className="mt-1 text-xs text-[#57534e]">The administration route requested does not exist or has been relocated.</p>
         <div className="mt-6">
           <Link

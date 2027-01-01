@@ -214,7 +214,7 @@ export default function CustomerSupportPage() {
             <div className="rounded-3xl bg-[#FF5200] p-6 text-white shadow-lg">
               <h1 className="font-display text-2xl font-bold tracking-tight">Support &amp; Feedback</h1>
               <p className="mt-1 text-xs text-white/90">
-                Order query, payment issue, or suggestion â€” reach the Cafeteria CEV team directly.
+                Order query, payment issue, or suggestion — reach the Cafeteria CEV team directly.
               </p>
             </div>
           </div>

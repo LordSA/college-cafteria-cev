@@ -423,7 +423,7 @@ function RechargeContent() {
   const handleConfirmStoreRecharge = async () => {
     if (!verifiedStudent || !session?.access_token) return;
     if (!Number.isInteger(parsedAmountPaise) || parsedAmountPaise < 100 || parsedAmountPaise > 500000) {
-      setRechargeError('Enter a cash amount between â‚¹1 and â‚¹5,000.');
+      setRechargeError('Enter a cash amount between ₹1 and ₹5,000.');
       return;
     }
 
@@ -502,11 +502,11 @@ function RechargeContent() {
                   <CheckCircle2 className="h-4 w-4 flex-shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <p className="font-bold">
-                      Credited â‚¹{(lastRechargeBanner.creditedPaise / 100).toFixed(2)} to {lastRechargeBanner.studentName}
+                      Credited ₹{(lastRechargeBanner.creditedPaise / 100).toFixed(2)} to {lastRechargeBanner.studentName}
                     </p>
                     <p className="text-[11px]">
-                      New Balance: â‚¹{(lastRechargeBanner.newBalancePaise / 100).toFixed(2)}
-                      {lastRechargeBanner.txId ? ` Â· Tx ${lastRechargeBanner.txId.slice(0, 8)}` : ''}
+                      New Balance: ₹{(lastRechargeBanner.newBalancePaise / 100).toFixed(2)}
+                      {lastRechargeBanner.txId ? ` · Tx ${lastRechargeBanner.txId.slice(0, 8)}` : ''}
                     </p>
                   </div>
                 </div>
@@ -662,7 +662,7 @@ function RechargeContent() {
               <div className="text-right shrink-0">
                 <span className="text-[10px] font-bold uppercase text-[#57534e] block">Balance</span>
                 <span className="font-mono text-lg font-black text-[#1c1917] tabular-nums">
-                  â‚¹{(verifiedStudent.balance_paise / 100).toFixed(2)}
+                  ₹{(verifiedStudent.balance_paise / 100).toFixed(2)}
                 </span>
               </div>
             </div>
@@ -689,7 +689,7 @@ function RechargeContent() {
                       : 'border-[#e7e5e4] bg-[#fafaf9] text-[#1c1917] hover:bg-gray-100'
                       }`}
                   >
-                    +â‚¹{preset}
+                    +₹{preset}
                   </button>
                 ))}
               </div>
@@ -735,7 +735,7 @@ function RechargeContent() {
                 <span>
                   {submittingRecharge
                     ? <Loader2 className="h-4 w-4 animate-spin" />
-                    : `Credit â‚¹${Math.max(0, parsedAmountRupees || 0).toFixed(2)}`}
+                    : `Credit ₹${Math.max(0, parsedAmountRupees || 0).toFixed(2)}`}
                 </span>
               </button>
             </div>

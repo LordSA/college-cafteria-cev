@@ -333,13 +333,13 @@ export default function CustomerOrdersPage() {
                               {item.quantity} &times; {item.item_name}
                             </span>
                             <span className="font-semibold text-stone-800 dark:text-stone-100 tabular-nums flex-shrink-0">
-                              â‚¹{(item.line_total / 100).toFixed(0)}
+                              ₹{(item.line_total / 100).toFixed(0)}
                             </span>
                           </div>
                         ))}
                         <div className="pt-2 border-t border-stone-100 dark:border-white/10 flex items-center justify-between text-sm font-black text-stone-900 dark:text-white">
                           <span>Total</span>
-                          <span className="font-extrabold tabular-nums">â‚¹{(order.total / 100).toFixed(0)}</span>
+                          <span className="font-extrabold tabular-nums">₹{(order.total / 100).toFixed(0)}</span>
                         </div>
                       </div>
 
@@ -365,7 +365,7 @@ export default function CustomerOrdersPage() {
                       const stage = resolveOrderStage(order);
                       const thumbUrl = resolveThumbUrl(order);
                       const summaryText = order.items
-                        .map((i) => (i.quantity > 1 ? `${i.quantity} Ã— ${i.item_name}` : i.item_name))
+                        .map((i) => (i.quantity > 1 ? `${i.quantity} × ${i.item_name}` : i.item_name))
                         .join(', ');
                       const statusLabel =
                         stage === 'CANCELLED'
@@ -405,7 +405,7 @@ export default function CustomerOrdersPage() {
                           </div>
 
                           <span className="text-sm font-extrabold text-stone-900 dark:text-white tabular-nums flex-shrink-0">
-                            â‚¹{(order.total / 100).toFixed(0)}
+                            ₹{(order.total / 100).toFixed(0)}
                           </span>
                         </Link>
                       );
