@@ -2,9 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import * as Updates from 'expo-updates';
 import * as WebBrowser from 'expo-web-browser';
-import { ChevronRight, LogOut, Receipt, RefreshCw, Sparkles, Wallet } from 'lucide-react-native';
+import { ChevronRight, Receipt, Settings, Sparkles, Wallet } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 import {
@@ -19,12 +18,11 @@ import type { PendingPayLaterSummary } from '@/types/api';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { env, appVersion, session, profile, wallet, refreshProfile, signOut } = useApp();
+  const { env, session, profile, wallet, refreshProfile } = useApp();
 
   const [displayName, setDisplayName] = useState(profile?.display_name || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [saving, setSaving] = useState(false);
-  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [settling, setSettling] = useState(false);
   const [payLater, setPayLater] = useState<PendingPayLaterSummary | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -119,123 +117,62 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleCheckUpdates = async () => {
-    setMessage(null);
-    if (__DEV__ || !Updates.isEnabled) {
-      setMessage('OTA updates are disabled in Expo Go / development mode.');
-      return;
-    }
-    setCheckingUpdate(true);
-    try {
-      const check = await Updates.checkForUpdateAsync();
-      if (!check.isAvailable) {
-        setMessage('You are on the latest version.');
-        return;
-      }
-      await Updates.fetchUpdateAsync();
-      await Updates.reloadAsync();
-    } catch {
-      setMessage('Could not check for updates right now.');
-    } finally {
-      setCheckingUpdate(false);
-    }
-  };
-
   const openWebPage = async (path: string) => {
     await WebBrowser.openBrowserAsync(`${env.webUrl}${path}`).catch(() => {});
   };
 
-  const nameLabel = profile?.display_name || session?.user?.email?.split('@')[0] || 'Guest';
-  const avatarInitial = nameLabel.trim().charAt(0).toUpperCase() || 'U';
-  const accountLabel = profile?.approved_account_type || profile?.account_type || 'student';
+  const nameLabel = profile?.display_name || session?.user?.email?.split('@')[0] || 'Campus Diner';
+  const avatarInitial = nameLabel.trim().charAt(0).toUpperCase() || 'D';
+  const roleLabel =
+    profile?.app_role === 'admin' || profile?.app_role === 'developer'
+      ? 'Administrator'
+      : profile?.account_type === 'staff_t'
+        ? 'Teacher (Faculty)'
+        : 'Student';
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FF5200' }} edges={['top']}>
       <ScrollView
         style={{ flex: 1, backgroundColor: '#FAFAF9' }}
-        contentContainerStyle={{ paddingBottom: 140 }}
+        contentContainerStyle={{ paddingBottom: 120 }}
       >
-        <View style={{ borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <View style={{ width: 56, height: 56, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.4)' }}>
-              <Text style={{ fontSize: 22, fontWeight: '900', color: '#FFFFFF' }}>{avatarInitial}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text numberOfLines={1} style={{ fontSize: 19, fontWeight: '900', color: '#FFFFFF' }}>
-                {nameLabel}
-              </Text>
-              <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '500', color: '#FFEDD5' }}>
-                {profile?.email || session?.user?.email || 'Not signed in'}
-              </Text>
-              <View style={{ marginTop: 6, alignSelf: 'flex-start', borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 10, paddingVertical: 2 }}>
-                <Text style={{ fontSize: 10, fontWeight: '800', textTransform: 'uppercase', color: '#FFFFFF' }}>
-                  {accountLabel}
-                </Text>
+        <View style={{ borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: '#FF5200', paddingHorizontal: 18, paddingTop: 14, paddingBottom: 24 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <View style={{ width: 74, height: 74, borderRadius: 9999, backgroundColor: '#FFEDD5', borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 26, fontWeight: '900', color: '#FF5200' }}>{avatarInitial}</Text>
               </View>
-            </View>
-          </View>
-        </View>
-
-        <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 16 }}>
-          <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-            <Pressable
-              onPress={() => router.push('/wallet')}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14 }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                  <Wallet size={17} color="#FF5200" />
-                </View>
-                <View>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>Wallet</Text>
-                  <Text style={{ fontSize: 11, color: '#78716C' }}>
-                    Balance {'\u20B9'}
-                    {formatWalletBalanceFromPaise(wallet?.wallet?.balance_paise)}
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} style={{ fontSize: 20, fontWeight: '900', color: '#FFFFFF' }}>
+                  {nameLabel}
+                </Text>
+                <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '500', color: '#FFEDD5' }}>
+                  {profile?.email || session?.user?.email || 'Not signed in'}
+                </Text>
+                <View style={{ marginTop: 6, alignSelf: 'flex-start', borderRadius: 9999, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 2 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#FF5200' }}>
+                    {roleLabel}
                   </Text>
                 </View>
               </View>
-              <ChevronRight size={16} color="#A8A29E" />
-            </Pressable>
+            </View>
 
             <Pressable
-              onPress={() => router.push('/orders')}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingHorizontal: 16, paddingVertical: 14 }}
+              onPress={() => router.push('/settings')}
+              style={{ width: 42, height: 42, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                  <Receipt size={17} color="#FF5200" />
-                </View>
-                <View>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>My Orders</Text>
-                  <Text style={{ fontSize: 11, color: '#78716C' }}>Pickup tokens & history</Text>
-                </View>
-              </View>
-              <ChevronRight size={16} color="#A8A29E" />
-            </Pressable>
-
-            <Pressable
-              onPress={() => void openWebPage('/support')}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingHorizontal: 16, paddingVertical: 14 }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                  <Sparkles size={17} color="#FF5200" />
-                </View>
-                <View>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>Support Desk</Text>
-                  <Text style={{ fontSize: 11, color: '#78716C' }}>Get help with orders</Text>
-                </View>
-              </View>
-              <ChevronRight size={16} color="#A8A29E" />
+              <Settings size={20} color="#FFFFFF" />
             </Pressable>
           </View>
+        </View>
 
+        <View style={{ paddingHorizontal: 16, paddingTop: 18, gap: 16 }}>
           {isFacultyOrStaff && payLater && payLater.total_pending > 0 ? (
             <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#FDE68A', backgroundColor: '#FFFBEB', padding: 20 }}>
               <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1, color: '#92400E' }}>
-                PAY LATER DUES ({payLater.order_count} ORDERS)
+                FACULTY PAY LATER ({payLater.order_count} ORDERS)
               </Text>
-              <Text style={{ marginTop: 4, fontSize: 26, fontWeight: '800', color: '#1C1917' }}>
+              <Text style={{ marginTop: 4, fontSize: 24, fontWeight: '800', color: '#1C1917' }}>
                 {'\u20B9'}
                 {formatRupeesFromPaise(payLater.total_pending, 2)}
               </Text>
@@ -247,15 +184,68 @@ export default function ProfileScreen() {
                 {settling ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#FFFFFF' }}>Settle Dues Now</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#FFFFFF' }}>Clear Dues</Text>
                 )}
               </Pressable>
             </View>
           ) : null}
 
+          <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+            <Pressable
+              onPress={() => router.push('/wallet')}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 15 }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <View style={{ width: 40, height: 40, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                  <Wallet size={19} color="#FF5200" />
+                </View>
+                <View>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>Wallet</Text>
+                  <Text style={{ fontSize: 11, color: '#78716C' }}>
+                    Pay &amp; recharge balance ({'\u20B9'}
+                    {formatWalletBalanceFromPaise(wallet?.wallet?.balance_paise)})
+                  </Text>
+                </View>
+              </View>
+              <ChevronRight size={16} color="#A8A29E" />
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push('/orders')}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingHorizontal: 18, paddingVertical: 15 }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <View style={{ width: 40, height: 40, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                  <Receipt size={19} color="#FF5200" />
+                </View>
+                <View>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>My Orders</Text>
+                  <Text style={{ fontSize: 11, color: '#78716C' }}>Pickup tokens &amp; history</Text>
+                </View>
+              </View>
+              <ChevronRight size={16} color="#A8A29E" />
+            </Pressable>
+
+            <Pressable
+              onPress={() => void openWebPage('/support')}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingHorizontal: 18, paddingVertical: 15 }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <View style={{ width: 40, height: 40, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                  <Sparkles size={19} color="#FF5200" />
+                </View>
+                <View>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>Support Desk</Text>
+                  <Text style={{ fontSize: 11, color: '#78716C' }}>Get help with orders</Text>
+                </View>
+              </View>
+              <ChevronRight size={16} color="#A8A29E" />
+            </Pressable>
+          </View>
+
           <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20, gap: 14 }}>
-            <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1, color: '#A8A29E' }}>
-              PERSONAL DETAILS
+            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 0.6, color: '#1C1917' }}>
+              Personal Details
             </Text>
 
             <View>
@@ -294,55 +284,11 @@ export default function ProfileScreen() {
             </Pressable>
           </View>
 
-          <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-            {[
-              { label: 'Payment & Wallet FAQ', path: '/payment-faq' },
-              { label: 'Terms & Conditions', path: '/terms' },
-              { label: 'Privacy Policy', path: '/privacy' },
-            ].map((link, idx) => (
-              <Pressable
-                key={link.path}
-                onPress={() => void openWebPage(link.path)}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingHorizontal: 20,
-                  paddingVertical: 14,
-                  borderTopWidth: idx > 0 ? 1 : 0,
-                  borderTopColor: '#F5F5F4',
-                }}
-              >
-                <Text style={{ fontSize: 14, fontWeight: '500', color: '#292524' }}>{link.label}</Text>
-                <ChevronRight size={16} color="#A8A29E" />
-              </Pressable>
-            ))}
-          </View>
-
-          <Pressable
-            onPress={handleCheckUpdates}
-            disabled={checkingUpdate}
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingVertical: 14 }}
-          >
-            <RefreshCw size={16} color="#1C1917" />
-            <Text style={{ fontSize: 14, fontWeight: '600', color: '#1C1917' }}>
-              {checkingUpdate ? 'Checking...' : `Check for App Updates (v${appVersion})`}
-            </Text>
-          </Pressable>
-
           {message ? (
             <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#FED7AA', backgroundColor: '#FFF7ED', paddingHorizontal: 16, paddingVertical: 12 }}>
               <Text style={{ fontSize: 12, fontWeight: '500', color: '#9A3412' }}>{message}</Text>
             </View>
           ) : null}
-
-          <Pressable
-            onPress={() => void signOut()}
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#17181F', paddingVertical: 16 }}
-          >
-            <LogOut size={16} color="#FFFFFF" />
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>Sign Out</Text>
-          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>

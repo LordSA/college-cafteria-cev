@@ -33,6 +33,7 @@ declare module 'lucide-react-native' {
   export const Flame: LucideIcon;
   export const Grid: LucideIcon;
   export const Home: LucideIcon;
+  export const KeyRound: LucideIcon;
   export const LogOut: LucideIcon;
   export const Minus: LucideIcon;
   export const Package: LucideIcon;
@@ -43,6 +44,7 @@ declare module 'lucide-react-native' {
   export const RefreshCw: LucideIcon;
   export const ScanLine: LucideIcon;
   export const Search: LucideIcon;
+  export const Settings: LucideIcon;
   export const ShoppingBag: LucideIcon;
   export const SlidersHorizontal: LucideIcon;
   export const Sparkles: LucideIcon;

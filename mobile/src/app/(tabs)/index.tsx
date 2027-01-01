@@ -278,7 +278,7 @@ export default function HomeScreen() {
                   onPress={() => setSelectedItem(item)}
                   className="w-[48.5%] overflow-hidden rounded-2xl bg-stone-900"
                 >
-                  <View style={{ height: 178, width: '100%', position: 'relative' }}>
+                  <View style={{ height: 164, width: '100%', position: 'relative' }}>
                     {item.image_url ? (
                       <>
                         <Image
@@ -350,12 +350,12 @@ export default function HomeScreen() {
                         </View>
                         <Pressable
                           onPress={() => void addToCart(item, 1)}
-                          style={{ width: 40, height: 40, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
+                          style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
                         >
                           {qty > 0 ? (
                             <Text className="text-xs font-bold text-white">{qty}</Text>
                           ) : (
-                            <Plus size={19} color="#FFFFFF" />
+                            <Plus size={18} color="#FFFFFF" />
                           )}
                         </Pressable>
                       </View>
