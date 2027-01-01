@@ -2,10 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Minus, Plus, Search } from 'lucide-react-native';
+import { Minus, Plus, Search, X } from 'lucide-react-native';
 
 import { DishDetailSheet } from '@/components/DishDetailSheet';
 import { useApp } from '@/context/AppContext';
+import { formatRupeesFromPaise } from '@/lib/format';
 import type { MenuItem } from '@/types/api';
 
 export default function MenuScreen() {
@@ -38,9 +39,9 @@ export default function MenuScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
-      <View className="flex-1 bg-slate-50">
-        <View className="rounded-b-3xl bg-[#FF5200] px-5 pb-4 pt-3">
-          <Text className="text-xl font-bold text-white">Menu</Text>
+      <View className="flex-1 bg-[#FAFAF9]">
+        <View className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-4 pt-2.5">
+          <Text className="text-xl font-black text-white">Menu</Text>
 
           <View className="mt-3 flex-row items-center rounded-full bg-white px-4 py-2.5">
             <Search size={16} color="#FF5200" />
@@ -48,27 +49,32 @@ export default function MenuScreen() {
               value={search}
               onChangeText={setSearch}
               placeholder="Search meals, snacks, drinks..."
-              placeholderTextColor="#94A3B8"
-              className="ml-2.5 flex-1 text-sm text-slate-900"
+              placeholderTextColor="#A8A29E"
+              className="ml-2.5 flex-1 text-sm font-medium text-stone-900"
             />
+            {search.length > 0 ? (
+              <Pressable onPress={() => setSearch('')} className="p-1">
+                <X size={15} color="#A8A29E" />
+              </Pressable>
+            ) : null}
           </View>
         </View>
 
-        <View className="bg-white border-b border-slate-100">
+        <View className="border-b border-stone-200/70 bg-white">
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-2 px-5 py-3"
+            contentContainerClassName="gap-2 px-4 py-3"
           >
             <Pressable
               onPress={() => setSelectedCategory(null)}
               className={`rounded-full px-4 py-1.5 ${
-                selectedCategory === null ? 'bg-[#FF5200]' : 'border border-slate-200 bg-white'
+                selectedCategory === null ? 'bg-[#FF5200]' : 'border border-stone-200 bg-white'
               }`}
             >
               <Text
                 className={`text-xs font-semibold ${
-                  selectedCategory === null ? 'text-white' : 'text-slate-700'
+                  selectedCategory === null ? 'text-white' : 'text-stone-700'
                 }`}
               >
                 All
@@ -81,11 +87,11 @@ export default function MenuScreen() {
                   key={cat.id}
                   onPress={() => setSelectedCategory(cat.id)}
                   className={`rounded-full px-4 py-1.5 ${
-                    active ? 'bg-[#FF5200]' : 'border border-slate-200 bg-white'
+                    active ? 'bg-[#FF5200]' : 'border border-stone-200 bg-white'
                   }`}
                 >
                   <Text
-                    className={`text-xs font-semibold ${active ? 'text-white' : 'text-slate-700'}`}
+                    className={`text-xs font-semibold ${active ? 'text-white' : 'text-stone-700'}`}
                   >
                     {cat.name}
                   </Text>
@@ -100,10 +106,10 @@ export default function MenuScreen() {
           keyExtractor={(item) => item.id}
           refreshing={menuLoading}
           onRefresh={() => void refreshMenu()}
-          contentContainerClassName="px-5 pb-32 pt-3 gap-2.5"
+          contentContainerClassName="px-4 pb-36 pt-3 gap-2.5"
           ListEmptyComponent={
             <View className="items-center py-16">
-              <Text className="text-sm font-medium text-slate-500">No items match your search.</Text>
+              <Text className="text-sm font-medium text-stone-500">No items match your search.</Text>
             </View>
           }
           renderItem={({ item }) => {
@@ -114,13 +120,13 @@ export default function MenuScreen() {
             return (
               <Pressable
                 onPress={() => setSelectedItem(item)}
-                className="flex-row items-center justify-between rounded-2xl border border-slate-100 bg-white p-3"
+                className="flex-row items-center justify-between rounded-2xl border border-stone-200/70 bg-white p-3"
               >
                 <View className="flex-1 flex-row items-center gap-3 pr-3">
                   {item.image_url ? (
                     <Image
                       source={{ uri: item.image_url }}
-                      className="h-14 w-14 rounded-xl bg-slate-100"
+                      className="h-14 w-14 rounded-xl bg-stone-100"
                       resizeMode="cover"
                     />
                   ) : (
@@ -129,13 +135,13 @@ export default function MenuScreen() {
                     </View>
                   )}
                   <View className="flex-1">
-                    <Text numberOfLines={1} className="text-sm font-bold text-slate-900">
+                    <Text numberOfLines={1} className="text-sm font-bold text-stone-900">
                       {item.name}
                     </Text>
                     <View className="mt-1 flex-row items-center gap-2">
-                      <Text className="text-xs font-bold text-slate-800">
+                      <Text className="text-xs font-bold text-stone-800">
                         {'\u20B9'}
-                        {Number(item.price || 0).toFixed(0)}
+                        {formatRupeesFromPaise(item.price, 0)}
                       </Text>
                       {item.track_inventory && !unavailable ? (
                         <Text className="text-[11px] font-medium text-[#FF5200]">
@@ -143,14 +149,14 @@ export default function MenuScreen() {
                         </Text>
                       ) : null}
                       {unavailable ? (
-                        <Text className="text-[11px] font-medium text-slate-400">Out of stock</Text>
+                        <Text className="text-[11px] font-medium text-stone-400">Out of stock</Text>
                       ) : null}
                     </View>
                   </View>
                 </View>
 
                 {unavailable ? null : qty > 0 ? (
-                  <View className="flex-row items-center gap-2 rounded-full bg-slate-900 px-2 py-1">
+                  <View className="flex-row items-center gap-2 rounded-full bg-[#17181F] px-2 py-1">
                     <Pressable
                       onPress={() => void addToCart(item, -1)}
                       className="h-7 w-7 items-center justify-center rounded-full bg-white/15"
@@ -184,14 +190,14 @@ export default function MenuScreen() {
           <View className="absolute bottom-24 left-4 right-4">
             <Pressable
               onPress={() => router.push('/(tabs)/cart')}
-              className="flex-row items-center justify-between rounded-full bg-slate-900 px-5 py-3.5 shadow-lg"
+              className="flex-row items-center justify-between rounded-full bg-[#17181F] px-5 py-3.5 shadow-lg"
             >
               <Text className="text-xs font-semibold text-white">
                 {cartCount} {cartCount === 1 ? 'item' : 'items'}
               </Text>
               <Text className="text-sm font-bold text-[#FF5200]">
                 View Cart {'\u2022'} {'\u20B9'}
-                {cartTotal.toFixed(0)}
+                {formatRupeesFromPaise(cartTotal, 0)}
               </Text>
             </Pressable>
           </View>

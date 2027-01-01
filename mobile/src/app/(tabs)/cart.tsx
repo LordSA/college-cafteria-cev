@@ -6,6 +6,7 @@ import { Clock, Minus, Plus, Trash2 } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 import { createOrder, verifyOrderPayment } from '@/lib/api';
+import { formatRupeesFromPaise } from '@/lib/format';
 import { getRazorpayModule } from '@/lib/nativeBridges';
 import type { PaymentMethod } from '@/types/api';
 
@@ -31,7 +32,7 @@ export default function CartScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const walletBalanceInr = Number(wallet?.wallet?.balance_inr ?? 0);
+  const walletBalancePaise = Number(wallet?.wallet?.balance_paise ?? 0);
   const isStaffTeaching = ['faculty', 'staff', 'staff_t'].includes(
     profile?.approved_account_type || profile?.account_type || ''
   );
@@ -55,15 +56,17 @@ export default function CartScreen() {
     }
     if (cart.length === 0) return;
 
-    if (paymentMethod === 'wallet' && walletBalanceInr < cartTotal) {
-      setError('Insufficient wallet balance. Recharge your wallet or pay with Razorpay.');
+    if (paymentMethod === 'wallet' && walletBalancePaise < cartTotal) {
+      setError(
+        `Insufficient wallet balance for \u20B9${formatRupeesFromPaise(cartTotal, 2)}. Recharge your wallet or use Online Payment.`
+      );
       return;
     }
 
     if (paymentMethod === 'razorpay') {
       const razorpay = getRazorpayModule();
       if (!razorpay) {
-        setError('Razorpay native SDK is unavailable in Expo Go. Use Wallet or a dev build.');
+        setError('Razorpay native SDK is unavailable in Expo Go. Use Cafeteria Wallet or a dev build.');
         return;
       }
     }
@@ -110,7 +113,7 @@ export default function CartScreen() {
           description: 'Cafeteria CEV Order',
           currency: res.data.currency || 'INR',
           key: keyId,
-          amount: Number(res.data.amount || Math.round(cartTotal * 100)),
+          amount: Number(res.data.amount || cartTotal),
           name: 'Cafeteria CEV',
           order_id: rzpOrderId,
           prefill: {
@@ -148,11 +151,11 @@ export default function CartScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
-      <View className="flex-1 bg-slate-50">
-        <View className="flex-row items-center justify-between rounded-b-3xl bg-[#FF5200] px-5 pb-4 pt-3">
+      <View className="flex-1 bg-[#FAFAF9]">
+        <View className="flex-row items-center justify-between rounded-b-[2rem] bg-[#FF5200] px-5 pb-4 pt-2.5">
           <View>
-            <Text className="text-xl font-bold text-white">Cart</Text>
-            <Text className="text-xs font-medium text-orange-100">
+            <Text className="text-xl font-black text-white">Cart</Text>
+            <Text className="text-[11px] font-medium text-orange-100">
               {cart.reduce((a, b) => a + b.quantity, 0)} items
             </Text>
           </View>
@@ -168,7 +171,7 @@ export default function CartScreen() {
         </View>
 
         {formattedTimer ? (
-          <View className="mx-5 mt-3 flex-row items-center gap-2 self-start rounded-full bg-orange-50 px-4 py-2">
+          <View className="mx-4 mt-3 flex-row items-center gap-2 self-start rounded-full bg-orange-50 px-4 py-2">
             <Clock size={14} color="#FF5200" />
             <Text className="text-xs font-semibold text-orange-700">
               Items reserved for {formattedTimer}
@@ -176,11 +179,11 @@ export default function CartScreen() {
           </View>
         ) : null}
 
-        <ScrollView contentContainerClassName="px-5 pb-44 pt-3 gap-4">
+        <ScrollView contentContainerClassName="px-4 pb-44 pt-3 gap-4">
           {cart.length === 0 ? (
-            <View className="items-center rounded-3xl border border-slate-100 bg-white px-6 py-14">
-              <Text className="text-base font-bold text-slate-900">Your cart is empty</Text>
-              <Text className="mt-1 text-center text-xs text-slate-500">
+            <View className="items-center rounded-3xl border border-stone-200/70 bg-white px-6 py-14">
+              <Text className="text-base font-bold text-stone-900">Your cart is empty</Text>
+              <Text className="mt-1 text-center text-xs text-stone-500">
                 Add dishes from the menu to place an order.
               </Text>
               <Pressable
@@ -192,22 +195,23 @@ export default function CartScreen() {
             </View>
           ) : (
             <>
-              <View className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
+              <View className="overflow-hidden rounded-3xl border border-stone-200/70 bg-white">
                 {cart.map((c, idx) => (
                   <View
                     key={c.item.id}
                     className={`flex-row items-center justify-between px-4 py-3.5 ${
-                      idx > 0 ? 'border-t border-slate-100' : ''
+                      idx > 0 ? 'border-t border-stone-100' : ''
                     }`}
                   >
                     <View className="flex-1 pr-3">
-                      <Text className="text-sm font-bold text-slate-900">{c.item.name}</Text>
-                      <Text className="mt-0.5 text-xs text-slate-500">
+                      <Text className="text-sm font-bold text-stone-900">{c.item.name}</Text>
+                      <Text className="mt-0.5 text-xs font-semibold text-stone-500">
                         {'\u20B9'}
-                        {Number(c.item.price || 0).toFixed(0)} each
+                        {formatRupeesFromPaise(c.item.price, 0)} each {'\u2022'} {'\u20B9'}
+                        {formatRupeesFromPaise(Number(c.item.price || 0) * c.quantity, 0)}
                       </Text>
                     </View>
-                    <View className="flex-row items-center gap-2 rounded-full bg-slate-900 px-2 py-1">
+                    <View className="flex-row items-center gap-2 rounded-full bg-[#17181F] px-2 py-1">
                       <Pressable
                         onPress={() => void addToCart(c.item, -1)}
                         className="h-7 w-7 items-center justify-center rounded-full bg-white/15"
@@ -228,63 +232,72 @@ export default function CartScreen() {
                 ))}
               </View>
 
-              <View className="rounded-2xl border border-slate-100 bg-white p-4 gap-2.5">
-                <Text className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Payment Method
-                </Text>
-
-                <Pressable
-                  onPress={() => setPaymentMethod('wallet')}
-                  className={`flex-row items-center justify-between rounded-2xl border px-4 py-3.5 ${
-                    paymentMethod === 'wallet'
-                      ? 'border-[#FF5200] bg-orange-50'
-                      : 'border-slate-200 bg-white'
-                  }`}
-                >
-                  <View>
-                    <Text className="text-sm font-bold text-slate-900">Cafeteria Wallet</Text>
-                    <Text className="text-xs text-slate-500">
-                      Balance: {'\u20B9'}
-                      {walletBalanceInr.toFixed(0)}
-                    </Text>
-                  </View>
-                  <Text className="text-xs font-bold text-[#FF5200]">No fees</Text>
-                </Pressable>
+              <View className="rounded-3xl border border-stone-200/70 bg-white p-5 gap-3">
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-sm font-bold text-stone-900">Payment Method</Text>
+                  <Text className="text-xs font-bold text-stone-500">Service Fee: {'\u20B9'}0</Text>
+                </View>
 
                 <Pressable
                   onPress={() => setPaymentMethod('razorpay')}
-                  className={`flex-row items-center justify-between rounded-2xl border px-4 py-3.5 ${
+                  className={`flex-row items-center justify-between rounded-full border px-4 py-3.5 ${
                     paymentMethod === 'razorpay'
                       ? 'border-[#FF5200] bg-orange-50'
-                      : 'border-slate-200 bg-white'
+                      : 'border-stone-200 bg-white'
                   }`}
                 >
-                  <View>
-                    <Text className="text-sm font-bold text-slate-900">UPI / Razorpay</Text>
-                    <Text className="text-xs text-slate-500">Requires native dev build</Text>
+                  <Text className="text-xs font-bold text-stone-900">Online Payment</Text>
+                  <View className="rounded-full bg-orange-100 px-2.5 py-0.5">
+                    <Text className="text-[10px] font-bold text-[#FF5200]">UPI / Cards</Text>
                   </View>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => setPaymentMethod('wallet')}
+                  className={`rounded-3xl border px-4 py-3.5 ${
+                    paymentMethod === 'wallet'
+                      ? 'border-[#FF5200] bg-orange-50'
+                      : 'border-stone-200 bg-white'
+                  }`}
+                >
+                  <View className="flex-row items-center justify-between">
+                    <Text className="text-xs font-bold text-stone-900">Cafeteria Wallet</Text>
+                    <Text className="text-xs font-extrabold text-stone-800">
+                      {'\u20B9'}
+                      {formatRupeesFromPaise(walletBalancePaise, 2)}
+                    </Text>
+                  </View>
+                  {walletBalancePaise < cartTotal ? (
+                    <View className="mt-1.5 flex-row items-center justify-between">
+                      <Text className="text-[11px] text-rose-600">
+                        Insufficient balance for {'\u20B9'}
+                        {formatRupeesFromPaise(cartTotal, 2)}.
+                      </Text>
+                      <Pressable onPress={() => router.push('/wallet')}>
+                        <Text className="text-[11px] font-bold text-[#FF5200]">Recharge Wallet</Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
                 </Pressable>
 
                 {isStaffTeaching ? (
                   <Pressable
                     onPress={() => setPaymentMethod('pay_later')}
-                    className={`flex-row items-center justify-between rounded-2xl border px-4 py-3.5 ${
+                    className={`flex-row items-center justify-between rounded-full border px-4 py-3.5 ${
                       paymentMethod === 'pay_later'
                         ? 'border-[#FF5200] bg-orange-50'
-                        : 'border-slate-200 bg-white'
+                        : 'border-stone-200 bg-white'
                     }`}
                   >
-                    <View>
-                      <Text className="text-sm font-bold text-slate-900">Faculty Pay Later</Text>
-                      <Text className="text-xs text-slate-500">Settle dues from Profile</Text>
-                    </View>
+                    <Text className="text-xs font-bold text-stone-900">Faculty Pay Later</Text>
+                    <Text className="text-[11px] text-stone-500">Settle dues from Profile</Text>
                   </Pressable>
                 ) : null}
               </View>
 
               {error ? (
-                <View className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
-                  <Text className="text-xs font-medium text-red-700">{error}</Text>
+                <View className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3">
+                  <Text className="text-xs font-medium text-rose-700">{error}</Text>
                 </View>
               ) : null}
 
@@ -301,7 +314,7 @@ export default function CartScreen() {
                 ) : (
                   <Text className="text-base font-bold text-white">
                     {'\u20B9'}
-                    {cartTotal.toFixed(0)}
+                    {formatRupeesFromPaise(cartTotal, 0)}
                   </Text>
                 )}
               </Pressable>

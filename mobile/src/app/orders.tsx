@@ -6,17 +6,26 @@ import { ArrowLeft, ChevronRight } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 import { fetchMyOrders } from '@/lib/api';
+import {
+  formatPickupCode,
+  formatRupeesFromPaise,
+  formatShortOrderDate,
+  resolveOrderStage,
+} from '@/lib/format';
 import type { Order } from '@/types/api';
 
-function statusPillStyle(status: string): { bg: string; text: string } {
-  const s = status.toLowerCase();
-  if (s === 'ready' || s === 'paid' || s === 'preparing') {
-    return { bg: 'bg-orange-50', text: 'text-[#FF5200]' };
+function stageStyle(stage: 'ORDER_PLACED' | 'COLLECTED' | 'CANCELLED'): {
+  bg: string;
+  text: string;
+  label: string;
+} {
+  if (stage === 'COLLECTED') {
+    return { bg: 'bg-emerald-50', text: 'text-emerald-700', label: 'Collected' };
   }
-  if (s === 'collected') {
-    return { bg: 'bg-emerald-50', text: 'text-emerald-700' };
+  if (stage === 'CANCELLED') {
+    return { bg: 'bg-rose-50', text: 'text-rose-700', label: 'Cancelled' };
   }
-  return { bg: 'bg-slate-100', text: 'text-slate-600' };
+  return { bg: 'bg-orange-50', text: 'text-[#FF5200]', label: 'Order Placed' };
 }
 
 export default function OrdersScreen() {
@@ -45,15 +54,15 @@ export default function OrdersScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
-      <View className="flex-1 bg-slate-50">
-        <View className="flex-row items-center gap-3 rounded-b-3xl bg-[#FF5200] px-5 pb-4 pt-3">
+      <View className="flex-1 bg-[#FAFAF9]">
+        <View className="flex-row items-center gap-3 rounded-b-[2rem] bg-[#FF5200] px-5 pb-4 pt-2.5">
           <Pressable
             onPress={() => router.back()}
             className="h-9 w-9 items-center justify-center rounded-full bg-white/20"
           >
             <ArrowLeft size={18} color="#FFFFFF" />
           </Pressable>
-          <Text className="text-lg font-bold text-white">My Orders</Text>
+          <Text className="text-lg font-black text-white">My Orders</Text>
         </View>
 
         <FlatList
@@ -61,41 +70,54 @@ export default function OrdersScreen() {
           keyExtractor={(item) => item.id}
           refreshing={loading}
           onRefresh={() => void loadOrders()}
-          contentContainerClassName="px-5 pb-12 pt-3 gap-3"
+          contentContainerClassName="px-4 pb-12 pt-3 gap-3"
           ListEmptyComponent={
-            <View className="items-center rounded-3xl border border-slate-100 bg-white px-6 py-14">
-              <Text className="text-base font-bold text-slate-900">No orders yet</Text>
-              <Text className="mt-1 text-center text-xs text-slate-500">
+            <View className="items-center rounded-3xl border border-stone-200/70 bg-white px-6 py-14">
+              <Text className="text-base font-bold text-stone-900">No orders yet</Text>
+              <Text className="mt-1 text-center text-xs text-stone-500">
                 Your canteen pickup tokens will appear here.
               </Text>
             </View>
           }
           renderItem={({ item }) => {
-            const pill = statusPillStyle(item.status || '');
+            const stage = resolveOrderStage(item);
+            const pill = stageStyle(stage);
+            const totalPaise = Number(item.total ?? item.total_amount ?? 0);
+            const itemCount = Array.isArray(item.items)
+              ? item.items.reduce((sum, x) => sum + Number(x.quantity || 1), 0)
+              : 0;
             return (
               <Pressable
                 onPress={() => router.push(`/order/${item.id}`)}
-                className="rounded-2xl border border-slate-100 bg-white p-4"
+                className="rounded-3xl border border-stone-200/70 bg-white p-4"
               >
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-sm font-bold text-[#FF5200]">{item.order_number}</Text>
+                  <View>
+                    <Text className="text-base font-extrabold text-[#FF5200]">
+                      {formatPickupCode(item.order_number)}
+                    </Text>
+                    <Text className="text-[11px] font-medium text-stone-400">
+                      {item.order_number}
+                    </Text>
+                  </View>
                   <View className={`rounded-full px-3 py-1 ${pill.bg}`}>
                     <Text className={`text-[11px] font-bold uppercase ${pill.text}`}>
-                      {item.status}
+                      {pill.label}
                     </Text>
                   </View>
                 </View>
 
-                <View className="mt-3 flex-row items-center justify-between">
-                  <Text className="text-xs text-slate-500">
-                    {new Date(item.created_at).toLocaleString()}
+                <View className="mt-3 flex-row items-center justify-between border-t border-stone-100 pt-3">
+                  <Text className="text-xs font-medium text-stone-500">
+                    {formatShortOrderDate(item.created_at)}
+                    {itemCount > 0 ? ` \u2022 ${itemCount} ${itemCount === 1 ? 'item' : 'items'}` : ''}
                   </Text>
                   <View className="flex-row items-center gap-1">
-                    <Text className="text-base font-bold text-slate-900">
+                    <Text className="text-base font-extrabold text-stone-900">
                       {'\u20B9'}
-                      {Number(item.total ?? item.total_amount ?? 0).toFixed(0)}
+                      {formatRupeesFromPaise(totalPaise, 0)}
                     </Text>
-                    <ChevronRight size={16} color="#94A3B8" />
+                    <ChevronRight size={16} color="#A8A29E" />
                   </View>
                 </View>
               </Pressable>

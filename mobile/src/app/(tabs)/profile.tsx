@@ -13,6 +13,7 @@ import {
   updateMyProfile,
   verifyPayLaterSettlement,
 } from '@/lib/api';
+import { formatRupeesFromPaise, formatWalletBalanceFromPaise } from '@/lib/format';
 import { getRazorpayModule } from '@/lib/nativeBridges';
 import type { PendingPayLaterSummary } from '@/types/api';
 
@@ -80,7 +81,8 @@ export default function ProfileScreen() {
     setSettling(true);
     setMessage(null);
     try {
-      const initRes = await initiatePayLaterSettlement(session.access_token, payLater.total_pending);
+      const totalRupees = Number((payLater.total_pending / 100).toFixed(2));
+      const initRes = await initiatePayLaterSettlement(session.access_token, totalRupees);
       if (!initRes.success || !initRes.data) {
         setMessage(initRes.error?.message || 'Could not initiate settlement.');
         return;
@@ -90,7 +92,7 @@ export default function ProfileScreen() {
         description: 'Cafeteria CEV Pay Later Settlement',
         currency: initRes.data.currency || 'INR',
         key: keyId,
-        amount: Number(initRes.data.amount || Math.round(payLater.total_pending * 100)),
+        amount: Number(initRes.data.amount || payLater.total_pending),
         name: 'Cafeteria CEV',
         order_id: initRes.data.razorpay_order_id,
         prefill: {
@@ -145,17 +147,17 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
-      <View className="flex-1 bg-slate-50">
-        <View className="rounded-b-3xl bg-[#FF5200] px-5 pb-4 pt-3">
-          <Text className="text-xl font-bold text-white">Profile</Text>
+      <View className="flex-1 bg-[#FAFAF9]">
+        <View className="rounded-b-[2rem] bg-[#FF5200] px-5 pb-4 pt-2.5">
+          <Text className="text-xl font-black text-white">Profile</Text>
         </View>
 
-        <ScrollView contentContainerClassName="px-5 pb-32 pt-4 gap-4">
-          <View className="rounded-3xl border border-slate-100 bg-white p-5">
-            <Text className="text-base font-bold text-slate-900">
+        <ScrollView contentContainerClassName="px-4 pb-36 pt-4 gap-4">
+          <View className="rounded-3xl border border-stone-200/70 bg-white p-5">
+            <Text className="text-base font-bold text-stone-900">
               {profile?.display_name || session?.user?.email}
             </Text>
-            <Text className="mt-0.5 text-xs text-slate-500">
+            <Text className="mt-0.5 text-xs text-stone-500">
               {profile?.email || session?.user?.email}
             </Text>
             {profile?.account_type ? (
@@ -170,29 +172,29 @@ export default function ProfileScreen() {
           <View className="flex-row gap-3">
             <Pressable
               onPress={() => router.push('/orders')}
-              className="flex-1 flex-row items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4"
+              className="flex-1 flex-row items-center gap-3 rounded-3xl border border-stone-200/70 bg-white p-4"
             >
               <View className="h-9 w-9 items-center justify-center rounded-full bg-orange-50">
                 <Receipt size={16} color="#FF5200" />
               </View>
               <View className="flex-1">
-                <Text className="text-xs font-bold text-slate-900">My Orders</Text>
-                <Text className="text-[11px] text-slate-500">Pickup tokens</Text>
+                <Text className="text-xs font-bold text-stone-900">My Orders</Text>
+                <Text className="text-[11px] text-stone-500">Pickup tokens</Text>
               </View>
             </Pressable>
 
             <Pressable
               onPress={() => router.push('/wallet')}
-              className="flex-1 flex-row items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4"
+              className="flex-1 flex-row items-center gap-3 rounded-3xl border border-stone-200/70 bg-white p-4"
             >
               <View className="h-9 w-9 items-center justify-center rounded-full bg-orange-50">
                 <Wallet size={16} color="#FF5200" />
               </View>
               <View className="flex-1">
-                <Text className="text-xs font-bold text-slate-900">Wallet</Text>
-                <Text className="text-[11px] text-slate-500">
+                <Text className="text-xs font-bold text-stone-900">Wallet</Text>
+                <Text className="text-[11px] text-stone-500">
                   {'\u20B9'}
-                  {Number(wallet?.wallet?.balance_inr ?? 0).toFixed(0)}
+                  {formatWalletBalanceFromPaise(wallet?.wallet?.balance_paise)}
                 </Text>
               </View>
             </Pressable>
@@ -203,14 +205,14 @@ export default function ProfileScreen() {
               <Text className="text-xs font-bold uppercase tracking-wider text-amber-800">
                 Pay Later Dues ({payLater.order_count} orders)
               </Text>
-              <Text className="mt-1 text-2xl font-bold text-slate-900">
+              <Text className="mt-1 text-2xl font-bold text-stone-900">
                 {'\u20B9'}
-                {Number(payLater.total_pending).toFixed(2)}
+                {formatRupeesFromPaise(payLater.total_pending, 2)}
               </Text>
               <Pressable
                 onPress={handleSettlePayLater}
                 disabled={settling}
-                className="mt-4 items-center justify-center rounded-full bg-slate-900 py-3"
+                className="mt-4 items-center justify-center rounded-full bg-[#17181F] py-3"
               >
                 {settling ? (
                   <ActivityIndicator color="#FFFFFF" />
@@ -221,27 +223,27 @@ export default function ProfileScreen() {
             </View>
           ) : null}
 
-          <View className="rounded-3xl border border-slate-100 bg-white p-5 gap-4">
-            <Text className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <View className="rounded-3xl border border-stone-200/70 bg-white p-5 gap-4">
+            <Text className="text-xs font-bold uppercase tracking-wider text-stone-400">
               Account Details
             </Text>
 
             <View>
-              <Text className="mb-1.5 text-xs font-semibold text-slate-700">Display Name</Text>
+              <Text className="mb-1.5 text-xs font-semibold text-stone-700">Display Name</Text>
               <TextInput
                 value={displayName}
                 onChangeText={setDisplayName}
-                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900"
+                className="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900"
               />
             </View>
 
             <View>
-              <Text className="mb-1.5 text-xs font-semibold text-slate-700">Phone</Text>
+              <Text className="mb-1.5 text-xs font-semibold text-stone-700">Phone</Text>
               <TextInput
                 value={phone}
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
-                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900"
+                className="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900"
               />
             </View>
 
@@ -258,7 +260,7 @@ export default function ProfileScreen() {
             </Pressable>
           </View>
 
-          <View className="overflow-hidden rounded-3xl border border-slate-100 bg-white">
+          <View className="overflow-hidden rounded-3xl border border-stone-200/70 bg-white">
             {[
               { label: 'Help & Support', path: '/support' },
               { label: 'Payment & Wallet FAQ', path: '/payment-faq' },
@@ -269,11 +271,11 @@ export default function ProfileScreen() {
                 key={link.path}
                 onPress={() => void openWebPage(link.path)}
                 className={`flex-row items-center justify-between px-5 py-3.5 ${
-                  idx > 0 ? 'border-t border-slate-100' : ''
+                  idx > 0 ? 'border-t border-stone-100' : ''
                 }`}
               >
-                <Text className="text-sm font-medium text-slate-800">{link.label}</Text>
-                <ChevronRight size={16} color="#94A3B8" />
+                <Text className="text-sm font-medium text-stone-800">{link.label}</Text>
+                <ChevronRight size={16} color="#A8A29E" />
               </Pressable>
             ))}
           </View>
@@ -281,10 +283,10 @@ export default function ProfileScreen() {
           <Pressable
             onPress={handleCheckUpdates}
             disabled={checkingUpdate}
-            className="flex-row items-center justify-center gap-2 rounded-full border border-slate-200 bg-white py-3.5"
+            className="flex-row items-center justify-center gap-2 rounded-full border border-stone-200 bg-white py-3.5"
           >
-            <RefreshCw size={16} color="#0F172A" />
-            <Text className="text-sm font-semibold text-slate-900">
+            <RefreshCw size={16} color="#1C1917" />
+            <Text className="text-sm font-semibold text-stone-900">
               {checkingUpdate ? 'Checking...' : `Check for App Updates (v${appVersion})`}
             </Text>
           </Pressable>
@@ -297,7 +299,7 @@ export default function ProfileScreen() {
 
           <Pressable
             onPress={() => void signOut()}
-            className="flex-row items-center justify-center gap-2 rounded-full bg-slate-900 py-4"
+            className="flex-row items-center justify-center gap-2 rounded-full bg-[#17181F] py-4"
           >
             <LogOut size={16} color="#FFFFFF" />
             <Text className="text-sm font-bold text-white">Sign Out</Text>

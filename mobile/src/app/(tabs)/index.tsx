@@ -2,14 +2,56 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Plus, Receipt, Search, Wallet } from 'lucide-react-native';
+import {
+  Apple,
+  Cake,
+  Coffee,
+  Cookie,
+  Flame,
+  Grid,
+  Pizza,
+  Plus,
+  Receipt,
+  Search,
+  UtensilsCrossed,
+  Wallet,
+  Wine,
+  X,
+} from 'lucide-react-native';
 
 import { CanteenClosedView } from '@/components/CanteenClosedView';
 import { DishDetailSheet } from '@/components/DishDetailSheet';
 import { NotificationBellButton, NotificationSheetModal } from '@/components/NotificationModal';
 import { WelcomeLanding } from '@/components/WelcomeLanding';
 import { useApp } from '@/context/AppContext';
+import { formatRupeesFromPaise, formatWalletBalanceFromPaise } from '@/lib/format';
 import type { MenuItem } from '@/types/api';
+
+function CategoryIcon({ name, color }: { name: string; color: string }) {
+  const lower = name.toLowerCase();
+  if (lower.includes('coffee') || lower.includes('tea') || lower.includes('chai')) {
+    return <Coffee size={20} color={color} />;
+  }
+  if (lower.includes('juice') || lower.includes('drink') || lower.includes('beverage') || lower.includes('shake')) {
+    return <Wine size={20} color={color} />;
+  }
+  if (lower.includes('cake') || lower.includes('bakery') || lower.includes('dessert') || lower.includes('sweet')) {
+    return <Cake size={20} color={color} />;
+  }
+  if (lower.includes('pizza') || lower.includes('burger') || lower.includes('fast')) {
+    return <Pizza size={20} color={color} />;
+  }
+  if (lower.includes('fruit') || lower.includes('salad') || lower.includes('apple')) {
+    return <Apple size={20} color={color} />;
+  }
+  if (lower.includes('snack') || lower.includes('bites') || lower.includes('cookie') || lower.includes('chips')) {
+    return <Cookie size={20} color={color} />;
+  }
+  if (lower.includes('test') || lower.includes('hot') || lower.includes('special')) {
+    return <Flame size={20} color={color} />;
+  }
+  return <UtensilsCrossed size={20} color={color} />;
+}
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -28,19 +70,24 @@ export default function HomeScreen() {
     refreshMenu,
     refreshStoreStatus,
     refreshNotifications,
+    refreshWallet,
     addToCart,
   } = useApp();
 
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [refreshing, setRefreshing] = useState(false);
 
   const visibleItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return menuItems;
-    return menuItems.filter((m) => m.name.toLowerCase().includes(q));
-  }, [menuItems, searchQuery]);
+    return menuItems.filter((m) => {
+      if (selectedCategory !== 'all' && m.category_id !== selectedCategory) return false;
+      if (q && !m.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [menuItems, searchQuery, selectedCategory]);
 
   const popularItems = useMemo(
     () => visibleItems.filter((m) => m.is_available).slice(0, 4),
@@ -48,7 +95,7 @@ export default function HomeScreen() {
   );
 
   const firstName = useMemo(() => {
-    const raw = profile?.display_name || session?.user?.email?.split('@')[0] || 'Student';
+    const raw = profile?.display_name || session?.user?.email?.split('@')[0] || 'Guest';
     return raw.split(' ')[0];
   }, [profile?.display_name, session?.user?.email]);
 
@@ -72,15 +119,15 @@ export default function HomeScreen() {
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([refreshStoreStatus(), refreshMenu(), refreshNotifications()]);
+    await Promise.all([refreshStoreStatus(), refreshMenu(), refreshWallet(), refreshNotifications()]);
     setRefreshing(false);
   };
 
   return (
     <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
       <ScrollView
-        className="flex-1 bg-slate-50"
-        contentContainerClassName="pb-32"
+        className="flex-1 bg-[#FAFAF9]"
+        contentContainerClassName="pb-36"
         refreshControl={
           <RefreshControl
             refreshing={refreshing || menuLoading}
@@ -89,13 +136,13 @@ export default function HomeScreen() {
           />
         }
       >
-        <View className="rounded-b-3xl bg-[#FF5200] px-5 pb-5 pt-3">
+        <View className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-2.5">
           <View className="flex-row items-center justify-between">
             <View className="flex-1 pr-2">
-              <Text numberOfLines={1} className="text-2xl font-bold text-white">
+              <Text numberOfLines={1} className="text-xl font-black text-white">
                 Hi {firstName}
               </Text>
-              <Text className="mt-0.5 text-xs font-medium text-orange-100">
+              <Text className="mt-0.5 text-[11px] font-bold text-orange-100">
                 What are you having today?
               </Text>
             </View>
@@ -105,17 +152,17 @@ export default function HomeScreen() {
                 onPress={() => router.push('/orders')}
                 className="h-9 w-9 items-center justify-center rounded-full bg-white"
               >
-                <Receipt size={16} color="#0F172A" />
+                <Receipt size={15} color="#1C1917" />
               </Pressable>
 
               <Pressable
                 onPress={() => router.push('/wallet')}
-                className="flex-row items-center gap-1.5 rounded-full bg-white px-3 py-2"
+                className="flex-row items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5"
               >
-                <Wallet size={14} color="#0F172A" />
-                <Text className="text-xs font-bold text-slate-900">
+                <Wallet size={14} color="#1C1917" />
+                <Text className="text-xs font-bold text-stone-900">
                   {'\u20B9'}
-                  {Number(wallet?.wallet?.balance_inr ?? 0).toFixed(0)}
+                  {formatWalletBalanceFromPaise(wallet?.wallet?.balance_paise)}
                 </Text>
               </Pressable>
 
@@ -123,21 +170,88 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View className="mt-4 flex-row items-center rounded-full bg-white px-4 py-2.5">
+          <View className="mt-3.5 flex-row items-center rounded-full bg-white px-4 py-2.5">
             <Search size={16} color="#FF5200" />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder="Search meals, snacks, drinks..."
-              placeholderTextColor="#94A3B8"
-              className="ml-2.5 flex-1 text-sm text-slate-900"
+              placeholderTextColor="#A8A29E"
+              className="ml-2.5 flex-1 text-sm font-medium text-stone-900"
             />
+            {searchQuery.length > 0 ? (
+              <Pressable onPress={() => setSearchQuery('')} className="p-1">
+                <X size={15} color="#A8A29E" />
+              </Pressable>
+            ) : null}
           </View>
         </View>
 
-        <View className="px-5 pt-5">
+        {searchQuery.trim().length === 0 ? (
+          <View className="border-b border-stone-200/70 bg-[#FAFAF9]">
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="gap-3.5 px-4 py-2.5"
+            >
+              <Pressable
+                onPress={() => setSelectedCategory('all')}
+                className="items-center gap-1"
+              >
+                <View
+                  className={`h-12 w-12 items-center justify-center rounded-full border ${
+                    selectedCategory === 'all'
+                      ? 'border-[#FF5200] bg-[#FF5200]'
+                      : 'border-stone-200/80 bg-white'
+                  }`}
+                >
+                  <Grid size={20} color={selectedCategory === 'all' ? '#FFFFFF' : '#44403C'} />
+                </View>
+                <Text
+                  className={`text-[11px] ${
+                    selectedCategory === 'all'
+                      ? 'font-bold text-[#FF5200]'
+                      : 'font-semibold text-stone-600'
+                  }`}
+                >
+                  All
+                </Text>
+              </Pressable>
+
+              {categories.map((cat) => {
+                const isSelected = selectedCategory === cat.id;
+                return (
+                  <Pressable
+                    key={cat.id}
+                    onPress={() => setSelectedCategory(isSelected ? 'all' : cat.id)}
+                    className="items-center gap-1"
+                  >
+                    <View
+                      className={`h-12 w-12 items-center justify-center rounded-full border ${
+                        isSelected
+                          ? 'border-[#FF5200] bg-[#FF5200]'
+                          : 'border-stone-200/80 bg-white'
+                      }`}
+                    >
+                      <CategoryIcon name={cat.name} color={isSelected ? '#FFFFFF' : '#44403C'} />
+                    </View>
+                    <Text
+                      className={`text-[11px] ${
+                        isSelected ? 'font-bold text-[#FF5200]' : 'font-semibold text-stone-600'
+                      }`}
+                    >
+                      {cat.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        ) : null}
+
+        <View className="px-4 pt-4">
           <View className="mb-3 flex-row items-center justify-between">
-            <Text className="text-lg font-bold text-slate-900">Popular</Text>
+            <Text className="text-lg font-extrabold text-stone-900">Popular</Text>
             <Pressable onPress={() => router.push('/(tabs)/menu')}>
               <Text className="text-xs font-bold text-[#FF5200]">View All &gt;</Text>
             </Pressable>
@@ -150,9 +264,9 @@ export default function HomeScreen() {
                 <Pressable
                   key={item.id}
                   onPress={() => setSelectedItem(item)}
-                  className="w-[48.5%] overflow-hidden rounded-2xl bg-white"
+                  className="w-[48.5%] overflow-hidden rounded-2xl bg-stone-900"
                 >
-                  <View className="h-36 w-full bg-slate-900">
+                  <View className="h-40 w-full">
                     {item.image_url ? (
                       <Image
                         source={{ uri: item.image_url }}
@@ -177,7 +291,7 @@ export default function HomeScreen() {
                           </Text>
                           <Text className="text-xs font-bold text-white">
                             {'\u20B9'}
-                            {Number(item.price || 0).toFixed(0)}
+                            {formatRupeesFromPaise(item.price, 0)}
                           </Text>
                         </View>
                         <Pressable
@@ -198,71 +312,73 @@ export default function HomeScreen() {
             })}
           </View>
 
-          {categories.map((cat) => {
-            const catItems = visibleItems
-              .filter((m) => m.category_id === cat.id && m.is_available)
-              .slice(0, 6);
-            if (catItems.length === 0) return null;
-            return (
-              <View key={cat.id} className="mt-6">
-                <Text className="mb-2.5 text-base font-bold text-slate-900">{cat.name}</Text>
-                <View className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
-                  {catItems.map((item, idx) => {
-                    const qty = qtyOf(item.id);
-                    return (
-                      <Pressable
-                        key={item.id}
-                        onPress={() => setSelectedItem(item)}
-                        className={`flex-row items-center justify-between px-4 py-3 ${
-                          idx > 0 ? 'border-t border-slate-100' : ''
-                        }`}
-                      >
-                        <View className="flex-1 flex-row items-center gap-3 pr-3">
-                          {item.image_url ? (
-                            <Image
-                              source={{ uri: item.image_url }}
-                              className="h-12 w-12 rounded-xl bg-slate-100"
-                              resizeMode="cover"
-                            />
-                          ) : (
-                            <View className="h-12 w-12 items-center justify-center rounded-xl bg-orange-50">
-                              <Text className="text-xs font-bold text-[#FF5200]">CEV</Text>
-                            </View>
-                          )}
-                          <View className="flex-1">
-                            <Text numberOfLines={1} className="text-sm font-semibold text-slate-900">
-                              {item.name}
-                            </Text>
-                            <View className="mt-0.5 flex-row items-center gap-1.5">
-                              <Text className="text-xs font-bold text-slate-700">
-                                {'\u20B9'}
-                                {Number(item.price || 0).toFixed(0)}
+          {categories
+            .filter((c) => selectedCategory === 'all' || c.id === selectedCategory)
+            .map((cat) => {
+              const catItems = visibleItems
+                .filter((m) => m.category_id === cat.id && m.is_available)
+                .slice(0, 6);
+              if (catItems.length === 0) return null;
+              return (
+                <View key={cat.id} className="mt-6">
+                  <Text className="mb-2.5 text-base font-extrabold text-stone-900">{cat.name}</Text>
+                  <View className="overflow-hidden rounded-2xl border border-stone-200/70 bg-white">
+                    {catItems.map((item, idx) => {
+                      const qty = qtyOf(item.id);
+                      return (
+                        <Pressable
+                          key={item.id}
+                          onPress={() => setSelectedItem(item)}
+                          className={`flex-row items-center justify-between px-4 py-3 ${
+                            idx > 0 ? 'border-t border-stone-100' : ''
+                          }`}
+                        >
+                          <View className="flex-1 flex-row items-center gap-3 pr-3">
+                            {item.image_url ? (
+                              <Image
+                                source={{ uri: item.image_url }}
+                                className="h-12 w-12 rounded-xl bg-stone-100"
+                                resizeMode="cover"
+                              />
+                            ) : (
+                              <View className="h-12 w-12 items-center justify-center rounded-xl bg-orange-50">
+                                <Text className="text-xs font-bold text-[#FF5200]">CEV</Text>
+                              </View>
+                            )}
+                            <View className="flex-1">
+                              <Text numberOfLines={1} className="text-sm font-semibold text-stone-900">
+                                {item.name}
                               </Text>
-                              {item.track_inventory ? (
-                                <Text className="text-[11px] font-medium text-[#FF5200]">
-                                  {'\u2022'} {Number(item.available_stock ?? item.stock_quantity ?? 0)} left
+                              <View className="mt-0.5 flex-row items-center gap-1.5">
+                                <Text className="text-xs font-bold text-stone-700">
+                                  {'\u20B9'}
+                                  {formatRupeesFromPaise(item.price, 0)}
                                 </Text>
-                              ) : null}
+                                {item.track_inventory ? (
+                                  <Text className="text-[11px] font-medium text-[#FF5200]">
+                                    {'\u2022'} {Number(item.available_stock ?? item.stock_quantity ?? 0)} left
+                                  </Text>
+                                ) : null}
+                              </View>
                             </View>
                           </View>
-                        </View>
-                        <Pressable
-                          onPress={() => void addToCart(item, 1)}
-                          className="h-9 w-9 items-center justify-center rounded-full bg-[#FF5200]"
-                        >
-                          {qty > 0 ? (
-                            <Text className="text-xs font-bold text-white">{qty}</Text>
-                          ) : (
-                            <Plus size={18} color="#FFFFFF" />
-                          )}
+                          <Pressable
+                            onPress={() => void addToCart(item, 1)}
+                            className="h-9 w-9 items-center justify-center rounded-full bg-[#FF5200]"
+                          >
+                            {qty > 0 ? (
+                              <Text className="text-xs font-bold text-white">{qty}</Text>
+                            ) : (
+                              <Plus size={18} color="#FFFFFF" />
+                            )}
+                          </Pressable>
                         </Pressable>
-                      </Pressable>
-                    );
-                  })}
+                      );
+                    })}
+                  </View>
                 </View>
-              </View>
-            );
-          })}
+              );
+            })}
         </View>
       </ScrollView>
 
@@ -270,14 +386,14 @@ export default function HomeScreen() {
         <View className="absolute bottom-24 left-4 right-4">
           <Pressable
             onPress={() => router.push('/(tabs)/cart')}
-            className="flex-row items-center justify-between rounded-full bg-slate-900 px-5 py-3.5 shadow-lg"
+            className="flex-row items-center justify-between rounded-full bg-[#17181F] px-5 py-3.5 shadow-lg"
           >
             <Text className="text-xs font-semibold text-white">
               {cartCount} {cartCount === 1 ? 'item' : 'items'} in cart
             </Text>
             <Text className="text-sm font-bold text-[#FF5200]">
               View Cart {'\u2022'} {'\u20B9'}
-              {cartTotal.toFixed(0)}
+              {formatRupeesFromPaise(cartTotal, 0)}
             </Text>
           </Pressable>
         </View>

@@ -8,6 +8,7 @@ import { ArrowLeft, QrCode, RefreshCw, ScanLine, X } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 import { createFriendTopupOrder, refreshWalletQr, verifyFriendQr } from '@/lib/api';
+import { formatRupeesFromPaise } from '@/lib/format';
 import { getRazorpayModule } from '@/lib/nativeBridges';
 import type { FriendQrVerifyResponse } from '@/types/api';
 
@@ -123,19 +124,19 @@ export default function WalletScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
-      <View className="flex-1 bg-slate-50">
-        <View className="flex-row items-center gap-3 rounded-b-3xl bg-[#FF5200] px-5 pb-4 pt-3">
+      <View className="flex-1 bg-[#FAFAF9]">
+        <View className="flex-row items-center gap-3 rounded-b-[2rem] bg-[#FF5200] px-5 pb-4 pt-2.5">
           <Pressable
             onPress={() => router.back()}
             className="h-9 w-9 items-center justify-center rounded-full bg-white/20"
           >
             <ArrowLeft size={18} color="#FFFFFF" />
           </Pressable>
-          <Text className="text-lg font-bold text-white">Cafeteria Wallet</Text>
+          <Text className="text-lg font-black text-white">Cafeteria Wallet</Text>
         </View>
 
         <ScrollView
-          contentContainerClassName="px-5 pb-12 pt-4 gap-4"
+          contentContainerClassName="px-4 pb-12 pt-4 gap-4"
           refreshControl={
             <RefreshControl
               refreshing={walletLoading}
@@ -144,50 +145,50 @@ export default function WalletScreen() {
             />
           }
         >
-          <View className="rounded-3xl bg-slate-900 p-6">
+          <View className="rounded-3xl bg-[#17181F] p-6">
             <Text className="text-xs font-semibold uppercase tracking-wider text-orange-400">
               Cafeteria Balance
             </Text>
             <Text className="mt-2 text-4xl font-bold text-white">
               {'\u20B9'}
-              {Number(wallet?.wallet?.balance_inr ?? 0).toFixed(2)}
+              {formatRupeesFromPaise(wallet?.wallet?.balance_paise, 2)}
             </Text>
-            <Text className="mt-2 text-xs text-slate-400">
+            <Text className="mt-2 text-xs text-stone-400">
               Closed-loop prepaid meal credit redeemable only at Cafeteria CEV. Non-withdrawable.
             </Text>
           </View>
 
-          <View className="items-center rounded-3xl border border-slate-100 bg-white p-5">
+          <View className="items-center rounded-3xl border border-stone-200/70 bg-white p-5">
             <View className="mb-4 w-full flex-row items-center justify-between">
               <View>
-                <Text className="text-base font-bold text-slate-900">Your Wallet QR</Text>
-                <Text className="text-xs text-slate-500">
+                <Text className="text-base font-bold text-stone-900">Your Wallet QR</Text>
+                <Text className="text-xs text-stone-500">
                   Scan at the counter or by a friend to top up
                 </Text>
               </View>
               <Pressable
                 onPress={handleRefreshQr}
                 disabled={refreshingQr}
-                className="h-9 w-9 items-center justify-center rounded-full bg-slate-100"
+                className="h-9 w-9 items-center justify-center rounded-full bg-stone-100"
               >
-                <RefreshCw size={15} color="#0F172A" />
+                <RefreshCw size={15} color="#1C1917" />
               </Pressable>
             </View>
 
             {qrPayload ? (
-              <View className="rounded-3xl border border-slate-200 bg-white p-4">
+              <View className="rounded-3xl border border-stone-200 bg-white p-4">
                 <QRCode
                   value={qrPayload}
                   size={192}
                   quietZone={16}
                   backgroundColor="#FFFFFF"
-                  color="#0F172A"
+                  color="#1C1917"
                 />
               </View>
             ) : (
-              <View className="h-52 w-52 items-center justify-center rounded-3xl bg-slate-50">
-                <QrCode size={40} color="#94A3B8" />
-                <Text className="mt-2 text-xs text-slate-500">Pull to refresh QR</Text>
+              <View className="h-52 w-52 items-center justify-center rounded-3xl bg-stone-50">
+                <QrCode size={40} color="#A8A29E" />
+                <Text className="mt-2 text-xs text-stone-500">Pull to refresh QR</Text>
               </View>
             )}
           </View>
@@ -209,7 +210,7 @@ export default function WalletScreen() {
       </View>
 
       <Modal visible={scannerOpen} animationType="slide" onRequestClose={() => setScannerOpen(false)}>
-        <SafeAreaView className="flex-1 bg-slate-900">
+        <SafeAreaView className="flex-1 bg-[#17181F]">
           <View className="flex-row items-center justify-between px-5 py-4">
             <Text className="text-base font-bold text-white">
               {friendTarget ? 'Confirm Friend Top-up' : 'Scan Friend Wallet QR'}
@@ -232,19 +233,19 @@ export default function WalletScreen() {
             </View>
           ) : (
             <View className="flex-1 rounded-t-3xl bg-white p-6">
-              <Text className="text-xs font-bold uppercase tracking-wider text-orange-600">
+              <Text className="text-xs font-bold uppercase tracking-wider text-[#FF5200]">
                 Recipient
               </Text>
-              <Text className="mt-1 text-2xl font-bold text-slate-900">
+              <Text className="mt-1 text-2xl font-bold text-stone-900">
                 {friendTarget.target_user.display_name || 'Student'}
               </Text>
 
-              <Text className="mt-6 text-xs font-semibold text-slate-700">Amount (INR)</Text>
+              <Text className="mt-6 text-xs font-semibold text-stone-700">Amount (INR)</Text>
               <TextInput
                 value={amountText}
                 onChangeText={setAmountText}
                 keyboardType="numeric"
-                className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-lg font-bold text-slate-900"
+                className="mt-2 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3.5 text-lg font-bold text-stone-900"
               />
 
               <View className="mt-3 flex-row gap-2">
@@ -252,9 +253,9 @@ export default function WalletScreen() {
                   <Pressable
                     key={preset}
                     onPress={() => setAmountText(preset)}
-                    className="flex-1 items-center rounded-full border border-slate-200 py-2"
+                    className="flex-1 items-center rounded-full border border-stone-200 py-2"
                   >
-                    <Text className="text-xs font-bold text-slate-800">
+                    <Text className="text-xs font-bold text-stone-800">
                       {'\u20B9'}
                       {preset}
                     </Text>
