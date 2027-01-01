@@ -120,32 +120,32 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FF5200' }} edges={['top']}>
       <View style={{ flex: 1, backgroundColor: '#FAFAF9' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 18, paddingTop: 10, paddingBottom: 18 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 18, paddingTop: 12, paddingBottom: 20 }}>
           <Pressable
             onPress={() => router.back()}
-            style={{ width: 38, height: 38, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
           >
-            <ArrowLeft size={18} color="#1C1917" />
+            <ArrowLeft size={20} color="#1C1917" />
           </Pressable>
           <View>
-            <Text style={{ fontSize: 20, fontWeight: '900', color: '#FFFFFF' }}>Settings</Text>
-            <Text style={{ fontSize: 12, fontWeight: '600', color: '#FFEDD5' }}>
+            <Text style={{ fontSize: 24, fontWeight: '900', color: '#FFFFFF' }}>Settings</Text>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: '#FFEDD5' }}>
               Theme, security &amp; account
             </Text>
           </View>
         </View>
 
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48, gap: 16 }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 56, gap: 18 }}>
           {notice ? (
-            <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#FED7AA', backgroundColor: '#FFF7ED', paddingHorizontal: 16, paddingVertical: 12 }}>
-              <Text style={{ fontSize: 12, fontWeight: '600', color: '#9A3412' }}>{notice}</Text>
+            <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#FED7AA', backgroundColor: '#FFF7ED', paddingHorizontal: 16, paddingVertical: 14 }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: '#9A3412' }}>{notice}</Text>
             </View>
           ) : null}
 
-          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18, gap: 14 }}>
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20, gap: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Palette size={16} color="#FF5200" />
-              <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Appearance</Text>
+              <Palette size={19} color="#FF5200" />
+              <Text style={{ fontSize: 18, fontWeight: '800', color: '#1C1917' }}>Appearance</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               {(
@@ -165,16 +165,16 @@ export default function SettingsScreen() {
                       flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: 6,
+                      gap: 7,
                       borderRadius: 9999,
                       borderWidth: 1.5,
                       borderColor: active ? '#FF5200' : '#E7E5E4',
                       backgroundColor: active ? '#FFF7ED' : '#FFFFFF',
-                      paddingVertical: 10,
+                      paddingVertical: 12,
                     }}
                   >
-                    <Icon size={14} color={active ? '#FF5200' : '#44403C'} />
-                    <Text style={{ fontSize: 13, fontWeight: active ? '800' : '600', color: active ? '#FF5200' : '#44403C' }}>
+                    <Icon size={16} color={active ? '#FF5200' : '#44403C'} />
+                    <Text style={{ fontSize: 15, fontWeight: active ? '800' : '600', color: active ? '#FF5200' : '#44403C' }}>
                       {label}
                     </Text>
                   </Pressable>
@@ -183,35 +183,35 @@ export default function SettingsScreen() {
             </View>
           </View>
 
-          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18, gap: 14 }}>
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20, gap: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <User size={16} color="#FF5200" />
-              <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Account</Text>
+              <User size={19} color="#FF5200" />
+              <Text style={{ fontSize: 18, fontWeight: '800', color: '#1C1917' }}>Account</Text>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingTop: 12 }}>
-              <Text style={{ fontSize: 13, color: '#78716C' }}>Email</Text>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingTop: 14 }}>
+              <Text style={{ fontSize: 15, color: '#78716C' }}>Email</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: '#1C1917' }}>
                 {profile?.email || session?.user?.email || 'Not signed in'}
               </Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 13, color: '#78716C' }}>Account Type</Text>
+              <Text style={{ fontSize: 15, color: '#78716C' }}>Account Type</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917', textTransform: 'capitalize' }}>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#1C1917', textTransform: 'capitalize' }}>
                   {accountTypeLabel}
                 </Text>
-                <View style={{ borderRadius: 9999, backgroundColor: '#FFF7ED', borderWidth: 1, borderColor: '#FED7AA', paddingHorizontal: 10, paddingVertical: 2 }}>
-                  <Text style={{ fontSize: 10, fontWeight: '800', color: '#FF5200' }}>{roleBadge}</Text>
+                <View style={{ borderRadius: 9999, backgroundColor: '#FFF7ED', borderWidth: 1, borderColor: '#FED7AA', paddingHorizontal: 12, paddingVertical: 3 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#FF5200' }}>{roleBadge}</Text>
                 </View>
               </View>
             </View>
           </View>
 
-          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18 }}>
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Password</Text>
-                <Text style={{ marginTop: 2, fontSize: 12, color: '#78716C' }}>
+                <Text style={{ fontSize: 17, fontWeight: '800', color: '#1C1917' }}>Password</Text>
+                <Text style={{ marginTop: 3, fontSize: 14, color: '#78716C' }}>
                   Update your login password
                 </Text>
               </View>
@@ -220,59 +220,59 @@ export default function SettingsScreen() {
                   setPasswordError(null);
                   setPasswordModalOpen(true);
                 }}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 18, paddingVertical: 10 }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingVertical: 12 }}
               >
-                <KeyRound size={15} color="#FFFFFF" />
-                <Text style={{ fontSize: 13, fontWeight: '800', color: '#FFFFFF' }}>Change</Text>
+                <KeyRound size={17} color="#FFFFFF" />
+                <Text style={{ fontSize: 15, fontWeight: '800', color: '#FFFFFF' }}>Change</Text>
               </Pressable>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingTop: 14, marginTop: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingTop: 16, marginTop: 16 }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Google Sign-In</Text>
-                <Text style={{ marginTop: 2, fontSize: 12, color: '#78716C' }}>
+                <Text style={{ fontSize: 17, fontWeight: '800', color: '#1C1917' }}>Google Sign-In</Text>
+                <Text style={{ marginTop: 3, fontSize: 14, color: '#78716C' }}>
                   One-tap Google authentication
                 </Text>
               </View>
               {hasGoogleProvider ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, backgroundColor: '#DCFCE7', paddingHorizontal: 14, paddingVertical: 7 }}>
-                  <Link size={13} color="#15803D" />
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#15803D' }}>Connected</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, backgroundColor: '#DCFCE7', paddingHorizontal: 16, paddingVertical: 9 }}>
+                  <Link size={15} color="#15803D" />
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#15803D' }}>Connected</Text>
                 </View>
               ) : (
                 <Pressable
                   onPress={() => setNotice('Sign in with Google from the login screen to link your account.')}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 7 }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 9 }}
                 >
-                  <Link size={13} color="#44403C" />
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#44403C' }}>Link</Text>
+                  <Link size={15} color="#44403C" />
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#44403C' }}>Link</Text>
                 </Pressable>
               )}
             </View>
           </View>
 
-          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18, gap: 12 }}>
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20, gap: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1, color: '#78716C' }}>
+              <Text style={{ fontSize: 13, fontWeight: '800', letterSpacing: 1, color: '#78716C' }}>
                 APP &amp; OTA UPDATES
               </Text>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#44403C' }}>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: '#44403C' }}>
                 APK v{appVersion}
               </Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 13, color: '#78716C' }}>Active UI Bundle</Text>
-              <Text style={{ fontSize: 13, fontWeight: '800', color: '#1C1917' }}>Built-in</Text>
+              <Text style={{ fontSize: 15, color: '#78716C' }}>Active UI Bundle</Text>
+              <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Built-in</Text>
             </View>
-            <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 14, paddingVertical: 12 }}>
-              <Text style={{ fontSize: 12, color: '#44403C' }}>{otaStatusText}</Text>
+            <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 16, paddingVertical: 14 }}>
+              <Text style={{ fontSize: 14, color: '#44403C' }}>{otaStatusText}</Text>
             </View>
             <Pressable
               onPress={handleCheckUpdates}
               disabled={checkingUpdate}
-              style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingHorizontal: 18, paddingVertical: 10 }}
+              style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingHorizontal: 20, paddingVertical: 12 }}
             >
-              <RefreshCw size={15} color="#1C1917" />
-              <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>
+              <RefreshCw size={17} color="#1C1917" />
+              <Text style={{ fontSize: 15, fontWeight: '700', color: '#1C1917' }}>
                 {checkingUpdate ? 'Checking...' : 'Check UI Updates'}
               </Text>
             </Pressable>
@@ -292,14 +292,14 @@ export default function SettingsScreen() {
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  paddingHorizontal: 18,
-                  paddingVertical: 14,
+                  paddingHorizontal: 20,
+                  paddingVertical: 16,
                   borderTopWidth: idx > 0 ? 1 : 0,
                   borderTopColor: '#F5F5F4',
                 }}
               >
-                <Text style={{ fontSize: 14, fontWeight: '600', color: '#292524' }}>{link.label}</Text>
-                <ChevronRight size={16} color="#A8A29E" />
+                <Text style={{ fontSize: 16, fontWeight: '600', color: '#292524' }}>{link.label}</Text>
+                <ChevronRight size={18} color="#A8A29E" />
               </Pressable>
             ))}
           </View>
@@ -307,10 +307,10 @@ export default function SettingsScreen() {
           {session ? (
             <Pressable
               onPress={() => void handleSignOut()}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', paddingVertical: 15 }}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', paddingVertical: 16 }}
             >
-              <LogOut size={16} color="#E11D48" />
-              <Text style={{ fontSize: 14, fontWeight: '800', color: '#E11D48' }}>Sign Out</Text>
+              <LogOut size={18} color="#E11D48" />
+              <Text style={{ fontSize: 16, fontWeight: '800', color: '#E11D48' }}>Sign Out</Text>
             </Pressable>
           ) : null}
         </ScrollView>
@@ -322,58 +322,58 @@ export default function SettingsScreen() {
           onPress={() => setPasswordModalOpen(false)}
         >
           <Pressable
-            style={{ borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: '#FFFFFF', padding: 24, gap: 14 }}
+            style={{ borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#FFFFFF', padding: 24, gap: 16 }}
             onPress={(e) => e.stopPropagation()}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 18, fontWeight: '800', color: '#1C1917' }}>Change Password</Text>
+              <Text style={{ fontSize: 20, fontWeight: '800', color: '#1C1917' }}>Change Password</Text>
               <Pressable
                 onPress={() => setPasswordModalOpen(false)}
-                style={{ width: 32, height: 32, borderRadius: 9999, backgroundColor: '#F5F5F4', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 38, height: 38, borderRadius: 9999, backgroundColor: '#F5F5F4', alignItems: 'center', justifyContent: 'center' }}
               >
-                <X size={16} color="#1C1917" />
+                <X size={18} color="#1C1917" />
               </Pressable>
             </View>
 
             {passwordError ? (
-              <View style={{ borderRadius: 12, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', padding: 12 }}>
-                <Text style={{ fontSize: 12, color: '#BE123C' }}>{passwordError}</Text>
+              <View style={{ borderRadius: 14, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', padding: 14 }}>
+                <Text style={{ fontSize: 14, color: '#BE123C' }}>{passwordError}</Text>
               </View>
             ) : null}
 
             <View>
-              <Text style={{ marginBottom: 6, fontSize: 12, fontWeight: '600', color: '#44403C' }}>New Password</Text>
+              <Text style={{ marginBottom: 6, fontSize: 14, fontWeight: '600', color: '#44403C' }}>New Password</Text>
               <TextInput
                 value={newPassword}
                 onChangeText={setNewPassword}
                 secureTextEntry
                 placeholder="Min 6 characters"
                 placeholderTextColor="#A8A29E"
-                style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 16, paddingVertical: 12, fontSize: 14, color: '#1C1917' }}
+                style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: '#1C1917' }}
               />
             </View>
 
             <View>
-              <Text style={{ marginBottom: 6, fontSize: 12, fontWeight: '600', color: '#44403C' }}>Confirm Password</Text>
+              <Text style={{ marginBottom: 6, fontSize: 14, fontWeight: '600', color: '#44403C' }}>Confirm Password</Text>
               <TextInput
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 secureTextEntry
                 placeholder="Re-enter password"
                 placeholderTextColor="#A8A29E"
-                style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 16, paddingVertical: 12, fontSize: 14, color: '#1C1917' }}
+                style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: '#1C1917' }}
               />
             </View>
 
             <Pressable
               onPress={handleChangePassword}
               disabled={savingPassword}
-              style={{ marginTop: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 9999, backgroundColor: '#FF5200', paddingVertical: 15 }}
+              style={{ marginTop: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 9999, backgroundColor: '#FF5200', paddingVertical: 16 }}
             >
               {savingPassword ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>Update Password</Text>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: '#FFFFFF' }}>Update Password</Text>
               )}
             </Pressable>
           </Pressable>

@@ -44,15 +44,15 @@ function CategoryIcon({ name, color }: { name: string; color: string }) {
     return <Pizza size={20} color={color} />;
   }
   if (lower.includes('fruit') || lower.includes('salad') || lower.includes('apple')) {
-    return <Apple size={20} color={color} />;
+    return <Apple size={24} color={color} />;
   }
   if (lower.includes('snack') || lower.includes('bites') || lower.includes('cookie') || lower.includes('chips')) {
-    return <Cookie size={20} color={color} />;
+    return <Cookie size={24} color={color} />;
   }
   if (lower.includes('test') || lower.includes('hot') || lower.includes('special')) {
-    return <Flame size={20} color={color} />;
+    return <Flame size={24} color={color} />;
   }
-  return <UtensilsCrossed size={20} color={color} />;
+  return <UtensilsCrossed size={24} color={color} />;
 }
 
 export default function HomeScreen() {
@@ -143,24 +143,24 @@ export default function HomeScreen() {
           />
         }
       >
-        <View className="rounded-b-[2rem] bg-[#FF5200] px-4 pb-5 pt-2.5">
+        <View className="rounded-b-[2rem] bg-[#FF5200] px-5 pb-6 pt-3">
           <View className="flex-row items-center justify-between">
             <View className="flex-1 pr-2">
-              <Text numberOfLines={1} className="text-xl font-black text-white">
+              <Text numberOfLines={1} className="text-2xl font-black text-white">
                 Hi {displayName}
               </Text>
-              <Text className="mt-0.5 text-[11px] font-bold text-orange-100">
+              <Text className="mt-0.5 text-sm font-bold text-orange-100">
                 What are you having today?
               </Text>
             </View>
 
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row items-center gap-2.5">
               <Pressable
                 onPress={() => router.push('/wallet')}
-                className="flex-row items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5"
+                className="flex-row items-center gap-2 rounded-full bg-white px-4 py-2"
               >
-                <Wallet size={14} color="#1C1917" />
-                <Text className="text-xs font-bold text-stone-900">
+                <Wallet size={17} color="#1C1917" />
+                <Text className="text-sm font-bold text-stone-900">
                   {'\u20B9'}
                   {formatWalletBalanceFromPaise(wallet?.wallet?.balance_paise)}
                 </Text>
@@ -170,32 +170,32 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View className="mt-3.5 flex-row items-center rounded-full bg-white px-4 py-2.5 gap-2">
-            <Search size={16} color="#FF5200" />
+          <View className="mt-4 flex-row items-center rounded-full bg-white px-4 py-3 gap-2.5">
+            <Search size={19} color="#FF5200" />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder="Search meals, snacks, drinks..."
               placeholderTextColor="#A8A29E"
-              className="flex-1 text-sm font-medium text-stone-900"
+              className="flex-1 text-base font-medium text-stone-900"
             />
             {searchQuery.length > 0 ? (
               <Pressable onPress={() => setSearchQuery('')} className="p-1">
-                <X size={15} color="#A8A29E" />
+                <X size={17} color="#A8A29E" />
               </Pressable>
             ) : null}
             <Pressable
               onPress={() => setSelectedCategory('all')}
               style={{
-                width: 30,
-                height: 30,
+                width: 36,
+                height: 36,
                 borderRadius: 9999,
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: selectedCategory !== 'all' ? '#FF5200' : '#F5F5F4',
               }}
             >
-              <SlidersHorizontal size={14} color={selectedCategory !== 'all' ? '#FFFFFF' : '#57534E'} />
+              <SlidersHorizontal size={17} color={selectedCategory !== 'all' ? '#FFFFFF' : '#57534E'} />
             </Pressable>
           </View>
         </View>
@@ -205,23 +205,23 @@ export default function HomeScreen() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerClassName="gap-3.5 px-4 py-2.5"
+              contentContainerClassName="gap-4 px-4 py-3"
             >
               <Pressable
                 onPress={() => setSelectedCategory('all')}
-                className="items-center gap-1"
+                className="items-center gap-1.5"
               >
                 <View
-                  className={`h-12 w-12 items-center justify-center rounded-full border ${
+                  className={`h-14 w-14 items-center justify-center rounded-full border ${
                     selectedCategory === 'all'
                       ? 'border-[#FF5200] bg-[#FF5200]'
                       : 'border-stone-200/80 bg-white'
                   }`}
                 >
-                  <Grid size={20} color={selectedCategory === 'all' ? '#FFFFFF' : '#44403C'} />
+                  <Grid size={24} color={selectedCategory === 'all' ? '#FFFFFF' : '#44403C'} />
                 </View>
                 <Text
-                  className={`text-[11px] ${
+                  className={`text-xs ${
                     selectedCategory === 'all'
                       ? 'font-bold text-[#FF5200]'
                       : 'font-semibold text-stone-600'
@@ -237,10 +237,10 @@ export default function HomeScreen() {
                   <Pressable
                     key={cat.id}
                     onPress={() => setSelectedCategory(isSelected ? 'all' : cat.id)}
-                    className="items-center gap-1"
+                    className="items-center gap-1.5"
                   >
                     <View
-                      className={`h-12 w-12 items-center justify-center rounded-full border ${
+                      className={`h-14 w-14 items-center justify-center rounded-full border ${
                         isSelected
                           ? 'border-[#FF5200] bg-[#FF5200]'
                           : 'border-stone-200/80 bg-white'
@@ -249,7 +249,7 @@ export default function HomeScreen() {
                       <CategoryIcon name={cat.name} color={isSelected ? '#FFFFFF' : '#44403C'} />
                     </View>
                     <Text
-                      className={`text-[11px] ${
+                      className={`text-xs ${
                         isSelected ? 'font-bold text-[#FF5200]' : 'font-semibold text-stone-600'
                       }`}
                     >
@@ -262,15 +262,15 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        <View className="px-4 pt-4">
-          <View className="mb-3 flex-row items-center justify-between">
-            <Text className="text-lg font-extrabold text-stone-900">Popular</Text>
+        <View className="px-4 pt-5">
+          <View className="mb-3.5 flex-row items-center justify-between">
+            <Text className="text-xl font-extrabold text-stone-900">Popular</Text>
             <Pressable onPress={() => router.push('/(tabs)/menu')}>
-              <Text className="text-xs font-bold text-[#FF5200]">View All &gt;</Text>
+              <Text className="text-sm font-bold text-[#FF5200]">View All &gt;</Text>
             </Pressable>
           </View>
 
-          <View className="flex-row flex-wrap justify-between gap-y-3">
+          <View className="flex-row flex-wrap justify-between gap-y-3.5">
             {popularItems.map((item) => {
               const qty = qtyOf(item.id);
               return (
@@ -279,7 +279,7 @@ export default function HomeScreen() {
                   onPress={() => setSelectedItem(item)}
                   className="w-[48.5%] overflow-hidden rounded-2xl bg-stone-900"
                 >
-                  <View style={{ height: 164, width: '100%', position: 'relative' }}>
+                  <View style={{ height: 188, width: '100%', position: 'relative' }}>
                     {item.image_url ? (
                       <>
                         <Image
@@ -308,8 +308,8 @@ export default function HomeScreen() {
                     <View className="absolute inset-0 justify-between p-2.5">
                       <View className="flex-row items-center justify-between gap-1">
                         {item.category_name ? (
-                          <View className="rounded-full bg-black/55 px-2.5 py-0.5">
-                            <Text className="text-[10px] font-semibold text-white">
+                          <View className="rounded-full bg-black/55 px-3 py-1">
+                            <Text className="text-xs font-semibold text-white">
                               {item.category_name}
                             </Text>
                           </View>
@@ -320,15 +320,15 @@ export default function HomeScreen() {
                           <View
                             style={{
                               borderRadius: 9999,
-                              paddingHorizontal: 8,
-                              paddingVertical: 2,
+                              paddingHorizontal: 10,
+                              paddingVertical: 3,
                               backgroundColor:
                                 Number(item.available_stock ?? item.stock_quantity ?? 0) <= 5
                                   ? 'rgba(245, 158, 11, 0.92)'
                                   : 'rgba(0, 0, 0, 0.55)',
                             }}
                           >
-                            <Text style={{ fontSize: 10, fontWeight: '700', color: '#FFFFFF' }}>
+                            <Text style={{ fontSize: 11, fontWeight: '700', color: '#FFFFFF' }}>
                               {Number(item.available_stock ?? item.stock_quantity ?? 0)} left
                             </Text>
                           </View>
@@ -338,12 +338,12 @@ export default function HomeScreen() {
                         <View className="flex-1 pr-2">
                           <Text
                             numberOfLines={1}
-                            style={{ fontSize: 14, fontWeight: '800', color: item.image_url ? '#FFFFFF' : '#1C1917', marginBottom: 4 }}
+                            style={{ fontSize: 16, fontWeight: '800', color: item.image_url ? '#FFFFFF' : '#1C1917', marginBottom: 4 }}
                           >
                             {item.name}
                           </Text>
                           <Text
-                            style={{ fontSize: 14, fontWeight: '800', color: item.image_url ? '#FFFFFF' : '#57534E' }}
+                            style={{ fontSize: 16, fontWeight: '800', color: item.image_url ? '#FFFFFF' : '#57534E' }}
                           >
                             {'\u20B9'}
                             {formatRupeesFromPaise(item.price, 0)}
@@ -351,12 +351,12 @@ export default function HomeScreen() {
                         </View>
                         <Pressable
                           onPress={() => void addToCart(item, 1)}
-                          style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
+                          style={{ width: 42, height: 42, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
                         >
                           {qty > 0 ? (
-                            <Text className="text-xs font-bold text-white">{qty}</Text>
+                            <Text className="text-sm font-bold text-white">{qty}</Text>
                           ) : (
-                            <Plus size={18} color="#FFFFFF" />
+                            <Plus size={21} color="#FFFFFF" />
                           )}
                         </Pressable>
                       </View>
@@ -376,15 +376,15 @@ export default function HomeScreen() {
               if (catItems.length === 0) return null;
               return (
                 <View key={cat.id} className="mt-6">
-                  <Text className="mb-2.5 text-base font-extrabold text-stone-900">{cat.name}</Text>
-                  <View className="overflow-hidden rounded-2xl border border-stone-200/70 bg-white">
+                  <Text className="mb-3 text-lg font-extrabold text-stone-900">{cat.name}</Text>
+                  <View className="overflow-hidden rounded-3xl border border-stone-200/70 bg-white">
                     {catItems.map((item, idx) => {
                       const qty = qtyOf(item.id);
                       return (
                         <Pressable
                           key={item.id}
                           onPress={() => setSelectedItem(item)}
-                          className={`flex-row items-center justify-between px-4 py-3 ${
+                          className={`flex-row items-center justify-between px-4 py-3.5 ${
                             idx > 0 ? 'border-t border-stone-100' : ''
                           }`}
                         >
@@ -392,25 +392,25 @@ export default function HomeScreen() {
                             {item.image_url ? (
                               <Image
                                 source={{ uri: item.image_url }}
-                                style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: '#F5F5F4' }}
+                                style={{ width: 64, height: 64, borderRadius: 14, backgroundColor: '#F5F5F4' }}
                                 resizeMode="cover"
                               />
                             ) : (
-                              <View style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                                <UtensilsCrossed size={22} color="#FF5200" />
+                              <View style={{ width: 64, height: 64, borderRadius: 14, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                                <UtensilsCrossed size={24} color="#FF5200" />
                               </View>
                             )}
                             <View className="flex-1">
-                              <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>
+                              <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: '800', color: '#1C1917' }}>
                                 {item.name}
                               </Text>
                               <View className="mt-1 flex-row items-center gap-1.5">
-                                <Text style={{ fontSize: 13, fontWeight: '700', color: '#44403C' }}>
+                                <Text style={{ fontSize: 15, fontWeight: '700', color: '#44403C' }}>
                                   {'\u20B9'}
                                   {formatRupeesFromPaise(item.price, 0)}
                                 </Text>
                                 {item.track_inventory ? (
-                                  <Text style={{ fontSize: 12, fontWeight: '600', color: '#FF5200' }}>
+                                  <Text style={{ fontSize: 13, fontWeight: '600', color: '#FF5200' }}>
                                     {'\u2022'} {Number(item.available_stock ?? item.stock_quantity ?? 0)} left
                                   </Text>
                                 ) : null}
@@ -419,12 +419,12 @@ export default function HomeScreen() {
                           </View>
                           <Pressable
                             onPress={() => void addToCart(item, 1)}
-                            style={{ width: 42, height: 42, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
+                            style={{ width: 46, height: 46, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
                           >
                             {qty > 0 ? (
-                              <Text className="text-xs font-bold text-white">{qty}</Text>
+                              <Text className="text-sm font-bold text-white">{qty}</Text>
                             ) : (
-                              <Plus size={20} color="#FFFFFF" />
+                              <Plus size={22} color="#FFFFFF" />
                             )}
                           </Pressable>
                         </Pressable>
@@ -437,7 +437,7 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
-      <FloatingCartBar label="View Cart" href="/(tabs)/cart" bottomOffset={86} />
+      <FloatingCartBar label="View Cart" href="/(tabs)/cart" bottomOffset={96} />
 
       <DishDetailSheet
         item={selectedItem}

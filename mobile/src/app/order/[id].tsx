@@ -57,17 +57,17 @@ export default function OrderDetailScreen() {
   return (
     <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
       <View className="flex-1 bg-[#FAFAF9]">
-        <View className="flex-row items-center gap-3 rounded-b-[2rem] bg-[#FF5200] px-5 pb-4 pt-2.5">
+        <View className="flex-row items-center gap-3.5 rounded-b-[2rem] bg-[#FF5200] px-5 pb-5 pt-3">
           <Pressable
             onPress={() => router.back()}
-            className="h-9 w-9 items-center justify-center rounded-full bg-white/20"
+            className="h-11 w-11 items-center justify-center rounded-full bg-white/20"
           >
-            <ArrowLeft size={18} color="#FFFFFF" />
+            <ArrowLeft size={20} color="#FFFFFF" />
           </Pressable>
           <View>
-            <Text className="text-lg font-black text-white">Pickup Token</Text>
+            <Text className="text-2xl font-black text-white">Pickup Token</Text>
             {order ? (
-              <Text className="text-[11px] font-medium text-orange-100">{order.order_number}</Text>
+              <Text className="text-sm font-medium text-orange-100">{order.order_number}</Text>
             ) : null}
           </View>
         </View>
@@ -93,7 +93,7 @@ export default function OrderDetailScreen() {
           >
             <View className="items-center rounded-3xl border border-stone-200/70 bg-white p-6">
               <View
-                className={`rounded-full px-3 py-1 ${
+                className={`rounded-full px-4 py-1.5 ${
                   isCollected
                     ? 'bg-emerald-50'
                     : isCancelled
@@ -102,7 +102,7 @@ export default function OrderDetailScreen() {
                 }`}
               >
                 <Text
-                  className={`text-xs font-bold uppercase tracking-wider ${
+                  className={`text-sm font-bold uppercase tracking-wider ${
                     isCollected
                       ? 'text-emerald-700'
                       : isCancelled
@@ -114,26 +114,26 @@ export default function OrderDetailScreen() {
                 </Text>
               </View>
 
-              <Text className="mt-2 text-3xl font-black text-stone-900">
+              <Text className="mt-3 text-4xl font-black text-stone-900">
                 {formatPickupCode(order.order_number)}
               </Text>
-              <Text className="mt-1 text-xs font-medium text-stone-500">
+              <Text className="mt-1.5 text-sm font-medium text-stone-500">
                 {order.order_number} {'\u2022'} {getPaymentLabel(order.payment_method)}
               </Text>
 
               {qrValue && !isCollected && !isCancelled && !order.is_expired ? (
-                <View className="mt-5 rounded-3xl border border-stone-200 bg-white p-4">
+                <View className="mt-5 rounded-3xl border border-stone-200 bg-white p-5">
                   <QRCode
                     value={qrValue}
-                    size={184}
+                    size={204}
                     quietZone={16}
                     backgroundColor="#FFFFFF"
                     color="#1C1917"
                   />
                 </View>
               ) : (
-                <View className="mt-4 rounded-2xl bg-stone-100 px-4 py-3">
-                  <Text className="text-xs font-semibold text-stone-600">
+                <View className="mt-4 rounded-2xl bg-stone-100 px-5 py-3.5">
+                  <Text className="text-sm font-semibold text-stone-600">
                     {isCollected
                       ? 'Order collected at counter. QR pass is no longer active.'
                       : isCancelled
@@ -145,7 +145,7 @@ export default function OrderDetailScreen() {
             </View>
 
             <View className="rounded-3xl border border-stone-200/70 bg-white p-5">
-              <Text className="mb-3 text-xs font-bold uppercase tracking-wider text-stone-400">
+              <Text className="mb-3 text-sm font-bold uppercase tracking-wider text-stone-400">
                 Receipt Items
               </Text>
               {items.map((item, idx) => {
@@ -155,11 +155,11 @@ export default function OrderDetailScreen() {
                 return (
                   <View
                     key={`${item.menu_item_id}-${idx}`}
-                    className={`flex-row items-center justify-between py-3 ${
+                    className={`flex-row items-center justify-between py-3.5 ${
                       idx > 0 ? 'border-t border-stone-100' : ''
                     }`}
                   >
-                    <Text className="flex-1 text-xs font-semibold text-stone-900">
+                    <Text className="flex-1 text-sm font-semibold text-stone-900">
                       <Text className="font-bold text-[#FF5200]">{item.quantity} {'\u00D7'} </Text>
                       {item.item_name || item.name || 'Item'}{' '}
                       <Text className="text-stone-400">
@@ -167,7 +167,7 @@ export default function OrderDetailScreen() {
                         {formatRupeesFromPaise(item.unit_price, 0)})
                       </Text>
                     </Text>
-                    <Text className="text-xs font-bold text-stone-900">
+                    <Text className="text-sm font-bold text-stone-900">
                       {'\u20B9'}
                       {formatRupeesFromPaise(linePaise, 0)}
                     </Text>
@@ -175,9 +175,9 @@ export default function OrderDetailScreen() {
                 );
               })}
 
-              <View className="mt-2 flex-row items-center justify-between border-t border-stone-200 pt-3">
-                <Text className="text-sm font-black text-stone-900">Total Paid</Text>
-                <Text className="text-xl font-extrabold text-[#FF5200]">
+              <View className="mt-2 flex-row items-center justify-between border-t border-stone-200 pt-3.5">
+                <Text className="text-base font-black text-stone-900">Total Paid</Text>
+                <Text className="text-2xl font-extrabold text-[#FF5200]">
                   {'\u20B9'}
                   {formatRupeesFromPaise(totalPaise, 0)}
                 </Text>

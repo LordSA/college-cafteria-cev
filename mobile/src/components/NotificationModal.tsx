@@ -41,12 +41,12 @@ export function NotificationBellButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
-      className="relative h-9 w-9 items-center justify-center rounded-full bg-white"
+      className="relative h-10 w-10 items-center justify-center rounded-full bg-white"
     >
-      <Bell size={16} color="#0F172A" />
+      <Bell size={19} color="#0F172A" />
       {unreadCount > 0 ? (
-        <View className="absolute -right-1 -top-1 min-w-[18px] items-center justify-center rounded-full bg-slate-900 px-1 py-0.5">
-          <Text className="text-[10px] font-bold text-white">
+        <View className="absolute -right-1 -top-1 min-w-[20px] items-center justify-center rounded-full bg-slate-900 px-1 py-0.5">
+          <Text className="text-[11px] font-bold text-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </Text>
         </View>
@@ -74,10 +74,10 @@ export function NotificationToastBanner() {
         <Bell size={15} color="#FF5200" />
       </View>
       <Pressable onPress={handleTap} className="flex-1">
-        <Text numberOfLines={1} className="text-xs font-bold text-slate-900">
+        <Text numberOfLines={1} className="text-sm font-bold text-slate-900">
           {activeToast.title}
         </Text>
-        <Text numberOfLines={2} className="mt-0.5 text-[11px] text-slate-500">
+        <Text numberOfLines={2} className="mt-0.5 text-xs text-slate-500">
           {activeToast.message}
         </Text>
       </Pressable>

@@ -128,17 +128,17 @@ export default function WalletScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FF5200' }} edges={['top']}>
       <View style={{ flex: 1, backgroundColor: '#FAFAF9' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Pressable
               onPress={() => router.back()}
-              style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
             >
-              <ArrowLeft size={18} color="#FFFFFF" />
+              <ArrowLeft size={20} color="#FFFFFF" />
             </Pressable>
             <View>
-              <Text style={{ fontSize: 19, fontWeight: '900', color: '#FFFFFF' }}>Wallet</Text>
-              <Text style={{ fontSize: 11, fontWeight: '600', color: '#FFEDD5' }}>
+              <Text style={{ fontSize: 24, fontWeight: '900', color: '#FFFFFF' }}>Wallet</Text>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: '#FFEDD5' }}>
                 Pay for orders without cash
               </Text>
             </View>
@@ -147,14 +147,14 @@ export default function WalletScreen() {
           <Pressable
             onPress={handleRefreshQr}
             disabled={refreshingQr}
-            style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
           >
-            <RefreshCw size={16} color="#FFFFFF" />
+            <RefreshCw size={19} color="#FFFFFF" />
           </Pressable>
         </View>
 
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48, gap: 16 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 56, gap: 18 }}
           refreshControl={
             <RefreshControl
               refreshing={walletLoading}
@@ -163,60 +163,60 @@ export default function WalletScreen() {
             />
           }
         >
-          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20 }}>
-            <Text style={{ fontSize: 12, fontWeight: '600', color: '#78716C' }}>
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 22 }}>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: '#78716C' }}>
               Available balance
             </Text>
-            <Text style={{ marginTop: 6, fontSize: 34, fontWeight: '900', color: '#1C1917' }}>
+            <Text style={{ marginTop: 6, fontSize: 38, fontWeight: '900', color: '#1C1917' }}>
               {'\u20B9'}
               {formatRupeesFromPaise(wallet?.wallet?.balance_paise, 2)}
             </Text>
-            <Text style={{ marginTop: 6, fontSize: 11, color: '#78716C' }}>
+            <Text style={{ marginTop: 8, fontSize: 13, lineHeight: 19, color: '#78716C' }}>
               Closed-loop prepaid credit redeemable inside Cafeteria CEV. Non-withdrawable.
             </Text>
           </View>
 
-          <View style={{ alignItems: 'center', borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20 }}>
-            <Text style={{ alignSelf: 'flex-start', fontSize: 14, fontWeight: '700', color: '#1C1917', marginBottom: 14 }}>
+          <View style={{ alignItems: 'center', borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 22 }}>
+            <Text style={{ alignSelf: 'flex-start', fontSize: 16, fontWeight: '700', color: '#1C1917', marginBottom: 16 }}>
               Show this to add money
             </Text>
 
             {qrPayload ? (
-              <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 16 }}>
+              <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18 }}>
                 <QRCode
                   value={qrPayload}
-                  size={192}
+                  size={210}
                   quietZone={16}
                   backgroundColor="#FFFFFF"
                   color="#1C1917"
                 />
               </View>
             ) : (
-              <View style={{ width: 200, height: 200, borderRadius: 24, backgroundColor: '#FAFAF9', alignItems: 'center', justifyContent: 'center' }}>
-                <QrCode size={40} color="#A8A29E" />
-                <Text style={{ marginTop: 8, fontSize: 12, color: '#78716C' }}>
+              <View style={{ width: 210, height: 210, borderRadius: 24, backgroundColor: '#FAFAF9', alignItems: 'center', justifyContent: 'center' }}>
+                <QrCode size={44} color="#A8A29E" />
+                <Text style={{ marginTop: 10, fontSize: 14, color: '#78716C' }}>
                   Pull to refresh QR
                 </Text>
               </View>
             )}
-            <Text style={{ marginTop: 12, textAlign: 'center', fontSize: 11, color: '#78716C' }}>
+            <Text style={{ marginTop: 14, textAlign: 'center', fontSize: 13, lineHeight: 19, color: '#78716C' }}>
               Pay cash at the counter, or let a friend scan it to top you up online.
             </Text>
           </View>
 
           <Pressable
             onPress={openFriendScanner}
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingVertical: 15 }}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingVertical: 16 }}
           >
-            <Camera size={18} color="#FF5200" />
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>
+            <Camera size={20} color="#FF5200" />
+            <Text style={{ fontSize: 16, fontWeight: '700', color: '#1C1917' }}>
               Recharge a friend
             </Text>
           </Pressable>
 
           {feedback ? (
-            <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#FED7AA', backgroundColor: '#FFF7ED', paddingHorizontal: 16, paddingVertical: 12 }}>
-              <Text style={{ fontSize: 12, fontWeight: '500', color: '#9A3412' }}>{feedback}</Text>
+            <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#FED7AA', backgroundColor: '#FFF7ED', paddingHorizontal: 16, paddingVertical: 14 }}>
+              <Text style={{ fontSize: 14, fontWeight: '500', color: '#9A3412' }}>{feedback}</Text>
             </View>
           ) : null}
         </ScrollView>
@@ -225,14 +225,14 @@ export default function WalletScreen() {
       <Modal visible={scannerOpen} animationType="slide" onRequestClose={() => setScannerOpen(false)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: '#17181F' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16 }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: '#FFFFFF' }}>
+            <Text style={{ fontSize: 19, fontWeight: '700', color: '#FFFFFF' }}>
               {friendTarget ? 'Confirm Friend Top-up' : 'Scan Friend Wallet QR'}
             </Text>
             <Pressable
               onPress={() => setScannerOpen(false)}
-              style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: 42, height: 42, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }}
             >
-              <X size={18} color="#FFFFFF" />
+              <X size={20} color="#FFFFFF" />
             </Pressable>
           </View>
 
@@ -246,31 +246,31 @@ export default function WalletScreen() {
             </View>
           ) : (
             <View style={{ flex: 1, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: '#FFFFFF', padding: 24 }}>
-              <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1, color: '#FF5200' }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', letterSpacing: 1, color: '#FF5200' }}>
                 RECIPIENT
               </Text>
-              <Text style={{ marginTop: 4, fontSize: 22, fontWeight: '800', color: '#1C1917' }}>
+              <Text style={{ marginTop: 4, fontSize: 25, fontWeight: '800', color: '#1C1917' }}>
                 {friendTarget.target_user.display_name || 'Student'}
               </Text>
 
-              <Text style={{ marginTop: 24, fontSize: 12, fontWeight: '600', color: '#44403C' }}>
+              <Text style={{ marginTop: 24, fontSize: 14, fontWeight: '600', color: '#44403C' }}>
                 Amount (INR)
               </Text>
               <TextInput
                 value={amountText}
                 onChangeText={setAmountText}
                 keyboardType="numeric"
-                style={{ marginTop: 8, borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 16, paddingVertical: 14, fontSize: 18, fontWeight: '700', color: '#1C1917' }}
+                style={{ marginTop: 8, borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 18, paddingVertical: 15, fontSize: 20, fontWeight: '700', color: '#1C1917' }}
               />
 
-              <View style={{ marginTop: 12, flexDirection: 'row', gap: 8 }}>
+              <View style={{ marginTop: 14, flexDirection: 'row', gap: 10 }}>
                 {['50', '100', '200', '500'].map((preset) => (
                   <Pressable
                     key={preset}
                     onPress={() => setAmountText(preset)}
-                    style={{ flex: 1, alignItems: 'center', borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', paddingVertical: 8 }}
+                    style={{ flex: 1, alignItems: 'center', borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', paddingVertical: 10 }}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: '#292524' }}>
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: '#292524' }}>
                       {'\u20B9'}
                       {preset}
                     </Text>
@@ -281,12 +281,12 @@ export default function WalletScreen() {
               <Pressable
                 onPress={handleFriendRecharge}
                 disabled={processing}
-                style={{ marginTop: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 9999, backgroundColor: '#FF5200', paddingVertical: 16 }}
+                style={{ marginTop: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 9999, backgroundColor: '#FF5200', paddingVertical: 17 }}
               >
                 {processing ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>
+                  <Text style={{ fontSize: 16, fontWeight: '700', color: '#FFFFFF' }}>
                     Pay with Razorpay
                   </Text>
                 )}

@@ -37,7 +37,7 @@ export function DishDetailSheet({
           style={{ overflow: 'hidden', borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#FFFFFF' }}
           onPress={(e) => e.stopPropagation()}
         >
-          <View style={{ height: 240, width: '100%', backgroundColor: '#FFF7ED', position: 'relative' }}>
+          <View style={{ height: 260, width: '100%', backgroundColor: '#FFF7ED', position: 'relative' }}>
             {item.image_url ? (
               <Image
                 source={{ uri: item.image_url }}
@@ -54,92 +54,92 @@ export function DishDetailSheet({
               onPress={onClose}
               style={{
                 position: 'absolute',
-                top: 14,
-                right: 14,
-                width: 36,
-                height: 36,
+                top: 16,
+                right: 16,
+                width: 42,
+                height: 42,
                 borderRadius: 9999,
                 backgroundColor: 'rgba(0,0,0,0.55)',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <X size={18} color="#FFFFFF" />
+              <X size={20} color="#FFFFFF" />
             </Pressable>
 
             {item.category_name ? (
               <View
                 style={{
                   position: 'absolute',
-                  bottom: 14,
-                  left: 16,
+                  bottom: 16,
+                  left: 18,
                   borderRadius: 9999,
                   backgroundColor: 'rgba(0,0,0,0.6)',
-                  paddingHorizontal: 12,
-                  paddingVertical: 4,
+                  paddingHorizontal: 14,
+                  paddingVertical: 5,
                 }}
               >
-                <Text style={{ fontSize: 10, fontWeight: '800', letterSpacing: 0.8, textTransform: 'uppercase', color: '#FFFFFF' }}>
+                <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 0.8, textTransform: 'uppercase', color: '#FFFFFF' }}>
                   {item.category_name}
                 </Text>
               </View>
             ) : null}
           </View>
 
-          <View style={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 28 }}>
+          <View style={{ paddingHorizontal: 22, paddingTop: 20, paddingBottom: 32 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <Text style={{ flex: 1, fontSize: 22, fontWeight: '900', color: '#1C1917' }}>
+              <Text style={{ flex: 1, fontSize: 25, fontWeight: '900', color: '#1C1917' }}>
                 {item.name}
               </Text>
               {item.track_inventory ? (
-                <View style={{ borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 12, paddingVertical: 4 }}>
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: outOfStock ? '#E11D48' : '#44403C' }}>
+                <View style={{ borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 14, paddingVertical: 5 }}>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: outOfStock ? '#E11D48' : '#44403C' }}>
                     {outOfStock ? 'Out of stock' : `${stock} left`}
                   </Text>
                 </View>
               ) : null}
             </View>
 
-            <Text style={{ marginTop: 4, fontSize: 20, fontWeight: '800', color: '#FF5200' }}>
+            <Text style={{ marginTop: 6, fontSize: 23, fontWeight: '800', color: '#FF5200' }}>
               {'\u20B9'}
               {formatRupeesFromPaise(item.price, 0)}
             </Text>
 
-            <Text style={{ marginTop: 10, fontSize: 13, lineHeight: 19, color: '#78716C' }}>
+            <Text style={{ marginTop: 12, fontSize: 15, lineHeight: 22, color: '#78716C' }}>
               {item.description || 'Prepared fresh daily at Cafeteria CEV kitchen counter.'}
             </Text>
 
-            <View style={{ marginTop: 22 }}>
+            <View style={{ marginTop: 24 }}>
               {outOfStock ? (
-                <View style={{ alignItems: 'center', borderRadius: 9999, backgroundColor: '#F5F5F4', paddingVertical: 15 }}>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#A8A29E' }}>Unavailable</Text>
+                <View style={{ alignItems: 'center', borderRadius: 9999, backgroundColor: '#F5F5F4', paddingVertical: 17 }}>
+                  <Text style={{ fontSize: 16, fontWeight: '700', color: '#A8A29E' }}>Unavailable</Text>
                 </View>
               ) : quantity > 0 ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 9999, backgroundColor: '#17181F', paddingHorizontal: 14, paddingVertical: 10 }}>
                   <Pressable
                     onPress={onDecrement}
-                    style={{ width: 38, height: 38, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}
                   >
-                    <Minus size={18} color="#FFFFFF" />
+                    <Minus size={20} color="#FFFFFF" />
                   </Pressable>
-                  <Text style={{ fontSize: 16, fontWeight: '800', color: '#FFFFFF' }}>
+                  <Text style={{ fontSize: 17, fontWeight: '800', color: '#FFFFFF' }}>
                     {quantity} in cart {'\u2022'} {'\u20B9'}
                     {formatRupeesFromPaise(Number(item.price || 0) * quantity, 0)}
                   </Text>
                   <Pressable
                     onPress={onIncrement}
-                    style={{ width: 38, height: 38, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
                   >
-                    <Plus size={18} color="#FFFFFF" />
+                    <Plus size={20} color="#FFFFFF" />
                   </Pressable>
                 </View>
               ) : (
                 <Pressable
                   onPress={onIncrement}
-                  style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#FF5200', paddingVertical: 16 }}
+                  style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#FF5200', paddingVertical: 17 }}
                 >
-                  <Plus size={18} color="#FFFFFF" />
-                  <Text style={{ fontSize: 15, fontWeight: '800', color: '#FFFFFF' }}>
+                  <Plus size={20} color="#FFFFFF" />
+                  <Text style={{ fontSize: 17, fontWeight: '800', color: '#FFFFFF' }}>
                     Add to Cart {'\u2022'} {'\u20B9'}
                     {formatRupeesFromPaise(item.price, 0)}
                   </Text>

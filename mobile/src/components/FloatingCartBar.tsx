@@ -8,7 +8,7 @@ import { formatRupeesFromPaise } from '@/lib/format';
 export function FloatingCartBar({
   label = 'View Cart',
   href = '/(tabs)/cart',
-  bottomOffset = 84,
+  bottomOffset = 94,
 }: {
   label?: string;
   href?: '/(tabs)/cart' | '/checkout';
@@ -28,15 +28,15 @@ export function FloatingCartBar({
       style={{
         position: 'absolute',
         bottom: bottomOffset,
-        left: 12,
-        right: 12,
+        left: 14,
+        right: 14,
         borderRadius: 9999,
         backgroundColor: '#FFFFFF',
         borderWidth: 1,
         borderColor: '#E7E5E4',
-        paddingLeft: 20,
-        paddingRight: 8,
-        paddingVertical: 8,
+        paddingLeft: 22,
+        paddingRight: 10,
+        paddingVertical: 10,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -48,10 +48,10 @@ export function FloatingCartBar({
       }}
     >
       <View>
-        <Text style={{ fontSize: 11, fontWeight: '600', color: '#78716C' }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#78716C' }}>
           {cartCount} {cartCount === 1 ? 'item' : 'items'} {'\u2022'} {timer}
         </Text>
-        <Text style={{ fontSize: 18, fontWeight: '900', color: '#1C1917' }}>
+        <Text style={{ fontSize: 21, fontWeight: '900', color: '#1C1917' }}>
           {'\u20B9'}
           {formatRupeesFromPaise(cartTotal, 0)}
         </Text>
@@ -62,11 +62,11 @@ export function FloatingCartBar({
         style={{
           borderRadius: 9999,
           backgroundColor: '#FF5200',
-          paddingHorizontal: 22,
-          paddingVertical: 12,
+          paddingHorizontal: 24,
+          paddingVertical: 14,
         }}
       >
-        <Text style={{ fontSize: 14, fontWeight: '800', color: '#FFFFFF' }}>
+        <Text style={{ fontSize: 15, fontWeight: '800', color: '#FFFFFF' }}>
           {label} {'\u2192'}
         </Text>
       </Pressable>

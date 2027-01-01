@@ -22,10 +22,10 @@ export default function CartScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FF5200' }} edges={['top']}>
       <View style={{ flex: 1, backgroundColor: '#FAFAF9' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 18 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 }}>
           <View>
-            <Text style={{ fontSize: 21, fontWeight: '900', color: '#FFFFFF' }}>Cart</Text>
-            <Text style={{ fontSize: 12, fontWeight: '600', color: '#FFEDD5' }}>
+            <Text style={{ fontSize: 24, fontWeight: '900', color: '#FFFFFF' }}>Cart</Text>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: '#FFEDD5' }}>
               {cartCount} {cartCount === 1 ? 'item' : 'items'}
             </Text>
           </View>
@@ -34,60 +34,60 @@ export default function CartScreen() {
             {cart.length > 0 ? (
               <Pressable
                 onPress={() => void clearCart()}
-                style={{ width: 38, height: 38, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
               >
-                <Trash2 size={17} color="#FFFFFF" />
+                <Trash2 size={19} color="#FFFFFF" />
               </Pressable>
             ) : null}
 
             <Pressable
               onPress={() => router.push('/orders')}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, backgroundColor: '#FFFFFF', paddingHorizontal: 15, paddingVertical: 9 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 9999, backgroundColor: '#FFFFFF', paddingHorizontal: 18, paddingVertical: 10 }}
             >
-              <Receipt size={15} color="#1C1917" />
-              <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>Orders</Text>
+              <Receipt size={17} color="#1C1917" />
+              <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>Orders</Text>
             </Pressable>
           </View>
         </View>
 
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 180, gap: 14 }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 190, gap: 16 }}>
           {cart.length === 0 ? (
-            <View style={{ alignItems: 'center', borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#D6D3D1', backgroundColor: '#FFFFFF', paddingHorizontal: 24, paddingVertical: 48 }}>
-              <View style={{ width: 68, height: 68, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                <ShoppingBag size={30} color="#FF5200" />
+            <View style={{ alignItems: 'center', borderRadius: 28, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#D6D3D1', backgroundColor: '#FFFFFF', paddingHorizontal: 24, paddingVertical: 52 }}>
+              <View style={{ width: 76, height: 76, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                <ShoppingBag size={34} color="#FF5200" />
               </View>
-              <Text style={{ marginTop: 16, fontSize: 18, fontWeight: '800', color: '#1C1917' }}>
+              <Text style={{ marginTop: 18, fontSize: 21, fontWeight: '800', color: '#1C1917' }}>
                 Your cart is empty
               </Text>
-              <Text style={{ marginTop: 6, textAlign: 'center', fontSize: 13, lineHeight: 19, color: '#78716C' }}>
+              <Text style={{ marginTop: 8, textAlign: 'center', fontSize: 15, lineHeight: 22, color: '#78716C' }}>
                 Looks like you have no items in your cart. Check today's fresh canteen menu!
               </Text>
               <Pressable
                 onPress={() => router.replace('/(tabs)/menu')}
-                style={{ marginTop: 22, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 26, paddingVertical: 14 }}
+                style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 28, paddingVertical: 15 }}
               >
-                <UtensilsCrossed size={16} color="#FFFFFF" />
-                <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>Browse Menu</Text>
+                <UtensilsCrossed size={18} color="#FFFFFF" />
+                <Text style={{ fontSize: 16, fontWeight: '700', color: '#FFFFFF' }}>Browse Menu</Text>
               </Pressable>
               <Pressable
                 onPress={() => router.push('/orders')}
-                style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingHorizontal: 26, paddingVertical: 12 }}
+                style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingHorizontal: 28, paddingVertical: 14 }}
               >
-                <Receipt size={15} color="#44403C" />
-                <Text style={{ fontSize: 14, fontWeight: '700', color: '#44403C' }}>My Orders</Text>
+                <Receipt size={17} color="#44403C" />
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#44403C' }}>My Orders</Text>
               </Pressable>
             </View>
           ) : (
             <>
               <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F5F5F4' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F5F5F4' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Clock size={15} color="#78716C" />
-                    <Text style={{ fontSize: 12, fontWeight: '600', color: '#57534E' }}>
+                    <Clock size={17} color="#78716C" />
+                    <Text style={{ fontSize: 14, fontWeight: '600', color: '#57534E' }}>
                       Held for you, then released
                     </Text>
                   </View>
-                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#1C1917' }}>{formattedTimer}</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '800', color: '#1C1917' }}>{formattedTimer}</Text>
                 </View>
 
                 {cart.map((c, idx) => (
@@ -97,50 +97,50 @@ export default function CartScreen() {
                       flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      paddingHorizontal: 16,
-                      paddingVertical: 14,
+                      paddingHorizontal: 18,
+                      paddingVertical: 16,
                       borderTopWidth: idx > 0 ? 1 : 0,
                       borderTopColor: '#F5F5F4',
                     }}
                   >
-                    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 10 }}>
+                    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingRight: 10 }}>
                       {c.item.image_url ? (
                         <Image
                           source={{ uri: c.item.image_url }}
-                          style={{ width: 54, height: 54, borderRadius: 12, backgroundColor: '#F5F5F4' }}
+                          style={{ width: 64, height: 64, borderRadius: 14, backgroundColor: '#F5F5F4' }}
                           resizeMode="cover"
                         />
                       ) : (
-                        <View style={{ width: 54, height: 54, borderRadius: 12, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                          <UtensilsCrossed size={20} color="#FF5200" />
+                        <View style={{ width: 64, height: 64, borderRadius: 14, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                          <UtensilsCrossed size={24} color="#FF5200" />
                         </View>
                       )}
                       <View style={{ flex: 1 }}>
-                        <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>
+                        <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: '800', color: '#1C1917' }}>
                           {c.item.name}
                         </Text>
-                        <Text style={{ marginTop: 2, fontSize: 13, fontWeight: '600', color: '#78716C' }}>
+                        <Text style={{ marginTop: 3, fontSize: 15, fontWeight: '600', color: '#78716C' }}>
                           {'\u20B9'}
                           {formatRupeesFromPaise(c.item.price, 0)}
                         </Text>
                       </View>
                     </View>
 
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 9999, backgroundColor: '#FFF7ED', borderWidth: 1, borderColor: '#FED7AA', paddingHorizontal: 6, paddingVertical: 4 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 9999, backgroundColor: '#FFF7ED', borderWidth: 1, borderColor: '#FED7AA', paddingHorizontal: 7, paddingVertical: 5 }}>
                       <Pressable
                         onPress={() => void addToCart(c.item, -1)}
-                        style={{ width: 28, height: 28, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+                        style={{ width: 34, height: 34, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
                       >
-                        <Minus size={14} color="#1C1917" />
+                        <Minus size={16} color="#1C1917" />
                       </Pressable>
-                      <Text style={{ minWidth: 14, textAlign: 'center', fontSize: 13, fontWeight: '800', color: '#1C1917' }}>
+                      <Text style={{ minWidth: 18, textAlign: 'center', fontSize: 15, fontWeight: '800', color: '#1C1917' }}>
                         {c.quantity}
                       </Text>
                       <Pressable
                         onPress={() => void addToCart(c.item, 1)}
-                        style={{ width: 28, height: 28, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+                        style={{ width: 34, height: 34, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
                       >
-                        <Plus size={14} color="#1C1917" />
+                        <Plus size={16} color="#1C1917" />
                       </Pressable>
                     </View>
                   </View>
@@ -149,16 +149,16 @@ export default function CartScreen() {
 
               <Pressable
                 onPress={() => router.replace('/(tabs)/menu')}
-                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingVertical: 14 }}
+                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingVertical: 16 }}
               >
-                <Plus size={16} color="#1C1917" />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>Add more dishes</Text>
+                <Plus size={18} color="#1C1917" />
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#1C1917' }}>Add more dishes</Text>
               </Pressable>
             </>
           )}
         </ScrollView>
 
-        <FloatingCartBar label="Checkout" href="/checkout" bottomOffset={86} />
+        <FloatingCartBar label="Checkout" href="/checkout" bottomOffset={96} />
       </View>
     </SafeAreaView>
   );

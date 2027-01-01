@@ -155,31 +155,31 @@ export default function CheckoutScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FF5200' }} edges={['top']}>
       <View style={{ flex: 1, backgroundColor: '#FAFAF9' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 18, paddingTop: 10, paddingBottom: 18 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 18, paddingTop: 12, paddingBottom: 20 }}>
           <Pressable
             onPress={() => router.back()}
-            style={{ width: 38, height: 38, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
           >
-            <ArrowLeft size={18} color="#1C1917" />
+            <ArrowLeft size={20} color="#1C1917" />
           </Pressable>
           <View>
-            <Text style={{ fontSize: 20, fontWeight: '900', color: '#FFFFFF' }}>Checkout</Text>
-            <Text style={{ fontSize: 12, fontWeight: '600', color: '#FFEDD5' }}>
+            <Text style={{ fontSize: 24, fontWeight: '900', color: '#FFFFFF' }}>Checkout</Text>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: '#FFEDD5' }}>
               {firstName} {'\u2022'} {cartCount} {cartCount === 1 ? 'item' : 'items'}
             </Text>
           </View>
         </View>
 
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 140, gap: 14 }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 150, gap: 16 }}>
           <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F5F5F4' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F5F5F4' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Clock size={15} color="#78716C" />
-                <Text style={{ fontSize: 12, fontWeight: '600', color: '#57534E' }}>
+                <Clock size={17} color="#78716C" />
+                <Text style={{ fontSize: 14, fontWeight: '600', color: '#57534E' }}>
                   Held for you, then released
                 </Text>
               </View>
-              <Text style={{ fontSize: 12, fontWeight: '800', color: '#1C1917' }}>{formattedTimer}</Text>
+              <Text style={{ fontSize: 14, fontWeight: '800', color: '#1C1917' }}>{formattedTimer}</Text>
             </View>
 
             {cart.map((c, idx) => (
@@ -189,50 +189,50 @@ export default function CheckoutScreen() {
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  paddingHorizontal: 16,
-                  paddingVertical: 14,
+                  paddingHorizontal: 18,
+                  paddingVertical: 16,
                   borderTopWidth: idx > 0 ? 1 : 0,
                   borderTopColor: '#F5F5F4',
                 }}
               >
-                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 10 }}>
+                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingRight: 10 }}>
                   {c.item.image_url ? (
                     <Image
                       source={{ uri: c.item.image_url }}
-                      style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: '#F5F5F4' }}
+                      style={{ width: 60, height: 60, borderRadius: 14, backgroundColor: '#F5F5F4' }}
                       resizeMode="cover"
                     />
                   ) : (
-                    <View style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                      <UtensilsCrossed size={20} color="#FF5200" />
+                    <View style={{ width: 60, height: 60, borderRadius: 14, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                      <UtensilsCrossed size={22} color="#FF5200" />
                     </View>
                   )}
                   <View style={{ flex: 1 }}>
-                    <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>
+                    <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: '800', color: '#1C1917' }}>
                       {c.item.name}
                     </Text>
-                    <Text style={{ marginTop: 2, fontSize: 13, fontWeight: '600', color: '#78716C' }}>
+                    <Text style={{ marginTop: 3, fontSize: 15, fontWeight: '600', color: '#78716C' }}>
                       {'\u20B9'}
                       {formatRupeesFromPaise(c.item.price, 0)}
                     </Text>
                   </View>
                 </View>
 
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 9999, backgroundColor: '#FFF7ED', borderWidth: 1, borderColor: '#FED7AA', paddingHorizontal: 6, paddingVertical: 4 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 9999, backgroundColor: '#FFF7ED', borderWidth: 1, borderColor: '#FED7AA', paddingHorizontal: 7, paddingVertical: 5 }}>
                   <Pressable
                     onPress={() => void addToCart(c.item, -1)}
-                    style={{ width: 28, height: 28, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: 34, height: 34, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
                   >
-                    <Minus size={14} color="#1C1917" />
+                    <Minus size={16} color="#1C1917" />
                   </Pressable>
-                  <Text style={{ minWidth: 14, textAlign: 'center', fontSize: 13, fontWeight: '800', color: '#1C1917' }}>
+                  <Text style={{ minWidth: 18, textAlign: 'center', fontSize: 15, fontWeight: '800', color: '#1C1917' }}>
                     {c.quantity}
                   </Text>
                   <Pressable
                     onPress={() => void addToCart(c.item, 1)}
-                    style={{ width: 28, height: 28, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: 34, height: 34, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
                   >
-                    <Plus size={14} color="#1C1917" />
+                    <Plus size={16} color="#1C1917" />
                   </Pressable>
                 </View>
               </View>
@@ -241,16 +241,16 @@ export default function CheckoutScreen() {
 
           <Pressable
             onPress={() => router.replace('/(tabs)/menu')}
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingVertical: 14 }}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingVertical: 16 }}
           >
-            <Plus size={16} color="#1C1917" />
-            <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>Add more dishes</Text>
+            <Plus size={18} color="#1C1917" />
+            <Text style={{ fontSize: 15, fontWeight: '700', color: '#1C1917' }}>Add more dishes</Text>
           </Pressable>
 
-          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18, gap: 12 }}>
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20, gap: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Payment Method</Text>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#78716C' }}>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: '#1C1917' }}>Payment Method</Text>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: '#78716C' }}>
                 Service Fee: {'\u20B9'}0
               </Text>
             </View>
@@ -265,19 +265,19 @@ export default function CheckoutScreen() {
                 borderWidth: 1.5,
                 borderColor: paymentMethod === 'razorpay' ? '#FF5200' : '#E7E5E4',
                 backgroundColor: paymentMethod === 'razorpay' ? '#FFF7ED' : '#FFFFFF',
-                paddingHorizontal: 16,
-                paddingVertical: 14,
+                paddingHorizontal: 18,
+                paddingVertical: 16,
               }}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <View style={{ width: 18, height: 18, borderRadius: 9999, borderWidth: 2, borderColor: paymentMethod === 'razorpay' ? '#2563EB' : '#A8A29E', alignItems: 'center', justifyContent: 'center' }}>
-                  {paymentMethod === 'razorpay' ? <View style={{ width: 9, height: 9, borderRadius: 9999, backgroundColor: '#2563EB' }} /> : null}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{ width: 20, height: 20, borderRadius: 9999, borderWidth: 2, borderColor: paymentMethod === 'razorpay' ? '#2563EB' : '#A8A29E', alignItems: 'center', justifyContent: 'center' }}>
+                  {paymentMethod === 'razorpay' ? <View style={{ width: 10, height: 10, borderRadius: 9999, backgroundColor: '#2563EB' }} /> : null}
                 </View>
-                <CreditCard size={16} color="#FF5200" />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>Online Payment</Text>
+                <CreditCard size={18} color="#FF5200" />
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#1C1917' }}>Online Payment</Text>
               </View>
-              <View style={{ borderRadius: 9999, backgroundColor: '#FFEDD5', paddingHorizontal: 10, paddingVertical: 3 }}>
-                <Text style={{ fontSize: 10, fontWeight: '700', color: '#FF5200' }}>UPI / Cards</Text>
+              <View style={{ borderRadius: 9999, backgroundColor: '#FFEDD5', paddingHorizontal: 12, paddingVertical: 4 }}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: '#FF5200' }}>UPI / Cards</Text>
               </View>
             </Pressable>
 
@@ -288,31 +288,31 @@ export default function CheckoutScreen() {
                 borderWidth: 1.5,
                 borderColor: paymentMethod === 'wallet' ? '#FF5200' : '#E7E5E4',
                 backgroundColor: paymentMethod === 'wallet' ? '#FFF7ED' : '#FFFFFF',
-                paddingHorizontal: 16,
-                paddingVertical: 14,
+                paddingHorizontal: 18,
+                paddingVertical: 16,
               }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View style={{ width: 18, height: 18, borderRadius: 9999, borderWidth: 2, borderColor: paymentMethod === 'wallet' ? '#2563EB' : '#A8A29E', alignItems: 'center', justifyContent: 'center' }}>
-                    {paymentMethod === 'wallet' ? <View style={{ width: 9, height: 9, borderRadius: 9999, backgroundColor: '#2563EB' }} /> : null}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <View style={{ width: 20, height: 20, borderRadius: 9999, borderWidth: 2, borderColor: paymentMethod === 'wallet' ? '#2563EB' : '#A8A29E', alignItems: 'center', justifyContent: 'center' }}>
+                    {paymentMethod === 'wallet' ? <View style={{ width: 10, height: 10, borderRadius: 9999, backgroundColor: '#2563EB' }} /> : null}
                   </View>
-                  <Wallet size={16} color="#FF5200" />
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>Cafeteria Wallet</Text>
+                  <Wallet size={18} color="#FF5200" />
+                  <Text style={{ fontSize: 15, fontWeight: '700', color: '#1C1917' }}>Cafeteria Wallet</Text>
                 </View>
-                <Text style={{ fontSize: 13, fontWeight: '800', color: '#1C1917' }}>
+                <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>
                   {'\u20B9'}
                   {formatRupeesFromPaise(walletBalancePaise, 2)}
                 </Text>
               </View>
               {walletBalancePaise < cartTotal ? (
-                <View style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 28 }}>
-                  <Text style={{ fontSize: 11, color: '#E11D48' }}>
+                <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 32 }}>
+                  <Text style={{ fontSize: 13, color: '#E11D48' }}>
                     Insufficient balance for {'\u20B9'}
                     {formatRupeesFromPaise(cartTotal, 2)}.
                   </Text>
                   <Pressable onPress={() => router.push('/wallet')}>
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#FF5200' }}>Recharge Wallet</Text>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: '#FF5200' }}>Recharge Wallet</Text>
                   </Pressable>
                 </View>
               ) : null}
@@ -329,27 +329,27 @@ export default function CheckoutScreen() {
                   borderWidth: 1.5,
                   borderColor: paymentMethod === 'pay_later' ? '#FF5200' : '#E7E5E4',
                   backgroundColor: paymentMethod === 'pay_later' ? '#FFF7ED' : '#FFFFFF',
-                  paddingHorizontal: 16,
-                  paddingVertical: 14,
+                  paddingHorizontal: 18,
+                  paddingVertical: 16,
                 }}
               >
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>Faculty Pay Later</Text>
-                <Text style={{ fontSize: 11, color: '#78716C' }}>Settle dues from Profile</Text>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#1C1917' }}>Faculty Pay Later</Text>
+                <Text style={{ fontSize: 13, color: '#78716C' }}>Settle dues from Profile</Text>
               </Pressable>
             ) : null}
           </View>
 
           {error ? (
-            <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', paddingHorizontal: 16, paddingVertical: 12 }}>
-              <Text style={{ fontSize: 12, fontWeight: '500', color: '#BE123C' }}>{error}</Text>
+            <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', paddingHorizontal: 16, paddingVertical: 14 }}>
+              <Text style={{ fontSize: 14, fontWeight: '500', color: '#BE123C' }}>{error}</Text>
             </View>
           ) : null}
         </ScrollView>
 
-        <View style={{ position: 'absolute', bottom: 14, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 9999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7E5E4', paddingHorizontal: 20, paddingVertical: 12, elevation: 10 }}>
+        <View style={{ position: 'absolute', bottom: 14, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 9999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7E5E4', paddingHorizontal: 22, paddingVertical: 13, elevation: 10 }}>
           <View>
-            <Text style={{ fontSize: 11, fontWeight: '600', color: '#78716C' }}>Total</Text>
-            <Text style={{ fontSize: 20, fontWeight: '900', color: '#1C1917' }}>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: '#78716C' }}>Total</Text>
+            <Text style={{ fontSize: 23, fontWeight: '900', color: '#1C1917' }}>
               {'\u20B9'}
               {formatRupeesFromPaise(cartTotal, 0)}
             </Text>
@@ -357,12 +357,12 @@ export default function CheckoutScreen() {
           <Pressable
             onPress={handleCheckout}
             disabled={submitting}
-            style={{ borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 28, paddingVertical: 13 }}
+            style={{ borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 32, paddingVertical: 15 }}
           >
             {submitting ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={{ fontSize: 14, fontWeight: '800', color: '#FFFFFF' }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: '#FFFFFF' }}>
                 Pay {'\u20B9'}
                 {formatRupeesFromPaise(cartTotal, 0)}
               </Text>

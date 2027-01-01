@@ -55,16 +55,16 @@ export default function OrdersScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FF5200' }} edges={['top']}>
       <View style={{ flex: 1, backgroundColor: '#FAFAF9' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 }}>
           <Pressable
             onPress={() => router.back()}
-            style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
           >
-            <ArrowLeft size={18} color="#FFFFFF" />
+            <ArrowLeft size={20} color="#FFFFFF" />
           </Pressable>
           <View>
-            <Text style={{ fontSize: 19, fontWeight: '900', color: '#FFFFFF' }}>Orders</Text>
-            <Text style={{ fontSize: 11, fontWeight: '600', color: '#FFEDD5' }}>
+            <Text style={{ fontSize: 24, fontWeight: '900', color: '#FFFFFF' }}>Orders</Text>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: '#FFEDD5' }}>
               Your pickup passes & history
             </Text>
           </View>
@@ -75,23 +75,23 @@ export default function OrdersScreen() {
           keyExtractor={(item) => item.id}
           refreshing={loading}
           onRefresh={() => void loadOrders()}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48, gap: 12 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 56, gap: 14 }}
           ListEmptyComponent={
-            <View style={{ alignItems: 'center', borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#D6D3D1', backgroundColor: '#FFFFFF', paddingHorizontal: 24, paddingVertical: 44 }}>
-              <View style={{ width: 64, height: 64, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                <Receipt size={28} color="#FF5200" />
+            <View style={{ alignItems: 'center', borderRadius: 28, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#D6D3D1', backgroundColor: '#FFFFFF', paddingHorizontal: 24, paddingVertical: 50 }}>
+              <View style={{ width: 72, height: 72, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                <Receipt size={32} color="#FF5200" />
               </View>
-              <Text style={{ marginTop: 16, fontSize: 17, fontWeight: '800', color: '#1C1917' }}>
+              <Text style={{ marginTop: 18, fontSize: 20, fontWeight: '800', color: '#1C1917' }}>
                 No orders placed yet
               </Text>
-              <Text style={{ marginTop: 6, textAlign: 'center', fontSize: 12, lineHeight: 18, color: '#78716C' }}>
+              <Text style={{ marginTop: 8, textAlign: 'center', fontSize: 14, lineHeight: 21, color: '#78716C' }}>
                 When you order from the cafeteria, your counter token and history will appear here.
               </Text>
               <Pressable
                 onPress={() => router.replace('/(tabs)/menu')}
-                style={{ marginTop: 20, borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 24, paddingVertical: 13 }}
+                style={{ marginTop: 22, borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 26, paddingVertical: 15 }}
               >
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#FFFFFF' }}>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#FFFFFF' }}>
                   Explore Today's Menu
                 </Text>
               </Pressable>
@@ -107,35 +107,35 @@ export default function OrdersScreen() {
             return (
               <Pressable
                 onPress={() => router.push(`/order/${item.id}`)}
-                style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 16 }}
+                style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18 }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <View>
-                    <Text style={{ fontSize: 16, fontWeight: '800', color: '#FF5200' }}>
+                    <Text style={{ fontSize: 19, fontWeight: '800', color: '#FF5200' }}>
                       {formatPickupCode(item.order_number)}
                     </Text>
-                    <Text style={{ fontSize: 11, fontWeight: '500', color: '#A8A29E' }}>
+                    <Text style={{ fontSize: 13, fontWeight: '500', color: '#A8A29E' }}>
                       {item.order_number}
                     </Text>
                   </View>
-                  <View style={{ borderRadius: 9999, backgroundColor: pill.bg, paddingHorizontal: 12, paddingVertical: 4 }}>
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: pill.text }}>
+                  <View style={{ borderRadius: 9999, backgroundColor: pill.bg, paddingHorizontal: 14, paddingVertical: 5 }}>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: pill.text }}>
                       {pill.label}
                     </Text>
                   </View>
                 </View>
 
-                <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingTop: 12 }}>
-                  <Text style={{ fontSize: 12, fontWeight: '500', color: '#78716C' }}>
+                <View style={{ marginTop: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingTop: 14 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '500', color: '#78716C' }}>
                     {formatShortOrderDate(item.created_at)}
                     {itemCount > 0 ? ` \u2022 ${itemCount} ${itemCount === 1 ? 'item' : 'items'}` : ''}
                   </Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Text style={{ fontSize: 16, fontWeight: '800', color: '#1C1917' }}>
+                    <Text style={{ fontSize: 19, fontWeight: '800', color: '#1C1917' }}>
                       {'\u20B9'}
                       {formatRupeesFromPaise(totalPaise, 0)}
                     </Text>
-                    <ChevronRight size={16} color="#A8A29E" />
+                    <ChevronRight size={18} color="#A8A29E" />
                   </View>
                 </View>
               </Pressable>

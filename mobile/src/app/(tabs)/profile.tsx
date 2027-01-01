@@ -136,21 +136,21 @@ export default function ProfileScreen() {
         style={{ flex: 1, backgroundColor: '#FAFAF9' }}
         contentContainerStyle={{ paddingBottom: 120 }}
       >
-        <View style={{ borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: '#FF5200', paddingHorizontal: 18, paddingTop: 14, paddingBottom: 26 }}>
+        <View style={{ borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-              <View style={{ width: 82, height: 82, borderRadius: 9999, backgroundColor: '#FFEDD5', borderWidth: 2.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 30, fontWeight: '900', color: '#FF5200' }}>{avatarInitial}</Text>
+              <View style={{ width: 88, height: 88, borderRadius: 9999, backgroundColor: '#FFEDD5', borderWidth: 3, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 34, fontWeight: '900', color: '#FF5200' }}>{avatarInitial}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ fontSize: 22, fontWeight: '900', color: '#FFFFFF' }}>
+                <Text numberOfLines={1} style={{ fontSize: 25, fontWeight: '900', color: '#FFFFFF' }}>
                   {nameLabel}
                 </Text>
-                <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '500', color: '#FFEDD5' }}>
+                <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '500', color: '#FFEDD5' }}>
                   {profile?.email || session?.user?.email || 'Not signed in'}
                 </Text>
-                <View style={{ marginTop: 6, alignSelf: 'flex-start', borderRadius: 9999, backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 3 }}>
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#FF5200' }}>
+                <View style={{ marginTop: 8, alignSelf: 'flex-start', borderRadius: 9999, backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 4 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#FF5200' }}>
                     {roleLabel}
                   </Text>
                 </View>
@@ -159,14 +159,14 @@ export default function ProfileScreen() {
 
             <Pressable
               onPress={() => router.push('/settings')}
-              style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: 48, height: 48, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}
             >
-              <Settings size={21} color="#FFFFFF" />
+              <Settings size={23} color="#FFFFFF" />
             </Pressable>
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: 16, paddingTop: 18, gap: 16 }}>
+        <View style={{ paddingHorizontal: 16, paddingTop: 20, gap: 18 }}>
           {isFacultyOrStaff && payLater && payLater.total_pending > 0 ? (
             <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#FDE68A', backgroundColor: '#FFFBEB', padding: 20 }}>
               <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1, color: '#92400E' }}>
@@ -193,88 +193,88 @@ export default function ProfileScreen() {
           <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
             <Pressable
               onPress={() => router.push('/wallet')}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 16 }}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 18 }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                  <Wallet size={20} color="#FF5200" />
+                <View style={{ width: 48, height: 48, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                  <Wallet size={22} color="#FF5200" />
                 </View>
                 <View>
-                  <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Wallet</Text>
-                  <Text style={{ fontSize: 12, color: '#78716C' }}>
+                  <Text style={{ fontSize: 17, fontWeight: '800', color: '#1C1917' }}>Wallet</Text>
+                  <Text style={{ fontSize: 14, color: '#78716C' }}>
                     Pay &amp; recharge balance ({'\u20B9'}
                     {formatWalletBalanceFromPaise(wallet?.wallet?.balance_paise)})
                   </Text>
                 </View>
               </View>
-              <ChevronRight size={18} color="#A8A29E" />
+              <ChevronRight size={20} color="#A8A29E" />
             </Pressable>
 
             <Pressable
               onPress={() => router.push('/orders')}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingHorizontal: 18, paddingVertical: 16 }}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingHorizontal: 20, paddingVertical: 18 }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: '#F5F5F4', alignItems: 'center', justifyContent: 'center' }}>
-                  <Receipt size={20} color="#44403C" />
+                <View style={{ width: 48, height: 48, borderRadius: 9999, backgroundColor: '#F5F5F4', alignItems: 'center', justifyContent: 'center' }}>
+                  <Receipt size={22} color="#44403C" />
                 </View>
                 <View>
-                  <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>My Orders</Text>
-                  <Text style={{ fontSize: 12, color: '#78716C' }}>Pickup passes &amp; history</Text>
+                  <Text style={{ fontSize: 17, fontWeight: '800', color: '#1C1917' }}>My Orders</Text>
+                  <Text style={{ fontSize: 14, color: '#78716C' }}>Pickup passes &amp; history</Text>
                 </View>
               </View>
-              <ChevronRight size={18} color="#A8A29E" />
+              <ChevronRight size={20} color="#A8A29E" />
             </Pressable>
 
             <Pressable
               onPress={() => void openWebPage('/support')}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingHorizontal: 18, paddingVertical: 16 }}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingHorizontal: 20, paddingVertical: 18 }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 9999, backgroundColor: '#F5F5F4', alignItems: 'center', justifyContent: 'center' }}>
-                  <Sparkles size={20} color="#44403C" />
+                <View style={{ width: 48, height: 48, borderRadius: 9999, backgroundColor: '#F5F5F4', alignItems: 'center', justifyContent: 'center' }}>
+                  <Sparkles size={22} color="#44403C" />
                 </View>
                 <View>
-                  <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Support Desk</Text>
-                  <Text style={{ fontSize: 12, color: '#78716C' }}>Order or payment help</Text>
+                  <Text style={{ fontSize: 17, fontWeight: '800', color: '#1C1917' }}>Support Desk</Text>
+                  <Text style={{ fontSize: 14, color: '#78716C' }}>Order or payment help</Text>
                 </View>
               </View>
-              <ChevronRight size={18} color="#A8A29E" />
+              <ChevronRight size={20} color="#A8A29E" />
             </Pressable>
           </View>
 
-          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20, gap: 14 }}>
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 22, gap: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <User size={16} color="#FF5200" />
-              <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>
+              <User size={18} color="#FF5200" />
+              <Text style={{ fontSize: 18, fontWeight: '800', color: '#1C1917' }}>
                 Personal Details
               </Text>
             </View>
 
             <View>
-              <Text style={{ marginBottom: 6, fontSize: 12, fontWeight: '700', color: '#44403C' }}>
+              <Text style={{ marginBottom: 8, fontSize: 14, fontWeight: '700', color: '#44403C' }}>
                 Display Name
               </Text>
               <TextInput
                 value={displayName}
                 onChangeText={setDisplayName}
-                style={{ borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 18, paddingVertical: 13, fontSize: 14, fontWeight: '600', color: '#1C1917' }}
+                style={{ borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 20, paddingVertical: 15, fontSize: 16, fontWeight: '600', color: '#1C1917' }}
               />
             </View>
 
             <View>
-              <Text style={{ marginBottom: 6, fontSize: 12, fontWeight: '700', color: '#44403C' }}>
+              <Text style={{ marginBottom: 8, fontSize: 14, fontWeight: '700', color: '#44403C' }}>
                 Phone Number
               </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 16, gap: 10 }}>
-                <Phone size={16} color="#A8A29E" />
+              <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 18, gap: 10 }}>
+                <Phone size={18} color="#A8A29E" />
                 <TextInput
                   value={phone}
                   onChangeText={setPhone}
                   keyboardType="phone-pad"
                   placeholder="10-digit mobile number"
                   placeholderTextColor="#A8A29E"
-                  style={{ flex: 1, paddingVertical: 13, fontSize: 14, fontWeight: '600', color: '#1C1917' }}
+                  style={{ flex: 1, paddingVertical: 15, fontSize: 16, fontWeight: '600', color: '#1C1917' }}
                 />
               </View>
             </View>
@@ -282,14 +282,14 @@ export default function ProfileScreen() {
             <Pressable
               onPress={handleSave}
               disabled={saving}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#FF5200', paddingVertical: 15 }}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#FF5200', paddingVertical: 16 }}
             >
               {saving ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
                 <>
-                  <Save size={16} color="#FFFFFF" />
-                  <Text style={{ fontSize: 14, fontWeight: '800', color: '#FFFFFF' }}>Save Changes</Text>
+                  <Save size={18} color="#FFFFFF" />
+                  <Text style={{ fontSize: 16, fontWeight: '800', color: '#FFFFFF' }}>Save Changes</Text>
                 </>
               )}
             </Pressable>

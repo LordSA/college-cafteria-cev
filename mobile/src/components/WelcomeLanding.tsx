@@ -81,7 +81,7 @@ export function WelcomeLanding() {
             Welcome to{'\n'}
             Cafeteria <Text style={{ color: '#FF5200' }}>CEV</Text>
           </Text>
-          <Text style={{ marginTop: 8, fontSize: 14, fontWeight: '500', lineHeight: 20, color: '#57534E' }}>
+          <Text style={{ marginTop: 10, fontSize: 16, fontWeight: '500', lineHeight: 23, color: '#57534E' }}>
             Order ahead, skip the queue, pick up fresh hot meals
           </Text>
         </View>
@@ -95,9 +95,9 @@ export function WelcomeLanding() {
         <View style={{ gap: 14 }}>
           <Pressable
             onPress={() => router.push('/(auth)/signup')}
-            style={{ alignItems: 'center', justifyContent: 'center', borderRadius: 9999, backgroundColor: '#17181F', paddingVertical: 16 }}
+            style={{ alignItems: 'center', justifyContent: 'center', borderRadius: 9999, backgroundColor: '#17181F', paddingVertical: 17 }}
           >
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>Start with email</Text>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: '#FFFFFF' }}>Start with email</Text>
           </Pressable>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

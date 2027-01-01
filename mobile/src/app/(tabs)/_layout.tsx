@@ -31,14 +31,14 @@ function CustomTabBar({ state, descriptors, navigation, navigateToTab }: CustomT
     <View
       style={{
         position: 'absolute',
-        bottom: 10,
-        left: 12,
-        right: 12,
+        bottom: 12,
+        left: 14,
+        right: 14,
         borderRadius: 9999,
         backgroundColor: 'rgba(255,255,255,0.97)',
         borderWidth: 1,
         borderColor: 'rgba(0,0,0,0.08)',
-        padding: 5,
+        padding: 6,
         flexDirection: 'row',
         alignItems: 'center',
         elevation: 10,
@@ -72,7 +72,7 @@ function CustomTabBar({ state, descriptors, navigation, navigateToTab }: CustomT
         };
 
         const color = isFocused ? '#FF5200' : '#78716C';
-        const iconSize = 20;
+        const iconSize = 24;
 
         const renderIcon = () => {
           if (route.name === 'index') return <Home size={iconSize} color={color} />;
@@ -89,7 +89,7 @@ function CustomTabBar({ state, descriptors, navigation, navigateToTab }: CustomT
               flex: 1,
               alignItems: 'center',
               justifyContent: 'center',
-              paddingVertical: 6,
+              paddingVertical: 9,
               borderRadius: 9999,
               backgroundColor: isFocused ? 'rgba(255, 82, 0, 0.14)' : 'transparent',
               borderWidth: isFocused ? 1 : 0,
@@ -103,17 +103,17 @@ function CustomTabBar({ state, descriptors, navigation, navigateToTab }: CustomT
                   style={{
                     position: 'absolute',
                     top: -6,
-                    right: -10,
-                    minWidth: 16,
-                    height: 16,
+                    right: -11,
+                    minWidth: 20,
+                    height: 20,
                     borderRadius: 9999,
                     backgroundColor: '#FF5200',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    paddingHorizontal: 4,
+                    paddingHorizontal: 5,
                   }}
                 >
-                  <Text style={{ fontSize: 9, fontWeight: '800', color: '#FFFFFF' }}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF' }}>
                     {cartCount}
                   </Text>
                 </View>
@@ -121,8 +121,8 @@ function CustomTabBar({ state, descriptors, navigation, navigateToTab }: CustomT
             </View>
             <Text
               style={{
-                fontSize: 10,
-                marginTop: 3,
+                fontSize: 12,
+                marginTop: 4,
                 fontWeight: isFocused ? '700' : '500',
                 color,
               }}
