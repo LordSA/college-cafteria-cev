@@ -1,16 +1,144 @@
 import React, { useEffect, useRef } from 'react';
-import { BackHandler, Platform, ToastAndroid } from 'react-native';
+import { BackHandler, Platform, Pressable, Text, ToastAndroid, View } from 'react-native';
 import { Tabs, useSegments } from 'expo-router';
 import { Home, ShoppingBag, User, UtensilsCrossed } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 
-export default function TabsLayout() {
+interface CustomTabBarProps {
+  state: {
+    index: number;
+    routes: Array<{ key: string; name: string }>;
+  };
+  descriptors: Record<string, { options: { title?: string; tabBarLabel?: unknown } }>;
+  navigation?: {
+    emit: (e: { type: 'tabPress'; target: string; canPreventDefault: boolean }) => {
+      defaultPrevented: boolean;
+    };
+    navigate: (name: string) => void;
+  };
+  navigateToTab?: (routeKey: string) => void;
+}
+
+function CustomTabBar({ state, descriptors, navigation, navigateToTab }: CustomTabBarProps) {
   const { session, storeStatus, cartCount } = useApp();
+
+  if (!session || !storeStatus.is_open) {
+    return null;
+  }
+
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        bottom: 12,
+        left: 12,
+        right: 12,
+        borderRadius: 9999,
+        backgroundColor: 'rgba(255,255,255,0.97)',
+        borderWidth: 1,
+        borderColor: 'rgba(0,0,0,0.08)',
+        padding: 6,
+        flexDirection: 'row',
+        alignItems: 'center',
+        elevation: 10,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.14,
+        shadowRadius: 20,
+      }}
+    >
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        const isFocused = state.index === index;
+        const label =
+          typeof options.tabBarLabel === 'string'
+            ? options.tabBarLabel
+            : options.title ?? route.name;
+
+        const onPress = () => {
+          const event = navigation?.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!isFocused && !event?.defaultPrevented) {
+            if (navigation?.navigate) {
+              navigation.navigate(route.name);
+            } else if (navigateToTab) {
+              navigateToTab(route.key);
+            }
+          }
+        };
+
+        const color = isFocused ? '#FF5200' : '#78716C';
+        const iconSize = 20;
+
+        const renderIcon = () => {
+          if (route.name === 'index') return <Home size={iconSize} color={color} />;
+          if (route.name === 'menu') return <UtensilsCrossed size={iconSize} color={color} />;
+          if (route.name === 'cart') return <ShoppingBag size={iconSize} color={color} />;
+          return <User size={iconSize} color={color} />;
+        };
+
+        return (
+          <Pressable
+            key={route.key}
+            onPress={onPress}
+            style={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingVertical: 8,
+              borderRadius: 9999,
+              backgroundColor: isFocused ? 'rgba(255, 82, 0, 0.14)' : 'transparent',
+              borderWidth: isFocused ? 1 : 0,
+              borderColor: isFocused ? 'rgba(255, 82, 0, 0.25)' : 'transparent',
+            }}
+          >
+            <View style={{ position: 'relative' }}>
+              {renderIcon()}
+              {route.name === 'cart' && cartCount > 0 ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -6,
+                    right: -10,
+                    minWidth: 16,
+                    height: 16,
+                    borderRadius: 9999,
+                    backgroundColor: '#FF5200',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 4,
+                  }}
+                >
+                  <Text style={{ fontSize: 9, fontWeight: '800', color: '#FFFFFF' }}>
+                    {cartCount}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+            <Text
+              style={{
+                fontSize: 10,
+                marginTop: 3,
+                fontWeight: isFocused ? '700' : '500',
+                color,
+              }}
+            >
+              {label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export default function TabsLayout() {
   const segments = useSegments();
   const lastBackRef = useRef<number>(0);
-
-  const showTabBar = Boolean(session && storeStatus.is_open);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -31,70 +159,13 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: '#FF5200',
-        tabBarInactiveTintColor: '#78716C',
-        tabBarStyle: showTabBar
-          ? {
-              position: 'absolute',
-              bottom: 12,
-              left: 12,
-              right: 12,
-              height: 64,
-              borderRadius: 9999,
-              backgroundColor: '#FFFFFF',
-              borderTopWidth: 0,
-              elevation: 8,
-              shadowColor: '#000000',
-              shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: 0.12,
-              shadowRadius: 16,
-              paddingBottom: 8,
-              paddingTop: 6,
-            }
-          : { display: 'none' },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '700',
-        },
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <CustomTabBar {...props} />}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="menu"
-        options={{
-          title: 'Menu',
-          tabBarIcon: ({ color, size }) => <UtensilsCrossed size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="cart"
-        options={{
-          title: 'Cart',
-          tabBarBadge: cartCount > 0 ? cartCount : undefined,
-          tabBarBadgeStyle: {
-            backgroundColor: '#FF5200',
-            color: '#FFFFFF',
-            fontSize: 10,
-            fontWeight: '700',
-          },
-          tabBarIcon: ({ color, size }) => <ShoppingBag size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Home' }} />
+      <Tabs.Screen name="menu" options={{ title: 'Menu' }} />
+      <Tabs.Screen name="cart" options={{ title: 'Cart' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   );
 }

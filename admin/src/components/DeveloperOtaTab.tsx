@@ -544,7 +544,7 @@ export function DeveloperOtaTab({ accessToken }: { accessToken?: string }) {
                         v{entry.ota_version}
                       </div>
                       <div className="text-[10px] text-[#57534e] truncate">
-                        Min APK v{entry.min_native_version} Â· {(entry.size_bytes / 1024).toFixed(0)} KB
+                        Min APK v{entry.min_native_version} · {(entry.size_bytes / 1024).toFixed(0)} KB
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">

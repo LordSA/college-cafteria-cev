@@ -202,7 +202,7 @@ function PayContent() {
       <div className="space-y-1.5">
         <h1 className="text-lg font-black text-stone-900 dark:text-white">Opening Secure Payment</h1>
         <p className="text-xs text-stone-500 dark:text-stone-400">
-          {orderNumber ? `Order #${orderNumber} Â· ` : ''}Complete payment in Razorpay and return to Cafeteria CEV.
+          {orderNumber ? `Order #${orderNumber} · ` : ''}Complete payment in Razorpay and return to Cafeteria CEV.
         </p>
       </div>
 

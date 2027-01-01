@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
   Apple,
   Cake,
@@ -89,14 +90,19 @@ export default function HomeScreen() {
     });
   }, [menuItems, searchQuery, selectedCategory]);
 
-  const popularItems = useMemo(
-    () => visibleItems.filter((m) => m.is_available).slice(0, 4),
-    [visibleItems]
-  );
+  const popularItems = useMemo(() => {
+    const inStock = visibleItems.filter(
+      (m) =>
+        m.is_available &&
+        (!m.track_inventory || Number(m.available_stock ?? m.stock_quantity ?? 0) > 0)
+    );
+    return [...inStock]
+      .sort((a, b) => Number(Boolean(b.image_url)) - Number(Boolean(a.image_url)))
+      .slice(0, 4);
+  }, [visibleItems]);
 
-  const firstName = useMemo(() => {
-    const raw = profile?.display_name || session?.user?.email?.split('@')[0] || 'Guest';
-    return raw.split(' ')[0];
+  const displayName = useMemo(() => {
+    return profile?.display_name || session?.user?.email?.split('@')[0] || 'Guest';
   }, [profile?.display_name, session?.user?.email]);
 
   const qtyOf = (id: string) => cart.find((c) => c.item.id === id)?.quantity ?? 0;
@@ -140,7 +146,7 @@ export default function HomeScreen() {
           <View className="flex-row items-center justify-between">
             <View className="flex-1 pr-2">
               <Text numberOfLines={1} className="text-xl font-black text-white">
-                Hi {firstName}
+                Hi {displayName}
               </Text>
               <Text className="mt-0.5 text-[11px] font-bold text-orange-100">
                 What are you having today?
@@ -272,46 +278,84 @@ export default function HomeScreen() {
                   onPress={() => setSelectedItem(item)}
                   className="w-[48.5%] overflow-hidden rounded-2xl bg-stone-900"
                 >
-                  <View className="h-40 w-full">
+                  <View style={{ height: 178, width: '100%', position: 'relative' }}>
                     {item.image_url ? (
-                      <Image
-                        source={{ uri: item.image_url }}
-                        style={{ width: '100%', height: '100%', opacity: 0.85 }}
-                        resizeMode="cover"
-                      />
+                      <>
+                        <Image
+                          source={{ uri: item.image_url }}
+                          style={{ width: '100%', height: '100%' }}
+                          resizeMode="cover"
+                        />
+                        <View style={{ position: 'absolute', inset: 0 }}>
+                          <Svg width="100%" height="100%">
+                            <Defs>
+                              <LinearGradient id={`grad-${item.id}`} x1="0" y1="0" x2="0" y2="1">
+                                <Stop offset="0" stopColor="#000000" stopOpacity="0.15" />
+                                <Stop offset="0.45" stopColor="#000000" stopOpacity="0.08" />
+                                <Stop offset="1" stopColor="#000000" stopOpacity="0.82" />
+                              </LinearGradient>
+                            </Defs>
+                            <Rect x="0" y="0" width="100%" height="100%" fill={`url(#grad-${item.id})`} />
+                          </Svg>
+                        </View>
+                      </>
                     ) : (
                       <View style={{ width: '100%', height: '100%', backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                        <UtensilsCrossed size={28} color="#FF5200" />
+                        <UtensilsCrossed size={30} color="#FF5200" />
                       </View>
                     )}
                     <View className="absolute inset-0 justify-between p-2.5">
-                      {item.category_name ? (
-                        <View className="self-start rounded-full bg-black/55 px-2.5 py-0.5">
-                          <Text className="text-[10px] font-semibold text-white">
-                            {item.category_name}
-                          </Text>
-                        </View>
-                      ) : (
-                        <View />
-                      )}
+                      <View className="flex-row items-center justify-between gap-1">
+                        {item.category_name ? (
+                          <View className="rounded-full bg-black/55 px-2.5 py-0.5">
+                            <Text className="text-[10px] font-semibold text-white">
+                              {item.category_name}
+                            </Text>
+                          </View>
+                        ) : (
+                          <View />
+                        )}
+                        {item.track_inventory ? (
+                          <View
+                            style={{
+                              borderRadius: 9999,
+                              paddingHorizontal: 8,
+                              paddingVertical: 2,
+                              backgroundColor:
+                                Number(item.available_stock ?? item.stock_quantity ?? 0) <= 5
+                                  ? 'rgba(245, 158, 11, 0.92)'
+                                  : 'rgba(0, 0, 0, 0.55)',
+                            }}
+                          >
+                            <Text style={{ fontSize: 10, fontWeight: '700', color: '#FFFFFF' }}>
+                              {Number(item.available_stock ?? item.stock_quantity ?? 0)} left
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
                       <View className="flex-row items-end justify-between">
                         <View className="flex-1 pr-2">
-                          <Text numberOfLines={1} className="text-sm font-bold text-white">
+                          <Text
+                            numberOfLines={1}
+                            style={{ fontSize: 14, fontWeight: '800', color: item.image_url ? '#FFFFFF' : '#1C1917', marginBottom: 4 }}
+                          >
                             {item.name}
                           </Text>
-                          <Text className="text-xs font-bold text-white">
+                          <Text
+                            style={{ fontSize: 14, fontWeight: '800', color: item.image_url ? '#FFFFFF' : '#57534E' }}
+                          >
                             {'\u20B9'}
                             {formatRupeesFromPaise(item.price, 0)}
                           </Text>
                         </View>
                         <Pressable
                           onPress={() => void addToCart(item, 1)}
-                          className="h-9 w-9 items-center justify-center rounded-full bg-[#FF5200]"
+                          style={{ width: 40, height: 40, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
                         >
                           {qty > 0 ? (
                             <Text className="text-xs font-bold text-white">{qty}</Text>
                           ) : (
-                            <Plus size={18} color="#FFFFFF" />
+                            <Plus size={19} color="#FFFFFF" />
                           )}
                         </Pressable>
                       </View>
