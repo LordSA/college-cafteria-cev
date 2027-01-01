@@ -19,6 +19,7 @@ declare module 'lucide-react-native' {
   export const ArrowLeft: LucideIcon;
   export const Bell: LucideIcon;
   export const Cake: LucideIcon;
+  export const Camera: LucideIcon;
   export const CheckCheck: LucideIcon;
   export const CheckSquare: LucideIcon;
   export const ChevronRight: LucideIcon;
@@ -43,6 +44,7 @@ declare module 'lucide-react-native' {
   export const ScanLine: LucideIcon;
   export const Search: LucideIcon;
   export const ShoppingBag: LucideIcon;
+  export const SlidersHorizontal: LucideIcon;
   export const Sparkles: LucideIcon;
   export const Square: LucideIcon;
   export const Store: LucideIcon;

@@ -27,6 +27,7 @@
     "expo-system-ui": "~58.0.7",
     "expo-updates": "~58.0.25",
     "expo-web-browser": "~58.1.0",
+    "fbjs": "^3.0.5",
     "lucide-react-native": "^1.98.0",
     "nativewind": "^4.2.7",
     "react": "19.3.0",

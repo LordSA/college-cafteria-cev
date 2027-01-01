@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
+import { GoogleIcon } from '@/components/GoogleIcon';
 import { useApp } from '@/context/AppContext';
 import { getGoogleSigninModule } from '@/lib/nativeBridges';
 import { getSupabaseClient } from '@/lib/supabase';
@@ -18,7 +19,7 @@ export function WelcomeLanding() {
     const google = getGoogleSigninModule();
     const supabase = getSupabaseClient();
     if (!google) {
-      setError('Google Sign-In requires a native dev build. Use Sign In with email.');
+      setError('Google Sign-In requires a native dev build. Use Start with email or Sign In.');
       return;
     }
     if (!supabase) {
@@ -52,69 +53,86 @@ export function WelcomeLanding() {
   };
 
   return (
-    <View className="flex-1 bg-[#FAFAF9]">
-      <View className="h-[50%] w-full overflow-hidden bg-slate-900">
+    <View style={{ flex: 1, backgroundColor: '#FAFAF9' }}>
+      <View style={{ height: '50%', width: '100%', overflow: 'hidden', backgroundColor: '#1C1917', position: 'relative' }}>
         <Image
           source={require('../../assets/images/welcome-hero.jpg')}
-          className="h-full w-full opacity-90"
+          style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
         />
-        <View className="absolute inset-0 bg-black/30" />
-        <SafeAreaView edges={['top']} className="absolute left-5 right-5 top-2">
-          <View className="flex-row items-center gap-2.5">
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.32)' }} />
+        <SafeAreaView edges={['top']} style={{ position: 'absolute', top: 8, left: 24, right: 24 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Image
               source={require('../../assets/images/splash-icon.png')}
-              className="h-9 w-9 rounded-xl"
+              style={{ width: 36, height: 36, borderRadius: 10 }}
               resizeMode="contain"
             />
-            <Text className="text-base font-bold tracking-tight text-white">Cafeteria CEV</Text>
+            <Text style={{ fontSize: 16, fontWeight: '800', color: '#FFFFFF' }}>
+              Cafeteria <Text style={{ color: '#FF5200' }}>CEV</Text>
+            </Text>
           </View>
         </SafeAreaView>
       </View>
 
-      <SafeAreaView edges={['bottom']} className="flex-1 justify-between px-6 pb-8 pt-6">
+      <SafeAreaView edges={['bottom']} style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 20, paddingBottom: 28 }}>
         <View>
-          <Text className="text-3xl font-bold leading-tight text-slate-900">
+          <Text style={{ fontSize: 34, fontWeight: '900', lineHeight: 40, color: '#1C1917' }}>
             Welcome to{'\n'}
-            <Text className="text-[#FF5200]">Cafeteria CEV</Text>
+            Cafeteria <Text style={{ color: '#FF5200' }}>CEV</Text>
           </Text>
-          <Text className="mt-2 text-sm font-medium text-slate-600">
+          <Text style={{ marginTop: 8, fontSize: 14, fontWeight: '500', lineHeight: 20, color: '#57534E' }}>
             Order ahead, skip the queue, pick up fresh hot meals
           </Text>
         </View>
 
         {error ? (
-          <View className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3">
-            <Text className="text-xs font-medium text-rose-700">{error}</Text>
+          <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', paddingHorizontal: 16, paddingVertical: 12 }}>
+            <Text style={{ fontSize: 12, fontWeight: '500', color: '#BE123C' }}>{error}</Text>
           </View>
         ) : null}
 
-        <View className="gap-3">
+        <View style={{ gap: 14 }}>
           <Pressable
             onPress={() => router.push('/(auth)/signup')}
-            className="items-center justify-center rounded-full bg-[#17181F] py-4"
+            style={{ alignItems: 'center', justifyContent: 'center', borderRadius: 9999, backgroundColor: '#17181F', paddingVertical: 16 }}
           >
-            <Text className="text-sm font-bold text-white">Create Account</Text>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>Start with email</Text>
           </Pressable>
 
-          <Pressable
-            onPress={() => router.push('/(auth)/login')}
-            className="items-center justify-center rounded-full bg-[#FF5200] py-4"
-          >
-            <Text className="text-sm font-bold text-white">Sign In</Text>
-          </Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ height: 1, flex: 1, backgroundColor: '#E7E5E4' }} />
+            <Text style={{ fontSize: 10, fontWeight: '700', letterSpacing: 1.5, color: '#A8A29E' }}>
+              SIGN IN WITH
+            </Text>
+            <View style={{ height: 1, flex: 1, backgroundColor: '#E7E5E4' }} />
+          </View>
 
           <Pressable
             onPress={handleGoogleSignIn}
             disabled={googleLoading}
-            className="items-center justify-center rounded-full border border-slate-200 bg-white py-3.5"
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingVertical: 14 }}
           >
             {googleLoading ? (
-              <ActivityIndicator color="#0F172A" />
+              <ActivityIndicator color="#17181F" />
             ) : (
-              <Text className="text-sm font-semibold text-slate-900">Continue with Google</Text>
+              <>
+                <GoogleIcon size={18} />
+                <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>
+                  Continue with Google
+                </Text>
+              </>
             )}
           </Pressable>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingTop: 4 }}>
+            <Text style={{ fontSize: 12, fontWeight: '500', color: '#78716C' }}>
+              Already have an account?
+            </Text>
+            <Pressable onPress={() => router.push('/(auth)/login')}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#FF5200' }}>Sign In</Text>
+            </Pressable>
+          </View>
         </View>
       </SafeAreaView>
     </View>

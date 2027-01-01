@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Clock, Minus, Plus, Trash2 } from 'lucide-react-native';
+import { Clock, Minus, Plus, Receipt, ShoppingBag, Trash2, UtensilsCrossed } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 import { createOrder, verifyOrderPayment } from '@/lib/api';
@@ -150,80 +150,111 @@ export default function CartScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#FF5200]" edges={['top']}>
-      <View className="flex-1 bg-[#FAFAF9]">
-        <View className="flex-row items-center justify-between rounded-b-[2rem] bg-[#FF5200] px-5 pb-4 pt-2.5">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#FF5200' }} edges={['top']}>
+      <View style={{ flex: 1, backgroundColor: '#FAFAF9' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 16 }}>
           <View>
-            <Text className="text-xl font-black text-white">Cart</Text>
-            <Text className="text-[11px] font-medium text-orange-100">
+            <Text style={{ fontSize: 20, fontWeight: '900', color: '#FFFFFF' }}>Cart</Text>
+            <Text style={{ fontSize: 11, fontWeight: '600', color: '#FFEDD5' }}>
               {cart.reduce((a, b) => a + b.quantity, 0)} items
             </Text>
           </View>
 
-          {cart.length > 0 ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Pressable
-              onPress={() => void clearCart()}
-              className="h-9 w-9 items-center justify-center rounded-full bg-white"
+              onPress={() => router.push('/orders')}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 8 }}
             >
-              <Trash2 size={16} color="#DC2626" />
+              <Receipt size={14} color="#1C1917" />
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#1C1917' }}>Orders</Text>
             </Pressable>
-          ) : null}
+
+            {cart.length > 0 ? (
+              <Pressable
+                onPress={() => void clearCart()}
+                style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Trash2 size={16} color="#DC2626" />
+              </Pressable>
+            ) : null}
+          </View>
         </View>
 
         {formattedTimer ? (
-          <View className="mx-4 mt-3 flex-row items-center gap-2 self-start rounded-full bg-orange-50 px-4 py-2">
+          <View style={{ marginHorizontal: 16, marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', borderRadius: 9999, backgroundColor: '#FFF7ED', paddingHorizontal: 16, paddingVertical: 8 }}>
             <Clock size={14} color="#FF5200" />
-            <Text className="text-xs font-semibold text-orange-700">
+            <Text style={{ fontSize: 12, fontWeight: '600', color: '#C2410C' }}>
               Items reserved for {formattedTimer}
             </Text>
           </View>
         ) : null}
 
-        <ScrollView contentContainerClassName="px-4 pb-44 pt-3 gap-4">
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 160, gap: 16 }}>
           {cart.length === 0 ? (
-            <View className="items-center rounded-3xl border border-stone-200/70 bg-white px-6 py-14">
-              <Text className="text-base font-bold text-stone-900">Your cart is empty</Text>
-              <Text className="mt-1 text-center text-xs text-stone-500">
-                Add dishes from the menu to place an order.
+            <View style={{ alignItems: 'center', borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#D6D3D1', backgroundColor: '#FFFFFF', paddingHorizontal: 24, paddingVertical: 44 }}>
+              <View style={{ width: 64, height: 64, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                <ShoppingBag size={28} color="#FF5200" />
+              </View>
+              <Text style={{ marginTop: 16, fontSize: 17, fontWeight: '800', color: '#1C1917' }}>
+                Your cart is empty
+              </Text>
+              <Text style={{ marginTop: 6, textAlign: 'center', fontSize: 12, lineHeight: 18, color: '#78716C' }}>
+                Looks like you have no items in your cart. Check today's fresh canteen menu!
               </Text>
               <Pressable
                 onPress={() => router.replace('/(tabs)/menu')}
-                className="mt-5 rounded-full bg-[#FF5200] px-6 py-3"
+                style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 24, paddingVertical: 13 }}
               >
-                <Text className="text-xs font-bold text-white">Browse Menu</Text>
+                <UtensilsCrossed size={15} color="#FFFFFF" />
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#FFFFFF' }}>Browse Menu</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push('/orders')}
+                style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingHorizontal: 24, paddingVertical: 12 }}
+              >
+                <Receipt size={15} color="#44403C" />
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#44403C' }}>My Orders</Text>
               </Pressable>
             </View>
           ) : (
             <>
-              <View className="overflow-hidden rounded-3xl border border-stone-200/70 bg-white">
+              <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
                 {cart.map((c, idx) => (
                   <View
                     key={c.item.id}
-                    className={`flex-row items-center justify-between px-4 py-3.5 ${
-                      idx > 0 ? 'border-t border-stone-100' : ''
-                    }`}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      paddingHorizontal: 16,
+                      paddingVertical: 14,
+                      borderTopWidth: idx > 0 ? 1 : 0,
+                      borderTopColor: '#F5F5F4',
+                    }}
                   >
-                    <View className="flex-1 pr-3">
-                      <Text className="text-sm font-bold text-stone-900">{c.item.name}</Text>
-                      <Text className="mt-0.5 text-xs font-semibold text-stone-500">
+                    <View style={{ flex: 1, paddingRight: 12 }}>
+                      <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>
+                        {c.item.name}
+                      </Text>
+                      <Text style={{ marginTop: 2, fontSize: 12, fontWeight: '600', color: '#78716C' }}>
                         {'\u20B9'}
                         {formatRupeesFromPaise(c.item.price, 0)} each {'\u2022'} {'\u20B9'}
                         {formatRupeesFromPaise(Number(c.item.price || 0) * c.quantity, 0)}
                       </Text>
                     </View>
-                    <View className="flex-row items-center gap-2 rounded-full bg-[#17181F] px-2 py-1">
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#17181F', paddingHorizontal: 8, paddingVertical: 4 }}>
                       <Pressable
                         onPress={() => void addToCart(c.item, -1)}
-                        className="h-7 w-7 items-center justify-center rounded-full bg-white/15"
+                        style={{ width: 28, height: 28, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }}
                       >
                         <Minus size={14} color="#FFFFFF" />
                       </Pressable>
-                      <Text className="min-w-[16px] text-center text-xs font-bold text-white">
+                      <Text style={{ minWidth: 16, textAlign: 'center', fontSize: 12, fontWeight: '700', color: '#FFFFFF' }}>
                         {c.quantity}
                       </Text>
                       <Pressable
                         onPress={() => void addToCart(c.item, 1)}
-                        className="h-7 w-7 items-center justify-center rounded-full bg-[#FF5200]"
+                        style={{ width: 28, height: 28, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
                       >
                         <Plus size={14} color="#FFFFFF" />
                       </Pressable>
@@ -232,49 +263,62 @@ export default function CartScreen() {
                 ))}
               </View>
 
-              <View className="rounded-3xl border border-stone-200/70 bg-white p-5 gap-3">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-sm font-bold text-stone-900">Payment Method</Text>
-                  <Text className="text-xs font-bold text-stone-500">Service Fee: {'\u20B9'}0</Text>
+              <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 20, gap: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>Payment Method</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#78716C' }}>
+                    Service Fee: {'\u20B9'}0
+                  </Text>
                 </View>
 
                 <Pressable
                   onPress={() => setPaymentMethod('razorpay')}
-                  className={`flex-row items-center justify-between rounded-full border px-4 py-3.5 ${
-                    paymentMethod === 'razorpay'
-                      ? 'border-[#FF5200] bg-orange-50'
-                      : 'border-stone-200 bg-white'
-                  }`}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    borderRadius: 9999,
+                    borderWidth: 1,
+                    borderColor: paymentMethod === 'razorpay' ? '#FF5200' : '#E7E5E4',
+                    backgroundColor: paymentMethod === 'razorpay' ? '#FFF7ED' : '#FFFFFF',
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                  }}
                 >
-                  <Text className="text-xs font-bold text-stone-900">Online Payment</Text>
-                  <View className="rounded-full bg-orange-100 px-2.5 py-0.5">
-                    <Text className="text-[10px] font-bold text-[#FF5200]">UPI / Cards</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#1C1917' }}>Online Payment</Text>
+                  <View style={{ borderRadius: 9999, backgroundColor: '#FFEDD5', paddingHorizontal: 10, paddingVertical: 2 }}>
+                    <Text style={{ fontSize: 10, fontWeight: '700', color: '#FF5200' }}>UPI / Cards</Text>
                   </View>
                 </Pressable>
 
                 <Pressable
                   onPress={() => setPaymentMethod('wallet')}
-                  className={`rounded-3xl border px-4 py-3.5 ${
-                    paymentMethod === 'wallet'
-                      ? 'border-[#FF5200] bg-orange-50'
-                      : 'border-stone-200 bg-white'
-                  }`}
+                  style={{
+                    borderRadius: 24,
+                    borderWidth: 1,
+                    borderColor: paymentMethod === 'wallet' ? '#FF5200' : '#E7E5E4',
+                    backgroundColor: paymentMethod === 'wallet' ? '#FFF7ED' : '#FFFFFF',
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                  }}
                 >
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-xs font-bold text-stone-900">Cafeteria Wallet</Text>
-                    <Text className="text-xs font-extrabold text-stone-800">
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: '#1C1917' }}>Cafeteria Wallet</Text>
+                    <Text style={{ fontSize: 12, fontWeight: '800', color: '#292524' }}>
                       {'\u20B9'}
                       {formatRupeesFromPaise(walletBalancePaise, 2)}
                     </Text>
                   </View>
                   {walletBalancePaise < cartTotal ? (
-                    <View className="mt-1.5 flex-row items-center justify-between">
-                      <Text className="text-[11px] text-rose-600">
+                    <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text style={{ fontSize: 11, color: '#E11D48' }}>
                         Insufficient balance for {'\u20B9'}
                         {formatRupeesFromPaise(cartTotal, 2)}.
                       </Text>
                       <Pressable onPress={() => router.push('/wallet')}>
-                        <Text className="text-[11px] font-bold text-[#FF5200]">Recharge Wallet</Text>
+                        <Text style={{ fontSize: 11, fontWeight: '700', color: '#FF5200' }}>
+                          Recharge Wallet
+                        </Text>
                       </Pressable>
                     </View>
                   ) : null}
@@ -283,36 +327,42 @@ export default function CartScreen() {
                 {isStaffTeaching ? (
                   <Pressable
                     onPress={() => setPaymentMethod('pay_later')}
-                    className={`flex-row items-center justify-between rounded-full border px-4 py-3.5 ${
-                      paymentMethod === 'pay_later'
-                        ? 'border-[#FF5200] bg-orange-50'
-                        : 'border-stone-200 bg-white'
-                    }`}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      borderRadius: 9999,
+                      borderWidth: 1,
+                      borderColor: paymentMethod === 'pay_later' ? '#FF5200' : '#E7E5E4',
+                      backgroundColor: paymentMethod === 'pay_later' ? '#FFF7ED' : '#FFFFFF',
+                      paddingHorizontal: 16,
+                      paddingVertical: 14,
+                    }}
                   >
-                    <Text className="text-xs font-bold text-stone-900">Faculty Pay Later</Text>
-                    <Text className="text-[11px] text-stone-500">Settle dues from Profile</Text>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: '#1C1917' }}>Faculty Pay Later</Text>
+                    <Text style={{ fontSize: 11, color: '#78716C' }}>Settle dues from Profile</Text>
                   </Pressable>
                 ) : null}
               </View>
 
               {error ? (
-                <View className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3">
-                  <Text className="text-xs font-medium text-rose-700">{error}</Text>
+                <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', paddingHorizontal: 16, paddingVertical: 12 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '500', color: '#BE123C' }}>{error}</Text>
                 </View>
               ) : null}
 
               <Pressable
                 onPress={handleCheckout}
                 disabled={submitting}
-                className="flex-row items-center justify-between rounded-full bg-[#FF5200] px-6 py-4"
+                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 24, paddingVertical: 16 }}
               >
-                <Text className="text-sm font-bold text-white">
+                <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>
                   {submitting ? 'Placing Order...' : 'Place Order'}
                 </Text>
                 {submitting ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <Text className="text-base font-bold text-white">
+                  <Text style={{ fontSize: 16, fontWeight: '800', color: '#FFFFFF' }}>
                     {'\u20B9'}
                     {formatRupeesFromPaise(cartTotal, 0)}
                   </Text>

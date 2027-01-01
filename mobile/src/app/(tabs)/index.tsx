@@ -11,8 +11,8 @@ import {
   Grid,
   Pizza,
   Plus,
-  Receipt,
   Search,
+  SlidersHorizontal,
   UtensilsCrossed,
   Wallet,
   Wine,
@@ -149,13 +149,6 @@ export default function HomeScreen() {
 
             <View className="flex-row items-center gap-2">
               <Pressable
-                onPress={() => router.push('/orders')}
-                className="h-9 w-9 items-center justify-center rounded-full bg-white"
-              >
-                <Receipt size={15} color="#1C1917" />
-              </Pressable>
-
-              <Pressable
                 onPress={() => router.push('/wallet')}
                 className="flex-row items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5"
               >
@@ -170,20 +163,33 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View className="mt-3.5 flex-row items-center rounded-full bg-white px-4 py-2.5">
+          <View className="mt-3.5 flex-row items-center rounded-full bg-white px-4 py-2.5 gap-2">
             <Search size={16} color="#FF5200" />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder="Search meals, snacks, drinks..."
               placeholderTextColor="#A8A29E"
-              className="ml-2.5 flex-1 text-sm font-medium text-stone-900"
+              className="flex-1 text-sm font-medium text-stone-900"
             />
             {searchQuery.length > 0 ? (
               <Pressable onPress={() => setSearchQuery('')} className="p-1">
                 <X size={15} color="#A8A29E" />
               </Pressable>
             ) : null}
+            <Pressable
+              onPress={() => setSelectedCategory('all')}
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 9999,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: selectedCategory !== 'all' ? '#FF5200' : '#F5F5F4',
+              }}
+            >
+              <SlidersHorizontal size={14} color={selectedCategory !== 'all' ? '#FFFFFF' : '#57534E'} />
+            </Pressable>
           </View>
         </View>
 
@@ -270,10 +276,14 @@ export default function HomeScreen() {
                     {item.image_url ? (
                       <Image
                         source={{ uri: item.image_url }}
-                        className="h-full w-full opacity-80"
+                        style={{ width: '100%', height: '100%', opacity: 0.85 }}
                         resizeMode="cover"
                       />
-                    ) : null}
+                    ) : (
+                      <View style={{ width: '100%', height: '100%', backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                        <UtensilsCrossed size={28} color="#FF5200" />
+                      </View>
+                    )}
                     <View className="absolute inset-0 justify-between p-2.5">
                       {item.category_name ? (
                         <View className="self-start rounded-full bg-black/55 px-2.5 py-0.5">
@@ -337,12 +347,12 @@ export default function HomeScreen() {
                             {item.image_url ? (
                               <Image
                                 source={{ uri: item.image_url }}
-                                className="h-12 w-12 rounded-xl bg-stone-100"
+                                style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: '#F5F5F4' }}
                                 resizeMode="cover"
                               />
                             ) : (
-                              <View className="h-12 w-12 items-center justify-center rounded-xl bg-orange-50">
-                                <Text className="text-xs font-bold text-[#FF5200]">CEV</Text>
+                              <View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                                <UtensilsCrossed size={18} color="#FF5200" />
                               </View>
                             )}
                             <View className="flex-1">

@@ -107,8 +107,12 @@ export async function fetchMenu(
 }
 
 export async function fetchMyProfile(token: string): Promise<UserProfile | null> {
-  const res = await apiRequest<UserProfile>('/api/v1/auth/me', { token });
-  return res.success && res.data ? res.data : null;
+  const res = await apiRequest<UserProfile | { profile?: UserProfile }>('/api/v1/auth/me', {
+    token,
+  });
+  if (!res.success || !res.data) return null;
+  const nested = (res.data as { profile?: UserProfile }).profile;
+  return nested ?? (res.data as UserProfile);
 }
 
 export async function updateMyProfile(

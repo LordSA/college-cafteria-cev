@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Eye, EyeOff } from 'lucide-react-native';
 
+import { GoogleIcon } from '@/components/GoogleIcon';
 import { useApp } from '@/context/AppContext';
 import { getGoogleSigninModule } from '@/lib/nativeBridges';
 import { getSupabaseClient } from '@/lib/supabase';
@@ -27,7 +28,7 @@ export default function LoginScreen() {
       return;
     }
     if (!email.trim() || !password) {
-      setError('Please enter your email and password.');
+      setError('Please enter both your email and password.');
       return;
     }
     setLoading(true);
@@ -115,70 +116,106 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <View style={{ paddingHorizontal: 24, paddingTop: 12 }}>
+        <Pressable
+          onPress={() => router.replace('/(tabs)')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start' }}
+        >
+          <Image
+            source={require('../../../assets/images/splash-icon.png')}
+            style={{ width: 36, height: 36, borderRadius: 10 }}
+            resizeMode="contain"
+          />
+          <Text style={{ fontSize: 16, fontWeight: '800', color: '#1C1917' }}>
+            Cafeteria <Text style={{ color: '#FF5200' }}>CEV</Text>
+          </Text>
+        </Pressable>
+      </View>
+
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 justify-center px-6"
+        style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24 }}
       >
-        <View className="mb-8">
-          <View className="mb-3 self-start rounded-full bg-orange-50 px-3 py-1">
-            <Text className="text-xs font-bold uppercase tracking-wider text-[#FF5200]">
-              Cafeteria CEV
-            </Text>
-          </View>
-          <Text className="text-3xl font-bold text-slate-900">Welcome back</Text>
-          <Text className="mt-2 text-sm text-slate-500">
-            Sign in to order food, pay with wallet, and track pickup tokens.
+        <View style={{ marginBottom: 24 }}>
+          <Text style={{ fontSize: 28, fontWeight: '800', color: '#1C1917' }}>Welcome back</Text>
+          <Text style={{ marginTop: 4, fontSize: 13, fontWeight: '500', color: '#78716C' }}>
+            Sign in to your account
           </Text>
         </View>
 
         {error ? (
-          <View className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
-            <Text className="text-xs font-medium text-red-700">{error}</Text>
+          <View style={{ marginBottom: 16, borderRadius: 12, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', paddingHorizontal: 14, paddingVertical: 10 }}>
+            <Text style={{ fontSize: 12, fontWeight: '500', color: '#BE123C' }}>{error}</Text>
           </View>
         ) : null}
 
         {notice ? (
-          <View className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-            <Text className="text-xs font-medium text-emerald-700">{notice}</Text>
+          <View style={{ marginBottom: 16, borderRadius: 12, borderWidth: 1, borderColor: '#A7F3D0', backgroundColor: '#ECFDF5', paddingHorizontal: 14, paddingVertical: 10 }}>
+            <Text style={{ fontSize: 12, fontWeight: '500', color: '#047857' }}>{notice}</Text>
           </View>
         ) : null}
 
-        <View className="gap-4">
+        <Pressable
+          onPress={handleGoogleLogin}
+          disabled={loading}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingVertical: 14 }}
+        >
+          <GoogleIcon size={18} />
+          <Text style={{ fontSize: 13, fontWeight: '700', color: '#292524' }}>
+            Continue with Google
+          </Text>
+        </Pressable>
+
+        <View style={{ marginVertical: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ height: 1, flex: 1, backgroundColor: '#E7E5E4' }} />
+          <Text style={{ fontSize: 10, fontWeight: '700', letterSpacing: 1.5, color: '#A8A29E' }}>
+            OR
+          </Text>
+          <View style={{ height: 1, flex: 1, backgroundColor: '#E7E5E4' }} />
+        </View>
+
+        <View style={{ gap: 14 }}>
           <View>
-            <Text className="mb-1.5 text-xs font-semibold text-slate-700">Email</Text>
+            <Text style={{ marginBottom: 6, fontSize: 12, fontWeight: '600', color: '#44403C' }}>
+              Email
+            </Text>
             <TextInput
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
-              placeholder="student@cev.ac.in"
-              placeholderTextColor="#94A3B8"
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900"
+              placeholder="Your email"
+              placeholderTextColor="#A8A29E"
+              style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 16, paddingVertical: 13, fontSize: 14, color: '#1C1917' }}
             />
           </View>
 
           <View>
-            <View className="mb-1.5 flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-slate-700">Password</Text>
+            <View style={{ marginBottom: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 12, fontWeight: '600', color: '#44403C' }}>Password</Text>
               <Pressable onPress={handleForgotPassword}>
-                <Text className="text-xs font-semibold text-[#FF5200]">Forgot password?</Text>
+                <Text style={{ fontSize: 12, fontWeight: '600', color: '#FF5200' }}>
+                  Forgot password?
+                </Text>
               </Pressable>
             </View>
-            <View className="flex-row items-center rounded-2xl border border-slate-200 bg-slate-50 px-4">
+            <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 16 }}>
               <TextInput
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
-                placeholder="Enter your password"
-                placeholderTextColor="#94A3B8"
-                className="flex-1 py-3.5 text-sm text-slate-900"
+                placeholder="Password"
+                placeholderTextColor="#A8A29E"
+                onSubmitEditing={handleEmailLogin}
+                returnKeyType="done"
+                style={{ flex: 1, paddingVertical: 13, fontSize: 14, color: '#1C1917' }}
               />
-              <Pressable onPress={() => setShowPassword((prev) => !prev)} className="p-1">
+              <Pressable onPress={() => setShowPassword((prev) => !prev)} style={{ padding: 4 }}>
                 {showPassword ? (
-                  <EyeOff size={18} color="#64748B" />
+                  <EyeOff size={18} color="#78716C" />
                 ) : (
-                  <Eye size={18} color="#64748B" />
+                  <Eye size={18} color="#78716C" />
                 )}
               </Pressable>
             </View>
@@ -187,28 +224,24 @@ export default function LoginScreen() {
           <Pressable
             onPress={handleEmailLogin}
             disabled={loading}
-            className="mt-2 items-center justify-center rounded-full bg-[#FF5200] py-4"
+            style={{ marginTop: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 9999, backgroundColor: '#FF5200', paddingVertical: 16 }}
           >
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text className="text-sm font-bold text-white">Sign In</Text>
+              <Text style={{ fontSize: 13, fontWeight: '800', letterSpacing: 1, color: '#FFFFFF' }}>
+                SIGN IN
+              </Text>
             )}
-          </Pressable>
-
-          <Pressable
-            onPress={handleGoogleLogin}
-            disabled={loading}
-            className="items-center justify-center rounded-full border border-slate-200 bg-white py-3.5"
-          >
-            <Text className="text-sm font-semibold text-slate-900">Continue with Google</Text>
           </Pressable>
         </View>
 
-        <View className="mt-8 flex-row items-center justify-center gap-1.5">
-          <Text className="text-sm text-slate-500">New here?</Text>
-          <Pressable onPress={() => router.push('/(auth)/signup')}>
-            <Text className="text-sm font-bold text-[#FF5200]">Create account</Text>
+        <View style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <Text style={{ fontSize: 12, fontWeight: '500', color: '#78716C' }}>
+            Don't have an account?
+          </Text>
+          <Pressable onPress={() => router.replace('/(auth)/signup')}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: '#FF5200' }}>Sign Up</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>
