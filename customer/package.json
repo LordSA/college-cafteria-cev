@@ -10,7 +10,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "tauri": "tauri",
-    "tauri:android:split": "tauri android build -- --apk --split-per-abi"
+    "tauri:android:split": "tauri android build --apk --split-per-abi"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

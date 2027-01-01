@@ -64,6 +64,11 @@ android {
             }
             isMinifyEnabled = true
             isShrinkResources = true
+            packaging {
+                jniLibs {
+                    useLegacyPackaging = true
+                }
+            }
             optimization {
                enable = true
             }
