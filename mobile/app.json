@@ -27,6 +27,10 @@
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"
       ],
+      "blockedPermissions": [
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "com.google.android.gms.permission.AD_ID"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {

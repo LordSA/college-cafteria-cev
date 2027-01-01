@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { Minus, Plus, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react-native';
 
 import { DishDetailSheet } from '@/components/DishDetailSheet';
+import { FloatingCartBar } from '@/components/FloatingCartBar';
 import { useApp } from '@/context/AppContext';
 import { formatRupeesFromPaise } from '@/lib/format';
 import type { MenuItem } from '@/types/api';
@@ -240,22 +241,7 @@ export default function MenuScreen() {
           }}
         />
 
-        {cartCount > 0 ? (
-          <View style={{ position: 'absolute', bottom: 92, left: 16, right: 16 }}>
-            <Pressable
-              onPress={() => router.push('/(tabs)/cart')}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 9999, backgroundColor: '#17181F', paddingHorizontal: 20, paddingVertical: 14 }}
-            >
-              <Text style={{ fontSize: 12, fontWeight: '600', color: '#FFFFFF' }}>
-                {cartCount} {cartCount === 1 ? 'item' : 'items'}
-              </Text>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: '#FF5200' }}>
-                View Cart {'\u2022'} {'\u20B9'}
-                {formatRupeesFromPaise(cartTotal, 0)}
-              </Text>
-            </Pressable>
-          </View>
-        ) : null}
+        <FloatingCartBar label="View Cart" href="/(tabs)/cart" bottomOffset={86} />
 
         <DishDetailSheet
           item={selectedItem}

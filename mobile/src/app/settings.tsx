@@ -1,25 +1,56 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Appearance, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
 import * as Updates from 'expo-updates';
 import * as WebBrowser from 'expo-web-browser';
-import { ArrowLeft, ChevronRight, KeyRound, LogOut, RefreshCw, X } from 'lucide-react-native';
+import { ArrowLeft, ChevronRight, KeyRound, Link, LogOut, Moon, Palette, RefreshCw, Smartphone, Sun, User, X } from 'lucide-react-native';
 
 import { useApp } from '@/context/AppContext';
 import { getSupabaseClient } from '@/lib/supabase';
 
+type ThemeMode = 'system' | 'dark' | 'light';
+const THEME_STORAGE_KEY = 'cafeteria_theme_mode';
+
 export default function SettingsScreen() {
   const router = useRouter();
-  const { env, appVersion, session, signOut } = useApp();
+  const { env, appVersion, session, profile, signOut } = useApp();
 
+  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [otaStatusText, setOtaStatusText] = useState('Your app UI is already up to date.');
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    SecureStore.getItemAsync(THEME_STORAGE_KEY)
+      .then((saved) => {
+        if (saved === 'system' || saved === 'dark' || saved === 'light') {
+          setThemeMode(saved);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleThemeChange = (mode: ThemeMode) => {
+    setThemeMode(mode);
+    SecureStore.setItemAsync(THEME_STORAGE_KEY, mode).catch(() => {});
+    try {
+      Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
+    } catch {
+    }
+  };
+
+  const providers = Array.isArray(session?.user?.app_metadata?.providers)
+    ? (session.user.app_metadata.providers as string[])
+    : [];
+  const hasGoogleProvider =
+    providers.includes('google') || session?.user?.app_metadata?.provider === 'google';
 
   const handleChangePassword = async () => {
     setPasswordError(null);
@@ -55,20 +86,20 @@ export default function SettingsScreen() {
   const handleCheckUpdates = async () => {
     setNotice(null);
     if (__DEV__ || !Updates.isEnabled) {
-      setNotice('OTA updates are disabled in Expo Go / development mode.');
+      setOtaStatusText('OTA updates are disabled in Expo Go / development mode.');
       return;
     }
     setCheckingUpdate(true);
     try {
       const check = await Updates.checkForUpdateAsync();
       if (!check.isAvailable) {
-        setNotice('Your app UI is already up to date.');
+        setOtaStatusText('Your app UI is already up to date.');
         return;
       }
       await Updates.fetchUpdateAsync();
       await Updates.reloadAsync();
     } catch {
-      setNotice('Could not check for updates right now.');
+      setOtaStatusText('Could not check for updates right now.');
     } finally {
       setCheckingUpdate(false);
     }
@@ -83,20 +114,23 @@ export default function SettingsScreen() {
     router.replace('/(tabs)');
   };
 
+  const accountTypeLabel = profile?.approved_account_type || profile?.account_type || 'Student';
+  const roleBadge = profile?.app_role ? String(profile.app_role).toUpperCase() : 'STUDENT';
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FF5200' }} edges={['top']}>
       <View style={{ flex: 1, backgroundColor: '#FAFAF9' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: '#FF5200', paddingHorizontal: 18, paddingTop: 10, paddingBottom: 18 }}>
           <Pressable
             onPress={() => router.back()}
-            style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 38, height: 38, borderRadius: 9999, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
           >
-            <ArrowLeft size={18} color="#FFFFFF" />
+            <ArrowLeft size={18} color="#1C1917" />
           </Pressable>
           <View>
-            <Text style={{ fontSize: 19, fontWeight: '900', color: '#FFFFFF' }}>Settings</Text>
-            <Text style={{ fontSize: 11, fontWeight: '600', color: '#FFEDD5' }}>
-              Security, updates &amp; legal
+            <Text style={{ fontSize: 20, fontWeight: '900', color: '#FFFFFF' }}>Settings</Text>
+            <Text style={{ fontSize: 12, fontWeight: '600', color: '#FFEDD5' }}>
+              Theme, security &amp; account
             </Text>
           </View>
         </View>
@@ -108,43 +142,139 @@ export default function SettingsScreen() {
             </View>
           ) : null}
 
-          <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-            <Pressable
-              onPress={() => {
-                setPasswordError(null);
-                setPasswordModalOpen(true);
-              }}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 15 }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                  <KeyRound size={17} color="#FF5200" />
-                </View>
-                <View>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>Change Password</Text>
-                  <Text style={{ fontSize: 11, color: '#78716C' }}>Update your sign-in password</Text>
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18, gap: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Palette size={16} color="#FF5200" />
+              <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Appearance</Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              {(
+                [
+                  { id: 'system', label: 'System', Icon: Smartphone },
+                  { id: 'dark', label: 'Dark', Icon: Moon },
+                  { id: 'light', label: 'Light', Icon: Sun },
+                ] as const
+              ).map(({ id, label, Icon }) => {
+                const active = themeMode === id;
+                return (
+                  <Pressable
+                    key={id}
+                    onPress={() => handleThemeChange(id)}
+                    style={{
+                      flex: 1,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 6,
+                      borderRadius: 9999,
+                      borderWidth: 1.5,
+                      borderColor: active ? '#FF5200' : '#E7E5E4',
+                      backgroundColor: active ? '#FFF7ED' : '#FFFFFF',
+                      paddingVertical: 10,
+                    }}
+                  >
+                    <Icon size={14} color={active ? '#FF5200' : '#44403C'} />
+                    <Text style={{ fontSize: 13, fontWeight: active ? '800' : '600', color: active ? '#FF5200' : '#44403C' }}>
+                      {label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18, gap: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <User size={16} color="#FF5200" />
+              <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Account</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingTop: 12 }}>
+              <Text style={{ fontSize: 13, color: '#78716C' }}>Email</Text>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>
+                {profile?.email || session?.user?.email || 'Not signed in'}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 13, color: '#78716C' }}>Account Type</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917', textTransform: 'capitalize' }}>
+                  {accountTypeLabel}
+                </Text>
+                <View style={{ borderRadius: 9999, backgroundColor: '#FFF7ED', borderWidth: 1, borderColor: '#FED7AA', paddingHorizontal: 10, paddingVertical: 2 }}>
+                  <Text style={{ fontSize: 10, fontWeight: '800', color: '#FF5200' }}>{roleBadge}</Text>
                 </View>
               </View>
-              <ChevronRight size={16} color="#A8A29E" />
-            </Pressable>
+            </View>
+          </View>
 
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Password</Text>
+                <Text style={{ marginTop: 2, fontSize: 12, color: '#78716C' }}>
+                  Update your login password
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => {
+                  setPasswordError(null);
+                  setPasswordModalOpen(true);
+                }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, backgroundColor: '#FF5200', paddingHorizontal: 18, paddingVertical: 10 }}
+              >
+                <KeyRound size={15} color="#FFFFFF" />
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#FFFFFF' }}>Change</Text>
+              </Pressable>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingTop: 14, marginTop: 14 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>Google Sign-In</Text>
+                <Text style={{ marginTop: 2, fontSize: 12, color: '#78716C' }}>
+                  One-tap Google authentication
+                </Text>
+              </View>
+              {hasGoogleProvider ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, backgroundColor: '#DCFCE7', paddingHorizontal: 14, paddingVertical: 7 }}>
+                  <Link size={13} color="#15803D" />
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#15803D' }}>Connected</Text>
+                </View>
+              ) : (
+                <Pressable
+                  onPress={() => setNotice('Sign in with Google from the login screen to link your account.')}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 7 }}
+                >
+                  <Link size={13} color="#44403C" />
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#44403C' }}>Link</Text>
+                </Pressable>
+              )}
+            </View>
+          </View>
+
+          <View style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', padding: 18, gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1, color: '#78716C' }}>
+                APP &amp; OTA UPDATES
+              </Text>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#44403C' }}>
+                APK v{appVersion}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 13, color: '#78716C' }}>Active UI Bundle</Text>
+              <Text style={{ fontSize: 13, fontWeight: '800', color: '#1C1917' }}>Built-in</Text>
+            </View>
+            <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FAFAF9', paddingHorizontal: 14, paddingVertical: 12 }}>
+              <Text style={{ fontSize: 12, color: '#44403C' }}>{otaStatusText}</Text>
+            </View>
             <Pressable
               onPress={handleCheckUpdates}
               disabled={checkingUpdate}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F5F5F4', paddingHorizontal: 18, paddingVertical: 15 }}
+              style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#E7E5E4', backgroundColor: '#FFFFFF', paddingHorizontal: 18, paddingVertical: 10 }}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 36, height: 36, borderRadius: 9999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                  <RefreshCw size={17} color="#FF5200" />
-                </View>
-                <View>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1C1917' }}>
-                    {checkingUpdate ? 'Checking for Updates...' : 'App Updates'}
-                  </Text>
-                  <Text style={{ fontSize: 11, color: '#78716C' }}>Version {appVersion}</Text>
-                </View>
-              </View>
-              <ChevronRight size={16} color="#A8A29E" />
+              <RefreshCw size={15} color="#1C1917" />
+              <Text style={{ fontSize: 13, fontWeight: '700', color: '#1C1917' }}>
+                {checkingUpdate ? 'Checking...' : 'Check UI Updates'}
+              </Text>
             </Pressable>
           </View>
 
@@ -177,10 +307,10 @@ export default function SettingsScreen() {
           {session ? (
             <Pressable
               onPress={() => void handleSignOut()}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, backgroundColor: '#17181F', paddingVertical: 15 }}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 9999, borderWidth: 1, borderColor: '#FECDD3', backgroundColor: '#FFF1F2', paddingVertical: 15 }}
             >
-              <LogOut size={16} color="#FFFFFF" />
-              <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>Sign Out</Text>
+              <LogOut size={16} color="#E11D48" />
+              <Text style={{ fontSize: 14, fontWeight: '800', color: '#E11D48' }}>Sign Out</Text>
             </Pressable>
           ) : null}
         </ScrollView>

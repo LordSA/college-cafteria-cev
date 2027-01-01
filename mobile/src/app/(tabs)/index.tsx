@@ -22,6 +22,7 @@ import {
 
 import { CanteenClosedView } from '@/components/CanteenClosedView';
 import { DishDetailSheet } from '@/components/DishDetailSheet';
+import { FloatingCartBar } from '@/components/FloatingCartBar';
 import { NotificationBellButton, NotificationSheetModal } from '@/components/NotificationModal';
 import { WelcomeLanding } from '@/components/WelcomeLanding';
 import { useApp } from '@/context/AppContext';
@@ -387,29 +388,29 @@ export default function HomeScreen() {
                             idx > 0 ? 'border-t border-stone-100' : ''
                           }`}
                         >
-                          <View className="flex-1 flex-row items-center gap-3 pr-3">
+                          <View className="flex-1 flex-row items-center gap-3.5 pr-3">
                             {item.image_url ? (
                               <Image
                                 source={{ uri: item.image_url }}
-                                style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: '#F5F5F4' }}
+                                style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: '#F5F5F4' }}
                                 resizeMode="cover"
                               />
                             ) : (
-                              <View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
-                                <UtensilsCrossed size={18} color="#FF5200" />
+                              <View style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                                <UtensilsCrossed size={22} color="#FF5200" />
                               </View>
                             )}
                             <View className="flex-1">
-                              <Text numberOfLines={1} className="text-sm font-semibold text-stone-900">
+                              <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '800', color: '#1C1917' }}>
                                 {item.name}
                               </Text>
-                              <View className="mt-0.5 flex-row items-center gap-1.5">
-                                <Text className="text-xs font-bold text-stone-700">
+                              <View className="mt-1 flex-row items-center gap-1.5">
+                                <Text style={{ fontSize: 13, fontWeight: '700', color: '#44403C' }}>
                                   {'\u20B9'}
                                   {formatRupeesFromPaise(item.price, 0)}
                                 </Text>
                                 {item.track_inventory ? (
-                                  <Text className="text-[11px] font-medium text-[#FF5200]">
+                                  <Text style={{ fontSize: 12, fontWeight: '600', color: '#FF5200' }}>
                                     {'\u2022'} {Number(item.available_stock ?? item.stock_quantity ?? 0)} left
                                   </Text>
                                 ) : null}
@@ -418,12 +419,12 @@ export default function HomeScreen() {
                           </View>
                           <Pressable
                             onPress={() => void addToCart(item, 1)}
-                            className="h-9 w-9 items-center justify-center rounded-full bg-[#FF5200]"
+                            style={{ width: 42, height: 42, borderRadius: 9999, backgroundColor: '#FF5200', alignItems: 'center', justifyContent: 'center' }}
                           >
                             {qty > 0 ? (
                               <Text className="text-xs font-bold text-white">{qty}</Text>
                             ) : (
-                              <Plus size={18} color="#FFFFFF" />
+                              <Plus size={20} color="#FFFFFF" />
                             )}
                           </Pressable>
                         </Pressable>
@@ -436,22 +437,7 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
-      {cartCount > 0 ? (
-        <View className="absolute bottom-24 left-4 right-4">
-          <Pressable
-            onPress={() => router.push('/(tabs)/cart')}
-            className="flex-row items-center justify-between rounded-full bg-[#17181F] px-5 py-3.5 shadow-lg"
-          >
-            <Text className="text-xs font-semibold text-white">
-              {cartCount} {cartCount === 1 ? 'item' : 'items'} in cart
-            </Text>
-            <Text className="text-sm font-bold text-[#FF5200]">
-              View Cart {'\u2022'} {'\u20B9'}
-              {formatRupeesFromPaise(cartTotal, 0)}
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
+      <FloatingCartBar label="View Cart" href="/(tabs)/cart" bottomOffset={86} />
 
       <DishDetailSheet
         item={selectedItem}
